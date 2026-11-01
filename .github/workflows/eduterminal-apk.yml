@@ -54,9 +54,9 @@ jobs:
           EDUTERMINAL_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -n "$EDUTERMINAL_KEYSTORE" ]; then
-            gradle -p EduTerminal/android-app assembleRelease
+            gradle -p EduTerminal/EduTerminal-Android assembleRelease
           else
-            gradle -p EduTerminal/android-app assembleDebug
+            gradle -p EduTerminal/EduTerminal-Android assembleDebug
           fi
 
       - name: Publicar APK
@@ -64,5 +64,5 @@ jobs:
         with:
           name: eduterminal-apk
           path: |
-            EduTerminal/android-app/app/build/outputs/apk/**/*.apk
+            EduTerminal/EduTerminal-Android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error

@@ -1,9 +1,9 @@
 # Evolução do VSX + EduTerminal
 
-**Versão do documento:** 0.2  
-**Última atualização:** 30/10/2026  
-**Especificação de referência:** VSX + EduTerminal v1.1  
-**Estado geral:** connector, cliente VSX, servir o VSX em `/vsx/` e scripts Termux concluídos; app Android e workflow de APK em finalização.
+**Versão do documento:** 0.3  
+**Última atualização:** 31/10/2026  
+**Especificação de referência:** VSX + EduTerminal v1.1 + Prompt EduTerminal independente baseado no Termux  
+**Estado geral:** Migrando para arquitetura independente (fork do Termux-app em `EduTerminal/EduTerminal-Android`) com pacote `com.eduterminal.app`, sem dependência do Termux original. App companheiro anterior será substituído pelo fork incorporado.
 
 ---
 
@@ -48,13 +48,13 @@ O VSX poderá alterar arquivos por dois caminhos complementares:
 | Seção da especificação | Estado | Observação |
 |---|---|---|
 | §1 Visão geral | ✅/🟡 | Arquitetura definida e materializada; falta validação ponta a ponta |
-| §2 Arquitetura oficial | 🟡 | Connector, cliente VSX e scripts prontos; APK em finalização |
+| §2 Arquitetura oficial | 🟡 | Transição para app independente (fork Termux). Connector VSX mantido para pareamento/WebSocket |
 | §2.1 VSX — PWA | 🟡 | VSX existe e já tem cliente EduTerminal; ainda sem `manifest.json`, Service Worker e xterm.js |
-| §2.2 EduTerminal — Android | 🟡 | Scaffold Gradle, manifest, layout e classes Java escritos; falta compilar |
-| §2.3 Ambiente Linux | ✅/🔍 | Instalador Termux e bootstrap criados; validar em dispositivo |
-| §3 Fluxo oficial | 🟡 | Passos 5–13 funcionam via API e VSX; app Android precisa ser compilado/testado |
-| §4 Decisões de arquitetura | ✅ | Connector segue as decisões; APK é app companheiro do Termux nesta fase |
-| §5 RF01 Inicialização | 🟡 | Scripts e serviço Android escritos; falta validar no dispositivo |
+| §2.2 EduTerminal — Android | 🟡 | Fork Termux clonado em `EduTerminal/EduTerminal-Android`, pacote alterado para `com.eduterminal.app`, namespace/identidade atualizados |
+| §2.3 Ambiente Linux | 🟡 | Será incorporado pelo próprio EduTerminal (Termux bootstrap) sem exigir Termux original |
+| §3 Fluxo oficial | 🟡 | Será ajustado para inicialização autônoma do ambiente Linux |
+| §4 Decisões de arquitetura | 🟡 | **Mudança crítica:** EduTerminal passa a ser app independente derivado do Termux, não app companheiro |
+| §5 RF01 Inicialização | 🟡 | Migrando para inicialização autônoma via TermuxInstaller/Bootstrap do fork |
 | §5 RF02 Terminal | ✅/🟡 | Servidor WebSocket e sessões Bash prontos; xterm.js no VSX pendente |
 | §5 RF03 Ferramentas | ✅/🟡 | Listagem/instalação via `pkg` e UI Android escritas; validar no dispositivo |
 | §5 RF04 Servidor local | ✅ | HTTP + WebSocket, autenticação, sessões e limites |
@@ -64,12 +64,12 @@ O VSX poderá alterar arquivos por dois caminhos complementares:
 | §6 Comunicação | ✅/🟡 | Protocolo WebSocket pronto; reconexão e WSS pendentes |
 | §7 Segurança | ✅/🟡 | Token, expiração, aprovação, limite e path traversal; HTTPS/WSS pendente |
 | §8 Interface do VSX | ✅/🟡 | Chip, modal, pareamento e conexão integrados; terminal xterm pendente |
-| §9 Interface do EduTerminal | 🟡 | Tela Android escrita; falta compilar e validar |
-| §10 Requisitos não funcionais | 🟡 | Depende de compilação e validação em Android real |
-| §11 Estrutura dos repositórios | ✅/🟡 | Estrutura adaptada ao repositório real |
-| §12 Distribuição | 🟡 | Workflow de APK criado; download, versão e histórico pendentes |
-| §13 Etapas de desenvolvimento | ✅/🟡 | Etapas 1–5 adiantadas; falta aceitação em dispositivo |
-| §14 Critérios de aceitação | 🟡 | Componentes internos passam; aceitação ponta a ponta ainda não |
+| §9 Interface do EduTerminal | 🟡 | Usando UI nativa do Termux fork + adaptações; precisa personalizar |
+| §10 Requisitos não funcionais | 🟡 | Depende de compilação e validação em Android real sem Termux original |
+| §11 Estrutura dos repositórios | 🟡 | Adicionado `EduTerminal/EduTerminal-Android` (fork Termux) |
+| §12 Distribuição | 🟡 | Workflow precisa apontar para `EduTerminal/EduTerminal-Android` |
+| §13 Etapas de desenvolvimento | 🟡 | Etapa 1–4 em andamento (análise, fork, identidade independente) |
+| §14 Critérios de aceitação | 🟡 | Falta validar instalação sem Termux original e bootstrap próprio |
 | §15 Princípios | ✅ | Projetos separados, interface documentada, execução local |
 | §16 Visão final | 🟡 | Fundação pronta; falta experiência completa no dispositivo |
 
@@ -293,21 +293,17 @@ Cobrem:
 - `bootstrap/stop.sh`: encerra o connector e libera o wake-lock.
 - `bootstrap/status.sh`: consulta `/health` e o código de pareamento atual.
 
-### 4.11 App Android (em finalização)
+### 4.11 App Android - Transição para independente (em andamento)
 
-- Pacote `org.eduterminal.app`, `minSdk 30`, `targetSdk 35`, Java 17.
-- App companheiro do Termux, sem fork completo nesta fase.
-- `TermuxBridge` executa scripts via `com.termux.RUN_COMMAND`.
-- `MainActivity`:
-  - inicia/para o ambiente;
-  - executa preparação/atualização;
-  - mostra código de 6 dígitos;
-  - lista pedidos e permite aprovar/recusar;
-  - lista ferramentas e instala via connector;
-  - abre o VSX local ou o Termux.
-- `EduTerminalService`: serviço em primeiro plano com notificação e verificação de saúde.
-- `ConnectorClient` acessa `http://127.0.0.1:8765` (rotas admin permitidas por loopback).
-- Workflow `.github/workflows/eduterminal-apk.yml` compila debug ou release assinado.
+- **Fork Termux**: `EduTerminal/EduTerminal-Android` clonado e copiado.
+- **Identidade independente**: `applicationId` e `namespace` alterados para `com.eduterminal.app`.
+- **Manifest/Java**: referências `com.termux` substituídas por `com.eduterminal.app` nos arquivos principais, pacotes reorganizados.
+- **Nome do app**: `EduTerminal` (manifestPlaceholders e strings).
+- **Diretório de dados próprio**: usará diretório do novo pacote (independente do Termux original).
+- **Bootstrap**: será usado o Termux bootstrap existente, adaptado ao novo identificador.
+- **App companheiro antigo**: `EduTerminal/android-app/` (pacote `org.eduterminal.app` com TermuxBridge) será substituído pelo fork integrado.
+
+**Objetivo:** Instalar **somente** o APK `EduTerminal` sem exigir Termux original. Bootstrap e ambiente Linux serão gerenciados pelo próprio app.
 
 ---
 
@@ -318,9 +314,11 @@ Cobrem:
 | Integração do pareamento no VSX | ✅ | Validar manualmente no navegador |
 | Seleção do EduTerminal como ponte | ✅ | Reutiliza `bridge.js`/`workspace.js` com URL/token salvos |
 | VSX same-origin em `/vsx/` | ✅ | Testar no Termux real |
-| Scripts Termux | ✅/🔍 | Validar instalação e bootstrap no Android |
-| App Android | 🟡 | Compilar via GitHub Actions e corrigir erros de build |
-| Workflow de APK | 🟡 | Rodar o workflow e publicar o artefato |
+| Fork Termux analisado | ✅ | `EduTerminal/EduTerminal-Android` clonado |
+| Identidade independente | 🟡 | Pacote/namespace alterados; resta ajustar manifest/paths |
+| Bootstrap próprio | ⬜ | Garantir extração/instalação sem Termux original |
+| App Android independente | 🟡 | Em migração do app companheiro para fork integrado |
+| Workflow de APK | 🟡 | Precisa apontar para novo projeto |
 | Documentação viva | ✅ | Manter atualizada a cada etapa |
 
 ---
@@ -334,13 +332,13 @@ Cobrem:
 | 1 | Modal de conexão no VSX | ✅ | URL, código de 6 dígitos, nome, estado e botão desconectar |
 | 2 | Uso do EduTerminal como ponte | ✅ | `bridge.url`/`bridge.secret` preenchidos e modo bridge ativado |
 | 3 | Terminal xterm.js no VSX | ⬜ | Substituir/conviver com o chat atual e usar `/ws` |
-| 4 | App Android companheiro | 🟡 | Classes escritas; falta compilar e validar |
-| 5 | Instalador Termux | ✅/🔍 | Script criado; validar no dispositivo |
-| 6 | Bootstrap do ambiente | ✅/🔍 | Scripts criados; validar no dispositivo |
-| 7 | Workflow de APK | 🟡 | Workflow criado; falta executar e publicar |
+| 4 | App Android independente (fork Termux) | 🟡 | Fork em migração; identidade alterada; falta compilar/validar sem Termux |
+| 5 | Bootstrap autônomo | ⬜ | Garantir instalação sem Termux original |
+| 6 | Inicialização autônoma | ⬜ | Primeiro uso instala ambiente pelo próprio app |
+| 7 | Workflow de APK | 🟡 | Precisa atualizar para `EduTerminal/EduTerminal-Android` |
 | 8 | HTTPS/WSS ou same-origin | ✅/🟡 | `/vsx/` same-origin implementado; WSS opcional pendente |
-| 9 | Teste ponta a ponta | ⬜ | VSX → pareamento → terminal → OpenCode → arquivo alterado |
-| 10 | Validação ARM64 | ⛔/🔍 | Node, Git, Python e OpenCode no Termux |
+| 9 | Teste ponta a ponta | ⬜ | VSX → pareamento → terminal → OpenCode → arquivo alterado (sem Termux) |
+| 10 | Validação ARM64 sem Termux | ⛔/🔍 | Node, Git, Python, OpenCode e bootstrap no app independente |
 | 11 | Distribuição | ⬜ | APK assinado, página de download, versão e GPLv3 |
 
 ### Prioridade 1 — robustez e experiência
@@ -389,7 +387,8 @@ Cobrem:
 | Sem Java/Gradle/Android SDK no ambiente local | Não é possível gerar APK aqui | Workflow no GitHub Actions |
 | OpenCode pode não rodar em ARM64/Termux | RF07 não atendido | Validar cedo; documentar alternativas |
 | `node-pty` exige compilação | Terminal sem TTY real | Fallback por pipes + recomendação de instalação |
-| Termux `RUN_COMMAND` exige configuração | App companheiro pode não iniciar comandos | Instruir permissões e validar no dispositivo |
+| Migração para app independente (fork Termux) | Alto (grande base de código) | Alterações incrementais, manter TermuxConstants e bootstrap compatíveis com novo package name |
+| Bootstrap paths com package name | Crítico (impede inicialização) | Verificar TermuxConstants, shared, e referências a com.termux |
 | Token no `localStorage` | XSS no VSX poderia expor token | CSP, dependências mínimas, expiração curta e revogação |
 | Repositório privado do GitHub | Clone exige token | Token só em memória/armazenamento local; nunca no connector remoto |
 | Rede Wi-Fi instável | Sessões caem | Reconexão e retomada (prioridade 1) |
@@ -415,18 +414,16 @@ No mesmo connector:
 - `http://localhost:8765/` — painel local (código, pedidos, tokens, ferramentas);
 - `http://localhost:8765/vsx/` — VSX servido na mesma origem.
 
-No Termux (Android):
-
-```bash
-bash ~/vsx/EduTerminal/installer/termux-install.sh
-bash ~/vsx/EduTerminal/bootstrap/start.sh
-bash ~/vsx/EduTerminal/bootstrap/status.sh
-```
+**App independente (novo):**
+- Projeto: `EduTerminal/EduTerminal-Android` (fork do termux-app)
+- Pacote: `com.eduterminal.app`
+- Instalar **somente** o APK do EduTerminal (sem Termux original)
+- Bootstrap e ambiente Linux gerenciados pelo próprio app
 
 No GitHub Actions:
 
 - `EduTerminal Connector` roda os testes do connector;
-- `EduTerminal APK` gera `eduterminal-apk` (debug ou release assinado, se os segredos existirem).
+- `EduTerminal APK` precisa ser atualizado para compilar `EduTerminal/EduTerminal-Android`.
 
 Segredos opcionais para APK assinado: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 
@@ -452,15 +449,17 @@ Variáveis principais:
 |---|---|---|
 | 30/10/2026 | 0.1 | Criação do documento; connector, pareamento, WebSocket, workspace, OpenCode e testes registrados; cliente inicial do VSX em andamento |
 | 30/10/2026 | 0.2 | Cliente VSX integrado; `/vsx/` same-origin; scripts Termux; scaffold e classes Android; workflows de APK e testes; 19 testes passando |
+| 31/10/2026 | 0.3 | Migração para app independente: fork Termux clonado em `EduTerminal/EduTerminal-Android`, pacote `com.eduterminal.app`, identidade/manifest/Java atualizados. App deixa de depender do Termux original |
 
 ---
 
 ## 11. Próxima atualização prevista
 
-Após compilar o APK no GitHub Actions:
+Próximos passos (críticos):
 
-- registrar o resultado do build e corrigir eventuais erros de Java/Gradle;
-- validar `installer/termux-install.sh` e `bootstrap/start.sh` em Android real;
-- testar o fluxo VSX → pareamento → aprovação → workspace/OpenCode;
-- implementar o terminal xterm.js no VSX usando `/ws`;
-- atualizar o mapa da especificação (§9, §10 e §14) e o histórico.
+1. **Corrigir manifest/estrutura** do fork `EduTerminal/EduTerminal-Android` para compilar com `com.eduterminal.app` (remover referências `app.` e ajustar paths).
+2. **Atualizar workflow** `.github/workflows/eduterminal-apk.yml` para compilar `EduTerminal/EduTerminal-Android`.
+3. **Compilar APK** via GitHub Actions e corrigir erros.
+4. **Validar bootstrap** sem Termux original (instalação do ambiente Linux pelo próprio app).
+5. **Integrar conector VSX** ao app independente (Kotlin/WebSocket local em `127.0.0.1`).
+6. **Testar ponta a ponta** sem Termux original e atualizar `EVOLUCAO.md`.
