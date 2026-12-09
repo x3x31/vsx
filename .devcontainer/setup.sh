@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
+# Roda uma vez, quando o Codespace é criado: instala o OpenCode.
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+OPENCODE_VERSION="${OPENCODE_VERSION:-2.1.3}"
 
 if ! command -v opencode >/dev/null 2>&1; then
-  echo "Instalando @opencode/cli@2.1.3..."
-  sudo npm install --global @opencode/cli@2.1.3
+  npm install --global "@opencode/cli@${OPENCODE_VERSION}" \
+    || sudo npm install --global "@opencode/cli@${OPENCODE_VERSION}"
 fi
 
-echo "OpenCode: $(opencode --version)"
-echo "Node:     $(node --version)"
-echo "git:      $(git --version)"
+echo "OpenCode $(opencode --version) · Node $(node --version) · $(git --version)"

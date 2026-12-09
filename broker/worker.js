@@ -112,10 +112,11 @@ async function exchange(request, env, cors) {
   const body = await request.json().catch(() => null);
   if (!body) return json({ error: "Corpo da requisicao invalido" }, 400, cors);
 
-  const { code, clientId, redirectUri, verifier } = body;
+  const { code, redirectUri, verifier } = body;
   if (!code) return json({ error: "Codigo de autorizacao ausente" }, 400, cors);
 
-  const client_id = String(clientId || env.VSX_CLIENT_ID || "").trim();
+  // só o Client ID do próprio broker: ninguém usa este worker com outro OAuth App
+  const client_id = String(env.VSX_CLIENT_ID || "").trim();
   if (!client_id) {
     return json(
       { error: "Broker sem VSX_CLIENT_ID — configure em broker/wrangler.toml (veja broker/README.md)" },

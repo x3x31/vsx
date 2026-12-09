@@ -7,8 +7,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
-import { startStaticServer } from "./helpers.mjs";
+import { launchBrowser, startStaticServer } from "../helpers.mjs";
 
 /** Esconde a janela de conexão (abre sozinha, sem token) para não pegar os cliques. */
 const semModal = (page) =>
@@ -26,7 +25,7 @@ const caixa = (page, seletor) =>
 
 test("celular: editor e terminal descem para baixo da barra lateral", async () => {
   const site = await startStaticServer();
-  const browser = await chromium.launch();
+  const browser = await launchBrowser();
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await page.goto(site.url);
@@ -79,7 +78,7 @@ test("celular: editor e terminal descem para baixo da barra lateral", async () =
 
 test("painéis expansíveis: recolher, abrir e guardar o estado", async () => {
   const site = await startStaticServer();
-  const browser = await chromium.launch();
+  const browser = await launchBrowser();
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await page.goto(site.url);

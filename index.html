@@ -42,14 +42,8 @@
         </div>
 
         <div class="titlebar-actions">
-          <button class="btn btn-ghost eduterminal-chip" id="btn-eduterminal" title="Conectar ao EduTerminal no Android">
-            eduterminal: off-line
-          </button>
-          <button class="btn btn-ghost bridge-chip" id="btn-bridge" title="Status da ponte local">
-            ponte: off-line
-          </button>
-          <button class="btn btn-ghost codespace-chip" id="btn-codespace" title="Conectar workspace no Codespaces">
-            codespace: off-line
+          <button class="btn btn-ghost opencode-chip" id="btn-opencode" title="Ligar o OpenCode">
+            OpenCode: desligado
           </button>
           <button class="btn" id="btn-save" disabled title="Salvar o arquivo aberto (Ctrl+S)">
             <span class="icon">⤓</span> <span class="btn-label">Salvar</span>
@@ -215,32 +209,13 @@
         <div class="oauth-start">
           <button class="btn btn-primary btn-block" id="btn-oauth">Conectar com GitHub</button>
           <p class="modal-text">
-            Abre o GitHub em uma aba nova. Confirme a autorização com a conta que já estiver
-            conectada — o vsx recebe o acesso e mostra seu nome no topo.
+            Você vai para o GitHub, confirma a autorização com a sua conta e volta para cá com os
+            seus repositórios. O acesso fica só neste navegador.
           </p>
-          <button class="btn btn-ghost btn-block" id="btn-open-eduterminal">
-            Conectar ao EduTerminal (Android)
-          </button>
-          <p class="modal-hint">
-            Rode o Linux, o Git e o OpenCode no próprio celular Android, na mesma rede Wi-Fi.
-          </p>
-          <button class="btn btn-ghost btn-block" id="btn-open-codespace">
-            Usar um workspace no Codespaces
-          </button>
-          <p class="modal-hint">
-            Cada aluno pode rodar o terminal e o Git no próprio Codespace, com a URL e a senha
-            impressas no log do workspace.
-          </p>
-        </div>
-
-        <div class="oauth-panel" id="oauth-panel" hidden>
-          <button class="btn btn-block" id="btn-open-github">Abrir o GitHub para autorizar</button>
-          <p class="modal-hint" id="oauth-status">aguardando a autorização…</p>
         </div>
 
         <p class="modal-error" id="connect-error" hidden></p>
         <div class="modal-actions">
-          <button class="btn btn-ghost" id="btn-disconnect" hidden>Desconectar</button>
           <button class="btn btn-ghost" id="btn-connect-cancel">Cancelar</button>
         </div>
       </div>
@@ -259,119 +234,47 @@
       </div>
     </div>
 
-    <div class="modal-backdrop" id="modal-bridge" hidden>
+    <div class="modal-backdrop" id="modal-opencode" hidden>
       <div class="modal">
-        <h2>Ponte local do vsx</h2>
+        <h2>Ligar o OpenCode</h2>
         <p class="modal-text">
-          A ponte é o servidor Node do vsx. Ela executa o OpenCode e troca o código do GitHub por
-          um token — o navegador não pode fazer essa troca sozinho, porque o GitHub não libera
-          CORS.
+          O OpenCode é o assistente de IA do terminal. Ele roda numa máquina sua e só enxerga o
+          repositório aberto. Escolha onde ele vai rodar:
         </p>
-        <label class="modal-label" for="bridge-url">Endereço da ponte</label>
-        <input type="text" id="bridge-url" placeholder="http://127.0.0.1:4173" autocomplete="off" />
-        <label class="modal-label" for="bridge-secret">Senha (opcional)</label>
-        <input type="password" id="bridge-secret" placeholder="apenas se a ponte estiver exposta" autocomplete="off" />
-        <p class="modal-hint" id="bridge-status"></p>
-        <p class="modal-hint" id="bridge-hint"></p>
-        <ul class="bridge-tips">
-          <li>
-            <strong>No GitHub Pages</strong> a ponte precisa responder por <code>fetch</code>: exponha a
-            porta (no Codespace, painel <em>Ports</em> → <em>Visibility: Public</em>) e informe o
-            endereço público e a senha aqui.
-          </li>
-          <li>
-            <strong>Na mesma máquina</strong>, rode <code>npm start</code> e abra
-            <code>http://127.0.0.1:4173</code> — a ponte é a própria origem e nada mais é preciso.
-          </li>
-          <li>
-            O <strong>endereço de retorno</strong> da autorização é
-            <code>http://127.0.0.1:4173/oauth/callback</code> (modo local) ou a própria URL da
-            página do vsx (GitHub Pages) — cadastre exatamente ele no OAuth App.
-          </li>
-        </ul>
-        <p class="modal-error" id="bridge-error" hidden></p>
-        <div class="modal-actions">
-          <button class="btn btn-ghost" id="btn-bridge-cancel">Cancelar</button>
-          <button class="btn btn-primary" id="btn-bridge-save">Conectar</button>
-        </div>
-      </div>
-    </div>
 
-    <div class="modal-backdrop" id="modal-codespace" hidden>
-      <div class="modal">
-        <h2>Conectar workspace no Codespaces</h2>
-        <p class="modal-text">
-          Cada aluno roda a ponte do vsx dentro do próprio GitHub Codespace. Você pode <strong>criar
-          seu Codespace a partir do template</strong> ou conectar por URL. Copie a URL pública da
-          porta 4173 e a senha exibida no log do Codespace e informe-os aqui. O GitHub Pages passa
-          a falar com esse workspace, com token obrigatório.
-        </p>
-        <div class="oauth-start">
-          <button class="btn btn-primary btn-block" id="btn-codespace-create">Criar/gerenciar meu Codespace</button>
-          <p class="modal-hint">Abre a API do GitHub para listar, criar ou retomar seu Codespace (usa seu token conectado).</p>
+        <div class="oauth-start" id="opencode-choices">
+          <button class="btn btn-primary btn-block" id="btn-opencode-codespace">No meu Codespace</button>
+          <p class="modal-hint">
+            O vsx cria (na primeira vez) ou liga um Codespace na sua conta do GitHub. Não precisa
+            instalar nada. O plano gratuito do GitHub dá cerca de 60 horas por mês nesta máquina.
+          </p>
+          <button class="btn btn-block" id="btn-opencode-local">Neste computador</button>
+          <p class="modal-hint">
+            Para quem tem Node.js 20+, git e OpenCode instalados. Rode
+            <code>npx -y github:x3x31/vsx</code> no terminal e clique no botão.
+          </p>
         </div>
-        <label class="modal-label" for="codespace-template">Repositório-template (opcional)</label>
-        <input type="text" id="codespace-template" placeholder="owner/repo-template" autocomplete="off" />
-        <p class="modal-hint">Usado ao criar um novo Codespace a partir do template.</p>
-        <label class="modal-label" for="codespace-url">URL pública da ponte</label>
-        <input type="text" id="codespace-url" placeholder="https://SEU-CODESPACE-4173.app.github.dev" autocomplete="off" />
-        <label class="modal-label" for="codespace-secret">Senha do workspace</label>
-        <input type="password" id="codespace-secret" placeholder="senha impressa no terminal do Codespace" autocomplete="off" />
-        <p class="modal-hint" id="codespace-status"></p>
-        <ul class="bridge-tips">
-          <li>Rode <code>npm run start:codespace</code> no seu Codespace ou use <code>.devcontainer/</code>.</li>
-          <li>Torne a porta <strong>4173</strong> pública nas <em>Ports</em> do Codespaces.</li>
-          <li>
-            A URL tem o formato <code>https://&lt;nome&gt;-4173.&lt;domínio&gt;</code> e a senha
-            aparece no log do workspace (ou em <code>/tmp/vsx-codespace.log</code>).
-          </li>
-          <li>O workspace fica guardado neste navegador; use <strong>Desconectar</strong> para removê-lo.</li>
-        </ul>
-        <p class="modal-error" id="codespace-error" hidden></p>
-        <div class="modal-actions">
-          <button class="btn btn-ghost" id="btn-codespace-disconnect" hidden>Desconectar</button>
-          <button class="btn btn-ghost" id="btn-codespace-cancel">Cancelar</button>
-          <button class="btn btn-primary" id="btn-codespace-save">Conectar</button>
-        </div>
-      </div>
-    </div>
 
-    <div class="modal-backdrop" id="modal-eduterminal" hidden>
-      <div class="modal">
-        <h2>Conectar ao EduTerminal</h2>
-        <p class="modal-text">
-          O EduTerminal é o aplicativo Android que executa o Linux, o Git, o Node.js e o OpenCode no
-          próprio celular. Informe o endereço mostrado no aplicativo e o código de 6 dígitos. A
-          conexão só é liberada depois que você autorizar no celular.
-        </p>
-        <label class="modal-label" for="eduterminal-url">Endereço do EduTerminal</label>
-        <input type="text" id="eduterminal-url" placeholder="http://192.168.0.10:8765" autocomplete="off" />
-        <label class="modal-label" for="eduterminal-code">Código de pareamento</label>
-        <input
-          type="text"
-          id="eduterminal-code"
-          inputmode="numeric"
-          maxlength="6"
-          placeholder="000000"
-          autocomplete="one-time-code"
-        />
-        <label class="modal-label" for="eduterminal-name">Nome deste dispositivo (opcional)</label>
-        <input type="text" id="eduterminal-name" placeholder="Notebook do aluno" autocomplete="off" />
-        <p class="modal-hint" id="eduterminal-status"></p>
+        <div class="oauth-panel" id="opencode-progress" hidden>
+          <p class="modal-hint" id="opencode-status"></p>
+          <a class="btn btn-block" id="opencode-open-codespace" target="_blank" rel="noopener" hidden>
+            Abrir o Codespace no navegador
+          </a>
+        </div>
+
         <ul class="bridge-tips">
-          <li>No celular, abra o EduTerminal e toque em <strong>Iniciar ambiente</strong>; o código aparece na tela.</li>
-          <li>Mantenha o celular e este computador na mesma rede Wi-Fi.</li>
-          <li>O código vale por 2 minutos e a autorização é feita no próprio celular.</li>
           <li>
-            Se o VSX estiver no GitHub Pages, o navegador pode bloquear <code>http://</code> na rede
-            local. Use HTTPS/WSS ou abra o VSX servido pelo próprio EduTerminal.
+            <strong>Modelo de IA:</strong> na primeira vez, abra o Codespace (ou o seu terminal) e rode
+            <code>opencode auth login</code> para entrar com a sua conta (GitHub Copilot, por exemplo).
+            Se a lista de modelos vier vazia, é porque falta esse passo.
           </li>
+          <li>O Codespace desliga sozinho depois de 30 minutos parado.</li>
         </ul>
-        <p class="modal-error" id="eduterminal-error" hidden></p>
+
+        <p class="modal-error" id="opencode-error" hidden></p>
         <div class="modal-actions">
-          <button class="btn btn-ghost" id="btn-eduterminal-disconnect" hidden>Desconectar</button>
-          <button class="btn btn-ghost" id="btn-eduterminal-cancel">Cancelar</button>
-          <button class="btn btn-primary" id="btn-eduterminal-save">Conectar</button>
+          <button class="btn btn-ghost" id="btn-opencode-off" hidden>Desligar</button>
+          <button class="btn btn-ghost" id="btn-opencode-close">Fechar</button>
         </div>
       </div>
     </div>

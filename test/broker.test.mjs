@@ -57,7 +57,8 @@ test("POST /oauth/exchange troca o código por token e devolve para o navegador"
     method: "POST",
     body: {
       code: "TESTCODE",
-      clientId: "Iv1.teste",
+      // um Client ID vindo do navegador é ignorado: vale só o do broker
+      clientId: "Iv1.de-outro-app",
       redirectUri: "https://x3x31.github.io/vsx/",
       verifier: "verifier-do-navegador",
     },
@@ -68,7 +69,7 @@ test("POST /oauth/exchange troca o código por token e devolve para o navegador"
 
   const data = await res.json();
   assert.equal(data.token, "gho_broker_token");
-  assert.equal(data.scope, "repo");
+  assert.equal(data.scope, "repo,codespace");
   assert.equal(data.login, "alice", "devolve o login para a página mostrar quem conectou");
 
   // o que chegou ao GitHub: form-encoded, com PKCE e sem client_secret

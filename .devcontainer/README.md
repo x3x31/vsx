@@ -1,62 +1,14 @@
-# vsx no GitHub Codespaces
+# Codespace do vsx
 
-Este diretório empacota o vsx para rodar dentro de um Codespace. A interface
-continua no GitHub Pages; o Codespace é o **workspace** de cada aluno
-(ESPECIFICACAO.md §14).
+É deste `.devcontainer/` que nasce o Codespace de cada aluno, quando ele clica em
+**OpenCode → No meu Codespace** no vsx. Ninguém precisa abrir este repositório.
 
-## O que o devcontainer faz
+- `setup.sh` roda uma vez, na criação, e instala o OpenCode (`OPENCODE_VERSION`).
+- `start.sh` roda a cada vez que o Codespace liga: sobe a ponte (`server/index.js`) na
+  porta 4173 e torna essa porta pública.
 
-- instala Node 22, `git`, `ripgrep` e `@opencode/cli@2.1.3`;
-- encaminha a porta `4173`;
-- no primeiro start, confere as ferramentas (`setup.sh`);
-- a cada start, sobe a ponte em segundo plano (`start.sh`);
-- grava a URL pública e a senha em `/tmp/vsx-codespace.log`.
+A porta é pública para o vsx (no GitHub Pages) alcançá-la, mas a ponte só atende quem
+mandar o token do GitHub do **dono do Codespace**. O log fica em `/tmp/vsx.log`.
 
-## Como usar
-
-1. Abra este repositório no Codespaces.
-2. Aguarde o primeiro build/start.
-3. Veja a URL e a senha:
-
-   ```sh
-   cat /tmp/vsx-codespace.log
-   ```
-
-4. Se a porta 4173 estiver privada, torne-a pública na aba **Ports** do
-   Codespaces. A ponte continua exigindo a senha.
-5. No vsx aberto no GitHub Pages, clique em **ponte: off-line**, informe a URL
-   e a senha.
-6. Configure o modelo no terminal do Codespace:
-
-   ```sh
-   opencode auth login
-   opencode models
-   ```
-
-7. Para parar a ponte:
-
-   ```sh
-   kill "$(cat /tmp/vsx-codespace.pid)"
-   ```
-
-## Variáveis
-
-| Variável | Uso |
-| --- | --- |
-| `BRIDGE_SECRET` | Senha da ponte; se não existir, é gerada e salva no config |
-| `HOST` | Padrão `0.0.0.0` dentro do Codespace |
-| `PORT` | Padrão `4173` |
-| `VSX_PUBLIC_URL` | URL calculada a partir de `CODESPACE_NAME` e do domínio de forwarding |
-
-A URL pública tem o formato
-`https://<CODESPACE_NAME>-<porta>.<GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN>`.
-Ela aparece em `GET /api/bridge/info` (`publicUrl`) e no log da ponte. Todas as
-rotas de API exigem o token (`Authorization: Bearer` ou `x-vsx-secret`), e o
-CORS aceita apenas o GitHub Pages e a própria origem do Codespace.
-
-## Limitações desta etapa
-
-As **partes 1 e 2** do §14 estão concluídas: empacotamento e ponte adaptada ao
-Codespaces (URL pública, token obrigatório, CORS restrito e `/api/bridge/info`).
-A descoberta automática do Codespace pelo frontend, a criação/retomada pela API
-do GitHub e o botão de encerrar vêm nas próximas etapas.
+Se o vsx disser que a ponte não respondeu: abra o Codespace no navegador, confira na
+aba **Ports** se a 4173 está como **Public** e rode `bash .devcontainer/start.sh`.

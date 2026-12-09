@@ -1,24 +1,14 @@
 {
-  "name": "vsx — workspace",
-  "build": {
-    "dockerfile": "Dockerfile"
+  "name": "vsx — OpenCode do aluno",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  "remoteUser": "node",
+  "hostRequirements": { "cpus": 2 },
   "forwardPorts": [4173],
   "portsAttributes": {
-    "4173": {
-      "label": "vsx bridge",
-      "onAutoForward": "notify",
-      "protocol": "http"
-    }
+    "4173": { "label": "vsx (OpenCode)", "onAutoForward": "silent" }
   },
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  "postStartCommand": "bash .devcontainer/start.sh",
-  "customizations": {
-    "vscode": {
-      "settings": {
-        "terminal.integrated.defaultProfile.linux": "bash"
-      }
-    }
-  }
+  "postStartCommand": "bash .devcontainer/start.sh"
 }

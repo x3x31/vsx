@@ -137,43 +137,29 @@ export class Terminal {
       this.agents = agents || [];
       this.renderSelectors();
       await this.renderHistory();
+      if (!this.models.length) {
+        this.log(
+          "system",
+          "Nenhum modelo de IA disponível. Abra o Codespace (ou o seu terminal), rode " +
+            "“opencode auth login”, entre com a sua conta e clique em ＋ para uma nova sessão.",
+        );
+      }
       this.pollPermissions();
     } catch (err) {
       this.log("system", `Não foi possível iniciar o OpenCode: ${err.message}`);
     }
   }
 
-  /** Sem a ponte local nao ha como executar o OpenCode — explica o caminho. */
+  /** Sem a ponte não há onde executar o OpenCode: explica como ligar. */
   showOffline() {
     this.inputNode.disabled = true;
-    this.inputNode.placeholder = "terminal indisponível: a ponte local do vsx não está no ar";
+    this.inputNode.placeholder = "OpenCode desligado — clique em “OpenCode”, no topo";
     this.clear();
+    this.log("system", "Você já pode editar os arquivos e fazer commit sem o OpenCode.");
     this.log(
       "system",
-      "O terminal precisa da ponte local do vsx (o servidor Node que executa o OpenCode).",
+      "Para conversar com o OpenCode, clique em “OpenCode: desligado”, no topo, e escolha onde ele vai rodar.",
     );
-    this.log("system", `Ela não respondeu em ${bridge.url}.`);
-
-    const pageIsLocal = ["127.0.0.1", "localhost", "::1"].includes(location.hostname);
-    let bridgeIsLocal = false;
-    try {
-      bridgeIsLocal = ["127.0.0.1", "localhost", "::1"].includes(new URL(bridge.url).hostname);
-    } catch {
-      /* URL invalida */
-    }
-
-    if (!pageIsLocal && bridgeIsLocal) {
-      this.log(
-        "system",
-        "O navegador bloqueia páginas públicas (como o GitHub Pages) de alcançarem 127.0.0.1.",
-      );
-      this.log(
-        "system",
-        "Aponte a ponte para a URL pública — no Codespace, https://<porta>-app.github.dev — e informe a senha.",
-      );
-    } else {
-      this.log("system", "No terminal, rode: npm start   ·   ou clique em “ponte: off-line” para apontar para outro endereço.");
-    }
   }
 
   async detach() {

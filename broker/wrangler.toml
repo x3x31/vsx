@@ -2,7 +2,7 @@
 #
 # Deploy:  cd broker && npx wrangler login && npx wrangler deploy
 # (o endereço impresso, tipo https://vsx-broker.conta.workers.dev, é o que
-#  você cola em js/broker.js — DEFAULT_BROKER_URL)
+#  você cola em js/config.js, campo broker)
 
 name = "vsx"
 main = "worker.js"

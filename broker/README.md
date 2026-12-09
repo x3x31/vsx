@@ -9,7 +9,7 @@ cabeçalhos CORS**, então o navegador não consegue fazer essa troca sozinho
 guardar credencial de ninguém:
 
 ```
-janela do GitHub  →  redireciona para o vsx com ?code=...
+GitHub            →  redireciona para o vsx com ?code=...
 vsx (Pages)       →  POST /oauth/exchange {code, code_verifier}
 broker            →  troca com github.com e devolve {token, login}
 vsx (Pages)       →  guarda o token no localStorage e conecta
@@ -30,9 +30,7 @@ O deploy imprime o endereço, por exemplo:
 https://vsx-broker.seuusuario.workers.dev
 ```
 
-Cole esse endereço em `js/broker.js` (constante `DEFAULT_BROKER_URL`) e faça
-o commit — no navegador dá para apontar para outro endereço com
-`localStorage.setItem("vsx.broker", url)`.
+Cole esse endereço em `js/config.js` (campo `broker`) e faça o commit.
 
 ## Configuração
 
@@ -51,22 +49,8 @@ própria conta.
 1. <https://github.com/settings/developers> → **OAuth Apps** → **New OAuth App**
 2. **Authorization callback URL**: `https://x3x31.github.io/vsx/`
    (tem de bater caractere a caractere com o `redirect_uri` do vsx)
-3. Cole o **Client ID** em `VSX_CLIENT_ID` no `wrangler.toml`
+3. Cole o **Client ID** em `VSX_CLIENT_ID` no `wrangler.toml` e em `clientId` no `js/config.js`
 
 > O `client_secret` fica no broker (`wrangler secret put VSX_CLIENT_SECRET`),
 > nunca no navegador. O fluxo também usa PKCE, então o código só é trocado
-> na janela que iniciou a autorização.
-
-## Sem broker?
-
-O vsx continua aceitando **token pessoal** (PAT) e continua funcionando com a
-**ponte local** (`npm start` ou `npm run start:public`) — a ponte também
-expõe `POST /oauth/exchange` com o mesmo contrato e devolve o token para o
-navegador.
-
-## Testando
-
-```sh
-npm test          # na raiz do repositório: broker + ponte
-npm run test:e2e  # fluxo completo no navegador (requer npx playwright install chromium)
-```
+> na aba que iniciou a autorização.

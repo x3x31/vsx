@@ -1,10 +1,14 @@
 import { execFile } from "node:child_process";
+import { watch as fsWatch } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { WORKSPACE_DIR } from "./config.js";
 
 const exec = promisify(execFile);
+
+/** De onde os repositórios são clonados (os testes usam repositórios locais). */
+const GIT_BASE = (process.env.VSX_GIT_BASE || "https://github.com").replace(/\/+$/, "");
 
 const GIT_ENV = {
   ...process.env,
@@ -61,6 +65,16 @@ export function safeJoin(root, relative = "") {
   return target;
 }
 
+/** Avisa a cada arquivo alterado no espelho (fora do .git). */
+export function watch(root, onChange) {
+  return fsWatch(root, { recursive: true }, (_event, filename) => {
+    if (!filename) return;
+    const rel = filename.toString().split(path.sep).join("/");
+    if (rel === ".git" || rel.startsWith(".git/")) return;
+    onChange(rel);
+  });
+}
+
 export async function isWorkspace(root) {
   try {
     await fs.access(path.join(root, ".git"));
@@ -76,7 +90,7 @@ export async function openWorkspace({ fullName, branch, token }) {
 
   if (!exists) {
     await fs.mkdir(path.dirname(root), { recursive: true });
-    const url = `https://github.com/${fullName}.git`;
+    const url = `${GIT_BASE}/${fullName}.git`;
     const args = ["clone", "--depth", "50", "--no-tags"];
     if (branch) args.push("--branch", branch);
     args.push(url, root);
@@ -221,14 +235,23 @@ export async function diffFile(root, relative) {
   return { unstaged: result.stdout, staged: staged.stdout };
 }
 
-export async function commitAndPush(root, { message, branch, token }) {
+export async function commitAndPush(root, { message, branch, token, login }) {
   const status = await gitStatus(root);
   if (!status.length) throw new WorkspaceError("Nao ha alteracoes para commitar");
 
   const add = await git(["add", "-A"], { cwd: root, allowFail: true });
   if (add.code !== 0) throw new WorkspaceError(add.stderr.trim() || "Falha ao preparar alteracoes");
 
-  const commit = await git(["commit", "-m", message || "Atualizacoes via vsx"], { cwd: root, allowFail: true });
+  // sem nome/e-mail no git (comum no computador do aluno), o autor é a conta do GitHub
+  const identity = [];
+  const configured = await git(["config", "user.email"], { cwd: root, allowFail: true });
+  if (!configured.stdout.trim() && login) {
+    identity.push("-c", `user.name=${login}`, "-c", `user.email=${login}@users.noreply.github.com`);
+  }
+  const commit = await git([...identity, "commit", "-m", message || "Atualizações via vsx"], {
+    cwd: root,
+    allowFail: true,
+  });
   if (commit.code !== 0) throw new WorkspaceError(commit.stderr.trim() || "Falha ao criar commit");
 
   const target = branch || (await currentBranch(root));

@@ -173,24 +173,20 @@ textarea {
   max-width: 180px;
 }
 
-.bridge-chip,
-.codespace-chip,
-.eduterminal-chip {
+.opencode-chip {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--text-faint);
   border: 1px solid var(--border-strong);
 }
 
-.bridge-chip.online,
-.codespace-chip.online,
-.eduterminal-chip.online {
+.opencode-chip.online {
   color: var(--green-bright);
   border-color: rgba(80, 250, 123, 0.45);
   background: rgba(80, 250, 123, 0.1);
 }
 
-.codespace-chip.stale {
+.opencode-chip.stale {
   color: var(--yellow-bright, #ffb86c);
   border-color: rgba(255, 184, 108, 0.45);
   background: rgba(255, 184, 108, 0.1);
@@ -1131,6 +1127,10 @@ textarea {
   gap: 10px;
 }
 
+a.btn {
+  text-decoration: none;
+}
+
 .oauth-panel {
   display: flex;
   flex-direction: column;
@@ -1139,23 +1139,6 @@ textarea {
   background: var(--bg-input);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
-}
-
-.oauth-code-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.oauth-code {
-  font-family: var(--font-mono);
-  font-size: 18px;
-  letter-spacing: 2px;
-  color: var(--green-bright);
-  background: var(--bg);
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius);
-  padding: 4px 12px;
 }
 
 .bridge-tips {
@@ -1245,11 +1228,11 @@ textarea {
     display: none;
   }
 
-  /* a ponte é um detalhe do ambiente de desenvolvimento */
-  .bridge-chip,
-  .codespace-chip,
-  .eduterminal-chip {
-    display: none;
+  .opencode-chip {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* no celular os botões ficam só com o ícone */

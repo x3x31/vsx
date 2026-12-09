@@ -57,7 +57,7 @@ export class OpenCode {
 
       let child;
       try {
-        child = spawn("opencode", ["serve", "--hostname", HOST, "--port", String(port)], {
+        child = spawn(process.env.VSX_OPENCODE_BIN || "opencode", ["serve", "--hostname", HOST, "--port", String(port)], {
           stdio: ["ignore", "pipe", "pipe"],
           env: process.env,
         });

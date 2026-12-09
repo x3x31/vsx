@@ -1,10 +1,7 @@
 /**
  * Servidores de apoio dos testes: o GitHub simulado, o broker (worker real
- * rodando em Node), o site estático (o que o GitHub Pages publicaria) e a
- * ponte local.
- *
- * Nada aqui fala com a rede externa — o objetivo é exercitar o fluxo inteiro
- * do vsx sem depender do GitHub de verdade.
+ * rodando em Node), o site estático (o que o GitHub Pages publica) e a ponte.
+ * Nada aqui fala com a rede externa.
  */
 import http from "node:http";
 import os from "node:os";
@@ -63,8 +60,15 @@ export function freePort() {
   });
 }
 
-/** GitHub simulado: troca de código por token, /user e /user/repos. */
-export async function startMockGithub({ validCode = "TESTCODE", token = "gho_broker_token", user = { login: "alice", name: "Alice", avatar_url: "https://example.com/a.png" }, repos = [] } = {}) {
+/**
+ * GitHub simulado: troca de código por token e /user.
+ * `users` mapeia token -> login; tokens desconhecidos recebem 401.
+ */
+export async function startMockGithub({
+  validCode = "TESTCODE",
+  token = "gho_broker_token",
+  users = { gho_broker_token: "alice" },
+} = {}) {
   const state = { tokenRequests: [], userRequests: 0 };
 
   const server = http.createServer(async (req, res) => {
@@ -77,18 +81,19 @@ export async function startMockGithub({ validCode = "TESTCODE", token = "gho_bro
         json(res, 200, { error: "bad_verification_code", error_description: "código inválido" });
         return;
       }
-      json(res, 200, { access_token: token, scope: "repo", token_type: "bearer" });
+      json(res, 200, { access_token: token, scope: "repo,codespace", token_type: "bearer" });
       return;
     }
 
     if (url.pathname === "/user") {
       state.userRequests += 1;
-      json(res, 200, user);
-      return;
-    }
-
-    if (url.pathname === "/user/repos") {
-      json(res, 200, repos);
+      const bearer = /^Bearer (.+)$/.exec(req.headers.authorization || "")?.[1];
+      const login = users[bearer];
+      if (!login) {
+        json(res, 401, { message: "Bad credentials" });
+        return;
+      }
+      json(res, 200, { login, name: login, avatar_url: "https://example.com/a.png" });
       return;
     }
 
@@ -179,7 +184,7 @@ export async function startBroker({ github, clientId = "Iv1.teste", allowedOrigi
 }
 
 /** A ponte (server/index.js) de verdade, com HOME isolado e GitHub simulado. */
-export async function startBridge({ github, clientId = "Iv1.ponte", env = {}, secret = "" } = {}) {
+export async function startBridge({ github, env = {} } = {}) {
   const port = await freePort();
   const home = await fsp.mkdtemp(path.join(os.tmpdir(), "vsx-home-"));
 
@@ -191,17 +196,15 @@ export async function startBridge({ github, clientId = "Iv1.ponte", env = {}, se
       USERPROFILE: home,
       PORT: String(port),
       HOST: "127.0.0.1",
-      VSX_OPEN_BROWSER: "0",
-      GITHUB_OAUTH_CLIENT_ID: clientId,
-      GITHUB_OAUTH_TOKEN_URL: github.tokenUrl,
-      GITHUB_API_URL: github.url,
-      GITHUB_TOKEN: "",
-      GH_TOKEN: "",
+      VSX_GITHUB_API: github.url,
+      VSX_WORKSPACE_DIR: path.join(home, "workspaces"),
+      // o teste não depende do OpenCode instalado
+      VSX_OPENCODE_BIN: path.join(home, "sem-opencode"),
+      VSX_OWNER: "",
       // o runner pode estar dentro de um Codespace; cada teste decide o ambiente
       CODESPACES: "",
       CODESPACE_NAME: "",
-      GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN: "",
-      VSX_PUBLIC_URL: "",
+      GITHUB_USER: "",
       CORS_ORIGINS: "",
       ...env,
     },
@@ -217,25 +220,19 @@ export async function startBridge({ github, clientId = "Iv1.ponte", env = {}, se
 
   const url = `http://127.0.0.1:${port}`;
   await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`ponte nao subiu:\n${output}`)), 8000);
-    const poll = setInterval(async () => {
-      if (!output.includes("vsx rodando em")) return;
-      try {
-        const headers = secret ? { "x-vsx-secret": secret } : {};
-        const res = await fetch(`${url}/api/bridge/info`, { headers });
-        if (res.ok) {
-          clearInterval(poll);
-          clearTimeout(timer);
-          resolve();
-        }
-      } catch {
-        /* ainda subindo */
-      }
-    }, 120);
+    const timer = setTimeout(() => reject(new Error(`ponte não subiu:
+${output}`)), 8000);
+    const poll = setInterval(() => {
+      if (!output.includes("ouvindo em")) return;
+      clearInterval(poll);
+      clearTimeout(timer);
+      resolve();
+    }, 100);
     child.once("exit", (code) => {
       clearInterval(poll);
       clearTimeout(timer);
-      reject(new Error(`ponte saiu com ${code}:\n${output}`));
+      reject(new Error(`ponte saiu com ${code}:
+${output}`));
     });
   });
 
@@ -255,4 +252,17 @@ export async function startBridge({ github, clientId = "Iv1.ponte", env = {}, se
         }, 2000).unref();
       }),
   };
+}
+
+/**
+ * Abre o Chromium do Playwright; sem ele baixado (`npx playwright install
+ * chromium`), usa o Chrome instalado na máquina.
+ */
+export async function launchBrowser() {
+  const { chromium } = await import("playwright");
+  try {
+    return await chromium.launch();
+  } catch {
+    return chromium.launch({ channel: "chrome" });
+  }
 }

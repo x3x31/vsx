@@ -1,22 +1,33 @@
 #!/usr/bin/env bash
+# Roda a cada vez que o Codespace liga: sobe a ponte do vsx e deixa a porta
+# 4173 pública, para o vsx no GitHub Pages alcançá-la. Porta pública não
+# significa aberta: a ponte só atende o dono do Codespace (token do GitHub).
 set -euo pipefail
-
 cd "$(dirname "$0")/.."
 
-PID_FILE="${TMPDIR:-/tmp}/vsx-codespace.pid"
-LOG_FILE="${TMPDIR:-/tmp}/vsx-codespace.log"
+PORT=4173
+LOG=/tmp/vsx.log
 
-if [ -f "$PID_FILE" ]; then
-  pid="$(cat "$PID_FILE" 2>/dev/null || true)"
-  if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
-    echo "vsx bridge já está rodando (pid $pid)."
-    exit 0
-  fi
+# `start.sh restart` reinicia a ponte e o OpenCode (por exemplo, depois do
+# `opencode auth login`, para o OpenCode ler a conta nova)
+if [ "${1:-}" = "restart" ]; then
+  pkill -f "node server/index.js" 2>/dev/null || true
+  pkill -f "opencode serve" 2>/dev/null || true
+  sleep 1
 fi
 
-mkdir -p "$(dirname "$LOG_FILE")"
-nohup node scripts/start-codespace.mjs >>"$LOG_FILE" 2>&1 &
-echo $! >"$PID_FILE"
+if ! curl -s -o /dev/null "http://127.0.0.1:${PORT}/api/bridge/whoami"; then
+  nohup node server/index.js >>"$LOG" 2>&1 &
+  echo "vsx: ponte iniciada (log em $LOG)"
+fi
 
-echo "vsx bridge iniciada em segundo plano (pid $!)."
-echo "URL e senha: $LOG_FILE"
+(
+  for _ in $(seq 1 30); do
+    if gh codespace ports visibility "${PORT}:public" -c "$CODESPACE_NAME" >/dev/null 2>&1; then
+      echo "vsx: porta ${PORT} pública" >>"$LOG"
+      exit 0
+    fi
+    sleep 2
+  done
+  echo "vsx: não consegui tornar a porta ${PORT} pública; faça isso na aba Ports" >>"$LOG"
+) &

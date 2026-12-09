@@ -1,11 +1,11 @@
 /**
- * Camada de acesso aos arquivos do repositório.
- *
- * O vsx funciona em três modos:
- *  - "ponte": usa o servidor Node local ou no Codespace (espelho git + opencode).
- *  - "codespace": igual ao ponte, mas com URL pública/token persistidos.
- *  - "github": usa a API do GitHub direto pelo navegador. Modo sem servidor,
- *    ideal para o GitHub Pages (o terminal OpenCode continua precisando da ponte).
+ * Camada de acesso aos arquivos do repositório, em dois modos:
+ *  - "github": a API do GitHub direto pelo navegador, sem servidor. É o modo
+ *    de quem só edita; as alterações ficam pendentes até o commit.
+ *  - "bridge": com o OpenCode ligado, os arquivos vêm da cópia git que a
+ *    ponte mantém (no Codespace ou no computador do aluno) — é nela que o
+ *    OpenCode trabalha, então o editor vê o que ele altera.
+ * A lista de repositórios e de branches vem sempre da API do GitHub.
  */
 export class Workspace {
   constructor({ github, bridge }) {
@@ -15,43 +15,29 @@ export class Workspace {
     this.repo = null;
     this.branch = null;
     this.files = new Map();
-    this.treeSha = null;
     this.changes = new Map();
   }
 
   get online() {
-    return this.mode === "bridge" || this.mode === "codespace";
-  }
-
-  /** Descobre se a ponte local está disponível e escolhe o modo. */
-  async detect(force = null) {
-    const info = await this.bridge.ping();
-    this.mode = force || (info ? "bridge" : "github");
-    return { mode: this.mode, info };
+    return this.mode === "bridge";
   }
 
   setMode(mode) {
     this.mode = mode;
   }
 
+  /** Alterações feitas no modo direto e ainda não enviadas. */
+  get pendingDirect() {
+    return this.mode === "github" ? this.changes.size : 0;
+  }
+
   /* ------------------------------------------------------------- repos */
 
-  async listRepos() {
-    if (this.online) {
-      const { repos } = await this.bridge.request("GET", "/api/github/repos");
-      return repos;
-    }
+  listRepos() {
     return this.github.listRepos();
   }
 
-  async listBranches(fullName) {
-    if (this.online) {
-      const { branches } = await this.bridge.request(
-        "GET",
-        `/api/github/branches?repo=${encodeURIComponent(fullName)}`,
-      );
-      return branches;
-    }
+  listBranches(fullName) {
     return this.github.listBranches(fullName);
   }
 
@@ -61,9 +47,12 @@ export class Workspace {
     this.changes.clear();
     this.files.clear();
 
+    const info = await this.github.getRepo(fullName);
+    const target = branch || info.defaultBranch;
+
     if (this.online) {
-      const result = await this.bridge.prepareWorkspace(fullName, branch);
-      this.repo = result.repo;
+      const result = await this.bridge.openWorkspace(fullName, target);
+      this.repo = { ...result.repo, permissions: info.permissions };
       this.branch = result.repo.branch;
       for (const file of result.files || []) {
         this.files.set(file.path, { tracked: file.tracked });
@@ -72,18 +61,15 @@ export class Workspace {
         repo: this.repo,
         files: [...this.files.keys()].map((path) => ({ path })),
         branch: this.branch,
-        permissions: result.repo.permissions || { push: true },
+        permissions: info.permissions,
         status: result.status || [],
       };
     }
 
-    const info = await this.github.getRepo(fullName);
-    const target = branch || info.defaultBranch;
     const tree = await this.github.getTree(fullName, target);
 
     this.repo = { fullName, path: null, permissions: info.permissions };
     this.branch = target;
-    this.treeSha = tree.baseSha || null;
 
     const files = tree.files.map((file) => {
       this.files.set(file.path, { sha: file.sha, size: file.size });
