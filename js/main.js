@@ -1011,12 +1011,14 @@ const MODALS = [
   "modal-handoff",
   "modal-new-repo",
   "modal-repo",
+  "modal-guide",
 ];
 
 /* ------------------------------------------------- criar, publicar, visibilidade */
 
 const repoAdmin = setupRepoAdmin({
   getRepo: () => state.repo,
+  getLogin: () => state.user?.login,
   findRepo: (fullName) => repos.repos.find((repo) => repo.fullName === fullName),
   hasIndex: () => state.files.some((file) => /^index\.html?$/i.test(file.path)),
   busy,

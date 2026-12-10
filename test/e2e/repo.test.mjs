@@ -314,6 +314,31 @@ test("repositório em que a conta só colabora: explica de quem é e o que fazer
     assert.match(await page.textContent("#pages-hint"), /Só bob ou um administrador pode publicar/);
     assert.ok(await page.isDisabled('input[name="repo-visibility"][value="private"]'), "não dá para mudar");
     assert.ok(await page.isHidden("#btn-pages-publish"), "nem publicar");
+
+    // o passo a passo: cada passo com o link da página certa do GitHub
+    await page.click("#btn-pages-guide");
+    await page.waitForSelector("#modal-guide:not([hidden])");
+    assert.ok(await page.isHidden("#modal-repo"), "o passo a passo toma o lugar da janela");
+    const links = await page.$$eval("#guide-body a", (nodes) => nodes.map((node) => node.href));
+    for (const href of [
+      "https://github.com/bob/turma/fork",
+      "https://github.com/alice/turma/settings/pages",
+      "https://alice.github.io/turma/",
+      "https://github.com/alice/turma/settings",
+      "https://github.com/bob/turma/settings/pages",
+      "https://github.com/bob/turma/settings/access",
+      "https://github.com/logout",
+    ]) {
+      assert.ok(links.includes(href), `falta o link ${href}`);
+    }
+    assert.ok(
+      await page.$$eval("#guide-body a", (nodes) => nodes.every((node) => node.target === "_blank")),
+      "os links abrem numa aba nova",
+    );
+    assert.equal(await page.getAttribute("#btn-guide-account", "href"), "https://github.com/alice?tab=repositories");
+    await page.click("#btn-guide-back");
+    await page.waitForSelector("#modal-repo:not([hidden])");
+    assert.ok(await page.isHidden("#modal-guide"), "Voltar retorna à janela do repositório");
   } finally {
     await browser.close();
     await site.close();

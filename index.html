@@ -428,6 +428,7 @@
               <button class="btn" id="btn-pages-share" hidden>Compartilhar</button>
             </div>
           </div>
+          <button class="btn btn-block" id="btn-pages-guide" hidden>Ver o passo a passo para publicar</button>
           <div class="pages-buttons">
             <button class="btn btn-primary" id="btn-pages-publish">Publicar no GitHub Pages</button>
             <button class="btn btn-ghost" id="btn-pages-unpublish" hidden>Tirar do ar</button>
@@ -487,6 +488,19 @@
         <div class="modal-actions">
           <button class="btn btn-ghost" id="btn-handoff-cancel">Cancelar</button>
           <button class="btn btn-primary" id="btn-handoff-ok">Continuar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- passo a passo: publicar um repositório que a conta não administra -->
+    <div class="modal-backdrop" id="modal-guide" hidden>
+      <div class="modal modal-guide">
+        <h2 id="guide-title">Como publicar este site</h2>
+        <p class="modal-text" id="guide-intro"></p>
+        <div class="guide-body" id="guide-body"></div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="btn-guide-back">Voltar</button>
+          <a class="btn btn-primary" id="btn-guide-account" target="_blank" rel="noopener">Abrir minha conta no GitHub</a>
         </div>
       </div>
     </div>
