@@ -150,3 +150,82 @@ test("criar repositório, publicar no GitHub Pages e tornar privado", async () =
     await site.close();
   }
 });
+
+test("celular: os painéis se dobram como sanfona e a janela aberta trava a rolagem", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  const fake = fakeGithub();
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const errors = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    await page.route("https://api.github.com/**", async (route) => {
+      const req = route.request();
+      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+      const [status, body] = fake.handle(req.method(), new URL(req.url()).pathname, req.postDataJSON?.() ?? null);
+      return route.fulfill({
+        status,
+        headers: { ...CORS, "content-type": "application/json" },
+        body: body === null ? "" : JSON.stringify(body),
+      });
+    });
+    await page.goto(site.url);
+    await page.evaluate(() => {
+      localStorage.setItem("vsx.token", "tok");
+      sessionStorage.setItem("vsx.offered", "1");
+    });
+    await page.reload();
+    await page.waitForSelector(".repo-item");
+    const visivel = (id) => page.locator(`#${id}`).isVisible();
+    const topoDe = (sel) => page.evaluate((s) => document.querySelector(s).getBoundingClientRect().top, sel);
+    const barra = () => page.evaluate(() => document.getElementById("titlebar").offsetHeight);
+
+    // tocar no repositório: a lista se dobra na faixa e os arquivos aparecem
+    await page.tap(".repo-item");
+    await page.waitForSelector(".tree-name >> text=index.html");
+    assert.equal(await visivel("panel-repos"), false, "a lista de repositórios se dobra");
+    assert.ok(await visivel("dock"), "a faixa aparece na barra superior");
+    assert.ok(await page.locator('#dock [data-open="panel-repos"]').isVisible());
+
+    // tocar no arquivo: os arquivos também se dobram e a tela vai para o editor
+    await page.tap(".tree-name >> text=index.html");
+    await page.waitForTimeout(400);
+    assert.equal(await visivel("panel-files"), false, "os arquivos se dobram");
+    assert.ok(await page.locator('#dock [data-open="panel-files"]').isVisible());
+    assert.ok(Math.abs((await topoDe("#editor-area")) - (await barra())) < 3, "o editor fica logo abaixo da barra");
+
+    // um toque na faixa traz os arquivos de volta
+    await page.tap('#dock [data-open="panel-files"]');
+    await page.waitForTimeout(300);
+    assert.ok(await visivel("panel-files"), "os arquivos voltam");
+    assert.ok(Math.abs((await topoDe("#panel-files")) - (await barra())) < 3, "e a tela vai até eles");
+
+    // rolar para baixo dobra os arquivos de novo, sem a tela pular
+    await page.evaluate(() => window.scrollBy(0, 200));
+    await page.waitForTimeout(100);
+    await page.evaluate(() => window.scrollBy(0, document.getElementById("panel-files").offsetHeight));
+    await page.waitForTimeout(300);
+    assert.equal(await visivel("panel-files"), false, "ao rolar, o painel que saiu da tela se dobra");
+
+    // voltar ao topo desdobra o último painel acima do conteúdo
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    assert.ok(await visivel("panel-files"), "no topo, os arquivos se desdobram");
+
+    // janela aberta: a página de trás não rola
+    await page.evaluate(() => window.scrollTo(0, 300));
+    const antes = await page.evaluate(() => window.scrollY);
+    await page.click("#btn-repo-settings");
+    await page.waitForSelector("#modal-repo:not([hidden])");
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).overflow), "hidden");
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => window.scrollY), antes, "a página de trás fica parada");
+    await page.click("#btn-repo-close");
+    assert.notEqual(await page.evaluate(() => getComputedStyle(document.body).overflow), "hidden", "fechou, rola de novo");
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});

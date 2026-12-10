@@ -188,8 +188,13 @@ test("celular: barra superior fixa, nada passa da largura da tela e o Salvar avi
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.click("#btn-toggle-sidebar");
     await page.waitForTimeout(200);
-    assert.ok(await page.locator("#sidebar-rail").isVisible(), "sobra a faixa da barra lateral");
-    assert.ok((await caixa(page, "#sidebar")).height < 60, "a faixa é baixa");
+    // no celular os painéis recolhidos viram botões na faixa da barra superior
+    assert.ok(await page.locator("#dock").isVisible(), "sobra a faixa com os atalhos");
+    assert.equal(await page.locator("#sidebar").isVisible(), false, "os painéis saem da página");
+    await page.tap('#dock [data-open="panel-files"]');
+    await page.waitForTimeout(200);
+    assert.ok(await page.locator("#panel-files").isVisible(), "um toque na faixa abre os arquivos");
+    assert.equal(await page.locator("#panel-repos").isVisible(), false, "os repositórios continuam dobrados");
   } finally {
     await browser.close();
     await site.close();

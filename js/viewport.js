@@ -57,6 +57,8 @@ export function setupViewport({ titlebar, terminal, keysBar, wantKeys, caretRect
 
   const keepCaretVisible = () => {
     if (!stacked()) return;
+    // janela aberta: a página de trás fica parada
+    if (document.documentElement.classList.contains("modal-open")) return;
     const active = document.activeElement;
     if (!active || active === document.body) return;
     const top = (vv?.offsetTop || 0) + titlebar.offsetHeight;
@@ -95,5 +97,5 @@ export function setupViewport({ titlebar, terminal, keysBar, wantKeys, caretRect
   });
   measureViewport();
 
-  return { refreshKeys, keepCaretVisible };
+  return { refreshKeys, keepCaretVisible, measureTop };
 }

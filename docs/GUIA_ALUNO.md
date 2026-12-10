@@ -12,6 +12,14 @@ você não precisa instalar nada no seu aparelho.
    OpenCode para você).
 3. Você volta para o vsx com o seu nome no topo e a lista dos seus repositórios.
 
+### No celular
+
+A tela é uma coluna: Repositórios, Arquivos, editor e terminal. Ela funciona como uma
+sanfona: ao rolar para baixo, o painel que sai da tela se dobra e vira um botão na faixa
+logo abaixo da barra superior; ao voltar ao topo, ele se desdobra. Tocar num repositório
+dobra a lista e mostra os arquivos; tocar num arquivo dobra os dois e leva ao editor. Para
+reabrir um painel, toque no botão dele na faixa.
+
 ## 2. Editar sem o OpenCode
 
 1. Clique num repositório e depois num arquivo.

@@ -22,6 +22,7 @@ import { setupRepoAdmin } from "./repo-admin.js";
 import { Shell } from "./shell.js";
 import { Terminal } from "./terminal.js";
 import { setupViewport } from "./viewport.js";
+import { setupDock } from "./dock.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -65,13 +66,21 @@ const repos = new RepoPanel({
   listNode: $("repo-list"),
   searchNode: $("repo-search"),
   reloadNode: $("btn-reload-repos"),
-  onSelect: (repo) => openRepo(repo.fullName),
+  onSelect: (repo) => {
+    // celular: a lista se dobra e os arquivos do repositório aparecem
+    dock?.fold(["panel-repos"], $("panel-files"));
+    openRepo(repo.fullName);
+  },
 });
 
 const tree = new FileTree({
   container: $("file-tree"),
   emptyNode: $("tree-empty"),
-  onOpen: (path) => editor.open(path),
+  onOpen: (path) => {
+    editor.open(path);
+    // celular: Repositórios e Arquivos se dobram e a tela vai para o editor
+    dock?.fold(["panel-repos", "panel-files"], $("editor-area"));
+  },
 });
 
 const editor = new EditorPanel({
@@ -127,6 +136,7 @@ const PANEL_KEY = "vsx.panel";
 /** Controle dos painéis expansíveis e da tela do celular (montados no boot). */
 let layout = null;
 let screenView = null;
+let dock = null;
 
 /** Abre o painel de baixo se ele estiver recolhido (clicar na aba já basta). */
 function expandTerminal() {
@@ -1024,6 +1034,22 @@ function setupShortcuts() {
   });
 }
 
+/**
+ * Com uma janela aberta, a página de trás não rola (`html.modal-open`).
+ * Observa todas as janelas: quem abre ou fecha não precisa lembrar disso.
+ */
+function lockScrollBehindModals() {
+  const backdrops = [...document.querySelectorAll(".modal-backdrop")];
+  const update = () =>
+    document.documentElement.classList.toggle(
+      "modal-open",
+      backdrops.some((node) => !node.hidden),
+    );
+  const observer = new MutationObserver(update);
+  for (const node of backdrops) observer.observe(node, { attributes: true, attributeFilter: ["hidden"] });
+  update();
+}
+
 /* ------------------------------------------------------------------ boot */
 
 async function boot() {
@@ -1045,6 +1071,14 @@ async function boot() {
     caretRect: () => (editor.cm.hasFocus() ? editor.cm.cursorCoords(false, "window") : null),
   });
   shell.onState = () => screenView.refreshKeys();
+  dock = setupDock({
+    layout,
+    titlebar: $("titlebar"),
+    dock: $("dock"),
+    measureTop: screenView.measureTop,
+    toggleButton: $("btn-toggle-sidebar"),
+  });
+  lockScrollBehindModals();
   setupShortcuts();
 
   $("btn-oauth").addEventListener("click", login);

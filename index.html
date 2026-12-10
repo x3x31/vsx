@@ -87,6 +87,16 @@
           </button>
         </div>
 
+        <!-- celular: os painéis dobrados ao rolar (ou recolhidos) ficam aqui -->
+        <nav class="dock" id="dock" aria-label="Painéis dobrados" hidden>
+          <button class="dock-btn" data-open="panel-repos" title="Mostrar os repositórios">
+            <svg class="i"><use href="#i-repo" /></svg><span>Repositórios</span>
+          </button>
+          <button class="dock-btn" data-open="panel-files" title="Mostrar os arquivos">
+            <svg class="i"><use href="#i-files" /></svg><span>Arquivos</span>
+          </button>
+        </nav>
+
         <div class="progress" id="progress" hidden></div>
       </header>
 
