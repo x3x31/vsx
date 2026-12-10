@@ -221,6 +221,10 @@ async function loadRepo(fullName, branch) {
       ? "Criar commit e enviar ao GitHub"
       : "Você não tem permissão de escrita neste repositório";
 
+    // repositório vazio: a árvore explica como começar
+    tree.emptyNode.textContent = result.empty
+      ? "Repositório vazio. Toque em ＋, acima, para criar o primeiro arquivo (por exemplo, index.html)."
+      : "Nenhum arquivo neste branch";
     tree.setFiles(state.files);
     tree.setSelected(null);
     $("files-count").textContent = `${state.files.length} arquivos`;
@@ -229,10 +233,31 @@ async function loadRepo(fullName, branch) {
     setDirtyMarks();
 
     editor.closeAll();
+    if (result.empty) toast(`${fullName} está vazio: crie o primeiro arquivo com ＋`, "success");
     await terminal.attach();
   } catch (err) {
+    // nada do repositório anterior fica na tela: limpa e explica o que houve
+    clearRepo(`Não foi possível abrir ${fullName}. ${err.message || ""}`.trim());
     toast(err.message || "Não foi possível abrir o repositório", "error");
   }
+}
+
+/** Volta ao estado "nenhum repositório aberto"; `message` vai para a árvore. */
+function clearRepo(message = "Selecione um repositório") {
+  state.repo = null;
+  state.files = [];
+  editor.closeAll();
+  tree.emptyNode.textContent = message;
+  tree.setFiles([]);
+  git.setStatus({ entries: [] });
+  setDirtyMarks();
+  $("repo-chip").hidden = true;
+  $("repo-empty").hidden = false;
+  $("files-count").textContent = "";
+  $("btn-sync").disabled = true;
+  $("btn-commit").disabled = true;
+  $("btn-repo-settings").disabled = true;
+  $("btn-repo-settings").classList.remove("published");
 }
 
 function syncRepo() {
@@ -289,6 +314,7 @@ async function createFile() {
     await busy(workspace.createFile(path.trim(), ""), $("btn-new-file"));
     toast(`Arquivo criado: ${path}`, "success");
     await refreshFileList();
+    await refreshStatus(); // o arquivo novo entra em "Alterações" e no próximo commit
     editor.open(path.trim());
   } catch (err) {
     toast(err.message || "Não foi possível criar o arquivo", "error");
@@ -308,6 +334,13 @@ async function refreshStatus() {
 async function refreshFileList() {
   if (!state.repo) return;
   try {
+    // no modo direto, reabrir pelo GitHub descartaria o que ainda não foi enviado
+    if (!workspace.online) {
+      state.files = workspace.localFiles();
+      tree.setFiles(state.files);
+      $("files-count").textContent = `${state.files.length} arquivos`;
+      return;
+    }
     const result = await workspace.open(state.repo.fullName, state.repo.branch);
     state.files = result.files;
     tree.setFiles(state.files);

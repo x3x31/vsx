@@ -1,6 +1,28 @@
 const API = "https://api.github.com";
 const VERSION = "2022-11-28";
 
+/**
+ * Mensagens do GitHub em português. As que o vsx explica em outro lugar
+ * (criar repositório, GitHub Pages) passam como vieram, em `error.original`.
+ */
+function translate(status, original) {
+  const text = original || "";
+  if (/repository is empty/i.test(text)) return "O repositório está vazio: ainda não tem nenhum arquivo.";
+  if (/bad credentials/i.test(text)) return "Sua conexão com o GitHub expirou. Saia e conecte de novo.";
+  if (/must have admin rights|admin access/i.test(text)) {
+    return "Só o dono (ou um administrador) do repositório pode fazer isso.";
+  }
+  if (/resource not accessible|access blocked/i.test(text)) {
+    return "O GitHub não deu acesso a este repositório para a sua conta.";
+  }
+  if (/name already exists|current plan|does not support github pages/i.test(text)) return null;
+  if (status === 404) return "Não encontrado no GitHub: o repositório ou arquivo pode ter sido apagado, ou a sua conta perdeu o acesso.";
+  if (status === 409) return "O GitHub recusou por conflito: alguém mudou o repositório ao mesmo tempo. Sincronize e tente de novo.";
+  if (status === 422 && /validation failed|creation failed/i.test(text)) return null;
+  if (status >= 500) return "O GitHub está com instabilidade agora. Tente de novo em instantes.";
+  return null;
+}
+
 /** Converte um repositório da API para o formato usado pelo vsx. */
 function mapRepo(repo) {
   return {
@@ -63,10 +85,14 @@ export class GithubClient {
     }
 
     if (!res.ok) {
-      const message =
-        (payload && payload.message) || `O GitHub respondeu ${res.status}`;
-      const error = new Error(message);
+      // a mensagem do GitHub (em inglês) e os detalhes, como "name already exists"
+      const details = Array.isArray(payload?.errors)
+        ? payload.errors.map((item) => item?.message || item?.code).filter(Boolean)
+        : [];
+      const original = [payload?.message, ...details].filter(Boolean).join(" — ");
+      const error = new Error(translate(res.status, original) || original || `O GitHub respondeu ${res.status}`);
       error.status = res.status;
+      error.original = original;
       if (res.status === 403 && res.headers.get("x-ratelimit-remaining") === "0") {
         error.message = "Limite de requisições do GitHub excedido. Tente novamente em instantes.";
       }
@@ -173,12 +199,23 @@ export class GithubClient {
     };
   }
 
-  /** Árvore de arquivos do repositório (respeita o que está no branch). */
+  /**
+   * Árvore de arquivos do repositório (respeita o que está no branch).
+   * Repositório vazio (sem nenhum commit): devolve `empty` e nenhum arquivo.
+   */
   async getTree(fullName, branch) {
-    const result = await this.request(
-      "GET",
-      `/repos/${fullName}/git/trees/${encodeURIComponent(branch)}?recursive=1`,
-    );
+    let result;
+    try {
+      result = await this.request(
+        "GET",
+        `/repos/${fullName}/git/trees/${encodeURIComponent(branch)}?recursive=1`,
+      );
+    } catch (err) {
+      if (err.status === 409 || /repository is empty/i.test(err.original || "")) {
+        return { truncated: false, baseSha: null, files: [], empty: true };
+      }
+      throw err;
+    }
     return {
       truncated: Boolean(result.truncated),
       baseSha: result.sha,
@@ -211,6 +248,20 @@ export class GithubClient {
       size: file.size,
       binary: isBinary(content),
     };
+  }
+
+  /**
+   * Cria um arquivo pela API de conteúdo. É o único jeito de fazer o primeiro
+   * commit de um repositório vazio (a API de blobs e árvores recusa). Sem
+   * branch, o GitHub cria o branch padrão. Devolve o SHA do commit.
+   */
+  async putContent(fullName, path, content, message) {
+    const result = await this.request(
+      "PUT",
+      `/repos/${fullName}/contents/${path.split("/").map(encodeURIComponent).join("/")}`,
+      { body: { message, content: encodeBase64(content) } },
+    );
+    return result.commit.sha;
   }
 
   async createBlob(fullName, content) {

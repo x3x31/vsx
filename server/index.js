@@ -423,6 +423,7 @@ const routes = {
       files: await ws.listFiles(result.path),
       status: await ws.gitStatus(result.path),
       pullMessage: result.pullMessage,
+      empty: Boolean(result.empty),
     };
   },
 

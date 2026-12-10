@@ -54,6 +54,7 @@ export class Workspace {
       const result = await this.bridge.openWorkspace(fullName, target);
       this.repo = { ...result.repo, permissions: info.permissions };
       this.branch = result.repo.branch;
+      this.empty = Boolean(result.empty);
       for (const file of result.files || []) {
         this.files.set(file.path, { tracked: file.tracked });
       }
@@ -63,6 +64,7 @@ export class Workspace {
         branch: this.branch,
         permissions: info.permissions,
         status: result.status || [],
+        empty: this.empty,
       };
     }
 
@@ -70,13 +72,24 @@ export class Workspace {
 
     this.repo = { fullName, path: null, permissions: info.permissions };
     this.branch = target;
+    this.empty = Boolean(tree.empty);
 
     const files = tree.files.map((file) => {
       this.files.set(file.path, { sha: file.sha, size: file.size });
       return { path: file.path };
     });
 
-    return { repo: this.repo, files, branch: target, permissions: info.permissions, status: [] };
+    return { repo: this.repo, files, branch: target, permissions: info.permissions, status: [], empty: this.empty };
+  }
+
+  /**
+   * Os arquivos que o vsx conhece agora, com os criados e sem os apagados que
+   * ainda não foram enviados (no modo direto, só existem aqui até o commit).
+   */
+  localFiles() {
+    return [...this.files.keys()]
+      .filter((path) => this.changes.get(path)?.status !== "deleted")
+      .map((path) => ({ path }));
   }
 
   async readFile(path) {
@@ -173,6 +186,21 @@ export class Workspace {
 
     const fullName = this.repo.fullName;
     const entries = [];
+
+    // repositório vazio: o primeiro arquivo vai pela API de conteúdo, que cria o
+    // primeiro commit e o branch; o resto entra num segundo commit, como sempre
+    if (this.empty) {
+      const first = [...this.changes].find(([, change]) => change.status !== "deleted");
+      if (!first) throw new Error("Crie um arquivo antes de enviar.");
+      const [path, change] = first;
+      const sha = await this.github.putContent(fullName, path, change.content ?? "", message);
+      this.changes.delete(path);
+      for (const [other, otherChange] of this.changes) {
+        if (otherChange.status === "deleted") this.changes.delete(other);
+      }
+      this.empty = false;
+      if (!this.changes.size) return { sha: sha.slice(0, 7), branch: this.branch, pushed: true };
+    }
 
     for (const [path, change] of this.changes) {
       if (change.status === "deleted") {

@@ -97,15 +97,28 @@ export async function openWorkspace({ fullName, branch, token }) {
     const result = await git(args, { cwd: path.dirname(root), token, allowFail: true });
     if (result.code !== 0) {
       await fs.rm(root, { recursive: true, force: true });
-      throw new WorkspaceError(`Falha ao clonar ${fullName}: ${result.stderr.trim()}`);
+      // repositório vazio: ainda não há branch para clonar
+      if (await cloneEmpty({ url, root, branch, token })) {
+        return { path: root, cloned: true, updated: true, empty: true };
+      }
+      throw new WorkspaceError(`Não foi possível copiar ${fullName} do GitHub: ${result.stderr.trim()}`);
     }
     // o clone de uma branch especifica restringe o refspec: libera todas
     await git(["config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*"], { cwd: root });
     return { path: root, cloned: true, updated: true };
   }
 
-  const current = (await git(["rev-parse", "--abbrev-ref", "HEAD"], { cwd: root })).stdout.trim();
+  const current = await currentBranch(root);
   const target = branch || current;
+
+  // ainda sem nenhum commit (repositório vazio): não há o que trocar nem baixar
+  if (!(await hasCommits(root))) {
+    const remote = await git(["ls-remote", "--heads", "origin"], { cwd: root, token, allowFail: true });
+    if (!remote.stdout.trim()) {
+      if (target && target !== current) await git(["symbolic-ref", "HEAD", `refs/heads/${target}`], { cwd: root });
+      return { path: root, cloned: false, updated: true, empty: true };
+    }
+  }
 
   if (target !== current) {
     const checkout = await checkoutBranch(root, target, token);
@@ -121,6 +134,30 @@ export async function openWorkspace({ fullName, branch, token }) {
     updated: pull.code === 0,
     pullMessage: pull.code === 0 ? null : pull.stderr.trim(),
   };
+}
+
+/**
+ * Clona um repositório sem nenhum commit. O `git clone --branch` falha nele
+ * (o branch ainda não existe); o clone simples funciona, e o HEAD aponta para o
+ * branch padrão, que nasce no primeiro commit enviado.
+ */
+async function cloneEmpty({ url, root, branch, token }) {
+  const heads = await git(["ls-remote", "--heads", url], { cwd: path.dirname(root), token, allowFail: true });
+  if (heads.code !== 0 || heads.stdout.trim()) return false;
+  const clone = await git(["clone", url, root], { cwd: path.dirname(root), token, allowFail: true });
+  if (clone.code !== 0) {
+    await fs.rm(root, { recursive: true, force: true });
+    return false;
+  }
+  await git(["config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*"], { cwd: root });
+  if (branch) await git(["symbolic-ref", "HEAD", `refs/heads/${branch}`], { cwd: root });
+  return true;
+}
+
+/** O repositório local já tem algum commit? */
+async function hasCommits(root) {
+  const head = await git(["rev-parse", "--verify", "--quiet", "HEAD"], { cwd: root, allowFail: true });
+  return head.code === 0;
 }
 
 /** Troca de branch localmente, buscando antes as referencias remotas. */
@@ -220,6 +257,9 @@ export async function gitStatus(root) {
 }
 
 export async function currentBranch(root) {
+  // symbolic-ref funciona também antes do primeiro commit (rev-parse devolveria "HEAD")
+  const symbolic = await git(["symbolic-ref", "--short", "-q", "HEAD"], { cwd: root, allowFail: true });
+  if (symbolic.code === 0 && symbolic.stdout.trim()) return symbolic.stdout.trim();
   const result = await git(["rev-parse", "--abbrev-ref", "HEAD"], { cwd: root, allowFail: true });
   return result.stdout.trim() || null;
 }
@@ -255,7 +295,7 @@ export async function commitAndPush(root, { message, branch, token, login }) {
   if (commit.code !== 0) throw new WorkspaceError(commit.stderr.trim() || "Falha ao criar commit");
 
   const target = branch || (await currentBranch(root));
-  const push = await git(["push", "origin", target], { cwd: root, token, allowFail: true });
+  const push = await git(["push", "-u", "origin", target], { cwd: root, token, allowFail: true });
   if (push.code !== 0) {
     throw new WorkspaceError(`Commit criado localmente, mas o push falhou: ${push.stderr.trim()}`);
   }

@@ -206,6 +206,52 @@ test("abre, edita, faz commit e push do repositório", async () => {
   }
 });
 
+test("repositório vazio: abre sem arquivos e o primeiro commit cria o branch", async () => {
+  const bare = path.join(gitBase.base, "alice", "vazio.git");
+  await fsp.mkdir(bare, { recursive: true });
+  git(bare, "init", "--bare", "-q", "-b", "main");
+  const bridge = await startBridge({ github, env: { VSX_GIT_BASE: gitBase.base } });
+  try {
+    const opened = await call(bridge, "/api/workspace/open", {
+      token: ALICE,
+      method: "POST",
+      body: { repo: "alice/vazio", branch: "main" },
+    });
+    assert.equal(opened.status, 200, await opened.clone().text());
+    const data = await opened.json();
+    assert.equal(data.empty, true, "a ponte avisa que está vazio");
+    assert.equal(data.repo.branch, "main");
+    assert.deepEqual(data.files, []);
+
+    const created = await call(bridge, "/api/workspace/new", {
+      token: ALICE,
+      method: "POST",
+      body: { path: "index.html", content: "<h1>Primeiro</h1>\n" },
+    });
+    assert.equal(created.status, 200, await created.clone().text());
+
+    const commit = await call(bridge, "/api/workspace/commit", {
+      token: ALICE,
+      method: "POST",
+      body: { message: "primeiro commit", branch: "main" },
+    });
+    assert.equal(commit.status, 200, await commit.clone().text());
+    assert.equal(git(bare, "log", "-1", "--format=%s", "main"), "primeiro commit");
+
+    // reabrir depois do primeiro commit funciona normalmente
+    const again = await call(bridge, "/api/workspace/open", {
+      token: ALICE,
+      method: "POST",
+      body: { repo: "alice/vazio", branch: "main" },
+    });
+    const reopened = await again.json();
+    assert.equal(reopened.empty, false);
+    assert.deepEqual(reopened.files.map((file) => file.path), ["index.html"]);
+  } finally {
+    await bridge.stop();
+  }
+});
+
 test("o stream de eventos exige o token e responde com hello", async () => {
   const bridge = await startBridge({ github });
   try {

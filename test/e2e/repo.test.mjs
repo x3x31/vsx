@@ -32,6 +32,7 @@ function fakeGithub() {
     permissions: { admin: true, push: true, pull: true },
   });
   repos.set("alice/site", make("site"));
+  repos.set("alice/vazio", { ...make("vazio"), empty: true });
   // repositório de outra conta em que alice só colabora (pode escrever, não administra)
   repos.set("bob/turma", {
     ...make("turma"),
@@ -60,6 +61,16 @@ function fakeGithub() {
       return [200, repo];
     }
     if (!rest) return [200, repo];
+    if (repo.empty) {
+      // repositório sem nenhum commit, como o GitHub responde de verdade
+      if (rest.startsWith("/branches")) return [200, []];
+      if (rest.startsWith("/git/")) return [409, { message: "Git Repository is empty." }];
+      if (rest.startsWith("/contents/") && method === "PUT") {
+        repo.empty = false;
+        repo.firstFile = { path: decodeURIComponent(rest.slice("/contents/".length)), message: body.message };
+        return [201, { content: { path: rest }, commit: { sha: "c0ffee1234567" } }];
+      }
+    }
     if (rest.startsWith("/branches")) return [200, [{ name: "main", commit: { sha: "a1" } }]];
     if (rest.startsWith("/git/trees/")) {
       return [200, { sha: "t1", truncated: false, tree: [{ path: "index.html", type: "blob", sha: "b1", size: 10 }] }];
@@ -340,6 +351,60 @@ test("repositório em que a conta só colabora: explica de quem é e o que fazer
     await page.click("#btn-guide-back");
     await page.waitForSelector("#modal-repo:not([hidden])");
     assert.ok(await page.isHidden("#modal-guide"), "Voltar retorna à janela do repositório");
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});
+
+test("repositório vazio: explica em português, não mostra arquivos de outro e o primeiro commit funciona", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  const fake = fakeGithub();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1366, height: 860 } });
+    const errors = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    await page.route("https://api.github.com/**", async (route) => {
+      const req = route.request();
+      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+      const [status, body] = fake.handle(req.method(), new URL(req.url()).pathname, req.postDataJSON?.() ?? null);
+      return route.fulfill({
+        status,
+        headers: { ...CORS, "content-type": "application/json" },
+        body: body === null ? "" : JSON.stringify(body),
+      });
+    });
+    await page.goto(site.url);
+    await page.evaluate(() => {
+      localStorage.setItem("vsx.token", "tok");
+      sessionStorage.setItem("vsx.offered", "1");
+    });
+    await page.reload();
+
+    // primeiro um repositório com arquivos...
+    await page.click(".repo-item >> text=alice/site");
+    await page.waitForSelector(".tree-name >> text=index.html");
+
+    // ...depois o vazio: a árvore não pode continuar com os arquivos do anterior
+    await page.click(".repo-item >> text=alice/vazio");
+    await page.waitForFunction(() => /Repositório vazio/.test(document.getElementById("file-tree").textContent));
+    assert.equal(await page.textContent("#repo-name"), "vazio");
+    assert.equal(await page.locator(".tree-name").count(), 0, "nenhum arquivo do repositório anterior");
+    assert.match(await page.textContent("#file-tree"), /Repositório vazio/);
+    assert.doesNotMatch(await page.textContent("#toast"), /empty|Git Repository/i, "nada em inglês");
+
+    // o primeiro arquivo e o primeiro commit
+    await page.click("#btn-new-file");
+    await page.fill("#dialog-input", "index.html");
+    await page.click("#btn-dialog-ok");
+    await page.waitForSelector(".tree-name >> text=index.html");
+    await page.click("#btn-commit");
+    await page.fill("#commit-message", "primeiro arquivo");
+    await page.click("#btn-commit-send");
+    await page.waitForSelector("#modal-commit", { state: "hidden" });
+    assert.deepEqual(fake.repos.get("alice/vazio").firstFile, { path: "index.html", message: "primeiro arquivo" });
+    assert.deepEqual(errors, []);
   } finally {
     await browser.close();
     await site.close();

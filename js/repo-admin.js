@@ -22,7 +22,7 @@ export function repoSlug(text) {
 }
 
 function friendly(err) {
-  const message = err?.message || "O GitHub recusou o pedido.";
+  const message = err?.original || err?.message || "O GitHub recusou o pedido.";
   if (/name already exists/i.test(message)) return "Você já tem um repositório com esse nome.";
   if (/current plan|does not support GitHub Pages|upgrade|Pages.*private/i.test(message)) {
     return "No plano gratuito do GitHub, só repositórios públicos podem ter site no GitHub Pages. Torne o repositório público para publicar.";
