@@ -54,6 +54,14 @@ export class Shell {
     this.term = null;
     this.fitAddon = null;
     this.retryTimer = null;
+    /** O shell da ponte respondeu (mensagem `ready`). */
+    this.ready = false;
+    /** Comandos pedidos antes de o terminal ficar pronto. */
+    this.queue = [];
+    /** Quem espera um texto na saída: { pattern, resolve, timer }. */
+    this.waiters = [];
+    this.tail = "";
+    this.onState = () => {};
 
     keys.addEventListener("click", (event) => {
       const key = event.target.closest("button")?.dataset.key;
@@ -138,8 +146,12 @@ export class Shell {
         this.term.reset();
         if (message.replay) this.term.write(message.replay);
         this.fit();
+        this.ready = true;
+        this.onState();
+        for (const command of this.queue.splice(0)) this.send({ type: "input", data: command });
       } else if (message.type === "output") {
         this.term.write(message.data);
+        this.#watch(message.data);
       } else if (message.type === "exit") {
         this.term.write("\r\n\x1b[2m[o terminal foi encerrado; clique em ↻ para abrir outro]\x1b[0m\r\n");
       } else if (message.type === "error") {
@@ -150,18 +162,58 @@ export class Shell {
     socket.addEventListener("close", () => {
       if (this.socket !== socket) return;
       this.socket = null;
+      this.ready = false;
+      this.onState();
       // a conexão caiu (rede do celular, Codespace reiniciando): tenta de novo
       if (this.url) this.retryTimer = setTimeout(() => this.#open(), 3000);
     });
   }
 
+  /**
+   * Digita um comando no terminal, como se o aluno tivesse digitado (ele vê
+   * tudo acontecer). Se o terminal ainda não está pronto, espera por ele.
+   */
+  run(command) {
+    const data = `${command}\r`;
+    if (this.ready && this.connected) this.send({ type: "input", data });
+    else this.queue.push(data);
+  }
+
+  /** Espera `pattern` aparecer na saída do terminal (até `timeout` ms). */
+  waitFor(pattern, timeout) {
+    return new Promise((resolve, reject) => {
+      const waiter = { pattern, resolve };
+      waiter.timer = setTimeout(() => {
+        this.waiters = this.waiters.filter((item) => item !== waiter);
+        reject(new Error("O terminal demorou demais para responder."));
+      }, timeout);
+      this.waiters.push(waiter);
+    });
+  }
+
+  #watch(data) {
+    if (!this.waiters.length) return;
+    // guarda só o fim da saída: o texto esperado pode chegar partido em dois
+    this.tail = (this.tail + data).slice(-4096);
+    for (const waiter of [...this.waiters]) {
+      if (!waiter.pattern.test(this.tail)) continue;
+      clearTimeout(waiter.timer);
+      this.waiters = this.waiters.filter((item) => item !== waiter);
+      this.tail = "";
+      waiter.resolve();
+    }
+  }
+
   disconnect() {
     clearTimeout(this.retryTimer);
+    this.queue = [];
+    this.ready = false;
     this.url = null;
     const socket = this.socket;
     this.socket = null;
     socket?.close();
     this.offline.hidden = false;
+    this.onState();
   }
 
   /** Encerra o shell atual e abre outro, na pasta do repositório aberto. */

@@ -15,28 +15,36 @@ você não precisa instalar nada no seu aparelho.
 ## 2. Editar sem o OpenCode
 
 1. Clique num repositório e depois num arquivo.
-2. Edite e salve com **Ctrl+S** (ou o botão **Salvar**).
+2. Edite e salve com **Ctrl+S** (ou o botão **Salvar**, que fica laranja quando há algo
+   para salvar).
 3. Clique em **Commit & Push**, escreva o que mudou e clique em **Enviar**.
 
-## 3. Ligar o Codespace e usar o terminal
+## 3. Ligar o terminal e a IA
 
-1. Clique em **Codespace: desligado**, no topo, e depois em **Ligar o Codespace**. O
-   Codespace é um computador na nuvem da sua conta do GitHub: você não instala nada no seu
-   aparelho. Na primeira vez o vsx cria o Codespace, o que leva alguns minutos; depois ele
-   só liga o que já existe. Espere aparecer **Codespace: ligado**.
-2. Na aba **Terminal**, embaixo, você tem um terminal de verdade, como o do VS Code. Rode
-   `git status`, `npm install`, `npm test`... No celular aparece uma barra com Esc, Tab,
-   Ctrl+C e as setas.
+1. Logo depois de entrar, o vsx pergunta se pode ligar o terminal na nuvem, com o
+   **OpenCode** já escolhido. Clique em **Ligar**. (Se fechar a janela, ela volta pelo botão
+   **Ligar o Codespace**, no topo.) Quer outra IA? Abra **Escolher outra IA**: Claude Code,
+   Gemini CLI, Codex, GitHub Copilot CLI ou só o terminal.
+2. O vsx liga o seu Codespace, um computador na nuvem da sua conta do GitHub: você não
+   instala nada no seu aparelho. Na primeira vez ele é criado, o que leva alguns minutos;
+   depois liga em menos de um minuto. Enquanto isso o botão do topo mostra **Codespace:
+   ligando…**, e você pode continuar editando.
+3. Quando o Codespace liga, o vsx digita sozinho, no terminal, o comando que instala a IA
+   escolhida (só na primeira vez) e a abre. Com o OpenCode, a aba **OpenCode** abre quando
+   ele fica pronto.
+4. Na aba **Terminal**, embaixo, você tem um terminal de verdade, como o do VS Code. Rode
+   `git status`, `npm install`, `npm test`... No celular, enquanto a aba Terminal está à
+   vista, uma barra com Esc, Tab, Ctrl+C e as setas fica presa embaixo da tela, acima do
+   teclado.
 
-## 4. Instalar e usar o OpenCode
+## 4. Usar o OpenCode
 
-1. No terminal, digite:
+1. Se precisar instalar à mão, o comando é:
 
    ```bash
    curl -fsSL https://opencode.ai/v2/install | bash
    ```
 
-   e espere terminar (cerca de um minuto). Só na primeira vez.
 2. Abra o seu repositório e use o OpenCode de um destes jeitos:
    - na aba **OpenCode**, escrevendo o que quer, por exemplo
      `Leia o README.md e resuma em 3 pontos.` ou `Corrija o erro de digitação no index.html.`
@@ -62,7 +70,7 @@ continua lá na próxima vez.
 
 | O que aconteceu | O que fazer |
 | --- | --- |
-| “ainda não tem permissão para Codespaces” | Clique em **Sair**, conecte de novo e aceite a permissão Codespaces |
+| “ainda não tem permissão para Codespaces” | Saia da conta (ícone ao lado do seu nome), conecte de novo e aceite a permissão Codespaces |
 | “a ponte não respondeu” | Abra o Codespace, confira na aba **Ports** se a 4173 está **Public** e rode `bash .devcontainer/start.sh restart` |
 | “O OpenCode ainda não está instalado” | Na aba **Terminal**, digite `curl -fsSL https://opencode.ai/v2/install \| bash` |
 | A lista de modelos da aba OpenCode está vazia | Clique em **IA**, na aba OpenCode, e conecte uma conta |

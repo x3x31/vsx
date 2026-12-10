@@ -173,23 +173,78 @@ textarea {
   max-width: 180px;
 }
 
-.opencode-chip {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-faint);
+/* estado do Codespace: um ponto colorido e uma palavra; desligado vira convite */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px;
+  flex: 0 0 auto;
+  max-width: 220px;
   border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
 }
 
-.opencode-chip.online {
+.status-chip:hover {
+  background: var(--bg-hover);
+}
+
+.status-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.status-chip.off {
+  color: var(--accent);
+  border-color: rgba(189, 147, 249, 0.55);
+}
+
+.status-chip.off .status-dot {
+  background: var(--accent);
+}
+
+.status-chip.online {
   color: var(--green-bright);
-  border-color: rgba(80, 250, 123, 0.45);
-  background: rgba(80, 250, 123, 0.1);
+  border-color: rgba(80, 250, 123, 0.4);
+  background: rgba(80, 250, 123, 0.08);
 }
 
-.opencode-chip.stale {
-  color: var(--yellow-bright, #ffb86c);
+.status-chip.online .status-dot {
+  background: var(--green);
+}
+
+.status-chip.stale {
+  color: var(--orange);
   border-color: rgba(255, 184, 108, 0.45);
-  background: rgba(255, 184, 108, 0.1);
+}
+
+.status-chip.stale .status-dot {
+  background: var(--orange);
+}
+
+/* ligando: o ponto vira um anel girando */
+.status-chip.starting .status-dot {
+  width: 11px;
+  height: 11px;
+  background: none;
+  border: 2px solid var(--text-dim);
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
 }
 
 .panel-head-actions {
@@ -774,11 +829,8 @@ textarea {
 }
 
 /* ====================================================== painéis expansíveis */
-/* a barra lateral some inteira; o editor e o terminal encolhem até o cabeçalho */
-
-.sidebar.collapsed {
-  display: none;
-}
+/* recolhidos, deixam um resto à vista: a barra lateral vira um trilho com
+   atalhos e o editor e o terminal encolhem até o cabeçalho */
 
 /* a divisória da barra lateral não fica sozinha no meio da tela */
 .sidebar.collapsed ~ .splitter-col {
@@ -803,7 +855,8 @@ textarea {
 
 .terminal.collapsed .terminal-log,
 .terminal.collapsed .terminal-permissions,
-.terminal.collapsed .terminal-input {
+.terminal.collapsed .terminal-input,
+.terminal.collapsed .shell-keys {
   display: none;
 }
 
@@ -1169,7 +1222,7 @@ a.btn {
 /* ================================================================== toast */
 .toast {
   position: fixed;
-  bottom: 20px;
+  bottom: calc(20px + var(--keys-h, 0px) + var(--kb, 0px));
   left: 50%;
   transform: translateX(-50%);
   background: var(--bg-elevated);
@@ -1193,119 +1246,6 @@ a.btn {
 
 .hidden {
   display: none !important;
-}
-
-/* ================================================================= celular */
-/*
- * No celular a página vira uma coluna: a barra lateral (repositórios e
- * arquivos), o editor e o terminal, um abaixo do outro. Nada fica fixo na
- * tela — os painéis rolam com o resto — mas a barra superior continua
- * grudada no topo. As divisórias somem (não há espaço para elas) e quem
- * ajusta o espaço agora são os botões de recolher.
- */
-@media (max-width: 860px) {
-  html,
-  body {
-    height: auto;
-    overflow: visible;
-  }
-
-  .app {
-    display: block;
-    height: auto;
-    min-height: 100vh;
-  }
-
-  .titlebar {
-    flex-wrap: wrap;
-    gap: 8px;
-    height: auto;
-    min-height: var(--titlebar-h);
-    padding: 6px 10px;
-  }
-
-  .brand-sub {
-    display: none;
-  }
-
-  .opencode-chip {
-    max-width: 140px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* no celular os botões ficam só com o ícone */
-  .btn-label {
-    display: none;
-  }
-
-  .btn {
-    padding: 0 9px;
-  }
-
-  /* alvos de toque maiores */
-  .icon-btn {
-    width: 30px;
-    height: 30px;
-    font-size: 15px;
-  }
-
-  .titlebar-actions {
-    margin-left: auto;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 6px;
-  }
-
-  /* o repositório aberto desce para a segunda linha */
-  .repo-bar {
-    order: 10;
-    flex-basis: 100%;
-    justify-content: flex-start;
-  }
-
-  /* tudo empilhado, um painel abaixo do outro */
-  .layout {
-    display: block;
-    overflow: visible;
-  }
-
-  .sidebar {
-    display: block;
-    width: 100%;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .panel-repos {
-    flex: none;
-    height: 40vh;
-  }
-
-  .panel-files {
-    flex: none;
-    height: 50vh;
-  }
-
-  .splitter {
-    display: none;
-  }
-
-  .panel-main {
-    display: block;
-  }
-
-  .editor-area {
-    flex: none;
-    height: 60vh;
-    min-height: 300px;
-  }
-
-  .terminal {
-    flex: none;
-    height: 45vh;
-    min-height: 240px;
-  }
 }
 
 /* ============================================================ conta de IA */
@@ -1451,30 +1391,681 @@ ol.bridge-tips {
   display: none;
 }
 
-/* teclas que o teclado do celular não tem */
-.shell-keys {
+/* ============================================================== ícones svg */
+.sprite {
   display: none;
-  gap: 6px;
-  padding: 6px 10px;
-  overflow-x: auto;
-  border-top: 1px solid var(--border);
 }
 
-.shell-keys button {
+.i {
   flex: 0 0 auto;
-  min-width: 44px;
-  height: 32px;
-  padding: 0 10px;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.titlebar-account {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+/* ---------------------------------------------------- botões da barra superior */
+.btn-tool {
+  position: relative;
+  height: 30px;
+  gap: 7px;
+}
+
+.btn-tool .i {
+  color: var(--text-dim);
+}
+
+.btn-primary .i {
+  color: inherit;
+}
+
+/* arquivo com alteração que ainda não foi salva: o Salvar fica laranja */
+.btn.dirty {
+  background: rgba(255, 184, 108, 0.14);
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+.btn.dirty .i {
+  color: var(--orange);
+}
+
+.btn.dirty:hover:not(:disabled) {
+  background: rgba(255, 184, 108, 0.24);
+  border-color: var(--orange);
+}
+
+.btn.dirty::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 0 2px var(--bg-elevated);
+}
+
+/* quantos arquivos vão no próximo commit */
+.btn-count {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  margin-left: 2px;
+  border-radius: 999px;
+  background: #21222c;
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+}
+
+.btn-count[hidden] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- carregando */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(290%);
+  }
+}
+
+.spinner {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* o botão do processo em andamento troca o ícone por um anel girando */
+.btn.loading {
+  pointer-events: none;
+}
+
+.btn.loading .i {
+  display: none;
+}
+
+.btn.loading::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* faixa fina embaixo da barra superior enquanto algo carrega */
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.progress::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 35%;
+  background: var(--accent);
+  animation: progress 1.1s ease-in-out infinite;
+}
+
+.start-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-input);
   border: 1px solid var(--border-strong);
-  border-radius: 4px;
+  border-radius: var(--radius);
+  color: var(--text-dim);
+  font-size: 12.5px;
+}
+
+.start-progress .spinner {
+  color: var(--accent);
+}
+
+.start-progress.idle .spinner {
+  display: none;
+}
+
+.start-progress[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------- barra lateral recolhida */
+.sidebar-rail {
+  display: none;
+}
+
+.sidebar.collapsed {
+  flex: 0 0 48px;
+  border-right: 1px solid var(--border);
+}
+
+.sidebar.collapsed > :not(.sidebar-rail) {
+  display: none;
+}
+
+.sidebar.collapsed .sidebar-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+}
+
+.rail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
   background: var(--bg-input);
   color: var(--text-dim);
-  font-family: var(--font-mono);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.rail-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.rail-btn span {
+  display: none;
+}
+
+/* ------------------------------------------------------------ terminal parado */
+.shell-offline {
+  flex-direction: column;
+  gap: 14px;
+}
+
+.shell-offline p {
+  margin: 0;
+  max-width: 340px;
+}
+
+.shell-offline .btn {
+  height: 36px;
+  padding: 0 16px;
+}
+
+/* --------------------------------------------------------- conversa: enviar */
+.send-btn {
+  align-self: flex-end;
+  width: 30px;
+  height: 30px;
+  color: var(--green-bright);
+}
+
+.terminal-input.working .prompt-symbol {
+  color: var(--accent);
+  animation: blink 1s ease-in-out infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* o OpenCode está trabalhando: a aba mostra um anel girando */
+.panel-tab.working::after {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: 7px;
+  vertical-align: -1px;
+  border: 2px solid var(--accent);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ---------------------------------------------------- escolha da IA (modal) */
+.ai-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-input);
+  cursor: pointer;
+}
+
+.ai-choice:has(input:checked) {
+  border-color: var(--accent);
+  background: rgba(189, 147, 249, 0.1);
+}
+
+.modal .ai-choice input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.ai-choice-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ai-choice-text b {
+  font-weight: 600;
+}
+
+.ai-choice-text small {
+  color: var(--text-faint);
   font-size: 12px;
 }
 
-@media (pointer: coarse) {
-  .shell-keys {
+.ai-more {
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-more summary {
+  padding: 4px 2px;
+  color: var(--text-dim);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.ai-more[open] {
+  gap: 6px;
+}
+
+.ai-more .ai-choice + .ai-choice {
+  margin-top: 6px;
+}
+
+.modal-start .modal-actions .btn {
+  height: 34px;
+}
+
+.modal-start .modal-actions .btn-primary {
+  min-width: 96px;
+  justify-content: center;
+}
+
+.modal-foot {
+  margin: 0;
+  font-size: 11.5px;
+}
+
+/* ------------------------------------------- teclas especiais (só no toque) */
+/* Ficam presas embaixo da tela enquanto a aba Terminal está à vista; o
+   js/viewport.js põe a classe `keys-on` e sobe a barra junto com o teclado. */
+.shell-keys {
+  display: none;
+  gap: 6px;
+  padding: 6px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+body.keys-on .shell-keys {
+  display: flex;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--kb, 0px);
+  z-index: 35;
+  padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border-strong);
+}
+
+.shell-keys button {
+  flex: 1 0 auto;
+  min-width: 46px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-input);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  touch-action: manipulation;
+}
+
+.shell-keys button:active {
+  background: var(--bg-active);
+}
+
+/* ================================================================= celular */
+/*
+ * No celular a página vira uma coluna: a barra lateral (repositórios e
+ * arquivos), o editor e o terminal, um abaixo do outro, e a página rola.
+ * A barra superior fica fixa no topo, em duas linhas: a de cima com o estado
+ * do Codespace e a conta; a de baixo com o repositório e as ações. As
+ * divisórias somem; quem ajusta o espaço são os botões de recolher.
+ *
+ * `--top-h` (altura da barra superior) e `--vvh` (altura visível da tela,
+ * que encolhe quando o teclado sobe) são medidos pelo js/viewport.js.
+ */
+@media (max-width: 860px) {
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  .app {
+    display: block;
+    height: auto;
+    min-height: 100vh;
+    padding-top: var(--top-h, 92px);
+    padding-bottom: var(--keys-h, 0px);
+  }
+
+  .titlebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "toggle brand status account"
+      "repo repo repo actions";
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 6px;
+    height: auto;
+    padding: 6px 10px 8px;
+    padding-top: max(6px, env(safe-area-inset-top));
+  }
+
+  .titlebar-toggle {
+    grid-area: toggle;
+  }
+
+  .brand {
+    grid-area: brand;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .status-chip {
+    grid-area: status;
+    justify-self: start;
+    max-width: 100%;
+    height: 32px;
+  }
+
+  .titlebar-account {
+    grid-area: account;
+  }
+
+  .repo-bar {
+    grid-area: repo;
+    justify-content: flex-start;
+  }
+
+  .repo-chip {
+    min-width: 0;
+    padding: 4px 10px;
+  }
+
+  .repo-owner {
+    display: none;
+  }
+
+  .repo-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .titlebar-actions {
+    grid-area: actions;
+    gap: 6px;
+  }
+
+  /* no celular os botões ficam só com o ícone, em alvos de toque grandes */
+  .btn-label {
+    display: none;
+  }
+
+  .btn-tool {
+    width: 40px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .btn-user {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .btn-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    margin: 0;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+  }
+
+  /* tudo empilhado, um painel abaixo do outro */
+  .layout {
+    display: block;
+    overflow: visible;
+  }
+
+  .sidebar {
+    display: block;
+    width: 100%;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-repos {
+    flex: none;
+    height: 40vh;
+  }
+
+  .panel-files {
+    flex: none;
+    height: 50vh;
+  }
+
+  /* barra lateral recolhida: sobra uma faixa com os dois atalhos */
+  .sidebar.collapsed {
+    display: block;
+  }
+
+  .sidebar.collapsed .sidebar-rail {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 6px 10px;
+  }
+
+  .rail-btn {
+    width: auto;
+    height: 36px;
+    padding: 0 12px;
+  }
+
+  .rail-btn span {
+    display: inline;
+  }
+
+  .splitter {
+    display: none;
+  }
+
+  .panel-main {
+    display: block;
+  }
+
+  .tabbar {
+    height: 40px;
+  }
+
+  .editor-area {
+    flex: none;
+    height: calc((var(--vvh, 100dvh) - var(--top-h, 92px)) * 0.62);
+    min-height: 260px;
+  }
+
+  /* o terminal ocupa a tela inteira (menos a barra e as teclas) quando chega nele */
+  .terminal {
+    flex: none;
+    height: calc(var(--vvh, 100dvh) - var(--top-h, 92px) - var(--keys-h, 0px));
+    min-height: 240px;
+  }
+
+  .editor-area.collapsed,
+  .terminal.collapsed {
+    height: auto;
+    min-height: 0;
+  }
+
+  /* cabeçalho do painel de baixo: as abas e o recolher na linha de cima; as
+     ações do OpenCode descem para uma linha própria e nunca passam da tela */
+  .terminal-head {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 42px;
+    padding: 0 6px 0 4px;
+    row-gap: 0;
+  }
+
+  .terminal-target {
+    display: none;
+  }
+
+  .terminal-actions {
+    display: contents;
+  }
+
+  .panel-tabs {
+    margin-right: auto;
+    height: 42px;
+  }
+
+  .panel-tab {
+    padding: 0 14px;
+    font-size: 12px;
+  }
+
+  #btn-toggle-terminal {
+    order: 1;
+  }
+
+  #chat-actions:not([hidden]) {
+    order: 5;
     display: flex;
+    flex: 1 0 100%;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 6px 0 8px 6px;
+    border-top: 1px solid var(--border);
+  }
+
+  #chat-actions .select {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  #chat-actions .ai-chip {
+    height: 32px;
+  }
+
+  .terminal.collapsed #chat-actions {
+    display: none;
+  }
+
+  .terminal-log {
+    padding: 10px 10px 4px;
+  }
+
+  .terminal-input {
+    padding: 8px 8px 8px 12px;
+  }
+
+  .terminal-input textarea {
+    font-size: 16px; /* abaixo de 16px o iPhone dá zoom ao focar */
+  }
+
+  .shell-screen {
+    padding-left: 6px;
+  }
+
+  .modal {
+    max-height: calc(var(--vvh, 100dvh) - 24px);
+    overflow-y: auto;
   }
 }

@@ -20,8 +20,37 @@ import { setupLayout } from "./layout.js";
 import { RepoPanel } from "./repos.js";
 import { Shell } from "./shell.js";
 import { Terminal } from "./terminal.js";
+import { setupViewport } from "./viewport.js";
 
 const $ = (id) => document.getElementById(id);
+
+/* -------------------------------------------------------------- carregando */
+
+/**
+ * Mostra que algo está em andamento: a faixa embaixo da barra superior corre
+ * e, se houver, o botão que disparou o processo troca o ícone por um anel.
+ */
+let running = 0;
+
+async function busy(task, button = null) {
+  running += 1;
+  $("progress").hidden = false;
+  const wasDisabled = button?.disabled;
+  if (button) {
+    button.classList.add("loading");
+    button.disabled = true;
+  }
+  try {
+    return await (typeof task === "function" ? task() : task);
+  } finally {
+    running -= 1;
+    $("progress").hidden = running > 0 ? false : true;
+    if (button) {
+      button.classList.remove("loading");
+      button.disabled = wasDisabled;
+    }
+  }
+}
 
 const state = {
   user: null,
@@ -94,8 +123,21 @@ const shell = new Shell({
  */
 const PANEL_KEY = "vsx.panel";
 
-function showPanel(name) {
+/** Controle dos painéis expansíveis e da tela do celular (montados no boot). */
+let layout = null;
+let screenView = null;
+
+/** Abre o painel de baixo se ele estiver recolhido (clicar na aba já basta). */
+function expandTerminal() {
+  if (layout?.isCollapsed("terminal")) {
+    layout.toggle("terminal");
+    requestAnimationFrame(() => shell.fit());
+  }
+}
+
+function showPanel(name, { expand = true } = {}) {
   const chat = name === "chat";
+  if (expand) expandTerminal();
   $("tab-shell").classList.toggle("active", !chat);
   $("tab-chat").classList.toggle("active", chat);
   $("tab-shell").setAttribute("aria-selected", String(!chat));
@@ -110,8 +152,10 @@ function showPanel(name) {
     if (bridge.online && !terminal.session) terminal.attach();
   } else {
     shell.fit();
-    shell.focus();
+    // no celular, focar o terminal abriria o teclado sem o aluno pedir
+    if (!matchMedia("(pointer: coarse)").matches) shell.focus();
   }
+  screenView?.refreshKeys();
 }
 
 /* --------------------------------------------------------------- repo open */
@@ -136,7 +180,11 @@ async function renderBranches(current) {
   }
 }
 
-async function openRepo(fullName, branch) {
+function openRepo(fullName, branch) {
+  return busy(() => loadRepo(fullName, branch));
+}
+
+async function loadRepo(fullName, branch) {
   repos.setActive(fullName);
   toast(`Abrindo ${fullName}...`);
 
@@ -172,7 +220,11 @@ async function openRepo(fullName, branch) {
   }
 }
 
-async function syncRepo() {
+function syncRepo() {
+  return busy(pullRepo, $("btn-sync"));
+}
+
+async function pullRepo() {
   if (!state.repo) return;
   toast("Sincronizando com o GitHub...");
   try {
@@ -192,7 +244,7 @@ async function switchBranch(branch) {
   if (!state.repo || !branch || branch === state.repo.branch) return;
   toast(`Trocando para ${branch}...`);
   try {
-    const result = await workspace.open(state.repo.fullName, branch);
+    const result = await busy(workspace.open(state.repo.fullName, branch));
     state.repo = { ...result.repo, branch: result.branch };
     state.files = result.files;
     tree.setFiles(state.files);
@@ -214,7 +266,7 @@ async function createFile() {
   const path = window.prompt("Caminho do novo arquivo (ex.: src/novo.js):");
   if (!path) return;
   try {
-    await workspace.createFile(path.trim(), "");
+    await busy(workspace.createFile(path.trim(), ""), $("btn-new-file"));
     toast(`Arquivo criado: ${path}`, "success");
     await refreshFileList();
     editor.open(path.trim());
@@ -248,13 +300,33 @@ async function refreshFileList() {
 function setDirtyMarks() {
   const dirty = git.entries.filter((entry) => entry.status !== "deleted").map((entry) => entry.path);
   tree.setDirty(dirty);
+  // o Commit & Push mostra quantos arquivos vão no próximo envio
+  const count = git.entries.length;
+  $("commit-count").hidden = !count;
+  $("commit-count").textContent = count > 99 ? "99+" : String(count);
   updateSaveButton();
 }
 
-/** O botão de salvar só fica disponível com alteração não salva na aba ativa. */
+/**
+ * O botão de salvar só fica disponível com alteração não salva na aba ativa,
+ * e aí fica laranja para chamar a atenção.
+ */
 function updateSaveButton() {
-  $("btn-save").disabled = !editor.activeDirty;
+  const dirty = editor.activeDirty;
+  const button = $("btn-save");
+  if (button.classList.contains("loading")) return;
+  button.disabled = !dirty;
+  button.classList.toggle("dirty", dirty);
+  button.title = dirty ? "Há alterações não salvas: clique para salvar (Ctrl+S)" : "Nada para salvar";
 }
+
+/** Salvar mostra o carregamento no botão, também pelo Ctrl+S. */
+const saveFile = editor.save.bind(editor);
+editor.save = async () => {
+  if (!editor.activeDirty) return;
+  await busy(saveFile, $("btn-save"));
+  updateSaveButton();
+};
 
 /* ----------------------------------------------------------------- commit */
 
@@ -278,7 +350,7 @@ async function sendCommit() {
   const errorNode = $("commit-error");
   errorNode.hidden = true;
   try {
-    const result = await workspace.commit(message);
+    const result = await busy(workspace.commit(message), $("btn-commit-send"));
     $("modal-commit").hidden = true;
     toast(`Commit ${result.sha} enviado para ${result.branch}`, "success");
     await refreshStatus();
@@ -299,6 +371,7 @@ function renderUser() {
   $("user-label").textContent = login || "Conectar";
   $("btn-user").title = login ? `Conectado como ${login}` : "Conectar com o GitHub";
   $("btn-logout").hidden = !login;
+  renderOpenCode();
 }
 
 function openConnectModal(message = "") {
@@ -327,7 +400,7 @@ async function connectWithToken(token) {
   state.user = await github.getUser();
   renderUser();
   $("modal-connect").hidden = true;
-  await repos.load();
+  await busy(repos.load());
 }
 
 async function logout() {
@@ -388,21 +461,49 @@ function renderOpenCode() {
   const chip = $("btn-opencode");
   const machine = kind === "local" || localApp ? "Computador" : "Codespace";
   const labels = {
-    off: [`${machine}: desligado`, "Ligar o Codespace (terminal e OpenCode)"],
+    off: [`Ligar o ${machine}`, "Ligar o terminal na nuvem (e a IA)"],
     starting: [`${machine}: ligando…`, `${machine}: ligando`],
-    on: [`${machine}: ligado`, `${machine} ligado: terminal e OpenCode prontos`],
+    on: [`${machine}: ligado`, `${machine} ligado: terminal e IA prontos`],
     stopped: [`${machine}: parado`, `O ${machine.toLowerCase()} não está respondendo. Clique para ligar.`],
   };
-  [chip.textContent, chip.title] = labels[status];
+  [$("opencode-label").textContent, chip.title] = labels[status];
+  for (const name of Object.keys(labels)) chip.classList.toggle(name, status === name);
   chip.classList.toggle("online", status === "on");
   chip.classList.toggle("stale", status === "stopped");
   $("btn-ai").disabled = status !== "on";
 
-  const busy = status === "starting";
+  const busyNow = status === "starting";
+  const on = status === "on";
   $("opencode-choices").hidden = localApp;
-  $("btn-opencode-codespace").disabled = busy;
-  $("btn-opencode-off").hidden = localApp || !kind || busy;
+  $("start-title").textContent = localApp ? "Terminal deste computador" : on ? "Terminal ligado" : "Ligar o terminal na nuvem";
+  $("opencode-progress").classList.toggle("idle", !busyNow);
+  $("start-text").textContent = localApp
+    ? "O terminal roda neste computador, pela ponte que você abriu com o npx."
+    : on
+    ? "O seu Codespace está ligado. Escolha a IA para abrir no terminal."
+    : "O vsx liga o seu Codespace (um computador na nuvem da sua conta do GitHub) e já deixa " +
+      "a IA pronta no terminal. Você não instala nada neste aparelho.";
+  const start = $("btn-opencode-codespace");
+  start.hidden = localApp;
+  start.disabled = busyNow;
+  start.classList.toggle("loading", busyNow);
+  start.textContent = busyNow ? "Ligando…" : on ? "Abrir no terminal" : "Ligar";
+  $("btn-opencode-close").textContent = busyNow ? "Continuar usando" : on ? "Fechar" : "Agora não";
+  $("btn-opencode-off").hidden = localApp || !kind || busyNow;
   $("btn-opencode-off").textContent = kind === "codespace" ? "Desligar o Codespace" : "Desconectar";
+  $("opencode-tips").hidden = on || localApp;
+
+  // o painel do terminal convida a ligar quando não há terminal
+  $("btn-shell-start").hidden = localApp || on;
+  $("btn-shell-start").disabled = busyNow;
+  $("btn-shell-start").classList.toggle("loading", busyNow);
+  $("shell-offline-text").textContent = !state.user
+    ? "Conecte-se ao GitHub para usar o terminal."
+    : busyNow
+      ? "Ligando o seu Codespace… o terminal aparece aqui assim que ele ficar pronto."
+      : localApp
+        ? "Esperando a ponte deste computador."
+        : "O terminal roda no seu Codespace, um computador na nuvem. Nada é instalado neste aparelho.";
 }
 
 function setOpenCodeStatus(text, error = false) {
@@ -412,9 +513,70 @@ function setOpenCodeStatus(text, error = false) {
   $("opencode-error").hidden = !error;
 }
 
+/* ----------------------------------------------------- IA do terminal */
+
+/**
+ * A IA que o vsx prepara no terminal. O comando é digitado no terminal à vista
+ * do aluno: instala só se ainda não estiver instalada e depois abre a IA.
+ * O OpenCode conversa na aba própria; as outras rodam no próprio terminal.
+ */
+const AI_KEY = "vsx.ai";
+const READY = "vsx-pronto-$((40+2))"; // o eco do comando não contém o resultado (42)
+const AI_TOOLS = {
+  opencode: {
+    name: "OpenCode",
+    command: `command -v opencode >/dev/null 2>&1 || curl -fsSL https://opencode.ai/v2/install | bash; echo ${READY}`,
+  },
+  claude: { name: "Claude Code", bin: "claude", pkg: "@anthropic-ai/claude-code" },
+  gemini: { name: "Gemini CLI", bin: "gemini", pkg: "@google/gemini-cli" },
+  codex: { name: "Codex", bin: "codex", pkg: "@openai/codex" },
+  copilot: { name: "GitHub Copilot CLI", bin: "copilot", pkg: "@github/copilot" },
+  none: { name: "Terminal" },
+};
+
+function chosenAi() {
+  return document.querySelector('input[name="ai-tool"]:checked')?.value || "opencode";
+}
+
+function selectAi(id) {
+  const tool = AI_TOOLS[id] ? id : "opencode";
+  const input = document.querySelector(`input[name="ai-tool"][value="${tool}"]`);
+  if (input) input.checked = true;
+  $("ai-more").open = tool !== "opencode";
+}
+
+/** Digita no terminal o que for preciso para usar a IA escolhida. */
+async function prepareAi(id) {
+  const tool = AI_TOOLS[id];
+  localStorage.setItem(AI_KEY, id);
+  showPanel("shell");
+  $("terminal").scrollIntoView({ block: "start" });
+  if (id === "none") return;
+
+  if (tool.pkg) {
+    shell.run(`command -v ${tool.bin} >/dev/null 2>&1 || npm install -g ${tool.pkg}; ${tool.bin}`);
+    toast(`Abrindo o ${tool.name} no terminal…`);
+    return;
+  }
+
+  // OpenCode: instala se preciso e passa para a aba da conversa
+  shell.run(tool.command);
+  $("tab-chat").classList.add("working");
+  try {
+    await busy(shell.waitFor(/vsx-pronto-42/, 5 * 60 * 1000));
+    await busy(terminal.attach());
+    showPanel("chat");
+    toast("OpenCode pronto: escreva o que precisa na aba OpenCode", "success");
+  } catch (err) {
+    toast(err.message, "error");
+  } finally {
+    $("tab-chat").classList.toggle("working", terminal.busy);
+  }
+}
+
 function openOpenCodeModal() {
   if (!state.user) {
-    openConnectModal("Conecte-se ao GitHub antes de ligar o Codespace.");
+    openConnectModal("Conecte-se ao GitHub antes de ligar o terminal.");
     return;
   }
   const { status, kind } = state.opencode;
@@ -426,12 +588,24 @@ function openOpenCodeModal() {
       status !== "on",
     );
   } else if (status === "on") {
-    setOpenCodeStatus(kind === "local" ? "Ligado neste computador." : "Ligado no seu Codespace.");
+    setOpenCodeStatus(kind === "local" ? "Ligado neste computador." : "");
   } else if (status !== "starting") {
     setOpenCodeStatus("");
   }
+  selectAi(localStorage.getItem(AI_KEY) || "opencode");
   renderOpenCode();
   $("modal-opencode").hidden = false;
+}
+
+/** Botão principal da janela: liga o Codespace (se preciso) e prepara a IA. */
+async function startOrPrepare() {
+  const id = chosenAi();
+  if (state.opencode.status === "on") {
+    $("modal-opencode").hidden = true;
+    await prepareAi(id);
+    return;
+  }
+  if (await startCodespace()) await prepareAi(id);
 }
 
 /** Ao trocar de modo, as alterações pendentes do modo direto se perderiam. */
@@ -478,8 +652,13 @@ async function useBridge(info, saved, { persist = true } = {}) {
   toast(saved.kind === "local" ? "Terminal pronto neste computador" : "Codespace ligado: o terminal está pronto", "success");
 }
 
-async function startCodespace() {
-  if (!confirmDropPending()) return;
+/** Liga o Codespace e passa a usar a ponte dele. Devolve se deu certo. */
+function startCodespace() {
+  if (!confirmDropPending()) return false;
+  return busy(bootCodespace);
+}
+
+async function bootCodespace() {
   state.opencode = { ...state.opencode, status: "starting" };
   renderOpenCode();
   setOpenCodeStatus("Procurando o seu Codespace…");
@@ -494,13 +673,18 @@ async function startCodespace() {
           "espere um minuto e ligue de novo.",
       );
     }
-    await useBridge(info, { kind: "codespace", name: cs.name, url: cs.url });
     $("modal-opencode").hidden = true;
+    setOpenCodeStatus("");
+    await useBridge(info, { kind: "codespace", name: cs.name, url: cs.url });
+    return true;
   } catch (err) {
     bridge.use(null);
     state.opencode = { ...state.opencode, status: state.opencode.kind ? "stopped" : "off" };
     renderOpenCode();
     setOpenCodeStatus(err.message, true);
+    // o aluno pode ter fechado a janela enquanto esperava: ela volta com o erro
+    $("modal-opencode").hidden = false;
+    return false;
   }
 }
 
@@ -800,16 +984,31 @@ function setupShortcuts() {
 /* ------------------------------------------------------------------ boot */
 
 async function boot() {
-  setupLayout({
-    // o CodeMirror precisa se reajustar quando o espaço do editor muda
-    onResize: () => editor.refresh(),
+  layout = setupLayout({
+    // o CodeMirror e o terminal precisam se reajustar quando o espaço muda
+    onResize: () => {
+      editor.refresh();
+      shell.fit();
+      screenView?.refreshKeys();
+    },
   });
+  screenView = setupViewport({
+    titlebar: $("titlebar"),
+    terminal: $("terminal"),
+    keysBar: $("shell-keys"),
+    // as teclas especiais só aparecem com a aba Terminal à vista e ligada
+    wantKeys: () =>
+      !$("shell-view").hidden && !layout?.isCollapsed("terminal") && $("shell-offline").hidden,
+    caretRect: () => (editor.cm.hasFocus() ? editor.cm.cursorCoords(false, "window") : null),
+  });
+  shell.onState = () => screenView.refreshKeys();
   setupShortcuts();
 
   $("btn-oauth").addEventListener("click", login);
   $("btn-connect-cancel").addEventListener("click", () => ($("modal-connect").hidden = true));
   $("btn-user").addEventListener("click", () => {
     if (!state.user) openConnectModal();
+    else if (window.confirm(`Sair da conta do GitHub (${state.user.login})?`)) logout();
   });
   $("btn-logout").addEventListener("click", logout);
   $("btn-save").addEventListener("click", () => editor.save());
@@ -824,8 +1023,16 @@ async function boot() {
   $("tab-chat").addEventListener("click", () => showPanel("chat"));
   $("btn-shell-restart").addEventListener("click", () => shell.restart());
   $("btn-toggle-terminal").addEventListener("click", () => requestAnimationFrame(() => shell.fit()));
-  showPanel(localStorage.getItem(PANEL_KEY) === "chat" ? "chat" : "shell");
-  $("btn-opencode-codespace").addEventListener("click", startCodespace);
+  showPanel(localStorage.getItem(PANEL_KEY) === "chat" ? "chat" : "shell", { expand: false });
+  $("btn-shell-start").addEventListener("click", openOpenCodeModal);
+  // a barra lateral recolhida deixa os atalhos: um toque abre e mostra o painel
+  for (const button of document.querySelectorAll(".rail-btn")) {
+    button.addEventListener("click", () => {
+      if (layout?.isCollapsed("sidebar")) layout.toggle("sidebar");
+      requestAnimationFrame(() => $(button.dataset.open).scrollIntoView({ block: "start" }));
+    });
+  }
+  $("btn-opencode-codespace").addEventListener("click", startOrPrepare);
   $("btn-opencode-off").addEventListener("click", turnOffOpenCode);
   $("btn-opencode-close").addEventListener("click", () => ($("modal-opencode").hidden = true));
   $("btn-ai").addEventListener("click", openAiModal);
@@ -877,7 +1084,21 @@ async function boot() {
     return;
   }
   if (localApp) await startLocalApp();
-  else await resumeOpenCode();
+  else {
+    await resumeOpenCode();
+    offerStart();
+  }
+}
+
+/**
+ * Primeira coisa depois do login: se o terminal não está ligado, o vsx já
+ * pergunta se pode ligar (uma vez por sessão do navegador).
+ */
+function offerStart() {
+  if (state.opencode.status === "on" || state.opencode.status === "starting") return;
+  if (sessionStorage.getItem("vsx.offered") || MODALS.some((id) => !$(id).hidden)) return;
+  sessionStorage.setItem("vsx.offered", "1");
+  openOpenCodeModal();
 }
 
 boot();

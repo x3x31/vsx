@@ -315,6 +315,9 @@ export class Terminal {
   setBusy(busy) {
     this.busy = busy;
     this.interruptButton.disabled = !busy;
+    // a aba e o prompt mostram que o OpenCode está trabalhando
+    this.formNode.classList.toggle("working", busy);
+    document.getElementById("tab-chat")?.classList.toggle("working", busy);
     this.inputNode.placeholder = busy
       ? "processando... (Esc para interromper)"
       : "peça ao OpenCode para analisar ou modificar o repositório...";

@@ -94,7 +94,10 @@ test("painéis expansíveis: recolher, abrir e guardar o estado", async () => {
     const antes = painel.width;
     await page.click("#btn-toggle-sidebar");
     await page.waitForTimeout(200);
-    assert.equal((await caixa(page, "#sidebar")).height, 0, "a barra lateral some");
+    // recolhida, sobra um trilho estreito com os atalhos dos painéis
+    assert.ok((await caixa(page, "#sidebar")).width <= 50, "a barra lateral vira um trilho");
+    assert.equal(await page.locator("#panel-repos").isVisible(), false, "os painéis somem");
+    assert.ok(await page.locator("#sidebar-rail").isVisible(), "o trilho fica à vista");
     const depois = (await caixa(page, ".panel-main")).width;
     assert.ok(depois > antes + 200, "o editor cresce");
     assert.equal(
@@ -138,7 +141,55 @@ test("painéis expansíveis: recolher, abrir e guardar o estado", async () => {
     await page.reload();
     await page.waitForTimeout(600);
     await semModal(page);
-    assert.equal((await caixa(page, "#sidebar")).height, 0, "a barra lateral continua recolhida");
+    assert.ok(await page.locator("#sidebar-rail").isVisible(), "a barra lateral continua recolhida");
+
+    // um toque no trilho abre a barra lateral de novo
+    await page.click('#sidebar-rail [data-open="panel-files"]');
+    await page.waitForTimeout(200);
+    assert.ok(await page.locator("#panel-files").isVisible(), "o trilho abre a barra lateral");
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});
+
+test("celular: barra superior fixa, nada passa da largura da tela e o Salvar avisa", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await page.goto(site.url);
+    await page.waitForTimeout(600);
+    await semModal(page);
+
+    // a aba OpenCode (seletores de modelo e agente) cabe na tela
+    await page.click("#tab-chat");
+    await page.waitForTimeout(200);
+    const largura = await page.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(largura <= 390, `a página não pode passar da tela (${largura}px)`);
+    const acoes = await caixa(page, "#chat-actions");
+    assert.ok(acoes.right <= 390, "as ações do OpenCode ficam dentro da tela");
+
+    // a barra superior é fixa: continua no topo depois de rolar até o fim
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".titlebar")).position), "fixed");
+    assert.ok(Math.abs((await caixa(page, ".titlebar")).top) < 2, "a barra superior fica no topo");
+
+    // o botão Salvar fica laranja quando há alteração para salvar
+    await page.evaluate(() => {
+      document.getElementById("btn-save").classList.add("dirty");
+    });
+    await page.waitForTimeout(300); // a cor muda com uma transição curta
+    const cor = await page.evaluate(() => getComputedStyle(document.getElementById("btn-save")).borderColor);
+    assert.equal(cor, "rgb(255, 184, 108)", "o Salvar muda de cor");
+
+    // recolher a barra lateral deixa a faixa com os atalhos
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.click("#btn-toggle-sidebar");
+    await page.waitForTimeout(200);
+    assert.ok(await page.locator("#sidebar-rail").isVisible(), "sobra a faixa da barra lateral");
+    assert.ok((await caixa(page, "#sidebar")).height < 60, "a faixa é baixa");
   } finally {
     await browser.close();
     await site.close();

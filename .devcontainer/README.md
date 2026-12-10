@@ -1,7 +1,7 @@
 # Codespace do vsx
 
 É deste `.devcontainer/` que nasce o Codespace de cada aluno, quando ele clica em
-**Codespace: desligado → Ligar o Codespace** no vsx. Ninguém precisa abrir este repositório.
+**Ligar o Codespace → Ligar** no vsx. Ninguém precisa abrir este repositório.
 
 - A imagem é a padrão do GitHub Codespaces (`universal:2`), que fica em cache nos servidores
   do GitHub e por isso cria o Codespace mais rápido. Ela já traz Node.js, Python, git e o

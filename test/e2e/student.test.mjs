@@ -141,11 +141,19 @@ test("vsx publicado: conecta com o GitHub e o OpenCode liga só pelo Codespace",
     await page.waitForSelector(".repo-item");
     assert.match(await page.textContent("#repo-list"), /alice\/projeto/);
 
-    // o aluno não instala nada: a janela do OpenCode só oferece o Codespace
-    await page.click("#btn-opencode");
-    assert.equal((await page.textContent("#btn-opencode-codespace")).trim(), "Ligar o Codespace");
+    // logo depois do login o vsx pergunta se pode ligar o terminal: é só confirmar
+    await page.waitForSelector("#modal-opencode:not([hidden])");
+    assert.equal((await page.textContent("#btn-opencode-codespace")).trim(), "Ligar");
+    assert.ok(await page.isChecked('input[name="ai-tool"][value="opencode"]'), "o OpenCode já vem escolhido");
+    assert.match(await page.textContent("#opencode-choices"), /Escolher outra IA/);
     assert.doesNotMatch(await page.textContent("#modal-opencode"), /npx|Node\.js|instalad/);
     assert.ok(await page.isDisabled("#btn-ai"), "o botão IA só funciona com o OpenCode ligado");
+
+    // "Agora não" fecha a janela; o chip da barra superior abre de novo
+    await page.click("#btn-opencode-close");
+    assert.equal((await page.textContent("#btn-opencode")).trim(), "Ligar o Codespace");
+    await page.click("#btn-opencode");
+    await page.waitForSelector("#modal-opencode:not([hidden])");
   } finally {
     await browser.close();
   }

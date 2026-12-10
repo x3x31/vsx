@@ -23,9 +23,11 @@ Guia passo a passo para o aluno: [docs/GUIA_ALUNO.md](docs/GUIA_ALUNO.md).
    na conta do aluno, a partir deste repositório, e o `.devcontainer/` sobe a ponte. O aluno
    não instala nada no aparelho; basta o navegador, inclusive no celular.
 4. **Terminal e OpenCode.** Como no VS Code, o painel de baixo tem a aba **Terminal**, um
-   terminal de verdade no Codespace, e a aba **OpenCode**, uma conversa com o OpenCode. O
-   aluno instala o OpenCode no terminal (`curl -fsSL https://opencode.ai/v2/install | bash`)
-   e então usa a aba OpenCode ou digita `opencode` no próprio terminal.
+   terminal de verdade no Codespace, e a aba **OpenCode**, uma conversa com o OpenCode.
+   Depois do login o vsx pergunta se pode ligar, com o OpenCode já escolhido (ou outra IA:
+   Claude Code, Gemini CLI, Codex, Copilot CLI). Ao ligar, ele digita no terminal, à vista do
+   aluno, o comando que instala a IA na primeira vez
+   (`curl -fsSL https://opencode.ai/v2/install | bash` no caso do OpenCode) e a abre.
 
    Com o Codespace ligado, o editor passa a usar a cópia git da ponte: o que o OpenCode ou um
    comando altera aparece na hora, e o commit sai dali.
