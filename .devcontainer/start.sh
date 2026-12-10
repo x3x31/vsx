@@ -39,7 +39,10 @@ if ! curl -s -o /dev/null "http://127.0.0.1:${PORT}/api/bridge/ping"; then
   nohup setsid bash -c "exec '$NODE' server/index.js >>'$LOG' 2>&1 </dev/null" >/dev/null 2>&1 &
   log "ponte iniciada com $NODE (log em $LOG)"
 fi
-nohup setsid bash .devcontainer/public-port.sh "$PORT" >>"$LOG" 2>&1 </dev/null &
+# vigia que mantém a porta pública (um só, mesmo depois de vários inícios)
+if ! pgrep -f "public-port[.]sh" >/dev/null; then
+  nohup setsid bash .devcontainer/public-port.sh "$PORT" >>"$LOG" 2>&1 </dev/null &
+fi
 
 for _ in $(seq 1 15); do
   if curl -s -o /dev/null "http://127.0.0.1:${PORT}/api/bridge/ping"; then

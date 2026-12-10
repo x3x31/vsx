@@ -1,13 +1,21 @@
 #!/usr/bin/env bash
-# Torna pública a porta da ponte (o vsx no GitHub Pages precisa alcançá-la).
-# Tenta por um minuto: logo depois de ligar, o Codespace pode ainda não aceitar.
+# Mantém pública a porta da ponte: o vsx no GitHub Pages precisa alcançá-la.
+# O Codespace às vezes volta a porta para privada alguns minutos depois; por
+# isso este script fica de vigia enquanto o Codespace estiver ligado e corrige.
+# Pública não significa aberta: a ponte só atende o dono do Codespace.
 PORT="${1:-4173}"
-for _ in $(seq 1 30); do
-  if output=$(gh codespace ports visibility "${PORT}:public" -c "$CODESPACE_NAME" 2>&1); then
-    echo "vsx: porta ${PORT} pública"
-    exit 0
+last=""
+while true; do
+  visibility=$(gh codespace ports -c "$CODESPACE_NAME" --json sourcePort,visibility \
+    -q ".[] | select(.sourcePort == ${PORT}) | .visibility" 2>/dev/null)
+  if [ "$visibility" != "public" ]; then
+    if output=$(gh codespace ports visibility "${PORT}:public" -c "$CODESPACE_NAME" 2>&1); then
+      echo "$(date +%T) vsx: porta ${PORT} pública (estava: ${visibility:-sem informação})"
+      last=""
+    elif [ "$output" != "$last" ]; then
+      echo "$(date +%T) vsx: não consegui tornar a porta ${PORT} pública: ${output}"
+      last="$output"
+    fi
   fi
-  sleep 2
+  sleep 15
 done
-echo "vsx: não consegui tornar a porta ${PORT} pública: ${output}"
-exit 1
