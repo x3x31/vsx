@@ -1,7 +1,33 @@
 import { spawn } from "node:child_process";
+import fs from "node:fs";
+import { createRequire } from "node:module";
 import net from "node:net";
+import path from "node:path";
 
 const HOST = "127.0.0.1";
+
+/**
+ * Executável do OpenCode: o de `VSX_OPENCODE_BIN`, o instalado junto com o
+ * vsx (dependência @opencode/cli, caso do `npx -y github:x3x31/vsx`) ou o
+ * do PATH (caso do Codespace).
+ */
+function opencodeBinary() {
+  if (process.env.VSX_OPENCODE_BIN) return process.env.VSX_OPENCODE_BIN;
+  try {
+    const require = createRequire(import.meta.url);
+    const manifest = require.resolve("@opencode/cli/package.json");
+    const pkg = JSON.parse(fs.readFileSync(manifest, "utf8"));
+    const binary = path.resolve(path.dirname(manifest), pkg.bin.opencode);
+    if (fs.existsSync(binary)) return binary;
+  } catch {
+    /* não instalado junto */
+  }
+  return "opencode";
+}
+
+/** `?location[directory]=...` das rotas do OpenCode. */
+const locationQuery = (directory) =>
+  directory ? `?location[directory]=${encodeURIComponent(directory)}` : "";
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -57,7 +83,7 @@ export class OpenCode {
 
       let child;
       try {
-        child = spawn(process.env.VSX_OPENCODE_BIN || "opencode", ["serve", "--hostname", HOST, "--port", String(port)], {
+        child = spawn(opencodeBinary(), ["serve", "--hostname", HOST, "--port", String(port)], {
           stdio: ["ignore", "pipe", "pipe"],
           env: process.env,
         });
@@ -184,9 +210,53 @@ export class OpenCode {
   }
 
   async models(directory) {
-    const query = directory ? `?location[directory]=${encodeURIComponent(directory)}` : "";
-    const result = await this.request("GET", `/api/model${query}`);
+    const result = await this.request("GET", `/api/model${locationQuery(directory)}`);
+    const models = result?.data ?? result ?? [];
+    // sem conta conectada, o OpenCode deixa só os modelos gratuitos habilitados
+    return models.filter((model) => model.enabled !== false);
+  }
+
+  /* ------------------------------------------------- contas de IA */
+
+  async integrations(directory) {
+    const result = await this.request("GET", `/api/integration${locationQuery(directory)}`);
     return result?.data ?? result ?? [];
+  }
+
+  connectKey(id, key, directory) {
+    return this.request("POST", `/api/integration/${encodeURIComponent(id)}/connect/key${locationQuery(directory)}`, {
+      body: { key },
+    });
+  }
+
+  async startOAuth(id, methodID, answer, directory) {
+    const result = await this.request(
+      "POST",
+      `/api/integration/${encodeURIComponent(id)}/connect/oauth${locationQuery(directory)}`,
+      { body: { methodID, answer: answer || null } },
+    );
+    return result?.data ?? result;
+  }
+
+  async oauthStatus(id, attemptID, directory) {
+    const result = await this.request(
+      "GET",
+      `/api/integration/${encodeURIComponent(id)}/connect/oauth/${encodeURIComponent(attemptID)}${locationQuery(directory)}`,
+    );
+    return result?.data ?? result;
+  }
+
+  completeOAuth(id, attemptID, code, directory) {
+    return this.request(
+      "POST",
+      `/api/integration/${encodeURIComponent(id)}/connect/oauth/${encodeURIComponent(attemptID)}/complete${locationQuery(directory)}`,
+      { body: { code: code || null } },
+    );
+  }
+
+  /** Relê a configuração (contas novas passam a valer). */
+  reload() {
+    return this.request("POST", "/api/location/reload").catch(() => null);
   }
 
   async agents(directory) {

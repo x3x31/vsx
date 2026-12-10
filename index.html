@@ -162,6 +162,9 @@
               <span class="terminal-title">Terminal · OpenCode</span>
               <span class="terminal-target" id="terminal-target"></span>
               <div class="terminal-actions">
+                <button class="btn btn-ghost ai-chip" id="btn-ai" title="Conta de IA usada pelo OpenCode" disabled>
+                  IA
+                </button>
                 <select id="terminal-model" class="select" title="Modelo"></select>
                 <select id="terminal-agent" class="select" title="Agente"></select>
                 <button class="icon-btn" id="btn-interrupt" title="Interromper (Esc)" disabled>■</button>
@@ -245,28 +248,29 @@
         <div class="oauth-start" id="opencode-choices">
           <button class="btn btn-primary btn-block" id="btn-opencode-codespace">No meu Codespace</button>
           <p class="modal-hint">
-            O vsx cria (na primeira vez) ou liga um Codespace na sua conta do GitHub. Não precisa
-            instalar nada. O plano gratuito do GitHub dá cerca de 60 horas por mês nesta máquina.
+            O vsx cria (na primeira vez) ou liga um Codespace na sua conta do GitHub, sem sair
+            daqui. O plano gratuito do GitHub dá cerca de 60 horas por mês.
           </p>
           <button class="btn btn-block" id="btn-opencode-local">Neste computador</button>
-          <p class="modal-hint">
-            Para quem tem Node.js 20+, git e OpenCode instalados. Rode
-            <code>npx -y github:x3x31/vsx</code> no terminal e clique no botão.
-          </p>
+          <div class="oauth-panel" id="opencode-local-steps" hidden>
+            <ol class="bridge-tips">
+              <li>Tenha o <strong>Node.js 20+</strong> e o <strong>git</strong> instalados.</li>
+              <li>
+                Num terminal, rode <code>npx -y github:x3x31/vsx</code> e deixe-o aberto.
+              </li>
+              <li>O vsx abre sozinho no navegador, já com o OpenCode ligado.</li>
+            </ol>
+          </div>
         </div>
 
         <div class="oauth-panel" id="opencode-progress" hidden>
           <p class="modal-hint" id="opencode-status"></p>
-          <a class="btn btn-block" id="opencode-open-codespace" target="_blank" rel="noopener" hidden>
-            Abrir o Codespace no navegador
-          </a>
         </div>
 
-        <ul class="bridge-tips">
+        <ul class="bridge-tips" id="opencode-tips">
           <li>
-            <strong>Modelo de IA:</strong> na primeira vez, abra o Codespace (ou o seu terminal) e rode
-            <code>opencode auth login</code> para entrar com a sua conta (GitHub Copilot, por exemplo).
-            Se a lista de modelos vier vazia, é porque falta esse passo.
+            O OpenCode já vem com <strong>modelos de IA gratuitos</strong>. Para usar a sua conta
+            (GitHub Copilot, por exemplo), clique em <strong>IA</strong>, no terminal.
           </li>
           <li>O Codespace desliga sozinho depois de 30 minutos parado.</li>
         </ul>
@@ -275,6 +279,55 @@
         <div class="modal-actions">
           <button class="btn btn-ghost" id="btn-opencode-off" hidden>Desligar</button>
           <button class="btn btn-ghost" id="btn-opencode-close">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modal-ai" hidden>
+      <div class="modal">
+        <h2>Conta de IA</h2>
+        <p class="modal-text">
+          O OpenCode já funciona com os modelos gratuitos dele. Para usar outros modelos, conecte a
+          sua conta de um provedor de IA.
+        </p>
+
+        <label class="modal-label" for="ai-provider">Provedor</label>
+        <select id="ai-provider" class="select ai-select"></select>
+        <p class="modal-hint" id="ai-provider-status"></p>
+
+        <button class="btn btn-primary btn-block" id="btn-ai-oauth" hidden></button>
+
+        <div id="ai-key-box" hidden>
+          <label class="modal-label" for="ai-key">Chave de API</label>
+          <input type="password" id="ai-key" placeholder="cole aqui a chave do provedor" autocomplete="off" />
+          <button class="btn btn-block" id="btn-ai-key">Conectar com a chave</button>
+        </div>
+
+        <div class="oauth-panel" id="ai-oauth-box" hidden>
+          <p class="modal-hint" id="ai-oauth-text"></p>
+          <div class="ai-code" id="ai-oauth-code" hidden></div>
+          <button class="btn btn-block" id="btn-ai-oauth-open">Abrir a página de autorização</button>
+          <div id="ai-oauth-code-input" hidden>
+            <label class="modal-label" for="ai-oauth-answer">Código recebido</label>
+            <input type="text" id="ai-oauth-answer" autocomplete="off" />
+            <button class="btn btn-block" id="btn-ai-oauth-complete">Concluir</button>
+          </div>
+        </div>
+
+        <p class="modal-error" id="ai-error" hidden></p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="btn-ai-close">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modal-handoff" hidden>
+      <div class="modal">
+        <h2>Usar o vsx deste computador</h2>
+        <p class="modal-text" id="handoff-text"></p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="btn-handoff-cancel">Cancelar</button>
+          <button class="btn btn-primary" id="btn-handoff-ok">Continuar</button>
         </div>
       </div>
     </div>

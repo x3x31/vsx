@@ -33,7 +33,7 @@ Codespace ou o próprio computador). Não existe servidor central com dados de a
 | O endpoint de token é documentado com corpo form-encoded | O broker envia `application/x-www-form-urlencoded` e aceita resposta JSON ou form |
 | `EventSource` não envia cabeçalhos | O stream de eventos é lido com `fetch` + `ReadableStream`, que envia o token |
 | Uma porta **privada** do Codespace redireciona para login, inclusive no preflight | A porta 4173 fica **pública**; a proteção é o token do dono (§4) |
-| O Chrome pede permissão para uma página pública alcançar `127.0.0.1` (Local Network Access) | No modo "neste computador" o aluno permite uma vez; a ponte responde `Access-Control-Allow-Private-Network` |
+| O Chrome bloqueia uma página pública chamando `127.0.0.1` (Local Network Access) | No modo "neste computador" a própria ponte serve o vsx em `127.0.0.1:4173`; o login passa pelo vsx publicado (`?vsx_local=`), que pede confirmação e devolve o token em `#vsx_token=` |
 
 O login é por **redirecionamento da página inteira**, não por pop-up: o pop-up dependia de
 `window.open` dentro do gesto do clique e de `window.opener`, que o `Cross-Origin-Opener-Policy`
@@ -90,8 +90,13 @@ cópia do repositório: o agente só enxerga aquele repositório.
 
 Imagem `javascript-node:22` com o GitHub CLI. `setup.sh` instala o OpenCode (versão fixa em
 `OPENCODE_VERSION`); `start.sh` sobe a ponte e torna a porta 4173 pública com
-`gh codespace ports visibility`. `start.sh restart` reinicia a ponte e o OpenCode (necessário
-depois do `opencode auth login`).
+`gh codespace ports visibility`. `start.sh restart` reinicia a ponte e o OpenCode.
+
+**Contas de IA.** Sem conta, o OpenCode usa o provedor gratuito `opencode`. O botão **IA**
+do terminal conecta outras contas pela API de integração do OpenCode, via ponte:
+`GET /api/ai` (provedores), `POST /api/ai/key` (chave de API), `POST /api/ai/oauth`,
+`GET /api/ai/oauth` e `POST /api/ai/oauth/complete` (login com código, como o
+dispositivo do GitHub Copilot). Nada disso sai do vsx.
 
 O Codespace nasce de `CONFIG.codespaceRepo` (este repositório, público), na conta e na cota
 do aluno, com `idle_timeout_minutes: 30`. O aluno não precisa de permissão de escrita nele.

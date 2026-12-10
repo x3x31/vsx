@@ -25,7 +25,7 @@ function summarize(name, input = {}, root = "") {
     return keys.length ? `${name} ${keys.slice(0, 2).join(" ")}` : name;
   }
   if (root && typeof value === "string") {
-    value = value.split(root).join("").replace(/^\//, "");
+    value = value.split(root).join("").replace(/^[\\/]/, "").replaceAll("\\", "/");
   }
   return `${name} ${value}`;
 }
@@ -119,7 +119,13 @@ export class Terminal {
     return this.getSession()?.path || "";
   }
 
-  async attach() {
+  /** Abre a sessão do OpenCode; quem enviar antes disso espera por ela. */
+  attach() {
+    this.ready = this.open();
+    return this.ready;
+  }
+
+  async open() {
     if (!this.getSession()) return;
     await this.detach();
     this.inputNode.disabled = false;
@@ -140,8 +146,7 @@ export class Terminal {
       if (!this.models.length) {
         this.log(
           "system",
-          "Nenhum modelo de IA disponível. Abra o Codespace (ou o seu terminal), rode " +
-            "“opencode auth login”, entre com a sua conta e clique em ＋ para uma nova sessão.",
+          "Nenhum modelo de IA disponível. Clique em “IA”, aqui no terminal, e conecte uma conta.",
         );
       }
       this.pollPermissions();
@@ -242,13 +247,14 @@ export class Terminal {
       this.showOffline();
       return;
     }
-    if (!this.session) {
-      this.log("system", "Aguardando o repositório ser aberto...");
-      return;
-    }
-
     this.inputNode.value = "";
     this.inputNode.style.height = "auto";
+    if (!this.session) await this.ready;
+    if (!this.session) {
+      this.inputNode.value = text;
+      this.log("system", "Abra um repositório antes de conversar com o OpenCode.");
+      return;
+    }
     this.log("user", text);
 
     try {

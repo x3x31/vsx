@@ -58,12 +58,41 @@ const call = (bridge, route, { token, method = "GET", body, origin } = {}) => {
   });
 };
 
-test("quem abre o endereço da ponte é levado para o vsx", async () => {
+test("no computador, a ponte serve a interface do vsx (e só ela)", async () => {
   const bridge = await startBridge({ github });
+  try {
+    const page = await call(bridge, "/");
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /<title>vsx/);
+    assert.equal((await call(bridge, "/js/main.js")).status, 200);
+    // nada fora da interface: nem o código da ponte, nem o resto do disco
+    assert.equal((await call(bridge, "/server/index.js")).status, 404);
+    assert.equal((await call(bridge, "/package.json")).status, 404);
+    assert.equal((await call(bridge, "/..%2f..%2fpackage.json")).status, 404);
+  } finally {
+    await bridge.stop();
+  }
+});
+
+test("no Codespace, quem abre o endereço da ponte vai para o vsx publicado", async () => {
+  const bridge = await startBridge({ github, env: { CODESPACES: "true", CODESPACE_NAME: "x", GITHUB_USER: "alice" } });
   try {
     const res = await call(bridge, "/");
     assert.equal(res.status, 302);
     assert.equal(res.headers.get("location"), "https://x3x31.github.io/vsx/");
+  } finally {
+    await bridge.stop();
+  }
+});
+
+test("/api/bridge/ping responde sem login, sem dados da conta", async () => {
+  const bridge = await startBridge({ github });
+  try {
+    const res = await call(bridge, "/api/bridge/ping");
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.name, "vsx-bridge");
+    assert.equal(data.user, undefined);
   } finally {
     await bridge.stop();
   }

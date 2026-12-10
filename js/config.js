@@ -4,6 +4,9 @@
  * `broker/wrangler.toml` (veja o README, seção "Para o professor").
  */
 export const CONFIG = {
+  /** Endereço publicado do vsx (o "Authorization callback URL" do OAuth App). */
+  appUrl: "https://x3x31.github.io/vsx/",
+
   /** Client ID do OAuth App (https://github.com/settings/developers). */
   clientId: "Ov23liY3KVcMBqRaEwBi",
 
@@ -23,5 +26,3 @@ export const CONFIG = {
   bridgePort: 4173,
 };
 
-/** Endereço da ponte quando ela roda no computador do aluno. */
-export const LOCAL_BRIDGE = `http://127.0.0.1:${CONFIG.bridgePort}`;

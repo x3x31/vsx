@@ -78,6 +78,28 @@ export class BridgeClient {
     return payload ?? {};
   }
 
+  /* -------------------------------------------------------- conta de IA */
+
+  aiProviders() {
+    return this.request("GET", "/api/ai");
+  }
+
+  aiKey(id, key) {
+    return this.request("POST", "/api/ai/key", { id, key });
+  }
+
+  aiOAuth(id, methodID) {
+    return this.request("POST", "/api/ai/oauth", { id, methodID });
+  }
+
+  aiOAuthStatus(id, attempt) {
+    return this.request("GET", `/api/ai/oauth?id=${encodeURIComponent(id)}&attempt=${encodeURIComponent(attempt)}`);
+  }
+
+  aiOAuthComplete(id, attempt, code) {
+    return this.request("POST", "/api/ai/oauth/complete", { id, attempt, code });
+  }
+
   /* ---------------------------------------------------------- workspace */
 
   openWorkspace(repo, branch) {

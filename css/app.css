@@ -1307,3 +1307,50 @@ a.btn {
     min-height: 240px;
   }
 }
+
+/* ============================================================ conta de IA */
+.ai-chip {
+  height: 24px;
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  border: 1px solid var(--border-strong);
+}
+
+.ai-chip.online {
+  color: var(--green-bright);
+  border-color: rgba(80, 250, 123, 0.45);
+}
+
+.ai-select {
+  width: 100%;
+}
+
+#ai-key-box,
+#ai-oauth-code-input {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#ai-key-box[hidden],
+#ai-oauth-code-input[hidden] {
+  display: none;
+}
+
+.ai-code {
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  letter-spacing: 3px;
+  color: var(--green-bright);
+  background: var(--bg);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 6px 16px;
+  user-select: all;
+}
+
+ol.bridge-tips {
+  padding-left: 20px;
+}

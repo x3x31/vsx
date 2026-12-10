@@ -2,15 +2,21 @@
 /**
  * Ponte do vsx: roda o OpenCode e mantém a cópia git dos repositórios.
  *
- * A interface fica no GitHub Pages; a ponte roda no Codespace do aluno ou no
- * computador dele e só responde à API. Cada requisição traz o token do
+ * No Codespace a interface é a do GitHub Pages e a ponte só responde à API.
+ * No computador do aluno (`npx -y github:x3x31/vsx`) a ponte também serve a
+ * interface: página e ponte na mesma origem, sem o bloqueio que o navegador
+ * impõe a páginas públicas que tentam falar com 127.0.0.1. Cada requisição traz o token do
  * GitHub do aluno (cabeçalho `x-vsx-token`) e a ponte só atende o dono:
  *   - no Codespace, o dono é quem criou o Codespace (GITHUB_USER);
  *   - no computador, a primeira conta que se conectar (ou VSX_OWNER).
  * Isso importa porque o OpenCode executa comandos: ninguém mais pode usá-lo.
  */
+import fs from "node:fs";
 import http from "node:http";
+import path from "node:path";
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import {
   ALLOWED_ORIGINS,
   APP_URL,
@@ -26,7 +32,10 @@ const PORT = Number(process.env.PORT || 4173);
 const CODESPACE = codespaceInfo();
 const HOST = process.env.HOST || (CODESPACE.detected ? "0.0.0.0" : "127.0.0.1");
 const PUBLIC_URL = publicUrlFor(PORT);
-const VERSION = "2.0.0";
+const VERSION = "2.1.0";
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+/** No computador do aluno a ponte também serve a interface. */
+const SERVES_APP = !CODESPACE.detected;
 
 let owner = (process.env.VSX_OWNER || (CODESPACE.detected ? CODESPACE.owner : "")).toLowerCase();
 
@@ -72,6 +81,57 @@ function broadcast(event, data = {}) {
     } catch {
       clients.delete(client);
     }
+  }
+}
+
+/* ----------------------------------------------------------------- static */
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
+};
+const STATIC_TOP = new Set(["index.html", "css", "js", "vendor"]);
+
+function serveStatic(res, pathname) {
+  const relative = decodeURIComponent(pathname === "/" ? "/index.html" : pathname);
+  const target = path.resolve(ROOT, `.${relative}`);
+  const top = path.relative(ROOT, target).split(path.sep)[0];
+  if (!target.startsWith(ROOT + path.sep) || !STATIC_TOP.has(top)) {
+    res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }).end("Não encontrado");
+    return;
+  }
+  fs.readFile(target, (err, data) => {
+    if (err) {
+      res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }).end("Não encontrado");
+      return;
+    }
+    res.writeHead(200, {
+      "content-type": MIME[path.extname(target).toLowerCase()] || "application/octet-stream",
+      "cache-control": "no-cache",
+    });
+    res.end(data);
+  });
+}
+
+/** Abre o vsx no navegador do aluno. */
+function openBrowser(url) {
+  const [command, args] =
+    process.platform === "win32"
+      ? ["cmd", ["/c", "start", "", url]]
+      : [process.platform === "darwin" ? "open" : "xdg-open", [url]];
+  try {
+    const child = spawn(command, args, { stdio: "ignore", detached: true });
+    child.on("error", () => {});
+    child.unref();
+  } catch {
+    /* sem navegador: o endereço está impresso no terminal */
   }
 }
 
@@ -361,6 +421,66 @@ const routes = {
     const session = await opencode.sessionFor(requireRepo().path);
     return { messages: await opencode.messages(session.id) };
   },
+
+  /* ---------------------------------------------- contas de IA (OpenCode) */
+
+  "GET /api/ai": async () => {
+    const list = await opencode.integrations(state.repo?.path);
+    const providers = list
+      .map((item) => ({
+        id: item.id,
+        name: item.name,
+        connected: (item.connections || []).length > 0,
+        oauth: (item.methods || []).filter((m) => m.type === "oauth").map((m) => ({ id: m.id, label: m.label })),
+        key: (item.methods || []).some((m) => m.type === "key"),
+      }))
+      .filter((item) => item.oauth.length || item.key)
+      .sort((a, b) =>
+        a.id === "github-copilot" ? -1 : b.id === "github-copilot" ? 1 : a.name.localeCompare(b.name),
+      );
+    return { providers };
+  },
+
+  "POST /api/ai/key": async (req) => {
+    const { id, key } = await readBody(req);
+    requireParam(id, "Escolha o provedor");
+    requireParam(key?.trim(), "Cole a chave de API");
+    await opencode.connectKey(id, key.trim(), state.repo?.path);
+    await opencode.reload();
+    return { ok: true };
+  },
+
+  "POST /api/ai/oauth": async (req) => {
+    const { id, methodID } = await readBody(req);
+    requireParam(id, "Escolha o provedor");
+    const integration = (await opencode.integrations(state.repo?.path)).find((item) => item.id === id);
+    const method = integration?.methods?.find((m) => m.type === "oauth" && (!methodID || m.id === methodID));
+    if (!method) throw new HttpError("Este provedor não tem login por conta", 400);
+    // perguntas do formulário (ex.: GitHub.com ou Enterprise): a primeira opção
+    const answer = {};
+    for (const field of method.form || []) {
+      if (field.when || !field.options?.length) continue;
+      answer[field.key] = field.options[0].value;
+    }
+    const attempt = await opencode.startOAuth(id, method.id, answer, state.repo?.path);
+    const code = /code:\s*(\S+)/i.exec(attempt.instructions || "")?.[1] || null;
+    return { ...attempt, code };
+  },
+
+  "GET /api/ai/oauth": async (req, url) => {
+    const id = requireParam(url.searchParams.get("id"), "Informe o provedor");
+    const attempt = requireParam(url.searchParams.get("attempt"), "Informe a tentativa");
+    const status = await opencode.oauthStatus(id, attempt, state.repo?.path);
+    if (status?.status === "complete") await opencode.reload();
+    return status;
+  },
+
+  "POST /api/ai/oauth/complete": async (req) => {
+    const { id, attempt, code } = await readBody(req);
+    await opencode.completeOAuth(id, attempt, code, state.repo?.path);
+    await opencode.reload();
+    return { ok: true };
+  },
 };
 
 /* ------------------------------------------------------------------ server */
@@ -388,8 +508,15 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (!url.pathname.startsWith("/api/")) {
-    // quem abre o endereço da ponte no navegador cai na interface certa
-    res.writeHead(302, { location: APP_URL }).end();
+    if (SERVES_APP && req.method === "GET") serveStatic(res, url.pathname);
+    // no Codespace a interface é a do GitHub Pages
+    else res.writeHead(302, { location: APP_URL }).end();
+    return;
+  }
+
+  // sem login: só diz que aqui é uma ponte do vsx (a página servida por ela usa isso)
+  if (key === "GET /api/bridge/ping") {
+    sendJson(res, 200, { name: "vsx-bridge", version: VERSION, codespace: CODESPACE.detected });
     return;
   }
 
@@ -415,8 +542,14 @@ server.listen(PORT, HOST, () => {
   if (PUBLIC_URL) console.log(`  endereço público: ${PUBLIC_URL}`);
   console.log(`  cópias dos repositórios em ${WORKSPACE_DIR}`);
   if (owner) console.log(`  dono: ${owner}`);
-  console.log(`\n  Abra ${APP_URL}, clique em “OpenCode” e escolha`);
-  console.log(`  ${CODESPACE.detected ? "“No meu Codespace”" : "“Neste computador”"}. Deixe esta janela aberta.\n`);
+  if (SERVES_APP) {
+    const local = `http://127.0.0.1:${PORT}/`;
+    console.log(`\n  Abra ${local} no navegador (deve abrir sozinho).`);
+    console.log("  Deixe esta janela aberta enquanto usa o vsx.\n");
+    if (process.env.VSX_OPEN_BROWSER !== "0") openBrowser(local);
+  } else {
+    console.log(`\n  Abra ${APP_URL} e clique em “OpenCode” → “No meu Codespace”.\n`);
+  }
   pumpOpenCodeEvents();
 });
 

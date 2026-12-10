@@ -1,10 +1,15 @@
 /**
- * O caminho do aluno, no navegador: conectar com o GitHub, ver os
- * repositórios, ligar o OpenCode "neste computador" e abrir um arquivo pela
- * cópia git da ponte.
+ * O caminho do aluno, no navegador.
  *
- * O GitHub, a API e o broker são simulados com page.route; a ponte é a de
- * verdade (server/index.js), clonando de um repositório local.
+ * 1. No vsx publicado: conectar com o GitHub e ver os repositórios; o botão
+ *    "Neste computador" só explica o npx (o navegador bloqueia uma página
+ *    pública de falar com 127.0.0.1).
+ * 2. No vsx aberto pelo npx (servido pela ponte): o login passa pelo vsx
+ *    publicado, volta com o token, o OpenCode liga sozinho e o arquivo abre
+ *    pela cópia git da ponte.
+ *
+ * O GitHub, a API, o broker e o próprio GitHub Pages são simulados com
+ * page.route; a ponte é a de verdade (server/index.js).
  *
  *   npm run test:e2e
  */
@@ -14,10 +19,11 @@ import { execFileSync } from "node:child_process";
 import fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { launchBrowser, startBridge, startMockGithub, startStaticServer } from "../helpers.mjs";
+import { launchBrowser, ROOT, startBridge, startMockGithub, startStaticServer } from "../helpers.mjs";
 
 const TOKEN = "gho_alice";
 const BROKER = "https://vsx.x3x31.workers.dev";
+const PAGES = "https://x3x31.github.io/vsx/";
 
 const REPO = {
   full_name: "alice/projeto",
@@ -33,7 +39,6 @@ const REPO = {
 let site;
 let github;
 let bridge;
-let gitBase;
 
 const git = (cwd, ...args) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 
@@ -48,11 +53,10 @@ before(async () => {
   git(work, "add", "-A");
   git(work, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "inicio");
   git(work, "push", "-q", "origin", "HEAD:main");
-  gitBase = base.split(path.sep).join("/");
 
   site = await startStaticServer();
   github = await startMockGithub({ users: { [TOKEN]: "alice" } });
-  bridge = await startBridge({ github, env: { CORS_ORIGINS: site.url, VSX_GIT_BASE: gitBase } });
+  bridge = await startBridge({ github, env: { VSX_GIT_BASE: base.split(path.sep).join("/") } });
 });
 
 after(async () => {
@@ -70,23 +74,30 @@ const CORS = {
 const reply = (route, status, body) =>
   route.fulfill({ status, headers: { ...CORS, "content-type": "application/json" }, body: JSON.stringify(body) });
 
-/** GitHub (autorização e API) e broker simulados dentro do navegador. */
-async function mockGithub(page, exchanges) {
-  await page.route("https://github.com/login/oauth/authorize**", (route) => {
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff": "font/woff", ".ttf": "font/ttf" };
+
+/** GitHub (autorização e API), broker e GitHub Pages simulados dentro do navegador. */
+async function mockInternet(context, exchanges) {
+  await context.route("https://github.com/login/oauth/authorize**", (route) => {
     const url = new URL(route.request().url());
     const back = new URL(url.searchParams.get("redirect_uri"));
     back.searchParams.set("code", "TESTCODE");
     back.searchParams.set("state", url.searchParams.get("state"));
-    return route.fulfill({ status: 302, headers: { location: back.toString() } });
+    // redireciona por script: um 302 não passaria de novo pelo page.route
+    return route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/html" },
+      body: `<script>location.replace(${JSON.stringify(back.toString())})</script>`,
+    });
   });
 
-  await page.route(`${BROKER}/**`, async (route) => {
+  await context.route(`${BROKER}/**`, async (route) => {
     if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
     exchanges.push(JSON.parse(route.request().postData() || "{}"));
     return reply(route, 200, { token: TOKEN, scope: "repo,codespace", login: "alice" });
   });
 
-  await page.route("https://api.github.com/**", (route) => {
+  await context.route("https://api.github.com/**", (route) => {
     if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
     const { pathname } = new URL(route.request().url());
     if (pathname === "/user") return reply(route, 200, { login: "alice", name: "Alice" });
@@ -98,62 +109,84 @@ async function mockGithub(page, exchanges) {
     return reply(route, 404, { message: "Not Found" });
   });
 
-  // a ponte "neste computador" (127.0.0.1:4173) é a ponte do teste
-  await page.route("http://127.0.0.1:4173/**", async (route) => {
-    const url = route.request().url().replace("http://127.0.0.1:4173", bridge.url);
-    if (url.endsWith("/api/stream")) {
-      // o stream real nunca termina e o route.fetch espera o corpo inteiro
-      return route.fulfill({
-        status: 200,
-        headers: { "access-control-allow-origin": site.url, "content-type": "text/event-stream" },
-        body: 'event: hello\ndata: {"ok":true}\n\n',
-      });
+  // o vsx publicado no GitHub Pages: os arquivos deste repositório
+  await context.route(`${PAGES}**`, async (route) => {
+    const { pathname } = new URL(route.request().url());
+    const relative = pathname.replace(/^\/vsx\/?/, "") || "index.html";
+    try {
+      const body = await fsp.readFile(path.join(ROOT, relative));
+      return route.fulfill({ status: 200, headers: { "content-type": MIME[path.extname(relative)] || "text/plain" }, body });
+    } catch {
+      return route.fulfill({ status: 404, body: "" });
     }
-    const response = await route.fetch({ url });
-    return route.fulfill({ response });
   });
 }
 
-test("aluno conecta, liga o OpenCode no computador e abre um arquivo", async () => {
+test("vsx publicado: conecta com o GitHub e explica o modo neste computador", async () => {
   const browser = await launchBrowser();
   try {
-    const page = await browser.newPage();
+    const context = await browser.newContext();
     const exchanges = [];
-    await mockGithub(page, exchanges);
+    await mockInternet(context, exchanges);
+    const page = await context.newPage();
 
     await page.goto(site.url);
     await page.waitForSelector("#modal-connect:not([hidden])");
-
-    // 1. conectar com o GitHub: vai, autoriza e volta com o token
     await page.click("#btn-oauth");
     await page.waitForFunction(() => document.getElementById("user-label").textContent === "alice");
     assert.equal(exchanges.length, 1);
     assert.equal(exchanges[0].redirectUri, `${site.url}/`);
     assert.ok(exchanges[0].verifier, "o verifier do PKCE vai para o broker");
     assert.equal(new URL(page.url()).search, "", "o código sai da URL");
-    assert.equal(await page.evaluate(() => localStorage.getItem("vsx.token")), TOKEN);
 
-    // 2. os repositórios aparecem; o terminal explica como ligar o OpenCode
     await page.waitForSelector(".repo-item");
     assert.match(await page.textContent("#repo-list"), /alice\/projeto/);
 
-    // 3. ligar o OpenCode neste computador
+    // "Neste computador" mostra o passo a passo, sem tentar falar com 127.0.0.1
     await page.click("#btn-opencode");
+    assert.ok(await page.isHidden("#opencode-local-steps"));
     await page.click("#btn-opencode-local");
-    await page.waitForFunction(() => document.getElementById("btn-opencode").textContent.trim() === "OpenCode: ligado");
-    assert.ok(await page.isHidden("#modal-opencode"));
+    assert.ok(await page.isVisible("#opencode-local-steps"));
+    assert.match(await page.textContent("#opencode-local-steps"), /npx -y github:x3x31\/vsx/);
+    assert.ok(await page.isDisabled("#btn-ai"), "o botão IA só funciona com o OpenCode ligado");
+  } finally {
+    await browser.close();
+  }
+});
 
-    // 4. abrir o repositório pela ponte e o arquivo no editor
+test("vsx aberto pelo npx: login pelo vsx publicado, OpenCode liga sozinho e o arquivo abre", async () => {
+  const browser = await launchBrowser();
+  try {
+    const context = await browser.newContext();
+    await mockInternet(context, []);
+    const page = await context.newPage();
+
+    await page.goto(`${bridge.url}/`);
+    await page.waitForSelector("#modal-connect:not([hidden])");
+    assert.ok(await page.isHidden("#opencode-choices"), "no modo local não há o que escolher");
+
+    // vai ao vsx publicado, que faz o login e pede confirmação para devolver a conta
+    await page.click("#btn-oauth");
+    await page.waitForURL(`${PAGES}**`);
+    await page.waitForSelector("#modal-connect:not([hidden])");
+    assert.match(await page.textContent("#connect-error"), /vsx deste computador/);
+    await page.click("#btn-oauth");
+    await page.waitForSelector("#modal-handoff:not([hidden])");
+    assert.match(await page.textContent("#handoff-text"), new RegExp(bridge.url.replace(/[.:/]/g, "\\$&")));
+    await page.click("#btn-handoff-ok");
+
+    // de volta ao vsx local, com a conta e o OpenCode ligado
+    await page.waitForURL(`${bridge.url}/**`);
+    await page.waitForFunction(() => document.getElementById("user-label").textContent === "alice");
+    assert.equal(new URL(page.url()).hash, "", "o token sai da barra de endereço");
+    await page.waitForFunction(() => document.getElementById("btn-opencode").textContent.trim() === "OpenCode: ligado");
+
     await page.click(".repo-item");
     await page.waitForSelector(".tree-name >> text=README.md");
     await page.click(".tree-name >> text=README.md");
     await page.waitForFunction(() =>
       document.querySelector(".CodeMirror")?.CodeMirror?.getValue().includes("Projeto da aula"),
     );
-
-    // 5. a escolha fica guardada para a próxima visita
-    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("vsx.opencode")));
-    assert.equal(saved.kind, "local");
   } finally {
     await browser.close();
   }

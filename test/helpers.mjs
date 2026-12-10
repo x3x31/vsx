@@ -201,6 +201,7 @@ export async function startBridge({ github, env = {} } = {}) {
       // o teste não depende do OpenCode instalado
       VSX_OPENCODE_BIN: path.join(home, "sem-opencode"),
       VSX_OWNER: "",
+      VSX_OPEN_BROWSER: "0",
       // o runner pode estar dentro de um Codespace; cada teste decide o ambiente
       CODESPACES: "",
       CODESPACE_NAME: "",

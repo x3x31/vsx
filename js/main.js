@@ -1,6 +1,16 @@
 import { bridge, codespaces, github, workspace } from "./api.js";
-import { clearToken, finishLogin, getToken, startLogin } from "./auth.js";
-import { LOCAL_BRIDGE } from "./config.js";
+import {
+  cancelHandoff,
+  clearToken,
+  completeHandoff,
+  finishLogin,
+  getToken,
+  loginThroughApp,
+  pendingHandoff,
+  servedByBridge,
+  startLogin,
+  takeHandoffToken,
+} from "./auth.js";
 import { el, toast } from "./dom.js";
 import { EditorPanel } from "./editor.js";
 import { FileTree } from "./tree.js";
@@ -246,6 +256,9 @@ async function sendCommit() {
 
 /* ------------------------------------------------------------- github */
 
+/** O vsx foi aberto pelo `npx` no computador do aluno (página servida pela ponte). */
+let localApp = false;
+
 function renderUser() {
   const login = state.user?.login || null;
   $("user-label").textContent = login || "Conectar";
@@ -264,7 +277,9 @@ function openConnectModal(message = "") {
 async function login() {
   $("btn-oauth").disabled = true;
   try {
-    await startLogin();
+    // o vsx local pede o login ao vsx publicado (o OAuth App só volta para lá)
+    if (localApp) loginThroughApp();
+    else await startLogin();
   } catch (err) {
     $("btn-oauth").disabled = false;
     openConnectModal(err.message);
@@ -300,17 +315,31 @@ async function logout() {
   openConnectModal();
 }
 
+/** No vsx publicado: o vsx local pediu a conta do GitHub. Só com confirmação. */
+function askHandoff(target, token) {
+  $("handoff-text").textContent =
+    `O vsx que você abriu neste computador (${target}) vai usar a sua conta do GitHub ` +
+    `(${state.user?.login}). Continuar?`;
+  $("btn-handoff-ok").onclick = () => completeHandoff(target, token);
+  $("btn-handoff-cancel").onclick = () => {
+    cancelHandoff();
+    $("modal-handoff").hidden = true;
+  };
+  $("modal-handoff").hidden = false;
+}
+
 /* ----------------------------------------------------------- opencode */
 
 /**
  * O OpenCode roda na ponte: no Codespace do aluno ou no computador dele.
- * A escolha fica guardada neste navegador para a próxima visita.
+ * A escolha do Codespace fica guardada neste navegador para a próxima visita.
  */
 const OPENCODE_KEY = "vsx.opencode";
 
 function savedOpenCode() {
   try {
-    return JSON.parse(localStorage.getItem(OPENCODE_KEY) || "null");
+    const saved = JSON.parse(localStorage.getItem(OPENCODE_KEY) || "null");
+    return saved?.kind === "codespace" ? saved : null;
   } catch {
     return null;
   }
@@ -332,11 +361,13 @@ function renderOpenCode() {
   [chip.textContent, chip.title] = labels[status];
   chip.classList.toggle("online", status === "on");
   chip.classList.toggle("stale", status === "stopped");
+  $("btn-ai").disabled = status !== "on";
 
   const busy = status === "starting";
+  $("opencode-choices").hidden = localApp;
   $("btn-opencode-codespace").disabled = busy;
   $("btn-opencode-local").disabled = busy;
-  $("btn-opencode-off").hidden = !kind || busy;
+  $("btn-opencode-off").hidden = localApp || !kind || busy;
   $("btn-opencode-off").textContent = kind === "codespace" ? "Desligar o Codespace" : "Desconectar";
 }
 
@@ -352,15 +383,20 @@ function openOpenCodeModal() {
     openConnectModal("Conecte-se ao GitHub antes de ligar o OpenCode.");
     return;
   }
-  const { status, kind, webUrl } = state.opencode;
-  if (status === "on") {
+  const { status, kind } = state.opencode;
+  if (localApp) {
+    setOpenCodeStatus(
+      status === "on"
+        ? "Ligado neste computador. Deixe aberto o terminal onde você rodou o npx."
+        : "O OpenCode deste computador não respondeu. Confira o terminal onde você rodou o npx.",
+      status !== "on",
+    );
+  } else if (status === "on") {
     setOpenCodeStatus(kind === "local" ? "Ligado neste computador." : "Ligado no seu Codespace.");
   } else if (status !== "starting") {
     setOpenCodeStatus("");
   }
-  const link = $("opencode-open-codespace");
-  link.hidden = !(kind === "codespace" && webUrl);
-  if (webUrl) link.href = webUrl;
+  $("opencode-local-steps").hidden = true;
   renderOpenCode();
   $("modal-opencode").hidden = false;
 }
@@ -393,14 +429,15 @@ async function attachBridge(url, wait) {
   }
 }
 
-async function useBridge(info, saved) {
-  localStorage.setItem(OPENCODE_KEY, JSON.stringify(saved));
+async function useBridge(info, saved, { persist = true } = {}) {
+  if (persist) localStorage.setItem(OPENCODE_KEY, JSON.stringify(saved));
   state.opencode = { ...saved, status: "on" };
   bridge.online = true;
   workspace.setMode("bridge");
   renderOpenCode();
   startStream();
   if (state.repo) await openRepo(state.repo.fullName, state.repo.branch);
+  else await terminal.attach();
   if (info.opencode?.error) {
     toast(`A ponte respondeu, mas o OpenCode não iniciou: ${info.opencode.error}`, "error");
   } else {
@@ -415,18 +452,15 @@ async function startCodespace() {
   setOpenCodeStatus("Procurando o seu Codespace…");
   try {
     const cs = await codespaces.ensure((text) => setOpenCodeStatus(text));
-    const link = $("opencode-open-codespace");
-    link.href = cs.webUrl;
-    link.hidden = false;
     setOpenCodeStatus("Codespace ligado. Esperando o OpenCode responder (pode levar alguns minutos)…");
     const info = await attachBridge(cs.url, 10 * 60 * 1000);
     if (!info) {
       throw new Error(
-        "O Codespace ligou, mas a ponte não respondeu. Abra o Codespace no navegador, confira se " +
-          "a porta 4173 está como Public na aba Ports e tente de novo.",
+        "O Codespace ligou, mas o OpenCode não respondeu. Clique em “Desligar o Codespace”, " +
+          "espere um minuto e ligue de novo.",
       );
     }
-    await useBridge(info, { kind: "codespace", name: cs.name, url: cs.url, webUrl: cs.webUrl });
+    await useBridge(info, { kind: "codespace", name: cs.name, url: cs.url });
     $("modal-opencode").hidden = true;
   } catch (err) {
     bridge.use(null);
@@ -436,27 +470,24 @@ async function startCodespace() {
   }
 }
 
-async function startLocal() {
-  if (!confirmDropPending()) return;
-  state.opencode = { ...state.opencode, status: "starting" };
+/** No vsx publicado, "Neste computador" só explica o npx: quem roda é o aluno. */
+function showLocalSteps() {
+  $("opencode-local-steps").hidden = !$("opencode-local-steps").hidden;
+}
+
+/** No vsx aberto pelo npx, a ponte é a própria página: liga sozinho. */
+async function startLocalApp() {
+  state.opencode = { kind: "local", status: "starting" };
   renderOpenCode();
-  setOpenCodeStatus(`Procurando o vsx em ${LOCAL_BRIDGE}…`);
   try {
-    const info = await attachBridge(LOCAL_BRIDGE, 0);
-    if (!info) {
-      throw new Error(
-        `Não encontrei o vsx em ${LOCAL_BRIDGE}. Rode “npx -y github:x3x31/vsx” num terminal, ` +
-          "deixe-o aberto e tente de novo. Se o navegador perguntar, permita o acesso aos " +
-          "dispositivos da rede local.",
-      );
-    }
-    await useBridge(info, { kind: "local", url: LOCAL_BRIDGE });
-    $("modal-opencode").hidden = true;
+    const info = await attachBridge(location.origin, 20 * 1000);
+    if (!info) throw new Error("O OpenCode deste computador não respondeu.");
+    await useBridge(info, { kind: "local", url: location.origin }, { persist: false });
   } catch (err) {
     bridge.use(null);
-    state.opencode = { ...state.opencode, status: state.opencode.kind ? "stopped" : "off" };
+    state.opencode = { kind: "local", status: "stopped" };
     renderOpenCode();
-    setOpenCodeStatus(err.message, true);
+    toast(err.message, "error");
   }
 }
 
@@ -498,21 +529,179 @@ async function resumeOpenCode() {
   renderOpenCode();
 
   try {
-    if (saved.kind === "codespace") {
-      const cs = await codespaces.get(saved.name);
-      if (cs.state !== "Available") return;
-    }
+    const cs = await codespaces.get(saved.name);
+    if (cs.state !== "Available") return;
     const info = await attachBridge(saved.url, 0);
     if (info) await useBridge(info, saved);
   } catch {
-    if (saved.kind === "codespace") {
-      // o Codespace foi apagado: esquece a escolha
-      localStorage.removeItem(OPENCODE_KEY);
-      state.opencode = { status: "off" };
-      renderOpenCode();
-    }
+    // o Codespace foi apagado: esquece a escolha
+    localStorage.removeItem(OPENCODE_KEY);
+    state.opencode = { status: "off" };
+    renderOpenCode();
   } finally {
     if (state.opencode.status !== "on") bridge.use(null);
+  }
+}
+
+/* ------------------------------------------------------------- conta de IA */
+
+/**
+ * Conta de IA do OpenCode, sem sair do vsx: o OpenCode já traz modelos
+ * gratuitos; aqui o aluno conecta o GitHub Copilot (login por código) ou
+ * cola a chave de API de outro provedor. Quem guarda é o OpenCode da ponte.
+ */
+const AI_POPULAR = ["github-copilot", "openai", "anthropic", "google", "openrouter", "deepseek", "groq", "mistral", "xai"];
+let aiProviders = [];
+let aiAttempt = null;
+let aiTimer = null;
+
+function setAiError(message) {
+  $("ai-error").textContent = message || "";
+  $("ai-error").hidden = !message;
+}
+
+function stopAiPoll() {
+  clearInterval(aiTimer);
+  aiTimer = null;
+  aiAttempt = null;
+}
+
+function currentAi() {
+  return aiProviders.find((provider) => provider.id === $("ai-provider").value);
+}
+
+async function openAiModal() {
+  if (state.opencode.status !== "on") {
+    openOpenCodeModal();
+    return;
+  }
+  stopAiPoll();
+  setAiError("");
+  $("ai-oauth-box").hidden = true;
+  $("btn-ai-oauth").hidden = true;
+  $("ai-key-box").hidden = true;
+  $("ai-provider").replaceChildren();
+  $("ai-provider-status").textContent = "carregando os provedores…";
+  $("modal-ai").hidden = false;
+  try {
+    ({ providers: aiProviders } = await bridge.aiProviders());
+    // o OpenCode conhece centenas de provedores: os mais usados vêm primeiro
+    const option = (provider) =>
+      new Option(`${provider.name}${provider.connected ? " · conectado" : ""}`, provider.id);
+    const popular = AI_POPULAR.map((id) => aiProviders.find((p) => p.id === id)).filter(Boolean);
+    const others = aiProviders.filter((p) => !AI_POPULAR.includes(p.id));
+    for (const [label, list] of [
+      ["Mais usados", popular],
+      ["Outros provedores", others],
+    ]) {
+      if (!list.length) continue;
+      const group = document.createElement("optgroup");
+      group.label = label;
+      group.append(...list.map(option));
+      $("ai-provider").append(group);
+    }
+    renderAiProvider();
+  } catch (err) {
+    $("ai-provider-status").textContent = "";
+    setAiError(err.message);
+  }
+}
+
+function renderAiProvider() {
+  stopAiPoll();
+  setAiError("");
+  $("ai-oauth-box").hidden = true;
+  const provider = currentAi();
+  if (!provider) return;
+  $("ai-provider-status").textContent = provider.connected
+    ? "Conectado: os modelos deste provedor já aparecem na lista do terminal."
+    : "";
+  const oauth = provider.oauth[0];
+  $("btn-ai-oauth").hidden = !oauth;
+  if (oauth) {
+    $("btn-ai-oauth").textContent =
+      provider.id === "github-copilot" ? "Entrar com o GitHub Copilot" : `Entrar com ${provider.name}`;
+  }
+  $("ai-key-box").hidden = !provider.key;
+  $("ai-key").value = "";
+}
+
+async function aiConnected(provider) {
+  stopAiPoll();
+  $("modal-ai").hidden = true;
+  toast(`${provider.name} conectado: escolha o modelo na lista do terminal`, "success");
+  await terminal.attach();
+}
+
+async function aiConnectKey() {
+  const provider = currentAi();
+  const key = $("ai-key").value.trim();
+  if (!provider || !key) return setAiError("Cole a chave de API do provedor.");
+  setAiError("");
+  $("btn-ai-key").disabled = true;
+  try {
+    await bridge.aiKey(provider.id, key);
+    await aiConnected(provider);
+  } catch (err) {
+    setAiError(err.message);
+  } finally {
+    $("btn-ai-key").disabled = false;
+  }
+}
+
+async function aiStartOAuth() {
+  const provider = currentAi();
+  if (!provider?.oauth[0]) return;
+  setAiError("");
+  $("btn-ai-oauth").disabled = true;
+  try {
+    const attempt = await bridge.aiOAuth(provider.id, provider.oauth[0].id);
+    aiAttempt = { provider, id: attempt.attemptID, url: attempt.url };
+    $("ai-oauth-box").hidden = false;
+    $("ai-oauth-code").hidden = !attempt.code;
+    $("ai-oauth-code").textContent = attempt.code || "";
+    $("ai-oauth-code-input").hidden = attempt.mode !== "code";
+    if (attempt.code) {
+      navigator.clipboard?.writeText(attempt.code).catch(() => {});
+      $("ai-oauth-text").textContent =
+        "Clique no botão abaixo, cole este código (ele já foi copiado) e autorize. " +
+        "A janela fecha e o vsx percebe sozinho.";
+    } else {
+      $("ai-oauth-text").textContent = attempt.instructions || "Clique no botão abaixo e autorize.";
+    }
+    if (attempt.mode !== "code") {
+      aiTimer = setInterval(async () => {
+        if (!aiAttempt) return;
+        try {
+          const status = await bridge.aiOAuthStatus(aiAttempt.provider.id, aiAttempt.id);
+          if (status?.status === "complete") await aiConnected(aiAttempt.provider);
+          else if (status?.status === "failed") {
+            stopAiPoll();
+            setAiError(status.message || "A autorização falhou. Tente de novo.");
+          }
+        } catch {
+          /* tenta de novo no próximo ciclo */
+        }
+      }, 3000);
+    }
+  } catch (err) {
+    setAiError(err.message);
+  } finally {
+    $("btn-ai-oauth").disabled = false;
+  }
+}
+
+function aiOpenAuthorization() {
+  if (aiAttempt?.url) window.open(aiAttempt.url, "vsx-ia", "width=720,height=760");
+}
+
+async function aiCompleteOAuth() {
+  if (!aiAttempt) return;
+  try {
+    await bridge.aiOAuthComplete(aiAttempt.provider.id, aiAttempt.id, $("ai-oauth-answer").value.trim());
+    await aiConnected(aiAttempt.provider);
+  } catch (err) {
+    setAiError(err.message);
   }
 }
 
@@ -543,7 +732,7 @@ function stopStream() {
 
 /* -------------------------------------------------------------- shortcuts */
 
-const MODALS = ["modal-connect", "modal-commit", "modal-opencode"];
+const MODALS = ["modal-connect", "modal-commit", "modal-opencode", "modal-ai", "modal-handoff"];
 
 function setupShortcuts() {
   window.addEventListener("keydown", (event) => {
@@ -553,6 +742,7 @@ function setupShortcuts() {
       const open = MODALS.filter((id) => !$(id).hidden);
       if (open.length) {
         for (const id of open) $(id).hidden = true;
+        stopAiPoll();
         return;
       }
       if (inTerminal && terminal.busy) terminal.interrupt();
@@ -589,9 +779,24 @@ async function boot() {
   $("btn-commit-cancel").addEventListener("click", () => ($("modal-commit").hidden = true));
   $("btn-opencode").addEventListener("click", openOpenCodeModal);
   $("btn-opencode-codespace").addEventListener("click", startCodespace);
-  $("btn-opencode-local").addEventListener("click", startLocal);
+  $("btn-opencode-local").addEventListener("click", showLocalSteps);
   $("btn-opencode-off").addEventListener("click", turnOffOpenCode);
   $("btn-opencode-close").addEventListener("click", () => ($("modal-opencode").hidden = true));
+  $("btn-ai").addEventListener("click", openAiModal);
+  $("ai-provider").addEventListener("change", renderAiProvider);
+  $("btn-ai-oauth").addEventListener("click", aiStartOAuth);
+  $("btn-ai-oauth-open").addEventListener("click", aiOpenAuthorization);
+  $("btn-ai-oauth-complete").addEventListener("click", aiCompleteOAuth);
+  $("btn-ai-key").addEventListener("click", aiConnectKey);
+  $("btn-ai-close").addEventListener("click", () => {
+    stopAiPoll();
+    $("modal-ai").hidden = true;
+  });
+
+  localApp = await servedByBridge();
+  if (localApp) takeHandoffToken();
+  // no vsx publicado: um vsx local pode ter pedido a conta (?vsx_local=...)
+  const handoff = localApp ? null : pendingHandoff();
   renderUser();
   renderOpenCode();
 
@@ -605,7 +810,7 @@ async function boot() {
 
   const token = getToken();
   if (!token) {
-    openConnectModal();
+    openConnectModal(handoff ? "Entre com o GitHub para usar o vsx deste computador." : "");
     return;
   }
 
@@ -621,7 +826,12 @@ async function boot() {
     return;
   }
 
-  await resumeOpenCode();
+  if (handoff) {
+    askHandoff(handoff, token);
+    return;
+  }
+  if (localApp) await startLocalApp();
+  else await resumeOpenCode();
 }
 
 boot();

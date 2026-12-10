@@ -8,8 +8,7 @@ cd "$(dirname "$0")/.."
 PORT=4173
 LOG=/tmp/vsx.log
 
-# `start.sh restart` reinicia a ponte e o OpenCode (por exemplo, depois do
-# `opencode auth login`, para o OpenCode ler a conta nova)
+# `start.sh restart` reinicia a ponte e o OpenCode
 if [ "${1:-}" = "restart" ]; then
   pkill -f "node server/index.js" 2>/dev/null || true
   pkill -f "opencode serve" 2>/dev/null || true

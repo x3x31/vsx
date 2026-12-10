@@ -23,18 +23,12 @@ O vsx é um editor dos seus repositórios do GitHub que abre no navegador, com o
 2. Escolha **No meu Codespace**. Na primeira vez o vsx cria um Codespace na sua conta e isso
    leva alguns minutos; depois ele só liga o que já existe. Espere aparecer
    **OpenCode: ligado**.
-3. **Só na primeira vez**, entre com a sua conta de IA:
-   1. Na janela do OpenCode, clique em **Abrir o Codespace no navegador**.
-   2. No terminal que aparece embaixo, rode:
-
-      ```bash
-      opencode auth login
-      ```
-
-      e siga as instruções. Quem tem o GitHub Education pode escolher **GitHub Copilot**,
-      que é gratuito para estudantes.
-   3. Depois rode `bash .devcontainer/start.sh restart` e feche a aba do Codespace.
-4. De volta ao vsx, abra o seu repositório e escreva no terminal, por exemplo:
+3. O OpenCode já funciona com modelos gratuitos. Se quiser usar a sua conta de IA, clique
+   em **IA**, no terminal:
+   - **GitHub Copilot** (gratuito para quem tem o GitHub Education): clique em
+     **Entrar com o GitHub Copilot**, abra a página indicada e cole o código que aparece.
+   - Outros provedores: escolha na lista e cole a sua chave de API.
+4. Abra o seu repositório e escreva no terminal, por exemplo:
    - `Leia o README.md e resuma em 3 pontos.`
    - `Corrija o erro de digitação no index.html.`
 
@@ -49,14 +43,15 @@ mês de Codespace, então vale desligar.
 
 ## Usar no seu próprio computador (opcional)
 
-Se você já tem Node.js 20+, git e o OpenCode instalados:
+Se você tem Node.js 20+ e git instalados, rode num terminal:
 
 ```bash
 npx -y github:x3x31/vsx
 ```
 
-Deixe o terminal aberto e, no vsx, escolha **OpenCode → Neste computador**. Se o navegador
-perguntar se o site pode acessar dispositivos da rede local, permita.
+O vsx abre sozinho no navegador, em `http://127.0.0.1:4173`, já com o OpenCode ligado.
+Clique em **Conectar com GitHub**, confirme em **Continuar** e pronto. Deixe o terminal
+aberto enquanto usa.
 
 ## Problemas comuns
 
@@ -64,5 +59,5 @@ perguntar se o site pode acessar dispositivos da rede local, permita.
 | --- | --- |
 | “ainda não tem permissão para Codespaces” | Clique em **Sair**, conecte de novo e aceite a permissão Codespaces |
 | “a ponte não respondeu” | Abra o Codespace, confira na aba **Ports** se a 4173 está **Public** e rode `bash .devcontainer/start.sh restart` |
-| A lista de modelos do terminal está vazia | Falta o `opencode auth login` (passo 3.3) |
+| A lista de modelos do terminal está vazia | Clique em **IA**, no terminal, e conecte uma conta |
 | “Esta ponte pertence a outra conta” | Você entrou no vsx com outra conta do GitHub. Saia e entre com a sua |

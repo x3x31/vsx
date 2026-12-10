@@ -106,3 +106,69 @@ export async function finishLogin() {
   setToken(data.token);
   return data.token;
 }
+
+/* ---------------------------------------------------------------------------
+ * vsx no computador do aluno (servido pela ponte em http://127.0.0.1:<porta>)
+ *
+ * O OAuth App só aceita voltar para o endereço publicado, então o vsx local
+ * pede o login ao vsx publicado: vai para `appUrl?vsx_local=<origem local>`,
+ * o vsx publicado faz o login (ou usa o que já tem), pede confirmação e
+ * devolve o token na âncora `#vsx_token=` — a âncora não vai para servidor
+ * nenhum e o vsx local a apaga da barra de endereço na hora.
+ * ------------------------------------------------------------------------- */
+
+const HANDOFF_KEY = "vsx.handoff";
+const LOOPBACK = /^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}$/;
+
+/** Esta página foi servida pela ponte (vsx no computador do aluno)? */
+export async function servedByBridge() {
+  if (!LOOPBACK.test(location.origin)) return false;
+  try {
+    const res = await fetch(`${location.origin}/api/bridge/ping`);
+    const data = await res.json();
+    return data.name === "vsx-bridge";
+  } catch {
+    return false;
+  }
+}
+
+/** No vsx local: pede o login ao vsx publicado. */
+export function loginThroughApp() {
+  const url = new URL(CONFIG.appUrl);
+  url.searchParams.set("vsx_local", location.origin);
+  location.assign(url.toString());
+}
+
+/** No vsx local: recebe o token devolvido pelo vsx publicado. */
+export function takeHandoffToken() {
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const token = hash.get("vsx_token");
+  if (!token) return null;
+  history.replaceState(null, "", `${location.pathname}${location.search}`);
+  setToken(token);
+  return token;
+}
+
+/** No vsx publicado: o vsx local que pediu o login, se houver. */
+export function pendingHandoff() {
+  const params = new URLSearchParams(location.search);
+  const asked = params.get("vsx_local");
+  if (asked !== null) {
+    params.delete("vsx_local");
+    const query = params.toString();
+    history.replaceState(null, "", `${location.pathname}${query ? `?${query}` : ""}`);
+    if (LOOPBACK.test(asked)) sessionStorage.setItem(HANDOFF_KEY, asked);
+  }
+  const target = sessionStorage.getItem(HANDOFF_KEY);
+  return target && LOOPBACK.test(target) ? target : null;
+}
+
+export function cancelHandoff() {
+  sessionStorage.removeItem(HANDOFF_KEY);
+}
+
+/** No vsx publicado: devolve o token para o vsx local. */
+export function completeHandoff(target, token) {
+  sessionStorage.removeItem(HANDOFF_KEY);
+  location.assign(`${target}/#vsx_token=${encodeURIComponent(token)}`);
+}

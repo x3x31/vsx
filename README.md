@@ -22,8 +22,10 @@ Guia passo a passo para o aluno: [docs/GUIA_ALUNO.md](docs/GUIA_ALUNO.md).
 3. **OpenCode.** O botão *OpenCode*, no topo, liga o assistente em um destes lugares:
    - **No meu Codespace:** o vsx cria (na primeira vez) ou liga um Codespace na conta do
      aluno, a partir deste repositório. O `.devcontainer/` instala o OpenCode e sobe a ponte.
-   - **Neste computador:** o aluno roda `npx -y github:x3x31/vsx` (precisa de Node.js 20+,
-     git e OpenCode) e clica no botão.
+   - **Neste computador:** o aluno roda `npx -y github:x3x31/vsx` (precisa de Node.js 20+
+     e git; o OpenCode vem junto). A ponte abre o próprio vsx em `http://127.0.0.1:4173`, e
+     o OpenCode liga sozinho. O login passa pelo vsx publicado, que devolve o token à página
+     local (o Chrome não deixa uma página pública chamar `127.0.0.1`).
 
    Com o OpenCode ligado, o editor passa a usar a cópia git da ponte: o que o OpenCode
    altera aparece na hora, e o commit sai dali.
@@ -33,10 +35,10 @@ ponte só atende o **dono**. No Codespace, o dono é quem criou o Codespace. No 
 a primeira conta que se conecta. Isso importa porque o OpenCode executa comandos. A ponte
 também só aceita chamadas vindas da página do vsx (CORS).
 
-**Modelo de IA.** Cada aluno usa a própria conta: na primeira vez, ele abre o Codespace (ou
-o terminal) e roda `opencode auth login`. O GitHub Copilot, por exemplo, é gratuito para
-estudantes com o GitHub Education. Também dá para guardar a chave de API como
-[secret do Codespaces](https://github.com/settings/codespaces) do aluno.
+**Modelo de IA.** O OpenCode já funciona com os modelos gratuitos dele, sem conta. Para usar
+outros, o aluno clica em **IA**, no terminal, e conecta a própria conta sem sair do vsx:
+GitHub Copilot (gratuito para estudantes com o GitHub Education) pelo código de
+dispositivo, ou a chave de API de outro provedor (OpenAI, Anthropic, Google, OpenRouter...).
 
 **Custo.** O Codespace usa a cota gratuita do próprio aluno (cerca de 60 horas por mês na
 máquina de 2 núcleos). Ele desliga sozinho depois de 30 minutos parado, e o botão
