@@ -41,9 +41,11 @@ if ! curl -s -o /dev/null "http://127.0.0.1:${PORT}/api/bridge/ping"; then
 fi
 nohup setsid bash .devcontainer/public-port.sh "$PORT" >>"$LOG" 2>&1 </dev/null &
 
-sleep 3
-if curl -s -o /dev/null "http://127.0.0.1:${PORT}/api/bridge/ping"; then
-  log "ponte respondendo na porta $PORT"
-else
-  log "a ponte não respondeu 3 s depois de subir"
-fi
+for _ in $(seq 1 15); do
+  if curl -s -o /dev/null "http://127.0.0.1:${PORT}/api/bridge/ping"; then
+    log "ponte respondendo na porta $PORT"
+    exit 0
+  fi
+  sleep 1
+done
+log "a ponte não respondeu 15 s depois de subir"

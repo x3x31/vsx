@@ -653,7 +653,8 @@ const server = http.createServer(async (req, res) => {
     sendJson(res, 200, (await handler(req, url, login)) ?? {});
   } catch (err) {
     const status = err.status || (err instanceof ws.WorkspaceError ? 400 : 500);
-    if (status >= 500) console.error(`[vsx] ${key}:`, err);
+    // 503 é esperado (o OpenCode ainda não foi instalado): não polui o log
+    if (status >= 500 && status !== 503) console.error(`[vsx] ${key}:`, err);
     if (!res.headersSent) sendJson(res, status, { error: err.message || "Erro inesperado" });
   }
 });
