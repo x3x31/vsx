@@ -676,7 +676,7 @@ server.listen(PORT, HOST, () => {
     console.log("  Deixe esta janela aberta enquanto usa o vsx.\n");
     if (process.env.VSX_OPEN_BROWSER !== "0") openBrowser(local);
   } else {
-    console.log(`\n  Abra ${APP_URL} e clique em “OpenCode” → “No meu Codespace”.\n`);
+    console.log(`\n  Abra ${APP_URL} e clique em “Codespace” → “Ligar o Codespace”.\n`);
   }
   pumpOpenCodeEvents();
 });
