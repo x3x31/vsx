@@ -600,6 +600,11 @@ function openOpenCodeModal() {
 /** Botão principal da janela: liga o Codespace (se preciso) e prepara a IA. */
 async function startOrPrepare() {
   const id = chosenAi();
+  // a reconexão automática pode estar em andamento: espera por ela antes de ligar
+  if (resuming) {
+    const button = $("btn-opencode-codespace");
+    await busy(resuming, button);
+  }
   if (state.opencode.status === "on") {
     $("modal-opencode").hidden = true;
     await prepareAi(id);
@@ -651,6 +656,9 @@ async function useBridge(info, saved, { persist = true } = {}) {
   else await terminal.attach();
   toast(saved.kind === "local" ? "Terminal pronto neste computador" : "Codespace ligado: o terminal está pronto", "success");
 }
+
+/** A reconexão ao Codespace que já está ligado (na abertura da página). */
+let resuming = null;
 
 /** Liga o Codespace e passa a usar a ponte dele. Devolve se deu certo. */
 function startCodespace() {
@@ -1085,7 +1093,9 @@ async function boot() {
   }
   if (localApp) await startLocalApp();
   else {
-    await resumeOpenCode();
+    resuming = resumeOpenCode();
+    await resuming;
+    resuming = null;
     offerStart();
   }
 }

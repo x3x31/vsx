@@ -115,7 +115,11 @@ export class Shell {
 
   /** Liga o terminal à ponte em `url` (http/https). */
   connect(url) {
+    // já ligado (ou ligando) a esta ponte: não derruba a conexão nem a fila
+    if (this.url === url && this.socket && this.socket.readyState <= WebSocket.OPEN) return;
+    const queue = this.queue;
     this.disconnect();
+    this.queue = queue;
     this.url = url;
     this.#ensureTerminal();
     this.#open();
