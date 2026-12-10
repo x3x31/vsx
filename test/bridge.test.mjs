@@ -295,6 +295,15 @@ test("o terminal roda comandos de verdade e guarda o que passou", async () => {
     await first.until(({ messages }) => messages.some((m) => m.type === "ready"));
     first.type("echo vsx-$((40 + 2))\r");
     await first.until(({ output }) => /vsx-42/.test(output));
+
+    // no Linux e no Mac (Codespace) o shell roda num PTY de verdade, que muda de tamanho
+    if (process.platform !== "win32") {
+      first.type("tty\r");
+      await first.until(({ output }) => /\/dev\/pts\/\d+/.test(output));
+      first.socket.send(JSON.stringify({ type: "resize", cols: 120, rows: 40 }));
+      first.type("stty size\r");
+      await first.until(({ output }) => /\b40 120\b/.test(output));
+    }
     first.socket.close();
 
     // quem volta encontra o mesmo shell, com o que já passou
