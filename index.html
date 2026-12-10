@@ -27,6 +27,7 @@
         <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H8a5 5 0 1 1 1.1-9.9A6 6 0 0 1 20 11.5a3.75 3.75 0 0 1-2.5 7.5z" /></symbol>
         <symbol id="i-repo" viewBox="0 0 24 24"><path d="M5 19V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0-2 2z" /><path d="M5 19a2 2 0 0 0 2 2h12v-4" /></symbol>
         <symbol id="i-files" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6" /></symbol>
+        <symbol id="i-fork" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2" /><circle cx="18" cy="5" r="2" /><circle cx="12" cy="19" r="2" /><path d="M6 7v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7" /><path d="M12 12v5" /></symbol>
         <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18" /></symbol>
         <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="M5 12h14" /></symbol>
         <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></symbol>
@@ -79,12 +80,27 @@
         </div>
 
         <div class="titlebar-account">
-          <button class="btn btn-ghost btn-user" id="btn-user" title="Conexão com o GitHub">
+          <button
+            class="btn btn-ghost btn-user"
+            id="btn-user"
+            title="Conexão com o GitHub"
+            aria-haspopup="menu"
+            aria-expanded="false"
+          >
             <svg class="i"><use href="#i-user" /></svg><span class="btn-label" id="user-label">Conectar</span>
           </button>
-          <button class="icon-btn" id="btn-logout" hidden title="Sair da conta do GitHub" aria-label="Sair da conta do GitHub">
-            <svg class="i"><use href="#i-logout" /></svg>
-          </button>
+          <!-- menu da conta: fork do vsx e sair -->
+          <div class="user-menu" id="user-menu" role="menu" hidden>
+            <p class="user-menu-head" id="user-menu-head"></p>
+            <button class="user-menu-item" id="btn-fork-vsx" role="menuitem">
+              <svg class="i"><use href="#i-fork" /></svg>
+              <span><b>Fazer um fork do vsx</b><small>Uma cópia do vsx na sua conta do GitHub</small></span>
+            </button>
+            <button class="user-menu-item danger" id="btn-logout" role="menuitem">
+              <svg class="i"><use href="#i-logout" /></svg>
+              <span><b>Sair</b><small>Desconectar a sua conta do GitHub deste navegador</small></span>
+            </button>
+          </div>
         </div>
 
         <!-- celular: os painéis dobrados ao rolar (ou recolhidos) ficam aqui -->

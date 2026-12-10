@@ -140,6 +140,14 @@ export class GithubClient {
     return mapRepo(await this.request("PATCH", `/repos/${fullName}`, { body: { private: isPrivate } }));
   }
 
+  /**
+   * Faz um fork na conta do usuário. Se ele já tem o fork, o GitHub devolve o
+   * que já existe (não cria outro). A cópia leva alguns segundos para ficar pronta.
+   */
+  async forkRepo(fullName) {
+    return mapRepo(await this.request("POST", `/repos/${fullName}/forks`, { body: {} }));
+  }
+
   /* ------------------------------------------------------------ GitHub Pages */
 
   /** O site do repositório no GitHub Pages, ou `null` se não está publicado. */

@@ -52,6 +52,11 @@ function fakeGithub() {
       repos.set(repo.full_name, repo);
       return [201, repo];
     }
+    if (path === "/repos/x3x31/vsx/forks" && method === "POST") {
+      const fork = { ...make("vsx"), fork: true };
+      repos.set(fork.full_name, fork);
+      return [202, fork];
+    }
     const match = path.match(/^\/repos\/([^/]+\/[^/]+)(\/.*)?$/);
     const repo = match && repos.get(match[1]);
     if (!repo) return [404, { message: "Not Found" }];
@@ -404,6 +409,70 @@ test("repositório vazio: explica em português, não mostra arquivos de outro e
     await page.click("#btn-commit-send");
     await page.waitForSelector("#modal-commit", { state: "hidden" });
     assert.deepEqual(fake.repos.get("alice/vazio").firstFile, { path: "index.html", message: "primeiro arquivo" });
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});
+
+test("menu da conta: fork do vsx e sair (sem botão de sair solto na barra)", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  const fake = fakeGithub();
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const errors = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    await page.route("https://api.github.com/**", async (route) => {
+      const req = route.request();
+      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+      const [status, body] = fake.handle(req.method(), new URL(req.url()).pathname, req.postDataJSON?.() ?? null);
+      return route.fulfill({
+        status,
+        headers: { ...CORS, "content-type": "application/json" },
+        body: body === null ? "" : JSON.stringify(body),
+      });
+    });
+    await page.goto(site.url);
+    await page.evaluate(() => {
+      localStorage.setItem("vsx.token", "tok");
+      sessionStorage.setItem("vsx.offered", "1");
+    });
+    await page.reload();
+    await page.waitForSelector(".repo-item");
+
+    // na barra só fica o botão da conta; sair está dentro do menu
+    assert.equal(await page.isVisible("#btn-logout"), false, "sem botão de sair na barra");
+    await page.click("#btn-user");
+    await page.waitForSelector("#user-menu:not([hidden])");
+    assert.match(await page.textContent("#user-menu-head"), /alice/);
+    assert.ok(await page.isVisible("#btn-fork-vsx"));
+    assert.ok(await page.isVisible("#btn-logout"));
+
+    // Esc fecha o menu
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#user-menu", { state: "hidden" });
+
+    // fork do vsx: confirma, o GitHub cria alice/vsx e o vsx oferece abrir
+    await page.click("#btn-user");
+    await page.click("#btn-fork-vsx");
+    await page.waitForSelector("#modal-dialog:not([hidden])");
+    assert.equal(await page.textContent("#dialog-title"), "Fazer um fork do vsx");
+    await page.click("#btn-dialog-ok");
+    await page.waitForFunction(() => document.getElementById("dialog-title").textContent === "Fork pronto");
+    assert.ok(fake.repos.has("alice/vsx"), "o fork foi pedido ao GitHub");
+    assert.match(await page.textContent("#dialog-text"), /alice[/]vsx/);
+    await page.click("#btn-dialog-cancel");
+    await page.waitForSelector(".repo-item >> text=alice/vsx");
+
+    // sair pelo menu, com confirmação
+    await page.click("#btn-user");
+    await page.click("#btn-logout");
+    await page.waitForFunction(() => document.getElementById("dialog-title").textContent === "Sair da conta");
+    await page.click("#btn-dialog-ok");
+    await page.waitForSelector("#modal-connect:not([hidden])");
+    assert.equal(await page.textContent("#user-label"), "Conectar");
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

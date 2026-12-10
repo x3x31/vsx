@@ -2033,6 +2033,97 @@ body.keys-on .shell-keys {
   font-size: 12px;
 }
 
+/* ---------------------------------------------------------- menu da conta */
+.titlebar-account {
+  position: relative;
+}
+
+.user-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: 280px;
+  max-width: calc(100vw - 20px);
+  padding: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+}
+
+.user-menu[hidden] {
+  display: none;
+}
+
+.user-menu-head {
+  margin: 0;
+  padding: 6px 10px 8px;
+  color: var(--text-faint);
+  font-size: 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.user-menu-head b {
+  color: var(--text);
+}
+
+.user-menu-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.user-menu-item:hover,
+.user-menu-item:focus-visible {
+  background: var(--bg-hover);
+  outline: none;
+}
+
+.user-menu-item .i {
+  margin-top: 2px;
+  color: var(--text-dim);
+}
+
+.user-menu-item span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.user-menu-item b {
+  font-weight: 600;
+}
+
+.user-menu-item small {
+  color: var(--text-faint);
+  font-size: 11.5px;
+}
+
+.user-menu-item.danger b,
+.user-menu-item.danger .i {
+  color: var(--red);
+}
+
+.user-menu-item.loading {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.btn-user[aria-expanded="true"] {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
 /* ================================================================= celular */
 /*
  * No celular a página vira uma coluna: a barra lateral (repositórios e

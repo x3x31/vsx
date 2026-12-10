@@ -29,6 +29,14 @@ editor.
    para salvar).
 3. Clique em **Commit & Push**, escreva o que mudou e clique em **Enviar**.
 
+### Sua conta
+
+Clique no seu nome, no canto da barra superior:
+
+- **Fazer um fork do vsx**: cria uma cópia do vsx na sua conta do GitHub, para você
+  personalizar e publicar o seu próprio vsx. Se o fork já existe, o vsx só mostra onde ele está.
+- **Sair**: desconecta a sua conta do GitHub deste navegador.
+
 ### Criar um repositório
 
 No painel **Repositórios**, clique em **＋**. Escreva o nome (espaços viram hífen), escolha
@@ -104,7 +112,7 @@ continua lá na próxima vez.
 
 | O que aconteceu | O que fazer |
 | --- | --- |
-| “ainda não tem permissão para Codespaces” | Saia da conta (ícone ao lado do seu nome), conecte de novo e aceite a permissão Codespaces |
+| “ainda não tem permissão para Codespaces” | Clique no seu nome → **Sair**, conecte de novo e aceite a permissão Codespaces |
 | “a ponte não respondeu” | Abra o Codespace, confira na aba **Ports** se a 4173 está **Public** e rode `bash .devcontainer/start.sh restart` |
 | “O OpenCode ainda não está instalado” | Na aba **Terminal**, digite `curl -fsSL https://opencode.ai/v2/install \| bash` |
 | A lista de modelos da aba OpenCode está vazia | Clique em **IA**, na aba OpenCode, e conecte uma conta |

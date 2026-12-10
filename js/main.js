@@ -13,6 +13,7 @@ import {
   takeHandoffToken,
 } from "./auth.js";
 import { el, toast } from "./dom.js";
+import { CONFIG } from "./config.js";
 import { EditorPanel } from "./editor.js";
 import { FileTree } from "./tree.js";
 import { GitPanel } from "./git.js";
@@ -424,7 +425,8 @@ function renderUser() {
   const login = state.user?.login || null;
   $("user-label").textContent = login || "Conectar";
   $("btn-user").title = login ? `Conectado como ${login}` : "Conectar com o GitHub";
-  $("btn-logout").hidden = !login;
+  $("user-menu-head").replaceChildren("Conectado como ", el("b", { text: login || "" }));
+  if (!login) closeUserMenu();
   renderOpenCode();
 }
 
@@ -477,6 +479,66 @@ async function logout() {
   $("repo-list").replaceChildren(el("div", { class: "empty-state", text: "Conecte ao GitHub" }));
   toast("Você saiu da sua conta do GitHub");
   openConnectModal();
+}
+
+/* --------------------------------------------------------- menu da conta */
+
+function openUserMenu() {
+  $("user-menu").hidden = false;
+  $("btn-user").setAttribute("aria-expanded", "true");
+  $("btn-fork-vsx").focus();
+}
+
+function closeUserMenu() {
+  $("user-menu").hidden = true;
+  $("btn-user").setAttribute("aria-expanded", "false");
+}
+
+/**
+ * Fork do vsx na conta do usuário: uma cópia dele para personalizar e
+ * publicar o próprio vsx. Se o fork já existe, o GitHub devolve o que existe.
+ */
+async function forkVsx() {
+  closeUserMenu();
+  const source = CONFIG.codespaceRepo;
+  const [owner, name] = source.split("/");
+  const login = state.user?.login || "";
+
+  if (login.toLowerCase() === owner.toLowerCase()) {
+    const open = await ask({
+      title: "Fork do vsx",
+      text: `O vsx original já é da sua conta (${source}): o GitHub não faz fork de um repositório para a própria conta.`,
+      confirmLabel: "Abrir no GitHub",
+      cancelLabel: "Fechar",
+    });
+    if (open) window.open(`https://github.com/${source}`, "_blank", "noopener");
+    return;
+  }
+
+  const ok = await ask({
+    title: "Fazer um fork do vsx",
+    text:
+      `O GitHub cria uma cópia de ${source} na sua conta (${login}/${name}). Com ela você pode ` +
+      "personalizar o vsx e publicar o seu próprio. Se você já tem o fork, o vsx só mostra onde ele está.",
+    confirmLabel: "Fazer o fork",
+  });
+  if (!ok) return;
+
+  try {
+    const fork = await busy(github.forkRepo(source), $("btn-user"));
+    await busy(repos.load());
+    const open = await ask({
+      title: "Fork pronto",
+      text:
+        `O vsx agora está em ${fork.fullName}, na sua lista de repositórios. ` +
+        "O GitHub pode levar alguns segundos para terminar a cópia.",
+      confirmLabel: "Abrir no GitHub",
+      cancelLabel: "Fechar",
+    });
+    if (open) window.open(fork.htmlUrl || `https://github.com/${fork.fullName}`, "_blank", "noopener");
+  } catch (err) {
+    toast(err.message || "Não foi possível fazer o fork do vsx", "error");
+  }
 }
 
 async function confirmLogout() {
@@ -1144,11 +1206,27 @@ async function boot() {
 
   $("btn-oauth").addEventListener("click", login);
   $("btn-connect-cancel").addEventListener("click", () => ($("modal-connect").hidden = true));
-  $("btn-user").addEventListener("click", () => {
+  $("btn-user").addEventListener("click", (event) => {
+    event.stopPropagation();
     if (!state.user) openConnectModal();
-    else confirmLogout();
+    else if ($("user-menu").hidden) openUserMenu();
+    else closeUserMenu();
   });
-  $("btn-logout").addEventListener("click", confirmLogout);
+  $("btn-fork-vsx").addEventListener("click", forkVsx);
+  $("btn-logout").addEventListener("click", () => {
+    closeUserMenu();
+    confirmLogout();
+  });
+  // clicar fora ou Esc fecha o menu da conta
+  document.addEventListener("click", (event) => {
+    if (!$("user-menu").hidden && !$("user-menu").contains(event.target)) closeUserMenu();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !$("user-menu").hidden) {
+      closeUserMenu();
+      $("btn-user").focus();
+    }
+  });
   $("btn-save").addEventListener("click", () => editor.save());
   $("btn-sync").addEventListener("click", syncRepo);
   $("btn-new-file").addEventListener("click", createFile);
