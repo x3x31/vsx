@@ -155,8 +155,8 @@ export function setupRepoAdmin({ getRepo, findRepo, hasIndex, busy, onCreated, o
     if (!admin) {
       hint = site
         ? `O site está no ar (link abaixo). Só ${ownerOf()} ou um administrador pode tirá-lo do ar ou trocar o branch.`
-        : `Só ${ownerOf()} ou um administrador pode publicar o site. O passo a passo abaixo mostra ` +
-          "como publicar pela sua conta do GitHub, com um link para cada página.";
+        : `Só ${ownerOf()} ou um administrador pode publicar o site. Mostre a ${ownerOf()} o passo ` +
+          "a passo abaixo: ele ensina a tornar o repositório público e a publicar o site no GitHub Pages.";
     }
     else if (site) hint = `O site mostra o branch ${site.branch}. Cada Commit & Push atualiza o site sozinho.`;
     else {
@@ -330,122 +330,132 @@ export function setupRepoAdmin({ getRepo, findRepo, hasIndex, busy, onCreated, o
 
   /**
    * O GitHub só deixa o dono (ou um administrador) publicar o site e mudar quem
-   * pode ver. Aqui o vsx explica como fazer pela conta do aluno, com um link
-   * para a página certa do GitHub em cada passo.
+   * pode ver. O passo a passo ensina o dono a tornar o repositório público e a
+   * hospedar o site no GitHub Pages, com um link para cada página do GitHub.
    */
   function openGuide() {
     const owner = ownerOf();
     const name = current.name || current.fullName.split("/")[1];
-    const me = getLogin() || "sua-conta";
     const branch = getRepo()?.branch || current.defaultBranch || "main";
-    const original = `https://github.com/${owner}/${name}`;
-    const copy = `https://github.com/${me}/${name}`;
+    const repoUrl = `https://github.com/${owner}/${name}`;
+    const siteUrl = `https://${owner.toLowerCase()}.github.io/${name}/`;
 
+    $("guide-title").textContent = `Para ${owner}: tornar público e publicar o site`;
     $("guide-intro").textContent =
-      `${owner}/${name} é de ${owner}. Pelas regras do GitHub, só o dono (ou um administrador) ` +
-      "pode publicar o site e escolher quem pode ver. Escolha um destes caminhos:";
+      `Este passo a passo é para quem é dono de ${owner}/${name} (ou administra o repositório). ` +
+      "Ele mostra como deixar o repositório público e como hospedar o site no GitHub Pages. " +
+      "Cada passo tem um link para a página certa do GitHub.";
 
-    const paths = [
-      el("section", { class: "guide-path recommended" }, [
-        el("h3", {}, ["1. Fazer uma cópia na sua conta e publicar", el("small", { text: "mais rápido" })]),
-        el("ol", {}, [
+    const publicSteps = current.private
+      ? [
           el("li", {}, [
-            "Crie a cópia (fork) do repositório na sua conta: na página que abrir, clique em ",
-            b("Create fork"),
+            "Entre no GitHub com a conta ",
+            code(owner),
             ".",
             el("br"),
-            link(`${original}/fork`, "Abrir a página de cópia"),
+            link("https://github.com/login", "Entrar no GitHub"),
           ]),
           el("li", {}, [
-            "Na cópia, abra ",
-            b("Settings → Pages"),
-            ". Em ",
-            b("Build and deployment"),
-            ", escolha ",
-            b("Deploy from a branch"),
-            ", o branch ",
-            code(branch),
-            " e a pasta ",
-            code("/ (root)"),
-            " e clique em ",
-            b("Save"),
-            ".",
+            "Abra ",
+            b("Settings"),
+            " do repositório (a aba com a engrenagem).",
             el("br"),
-            link(`${copy}/settings/pages`, "Abrir Settings → Pages da cópia"),
+            link(`${repoUrl}/settings`, "Abrir Settings do repositório"),
           ]),
           el("li", {}, [
-            "Espere cerca de um minuto: o site fica em ",
-            code(`https://${me.toLowerCase()}.github.io/${name}/`),
-            ".",
-            el("br"),
-            link(`https://${me.toLowerCase()}.github.io/${name}/`, "Abrir o site"),
-          ]),
-          el("li", {}, [
-            "Quem pode ver: em ",
-            b("Settings → General"),
-            ", lá embaixo em ",
+            "Desça até o fim, em ",
             b("Danger Zone"),
-            ", fica ",
+            ", e clique em ",
             b("Change visibility"),
-            ". A cópia de um repositório público não pode ser privada, e no plano gratuito só repositório público tem site.",
-            el("br"),
-            link(`${copy}/settings`, "Abrir Settings da cópia"),
-          ]),
-          el("li", {}, [
-            "Volte ao vsx e abra a cópia ",
-            code(`${me}/${name}`),
-            " na lista de repositórios: nela o botão ",
-            b("Publicar"),
-            " funciona.",
-          ]),
-        ]),
-      ]),
-      el("section", { class: "guide-path" }, [
-        el("h3", { text: `2. Pedir a ${owner}` }),
-        el("ol", {}, [
-          el("li", {}, [
-            `${owner} pode publicar o original em `,
-            b("Settings → Pages"),
-            " (como no passo 2 acima).",
-            el("br"),
-            link(`${original}/settings/pages`, "Settings → Pages do original"),
-          ]),
-          el("li", {}, [
-            "Ou dar à sua conta o papel ",
-            b("Admin"),
-            " em ",
-            b("Settings → Collaborators"),
-            ". Depois disso, o vsx publica e muda quem pode ver sozinho.",
-            el("br"),
-            link(`${original}/settings/access`, "Settings → Collaborators do original"),
-          ]),
-        ]),
-        el("p", { class: "guide-note", text: `Esses links só abrem para ${owner} (ou quem administra).` }),
-      ]),
-      el("section", { class: "guide-path" }, [
-        el("h3", { text: `3. Se a conta ${owner} também é sua` }),
-        el("ol", {}, [
-          el("li", {}, [
-            "Saia do GitHub neste navegador e entre com a conta ",
-            code(owner),
+            " → ",
+            b("Change to public"),
             ".",
-            el("br"),
-            link("https://github.com/logout", "Sair do GitHub"),
           ]),
           el("li", {}, [
-            "No vsx, saia da conta (ícone ao lado do seu nome) e clique em ",
-            b("Conectar"),
-            ": o vsx volta como ",
-            code(owner),
-            " e o botão ",
-            b("Publicar"),
-            " funciona.",
+            "Confirme digitando ",
+            code(`${owner}/${name}`),
+            " quando o GitHub pedir. Pronto: qualquer pessoa passa a ver o código.",
           ]),
-        ]),
+        ]
+      : [
+          el("li", {}, [
+            "Ele já é público: pode ir direto para a parte 2. Para conferir, veja o selo ",
+            b("Public"),
+            " ao lado do nome do repositório.",
+            el("br"),
+            link(repoUrl, "Abrir o repositório"),
+          ]),
+        ];
+
+    const pagesSteps = [
+      el("li", {}, [
+        "Confira se há um ",
+        code("index.html"),
+        " na raiz do branch ",
+        code(branch),
+        ": é a página que abre primeiro.",
+        hasIndex() ? "" : " Hoje ele não existe: crie antes de publicar.",
+        el("br"),
+        link(`${repoUrl}/tree/${encodeURIComponent(branch)}`, "Abrir os arquivos do branch"),
+      ]),
+      el("li", {}, [
+        "Abra ",
+        b("Settings → Pages"),
+        ".",
+        el("br"),
+        link(`${repoUrl}/settings/pages`, "Abrir Settings → Pages"),
+      ]),
+      el("li", {}, [
+        "Em ",
+        b("Build and deployment"),
+        ", no campo ",
+        b("Source"),
+        ", escolha ",
+        b("Deploy from a branch"),
+        ". Em ",
+        b("Branch"),
+        ", escolha ",
+        code(branch),
+        " e a pasta ",
+        code("/ (root)"),
+        " e clique em ",
+        b("Save"),
+        ".",
+      ]),
+      el("li", {}, [
+        "Espere cerca de um minuto. O endereço aparece no topo da página Pages:",
+        el("br"),
+        code(siteUrl),
+        el("br"),
+        link(siteUrl, "Abrir o site"),
+      ]),
+      el("li", {}, [
+        "Cada novo commit no branch ",
+        code(branch),
+        " atualiza o site sozinho. O andamento de cada publicação aparece em ",
+        b("Actions"),
+        ".",
+        el("br"),
+        link(`${repoUrl}/actions`, "Abrir Actions"),
       ]),
     ];
-    $("guide-body").replaceChildren(...paths);
-    $("btn-guide-account").href = `https://github.com/${me}?tab=repositories`;
+
+    $("guide-body").replaceChildren(
+      el("section", { class: "guide-path" }, [
+        el("h3", { text: "1. Tornar o repositório público" }),
+        el("ol", {}, publicSteps),
+      ]),
+      el("section", { class: "guide-path recommended" }, [
+        el("h3", { text: "2. Hospedar o site no GitHub Pages" }),
+        el("ol", {}, pagesSteps),
+        el("p", {
+          class: "guide-note",
+          text: "No plano gratuito do GitHub, o site só funciona com o repositório público.",
+        }),
+      ]),
+    );
+    $("btn-guide-account").textContent = `Abrir a conta de ${owner} no GitHub`;
+    $("btn-guide-account").href = `https://github.com/${owner}`;
     $("modal-repo").hidden = true;
     $("modal-guide").hidden = false;
     $("modal-guide").querySelector(".modal").scrollTop = 0;

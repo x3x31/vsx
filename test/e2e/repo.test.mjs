@@ -320,14 +320,15 @@ test("repositório em que a conta só colabora: explica de quem é e o que fazer
     await page.waitForSelector("#modal-guide:not([hidden])");
     assert.ok(await page.isHidden("#modal-repo"), "o passo a passo toma o lugar da janela");
     const links = await page.$$eval("#guide-body a", (nodes) => nodes.map((node) => node.href));
+    // é para o dono: só as páginas do próprio repositório (nada de cópia na conta do aluno)
+    assert.match(await page.textContent("#guide-title"), /Para bob/);
+    assert.ok(links.every((href) => !href.includes("/alice")), "nenhum link para a conta de quem colabora");
     for (const href of [
-      "https://github.com/bob/turma/fork",
-      "https://github.com/alice/turma/settings/pages",
-      "https://alice.github.io/turma/",
-      "https://github.com/alice/turma/settings",
+      "https://github.com/bob/turma",
+      "https://github.com/bob/turma/tree/main",
       "https://github.com/bob/turma/settings/pages",
-      "https://github.com/bob/turma/settings/access",
-      "https://github.com/logout",
+      "https://bob.github.io/turma/",
+      "https://github.com/bob/turma/actions",
     ]) {
       assert.ok(links.includes(href), `falta o link ${href}`);
     }
@@ -335,7 +336,7 @@ test("repositório em que a conta só colabora: explica de quem é e o que fazer
       await page.$$eval("#guide-body a", (nodes) => nodes.every((node) => node.target === "_blank")),
       "os links abrem numa aba nova",
     );
-    assert.equal(await page.getAttribute("#btn-guide-account", "href"), "https://github.com/alice?tab=repositories");
+    assert.equal(await page.getAttribute("#btn-guide-account", "href"), "https://github.com/bob");
     await page.click("#btn-guide-back");
     await page.waitForSelector("#modal-repo:not([hidden])");
     assert.ok(await page.isHidden("#modal-guide"), "Voltar retorna à janela do repositório");

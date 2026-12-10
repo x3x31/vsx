@@ -49,9 +49,9 @@ Com o repositório aberto, clique em **Publicar**, na barra superior, ao lado de
 - O site abre pelo `index.html` da raiz do repositório.
 - No plano gratuito do GitHub, só repositórios **públicos** podem ter site.
 - Repositório de outra conta, em que você só colabora: o GitHub não deixa publicar nem
-  mudar quem pode ver. Clique em **Ver o passo a passo para publicar**: o vsx mostra como
-  fazer pela sua conta (uma cópia, o pedido ao dono ou entrar com a conta do dono), com um
-  link para cada página do GitHub.
+  mudar quem pode ver. Clique em **Passo a passo para o dono do repositório** e mostre ao
+  dono: ele ensina a tornar o repositório público e a publicar o site no GitHub Pages, com
+  um link para cada página do GitHub.
 
 ## 3. Ligar o terminal e a IA
 
