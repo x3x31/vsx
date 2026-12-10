@@ -1,14 +1,10 @@
 {
-  "name": "vsx — OpenCode do aluno",
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
-  "features": {
-    "ghcr.io/devcontainers/features/github-cli:1": {}
-  },
+  "name": "vsx — terminal do aluno",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
   "hostRequirements": { "cpus": 2 },
   "forwardPorts": [4173],
   "portsAttributes": {
-    "4173": { "label": "vsx (OpenCode)", "onAutoForward": "silent" }
+    "4173": { "label": "vsx (terminal)", "onAutoForward": "silent" }
   },
-  "postCreateCommand": "bash .devcontainer/setup.sh",
   "postStartCommand": "bash .devcontainer/start.sh"
 }

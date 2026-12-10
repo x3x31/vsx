@@ -91,9 +91,11 @@ cópia do repositório: o agente só enxerga aquele repositório.
 
 ## 5. Codespace (`.devcontainer/`)
 
-Imagem `javascript-node:22` com o GitHub CLI. `setup.sh` instala o OpenCode (versão fixa em
-`OPENCODE_VERSION`); `start.sh` sobe a ponte e torna a porta 4173 pública com
-`gh codespace ports visibility`. `start.sh restart` reinicia a ponte e o OpenCode.
+Imagem padrão do Codespaces (`universal:2`), que fica em cache nos servidores do GitHub e
+já traz Node.js, Python, git e o GitHub CLI; nada é instalado na criação (o OpenCode, o aluno
+instala no terminal). `start.sh` atualiza a cópia do vsx (`git pull --ff-only`), sobe a
+ponte e torna a porta 4173 pública com `gh codespace ports visibility`. `start.sh restart`
+reinicia a ponte e o OpenCode.
 
 **Contas de IA.** Sem conta, o OpenCode usa o provedor gratuito `opencode`. O botão **IA**
 do terminal conecta outras contas pela API de integração do OpenCode, via ponte:
@@ -101,14 +103,21 @@ do terminal conecta outras contas pela API de integração do OpenCode, via pont
 `GET /api/ai/oauth` e `POST /api/ai/oauth/complete` (login com código, como o
 dispositivo do GitHub Copilot). Nada disso sai do vsx.
 
-**Comandos.** `POST /api/shell {command}` roda o comando com o bash (no Windows, o bash do
-Git, ou o cmd) na pasta do repositório aberto e responde NDJSON: `{"out"}` a cada pedaço da
-saída e `{"exit", "opencode"}` no fim. Limite de 15 minutos; fechar a conexão encerra o
-comando. Depois de cada comando, se o OpenCode não estava rodando, a ponte o procura de novo
-(`VSX_OPENCODE_BIN`, dependência `@opencode/cli`, `~/.opencode/bin` do instalador `curl`,
-`npm root -g`, PATH) e o liga. O terminal manda para `/api/shell` as linhas que começam com
-`$` ou com um comando conhecido (`SHELL_WORDS` em `js/terminal.js`). Não abre brecha nova:
-a ponte só atende o dono, e o OpenCode já executa comandos.
+**Terminal.** `/api/terminal` é um WebSocket (servidor mínimo em `server/websocket.js`, sem
+dependências). O navegador não manda cabeçalhos num WebSocket: a primeira mensagem é
+`{"type":"auth","token","cols","rows"}`, e a ponte confere a origem (página do vsx) e o dono
+como nas outras rotas. Depois: `input`, `resize` e `restart`; a ponte manda `ready` (com o
+scrollback), `output`, `exit` e `error`. O shell (`server/shell.js`) é um `bash -l` num PTY
+criado por `server/pty.py` com o Python da máquina (sem módulo nativo do Node), na pasta do
+repositório aberto, com `~/.opencode/bin` no PATH. Ele sobrevive à página fechada e guarda
+256 KB de scrollback. Sem Python (Windows), cai num modo por pipes, só para comandos de
+linha. Não abre brecha nova: a ponte só atende o dono, e o OpenCode já executava comandos.
+
+**OpenCode sob demanda.** O `whoami` responde na hora e liga o OpenCode em segundo plano (a
+primeira partida pode levar segundos, e o vsx desistia antes). Sempre que alguém precisa
+dele, a ponte procura o executável de novo (`VSX_OPENCODE_BIN`, dependência
+`@opencode/cli`, `~/.opencode/bin` do instalador `curl`, `npm root -g`, PATH): o que o
+aluno acabou de instalar no terminal liga sem reiniciar nada.
 
 O Codespace nasce de `CONFIG.codespaceRepo` (este repositório, público), na conta e na cota
 do aluno, com `idle_timeout_minutes: 30`. O aluno não precisa de permissão de escrita nele.
@@ -116,14 +125,17 @@ do aluno, com `idle_timeout_minutes: 30`. O aluno não precisa de permissão de 
 ## 6. Testes
 
 - `npm test`: broker (GitHub simulado) e ponte (GitHub simulado + repositório git local via
-  `VSX_GIT_BASE`): dono, CORS, stream, abrir, editar, commit e push.
+  `VSX_GIT_BASE`): dono, CORS, stream, abrir, editar, commit e push; o terminal por
+  WebSocket (origem, dono, comando de verdade, scrollback) e o OpenCode que liga depois de
+  "instalado" pelo terminal.
 - `npm run test:e2e` (Playwright; usa o Chrome instalado se o Chromium não estiver baixado):
-  o caminho do aluno (login, janela do OpenCode sem passos de instalação; e, no modo `npx`, OpenCode ligado e arquivo aberto pela ponte) e o
-  layout responsivo.
+  o caminho do aluno (login e janela do Codespace sem passos de instalação; no modo `npx`,
+  comando digitado no terminal e arquivo aberto pela ponte) e o layout responsivo.
 
 ## 7. O que não é testado automaticamente
 
-- A criação e o início reais de um Codespace e o `gh codespace ports visibility` (dependem
-  da conta do GitHub). Teste manual: entrar no vsx com uma conta de aluno e escolher
-  **No meu Codespace**.
+- A criação e o início reais de um Codespace, o `gh codespace ports visibility` e o PTY do
+  Linux (`server/pty.py`): os testes rodam no Windows, no modo por pipes. Teste manual:
+  entrar no vsx com uma conta de aluno, **Ligar o Codespace** e instalar o OpenCode no
+  terminal.
 - O OpenCode de verdade (os testes rodam sem ele e conferem que a ponte avisa a falta).

@@ -117,8 +117,14 @@ test("no computador, a primeira conta vira a dona e as outras são recusadas", a
     assert.equal(info.name, "vsx-bridge");
     assert.equal(info.user, "alice");
     assert.equal(info.codespace, false);
-    // o OpenCode não está instalado no teste: a ponte avisa em vez de cair
-    assert.match(info.opencode.error, /opencode/i);
+    // o OpenCode não está instalado no teste: a ponte responde na hora e,
+    // na consulta seguinte, avisa como instalar (em vez de cair)
+    let later = info;
+    for (let i = 0; i < 20 && !later.opencode.error; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      later = await (await call(bridge, "/api/bridge/whoami", { token: ALICE })).json();
+    }
+    assert.match(later.opencode.error, /Na aba Terminal, digite: (curl|npm)/);
 
     const other = await call(bridge, "/api/bridge/whoami", { token: BOB });
     assert.equal(other.status, 403);
@@ -219,38 +225,89 @@ test("o stream de eventos exige o token e responde com hello", async () => {
   }
 });
 
-/** Lê a resposta NDJSON de /api/shell: a saída junta e o resultado final. */
-async function shell(bridge, command, token = ALICE) {
-  const res = await call(bridge, "/api/shell", { token, method: "POST", body: { command } });
-  const lines = (await res.text()).split("\n").filter(Boolean).map((line) => JSON.parse(line));
-  return {
-    status: res.status,
-    output: lines.filter((line) => line.out !== undefined).map((line) => line.out).join(""),
-    result: lines.find((line) => line.exit !== undefined),
+/**
+ * Abre o terminal (WebSocket /api/terminal) e devolve um leitor simples:
+ * `until(regex)` espera aparecer um texto na saída acumulada.
+ */
+function openTerminal(bridge, { token = ALICE, origin = PAGES } = {}) {
+  const socket = new WebSocket(`${bridge.url.replace(/^http/, "ws")}/api/terminal`, {
+    headers: origin ? { origin } : {},
+  });
+  const messages = [];
+  let output = "";
+  const waiters = new Set();
+  const check = () => {
+    for (const waiter of waiters) waiter();
   };
+  socket.addEventListener("message", (event) => {
+    const message = JSON.parse(event.data);
+    messages.push(message);
+    if (message.type === "ready") output += message.replay || "";
+    if (message.type === "output") output += message.data;
+    check();
+  });
+  socket.addEventListener("close", check);
+  const opened = new Promise((resolve, reject) => {
+    socket.addEventListener("open", () => {
+      socket.send(JSON.stringify({ type: "auth", token, cols: 100, rows: 30 }));
+      resolve();
+    });
+    socket.addEventListener("error", () => reject(new Error("handshake recusado")));
+  });
+  const until = (test, timeout = 20000) =>
+    new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        waiters.delete(waiter);
+        reject(new Error(`tempo esgotado; saída até aqui:\n${output}`));
+      }, timeout);
+      const waiter = () => {
+        const hit = test({ output, messages, closed: socket.readyState === WebSocket.CLOSED });
+        if (!hit) return;
+        clearTimeout(timer);
+        waiters.delete(waiter);
+        resolve(hit);
+      };
+      waiters.add(waiter);
+      waiter();
+    });
+  const type = (text) => socket.send(JSON.stringify({ type: "input", data: text }));
+  return { socket, opened, until, type, get output() { return output; } };
 }
 
-test("o terminal roda comandos na ponte e mostra a saída", async () => {
+test("o terminal só abre para a página do vsx e para o dono", async () => {
   const bridge = await startBridge({ github });
   try {
-    assert.equal((await call(bridge, "/api/shell", { method: "POST", body: { command: "echo oi" } })).status, 401);
+    await assert.rejects(openTerminal(bridge, { origin: "https://evil.example" }).opened);
 
-    const ok = await shell(bridge, "echo ola-do-vsx");
-    assert.equal(ok.status, 200);
-    assert.match(ok.output, /ola-do-vsx/);
-    assert.equal(ok.result.exit, 0);
-    // sem OpenCode, a resposta diz como instalar
-    assert.equal(ok.result.opencode.running, false);
-    assert.match(ok.result.opencode.error, /Para instalar, digite no terminal do vsx: (curl|npm)/);
-
-    const fail = await shell(bridge, "exit 3");
-    assert.equal(fail.result.exit, 3);
+    const stranger = openTerminal(bridge, { token: "gho_invalido" });
+    await stranger.opened;
+    await stranger.until(({ messages, closed }) => closed && messages.some((m) => m.type === "error"));
   } finally {
     await bridge.stop();
   }
 });
 
-test("depois do comando que instala o OpenCode, a ponte o liga sem reiniciar", async () => {
+test("o terminal roda comandos de verdade e guarda o que passou", async () => {
+  const bridge = await startBridge({ github });
+  try {
+    const first = openTerminal(bridge);
+    await first.opened;
+    await first.until(({ messages }) => messages.some((m) => m.type === "ready"));
+    first.type("echo vsx-$((40 + 2))\r");
+    await first.until(({ output }) => /vsx-42/.test(output));
+    first.socket.close();
+
+    // quem volta encontra o mesmo shell, com o que já passou
+    const again = openTerminal(bridge);
+    await again.opened;
+    await again.until(({ output }) => /vsx-42/.test(output));
+    again.socket.close();
+  } finally {
+    await bridge.stop();
+  }
+});
+
+test("instalado pelo terminal, o OpenCode liga sem reiniciar a ponte", async () => {
   const { createRequire } = await import("node:module");
   let real;
   try {
@@ -264,19 +321,26 @@ test("depois do comando que instala o OpenCode, a ponte o liga sem reiniciar", a
   const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "vsx-instala-"));
   const target = path.join(dir, process.platform === "win32" ? "opencode.exe" : "opencode");
   const bridge = await startBridge({ github, env: { VSX_OPENCODE_BIN: target } });
+  const whoami = async () => (await call(bridge, "/api/bridge/whoami", { token: ALICE })).json();
   try {
-    const before = await (await call(bridge, "/api/bridge/whoami", { token: ALICE })).json();
-    assert.equal(before.opencode.running, false);
-    assert.match(before.opencode.install, /opencode/);
+    assert.equal((await whoami()).opencode.running, false);
 
-    // "instalação": coloca o executável onde a ponte procura
-    const copy = `node -e 'require("fs").copyFileSync(process.argv[1], process.argv[2])' ${JSON.stringify(real)} ${JSON.stringify(target)}`;
-    const installed = await shell(bridge, copy);
-    assert.equal(installed.result.exit, 0, installed.output);
-    assert.equal(installed.result.opencode.running, true, installed.result.opencode.error);
+    // a "instalação": o aluno copia o executável para onde a ponte procura
+    const term = openTerminal(bridge);
+    await term.opened;
+    await term.until(({ messages }) => messages.some((m) => m.type === "ready"));
+    const toPosix = (file) => file.split(path.sep).join("/");
+    term.type(`cp "${toPosix(real)}" "${toPosix(target)}" && echo copiado-ok\r`);
+    await term.until(({ output }) => /copiado-ok/.test(output), 60000);
+    term.socket.close();
 
-    const after = await (await call(bridge, "/api/bridge/whoami", { token: ALICE })).json();
-    assert.equal(after.opencode.running, true);
+    let info;
+    for (let i = 0; i < 30; i++) {
+      info = await whoami();
+      if (info.opencode.running) break;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+    assert.equal(info.opencode.running, true, info.opencode.error);
   } finally {
     await bridge.stop();
     await fsp.rm(dir, { recursive: true, force: true }).catch(() => {});

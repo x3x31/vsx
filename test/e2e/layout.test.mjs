@@ -110,9 +110,9 @@ test("painéis expansíveis: recolher, abrir e guardar o estado", async () => {
     await page.waitForTimeout(200);
     assert.ok((await caixa(page, "#terminal")).height < 60, "o terminal encolhe até o cabeçalho");
     assert.equal(
-      (await caixa(page, "#terminal-log")).height,
+      (await caixa(page, "#shell-view")).height,
       0,
-      "o log do terminal some",
+      "a tela do terminal some",
     );
     assert.equal(
       await page.locator("#splitter-terminal").isVisible(),

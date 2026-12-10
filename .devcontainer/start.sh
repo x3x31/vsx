@@ -15,7 +15,14 @@ if [ "${1:-}" = "restart" ]; then
   sleep 1
 fi
 
-if ! curl -s -o /dev/null "http://127.0.0.1:${PORT}/api/bridge/whoami"; then
+# O Codespace guarda a cópia do vsx do dia em que foi criado: traz a mais nova.
+# Se não der (sem rede, cópia alterada), segue com a que já tem.
+if git diff --quiet 2>/dev/null; then
+  timeout 30 git pull --ff-only -q >>"$LOG" 2>&1 \
+    || echo "vsx: não consegui atualizar; seguindo com a versão atual" >>"$LOG"
+fi
+
+if ! curl -s -o /dev/null "http://127.0.0.1:${PORT}/api/bridge/ping"; then
   nohup node server/index.js >>"$LOG" 2>&1 &
   echo "vsx: ponte iniciada (log em $LOG)"
 fi

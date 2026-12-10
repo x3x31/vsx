@@ -143,7 +143,7 @@ test("vsx publicado: conecta com o GitHub e o OpenCode liga só pelo Codespace",
 
     // o aluno não instala nada: a janela do OpenCode só oferece o Codespace
     await page.click("#btn-opencode");
-    assert.equal((await page.textContent("#btn-opencode-codespace")).trim(), "Ligar o OpenCode");
+    assert.equal((await page.textContent("#btn-opencode-codespace")).trim(), "Ligar o Codespace");
     assert.doesNotMatch(await page.textContent("#modal-opencode"), /npx|Node\.js|instalad/);
     assert.ok(await page.isDisabled("#btn-ai"), "o botão IA só funciona com o OpenCode ligado");
   } finally {
@@ -176,7 +176,14 @@ test("vsx aberto pelo npx: login pelo vsx publicado, OpenCode liga sozinho e o a
     await page.waitForURL(`${bridge.url}/**`);
     await page.waitForFunction(() => document.getElementById("user-label").textContent === "alice");
     assert.equal(new URL(page.url()).hash, "", "o token sai da barra de endereço");
-    await page.waitForFunction(() => document.getElementById("btn-opencode").textContent.trim() === "OpenCode: ligado");
+    await page.waitForFunction(() => document.getElementById("btn-opencode").textContent.trim() === "Computador: ligado");
+
+    // o terminal de verdade, na aba Terminal: digita um comando e vê a resposta
+    await page.waitForSelector("#shell-offline", { state: "hidden" });
+    await page.click("#shell-screen");
+    await page.keyboard.type("echo e2e-$((20 + 3))");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => /e2e-23/.test(document.querySelector("#shell-screen .xterm-rows")?.textContent || ""));
 
     await page.click(".repo-item");
     await page.waitForSelector(".tree-name >> text=README.md");

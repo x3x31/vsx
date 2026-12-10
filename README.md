@@ -19,13 +19,16 @@ Guia passo a passo para o aluno: [docs/GUIA_ALUNO.md](docs/GUIA_ALUNO.md).
 1. **Login.** O aluno clica em *Conectar com GitHub* e autoriza (OAuth com PKCE). O token
    fica só no navegador dele.
 2. **Edição.** Sem o OpenCode, o vsx edita e faz commit direto pela API do GitHub.
-3. **OpenCode.** O botão *OpenCode*, no topo, liga o assistente no Codespace do aluno: o
-   vsx cria (na primeira vez) ou liga um Codespace na conta dele, a partir deste
-   repositório, e o `.devcontainer/` instala o OpenCode e sobe a ponte. O aluno não instala
-   nada; basta o navegador, inclusive no celular.
+3. **Codespace.** O botão *Codespace*, no topo, cria (na primeira vez) ou liga um Codespace
+   na conta do aluno, a partir deste repositório, e o `.devcontainer/` sobe a ponte. O aluno
+   não instala nada no aparelho; basta o navegador, inclusive no celular.
+4. **Terminal e OpenCode.** Como no VS Code, o painel de baixo tem a aba **Terminal**, um
+   terminal de verdade no Codespace, e a aba **OpenCode**, uma conversa com o OpenCode. O
+   aluno instala o OpenCode no terminal (`curl -fsSL https://opencode.ai/v2/install | bash`)
+   e então usa a aba OpenCode ou digita `opencode` no próprio terminal.
 
-   Com o OpenCode ligado, o editor passa a usar a cópia git da ponte: o que o OpenCode
-   altera aparece na hora, e o commit sai dali.
+   Com o Codespace ligado, o editor passa a usar a cópia git da ponte: o que o OpenCode ou um
+   comando altera aparece na hora, e o commit sai dali.
 
 **Segurança.** A ponte não tem senha: o navegador manda o token do GitHub do aluno, e a
 ponte só atende o **dono**. No Codespace, o dono é quem criou o Codespace. No computador, é
@@ -33,17 +36,16 @@ a primeira conta que se conecta. Isso importa porque o OpenCode executa comandos
 também só aceita chamadas vindas da página do vsx (CORS).
 
 **Modelo de IA.** O OpenCode já funciona com os modelos gratuitos dele, sem conta. Para usar
-outros, o aluno clica em **IA**, no terminal, e conecta a própria conta sem sair do vsx:
+outros, o aluno clica em **IA**, na aba OpenCode, e conecta a própria conta sem sair do vsx:
 GitHub Copilot (gratuito para estudantes com o GitHub Education) pelo código de
 dispositivo, ou a chave de API de outro provedor (OpenAI, Anthropic, Google, OpenRouter...).
 
-**Comandos no terminal.** O terminal do vsx também roda comandos, na ponte (Codespace ou
-computador) e na pasta do repositório aberto: linhas que começam com `$` ou com um comando
-conhecido (`git`, `npm`, `curl`...). Nada roda no celular. Se o OpenCode não estiver
-instalado, o terminal mostra o comando que o instala:
-`curl -fsSL https://opencode.ai/v2/install | bash` (ou `npm install -g @opencode/cli` no
-Windows). Os dois baixam o mesmo programa, de uns 236 MB; o `curl` não precisa do Node.js.
-Ao terminar, a ponte encontra o OpenCode e o liga sem reiniciar.
+**Terminal.** É o xterm.js (o mesmo do VS Code) ligado por WebSocket a um `bash` num PTY no
+Codespace: `opencode`, `nano`, `npm`, `git` funcionam como num terminal comum. O shell
+continua rodando quando a página fecha e, na volta, mostra o que passou. No celular aparece
+uma barra com Esc, Tab, Ctrl+C e setas. Nada roda no aparelho. O `curl` de instalação baixa
+uns 236 MB no Codespace e não precisa do Node.js; ao terminar, a ponte encontra o OpenCode e
+o liga sem reiniciar.
 
 **Custo.** O Codespace usa a cota gratuita do próprio aluno (cerca de 60 horas por mês na
 máquina de 2 núcleos). Ele desliga sozinho depois de 30 minutos parado, e o botão

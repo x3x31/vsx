@@ -17,6 +17,7 @@ import { FileTree } from "./tree.js";
 import { GitPanel } from "./git.js";
 import { setupLayout } from "./layout.js";
 import { RepoPanel } from "./repos.js";
+import { Shell } from "./shell.js";
 import { Terminal } from "./terminal.js";
 
 const $ = (id) => document.getElementById(id);
@@ -78,6 +79,39 @@ const terminal = new Terminal({
   permissionsNode: $("terminal-permissions"),
   getSession: () => state.repo,
 });
+
+const shell = new Shell({
+  screen: $("shell-screen"),
+  offline: $("shell-offline"),
+  keys: $("shell-keys"),
+  getToken,
+});
+
+/**
+ * Painel de baixo, como no VS Code: a aba "Terminal" (shell de verdade no
+ * Codespace) e a aba "OpenCode" (conversa com o OpenCode instalado lá).
+ */
+const PANEL_KEY = "vsx.panel";
+
+function showPanel(name) {
+  const chat = name === "chat";
+  $("tab-shell").classList.toggle("active", !chat);
+  $("tab-chat").classList.toggle("active", chat);
+  $("tab-shell").setAttribute("aria-selected", String(!chat));
+  $("tab-chat").setAttribute("aria-selected", String(chat));
+  $("shell-view").hidden = chat;
+  $("chat-view").hidden = !chat;
+  $("shell-actions").hidden = chat;
+  $("chat-actions").hidden = !chat;
+  localStorage.setItem(PANEL_KEY, name);
+  if (chat) {
+    // o aluno pode ter acabado de instalar o OpenCode no terminal
+    if (bridge.online && !terminal.session) terminal.attach();
+  } else {
+    shell.fit();
+    shell.focus();
+  }
+}
 
 /* --------------------------------------------------------------- repo open */
 
@@ -351,12 +385,12 @@ state.opencode = { status: "off", ...(savedOpenCode() || {}) };
 function renderOpenCode() {
   const { status, kind } = state.opencode;
   const chip = $("btn-opencode");
-  const where = kind === "local" ? "neste computador" : "no Codespace";
+  const machine = kind === "local" || localApp ? "Computador" : "Codespace";
   const labels = {
-    off: ["OpenCode: desligado", "Ligar o OpenCode"],
-    starting: ["OpenCode: ligando…", "O OpenCode está ligando"],
-    on: ["OpenCode: ligado", `OpenCode ligado ${where}`],
-    stopped: ["OpenCode: parado", `O OpenCode ${where} não está respondendo. Clique para ligar.`],
+    off: [`${machine}: desligado`, "Ligar o Codespace (terminal e OpenCode)"],
+    starting: [`${machine}: ligando…`, `${machine}: ligando`],
+    on: [`${machine}: ligado`, `${machine} ligado: terminal e OpenCode prontos`],
+    stopped: [`${machine}: parado`, `O ${machine.toLowerCase()} não está respondendo. Clique para ligar.`],
   };
   [chip.textContent, chip.title] = labels[status];
   chip.classList.toggle("online", status === "on");
@@ -379,7 +413,7 @@ function setOpenCodeStatus(text, error = false) {
 
 function openOpenCodeModal() {
   if (!state.user) {
-    openConnectModal("Conecte-se ao GitHub antes de ligar o OpenCode.");
+    openConnectModal("Conecte-se ao GitHub antes de ligar o Codespace.");
     return;
   }
   const { status, kind } = state.opencode;
@@ -387,7 +421,7 @@ function openOpenCodeModal() {
     setOpenCodeStatus(
       status === "on"
         ? "Ligado neste computador. Deixe aberto o terminal onde você rodou o npx."
-        : "O OpenCode deste computador não respondeu. Confira o terminal onde você rodou o npx.",
+        : "A ponte deste computador não respondeu. Confira o terminal onde você rodou o npx.",
       status !== "on",
     );
   } else if (status === "on") {
@@ -405,18 +439,21 @@ function confirmDropPending() {
   if (!pending) return true;
   return window.confirm(
     `Você tem ${pending} alteração(ões) ainda não enviada(s). Elas serão descartadas ao ligar o ` +
-      "OpenCode. Continuar mesmo assim? (Para guardar, cancele e faça Commit & Push antes.)",
+      "Codespace. Continuar mesmo assim? (Para guardar, cancele e faça Commit & Push antes.)",
   );
 }
 
 /**
  * Espera a ponte responder e passa a usá-la. No Codespace ela pode levar
- * alguns minutos para subir (instalação do OpenCode na primeira vez).
+ * alguns minutos para subir (criação do Codespace na primeira vez).
+ * `onWait(segundos)` informa quanto tempo já passou.
  */
-async function attachBridge(url, wait) {
+async function attachBridge(url, wait, onWait = () => {}) {
   bridge.use(url);
-  const deadline = Date.now() + wait;
+  const started = Date.now();
+  const deadline = started + wait;
   for (;;) {
+    onWait(Math.round((Date.now() - started) / 1000));
     const result = await bridge.check(url);
     if (result.ok) return result.info;
     if (result.status === 401 || result.status === 403) {
@@ -434,14 +471,10 @@ async function useBridge(info, saved, { persist = true } = {}) {
   workspace.setMode("bridge");
   renderOpenCode();
   startStream();
+  shell.connect(bridge.url);
   if (state.repo) await openRepo(state.repo.fullName, state.repo.branch);
   else await terminal.attach();
-  if (info.opencode?.error) {
-    // por exemplo: o OpenCode ainda não está instalado (o erro já diz o comando que instala)
-    toast(info.opencode.error, "error");
-  } else {
-    toast(`OpenCode ligado${info.user ? ` para ${info.user}` : ""}`, "success");
-  }
+  toast(saved.kind === "local" ? "Terminal pronto neste computador" : "Codespace ligado: o terminal está pronto", "success");
 }
 
 async function startCodespace() {
@@ -451,11 +484,12 @@ async function startCodespace() {
   setOpenCodeStatus("Procurando o seu Codespace…");
   try {
     const cs = await codespaces.ensure((text) => setOpenCodeStatus(text));
-    setOpenCodeStatus("Codespace ligado. Esperando o OpenCode responder (pode levar alguns minutos)…");
-    const info = await attachBridge(cs.url, 10 * 60 * 1000);
+    const info = await attachBridge(cs.url, 6 * 60 * 1000, (seconds) =>
+      setOpenCodeStatus(`Codespace ligado. Esperando o terminal ficar pronto… (${seconds} s)`),
+    );
     if (!info) {
       throw new Error(
-        "O Codespace ligou, mas o OpenCode não respondeu. Clique em “Desligar o Codespace”, " +
+        "O Codespace ligou, mas a ponte do vsx não respondeu. Clique em “Desligar o Codespace”, " +
           "espere um minuto e ligue de novo.",
       );
     }
@@ -475,7 +509,7 @@ async function startLocalApp() {
   renderOpenCode();
   try {
     const info = await attachBridge(location.origin, 20 * 1000);
-    if (!info) throw new Error("O OpenCode deste computador não respondeu.");
+    if (!info) throw new Error("A ponte deste computador não respondeu.");
     await useBridge(info, { kind: "local", url: location.origin }, { persist: false });
   } catch (err) {
     bridge.use(null);
@@ -488,6 +522,7 @@ async function startLocalApp() {
 /** Volta para o modo direto. `forget` apaga a escolha guardada. */
 function disconnectOpenCode({ forget = true } = {}) {
   stopStream();
+  shell.disconnect();
   bridge.use(null);
   workspace.setMode("github");
   if (forget) {
@@ -508,7 +543,7 @@ async function turnOffOpenCode() {
     codespaces.stop(name).catch(() => {});
     toast("Codespace desligado");
   } else {
-    toast("OpenCode desconectado");
+    toast("Desconectado");
   }
   $("modal-opencode").hidden = true;
   if (state.repo) await openRepo(state.repo.fullName, state.repo.branch);
@@ -772,6 +807,11 @@ async function boot() {
   $("btn-commit-send").addEventListener("click", sendCommit);
   $("btn-commit-cancel").addEventListener("click", () => ($("modal-commit").hidden = true));
   $("btn-opencode").addEventListener("click", openOpenCodeModal);
+  $("tab-shell").addEventListener("click", () => showPanel("shell"));
+  $("tab-chat").addEventListener("click", () => showPanel("chat"));
+  $("btn-shell-restart").addEventListener("click", () => shell.restart());
+  $("btn-toggle-terminal").addEventListener("click", () => requestAnimationFrame(() => shell.fit()));
+  showPanel(localStorage.getItem(PANEL_KEY) === "chat" ? "chat" : "shell");
   $("btn-opencode-codespace").addEventListener("click", startCodespace);
   $("btn-opencode-off").addEventListener("click", turnOffOpenCode);
   $("btn-opencode-close").addEventListener("click", () => ($("modal-opencode").hidden = true));

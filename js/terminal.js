@@ -16,35 +16,6 @@ const TOOL_SUMMARIES = {
   todowrite: () => "",
 };
 
-/** Primeiras palavras que fazem o terminal rodar a linha como comando. */
-const SHELL_WORDS = new Set([
-  "bash", "bun", "cat", "cp", "curl", "echo", "git", "ls", "mkdir", "mv", "node", "npm", "npx",
-  "opencode", "pip", "pip3", "pnpm", "pwd", "python", "python3", "rm", "sh", "touch", "wget",
-  "which", "yarn",
-]);
-
-/**
- * Se a linha é um comando de terminal (começa com `$` ou com um comando
- * conhecido, como `curl`, `npm` ou `git`), devolve o comando; senão, null
- * e a linha vai para o OpenCode.
- */
-export function shellCommand(text) {
-  const line = text.trim();
-  if (line.startsWith("$")) return line.slice(1).trim();
-  const word = line.split(/\s+/)[0];
-  return SHELL_WORDS.has(word) ? line : null;
-}
-
-/** Saída de terminal legível: sem cores e com as barras de progresso (\r) resolvidas. */
-function plainOutput(raw) {
-  return raw
-    .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "")
-    .replace(/\r\n/g, "\n")
-    .split("\n")
-    .map((line) => line.slice(line.lastIndexOf("\r") + 1))
-    .join("\n");
-}
-
 function summarize(name, input = {}, root = "") {
   const fn = TOOL_SUMMARIES[name];
   let value = "";
@@ -208,7 +179,7 @@ export class Terminal {
     this.log("system", "Você já pode editar os arquivos e fazer commit sem o OpenCode.");
     this.log(
       "system",
-      "Para conversar com o OpenCode, clique em “OpenCode: desligado”, no topo, e escolha onde ele vai rodar.",
+      "Para conversar com o OpenCode, clique em “Codespace: desligado”, no topo, e ligue o Codespace.",
     );
   }
 
@@ -257,8 +228,7 @@ export class Terminal {
           class: "terminal-hint",
           html:
             "O OpenCode opera apenas dentro do repositório selecionado. Use <kbd>Enter</kbd> para enviar e " +
-            "<kbd>Shift</kbd>+<kbd>Enter</kbd> para uma nova linha. Comandos como <kbd>git status</kbd> ou " +
-            "<kbd>npm test</kbd> rodam direto; para outros, comece com <kbd>$</kbd>.",
+            "<kbd>Shift</kbd>+<kbd>Enter</kbd> para uma nova linha. Comandos vão na aba <kbd>Terminal</kbd>.",
         }),
       );
 
@@ -293,13 +263,6 @@ export class Terminal {
       this.showOffline();
       return;
     }
-    const command = shellCommand(text);
-    if (command !== null) {
-      this.inputNode.value = "";
-      this.inputNode.style.height = "auto";
-      await this.runShell(command);
-      return;
-    }
     this.inputNode.value = "";
     this.inputNode.style.height = "auto";
     if (!this.session) await this.ready;
@@ -319,56 +282,7 @@ export class Terminal {
     }
   }
 
-  /** Roda um comando na ponte e mostra a saída enquanto ele roda. */
-  async runShell(command) {
-    if (!command) return;
-    if (this.shellController) {
-      toast("Espere o comando anterior terminar (ou interrompa com ■).", "error");
-      return;
-    }
-    const firstNode = this.logNode.childNodes.length;
-    this.log("user", `$ ${command}`);
-    const output = el("pre", { class: "term-shell" });
-    this.logNode.append(output);
-    let raw = "";
-    this.shellController = new AbortController();
-    this.setBusy(true);
-    try {
-      const result = await bridge.shell(
-        command,
-        (chunk) => {
-          raw = (raw + chunk).slice(-200000);
-          output.textContent = plainOutput(raw);
-          this.scrollToEnd();
-        },
-        this.shellController.signal,
-      );
-      if (result.exit) this.log("error", `O comando terminou com erro (código ${result.exit}).`);
-      if (result.opencode?.running && !this.session) {
-        if (this.getSession()) {
-          // reabrir a sessão redesenha o terminal: a saída do comando continua visível
-          const kept = [...this.logNode.childNodes].slice(firstNode);
-          await this.attach();
-          this.logNode.append(...kept);
-          this.log("system", "OpenCode ligado. Já pode conversar com ele aqui.");
-        } else {
-          this.log("system", "OpenCode ligado. Abra um repositório para conversar com ele.");
-        }
-      }
-    } catch (err) {
-      if (err.name === "AbortError") this.log("system", "Comando interrompido.");
-      else this.log("error", err.message);
-    } finally {
-      this.shellController = null;
-      this.setBusy(false);
-    }
-  }
-
   async interrupt() {
-    if (this.shellController) {
-      this.shellController.abort();
-      return;
-    }
     try {
       await bridge.interrupt();
       this.log("system", "Interrompido pelo usuário.");
@@ -403,7 +317,7 @@ export class Terminal {
     this.interruptButton.disabled = !busy;
     this.inputNode.placeholder = busy
       ? "processando... (Esc para interromper)"
-      : "peça ao OpenCode ou digite um comando, como git status...";
+      : "peça ao OpenCode para analisar ou modificar o repositório...";
   }
 
   /* ------------------------------------------------------------- render */

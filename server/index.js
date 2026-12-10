@@ -27,6 +27,8 @@ import {
   WORKSPACE_DIR,
 } from "./config.js";
 import { INSTALL_COMMAND, OPENCODE_HOME_BIN, OpenCode } from "./opencode.js";
+import { ShellSession } from "./shell.js";
+import { acceptWebSocket } from "./websocket.js";
 import * as ws from "./workspace.js";
 
 const PORT = Number(process.env.PORT || 4173);
@@ -90,6 +92,7 @@ function broadcast(event, data = {}) {
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
@@ -165,7 +168,10 @@ async function loginFor(token) {
 }
 
 async function authenticate(req) {
-  const token = req.headers["x-vsx-token"];
+  return authenticateToken(req.headers["x-vsx-token"]);
+}
+
+async function authenticateToken(token) {
   if (typeof token !== "string" || !token) {
     throw new HttpError("Conecte-se ao GitHub no vsx para usar a ponte", 401);
   }
@@ -266,91 +272,118 @@ async function pumpOpenCodeEvents() {
   } catch (err) {
     broadcast("opencode.error", { message: err.message });
   }
-  // não insiste se o opencode não estiver instalado (o terminal religa depois de instalar)
+  // não insiste se o opencode não estiver instalado: ensureOpenCode religa depois
   if (opencode.unavailableReason) pumping = false;
   else setTimeout(pumpOpenCodeEvents, 4000);
 }
 
-/* ------------------------------------------------------------------ shell */
+let openCodeError = null;
 
-const SHELL_TIMEOUT = 15 * 60 * 1000;
-
-/** bash no Linux e no Mac; no Windows o bash do Git, se houver, senão o cmd. */
-function shellFor(command) {
-  if (process.env.VSX_SHELL) return [process.env.VSX_SHELL, ["-c", command]];
-  if (process.platform !== "win32") {
-    return [fs.existsSync("/bin/bash") ? "/bin/bash" : "/bin/sh", ["-c", command]];
+/**
+ * Liga o OpenCode se ele estiver instalado. É chamado sempre que alguém
+ * precisa dele: o aluno pode tê-lo instalado agora há pouco, no terminal.
+ */
+async function ensureOpenCode() {
+  if (opencode.running) return;
+  opencode.retry();
+  try {
+    await opencode.start();
+    openCodeError = null;
+    if (!pumping) pumpOpenCodeEvents();
+  } catch (err) {
+    openCodeError = err.message;
+    throw err;
   }
-  const gitBash = [process.env.ProgramFiles, process.env["ProgramFiles(x86)"], process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, "Programs")]
-    .filter(Boolean)
-    .map((dir) => path.join(dir, "Git", "bin", "bash.exe"))
-    .find((file) => fs.existsSync(file));
-  if (gitBash) return [gitBash, ["-c", command]];
-  return [process.env.ComSpec || "cmd.exe", ["/d", "/s", "/c", `"${command}"`]];
+}
+
+/* --------------------------------------------------------------- terminal */
+
+let shellSession = null;
+
+/** Variáveis do shell: o OpenCode instalado pelo `curl` já fica no PATH. */
+function shellEnv() {
+  return { ...process.env, PATH: `${OPENCODE_HOME_BIN}${path.delimiter}${process.env.PATH || ""}` };
+}
+
+function newShell(cols, rows) {
+  shellSession?.stop();
+  const cwd = state.repo?.path || WORKSPACE_DIR;
+  fs.mkdirSync(cwd, { recursive: true });
+  shellSession = new ShellSession({ cwd, env: shellEnv(), cols, rows });
+  shellSession.start();
+  return shellSession;
+}
+
+/** A página do vsx pode abrir o terminal: a publicada ou, no computador, a própria ponte. */
+function originAllowed(req) {
+  const origin = req.headers.origin;
+  if (!origin) return false;
+  if (ALLOWED_ORIGINS.includes(origin)) return true;
+  return SERVES_APP && origin === `http://${req.headers.host}`;
 }
 
 /**
- * Roda um comando do terminal do vsx (por exemplo, o que instala o OpenCode)
- * na pasta do repositório aberto. A resposta é NDJSON: `{"out": "..."}` a
- * cada pedaço da saída e, no fim, `{"exit": código, "opencode": {...}}`.
+ * /api/terminal (WebSocket). O navegador não manda cabeçalhos num WebSocket:
+ * a primeira mensagem traz o token, `{"type":"auth","token","cols","rows"}`.
+ * Depois: `input`, `resize` e `restart`; a ponte manda `ready` (com o
+ * scrollback), `output`, `exit` e `error`.
  */
-async function handleShell(req, res) {
-  const { command } = await readBody(req);
-  if (typeof command !== "string" || !command.trim()) throw new HttpError("Informe o comando", 400);
-  if (command.length > 4000) throw new HttpError("Comando grande demais", 400);
-
-  const cwd = state.repo?.path || os.homedir();
-  const [file, args] = shellFor(command.trim());
-  const env = {
-    ...process.env,
-    PATH: `${OPENCODE_HOME_BIN}${path.delimiter}${process.env.PATH || ""}`,
-    NO_COLOR: "1",
-    FORCE_COLOR: "0",
-    TERM: "dumb",
-  };
-
-  res.writeHead(200, { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" });
-  const send = (payload) => res.write(`${JSON.stringify(payload)}\n`);
-
-  const child = spawn(file, args, { cwd, env, stdio: ["ignore", "pipe", "pipe"], windowsVerbatimArguments: file.endsWith("cmd.exe") });
-  const kill = () => {
-    if (child.exitCode !== null || child.killed) return;
-    if (process.platform === "win32") spawn("taskkill", ["/pid", String(child.pid), "/t", "/f"]);
-    else child.kill("SIGTERM");
-  };
-  const timer = setTimeout(() => {
-    send({ out: "\n[vsx] Tempo esgotado (15 min): comando encerrado.\n" });
-    kill();
-  }, SHELL_TIMEOUT);
-  res.on("close", kill); // o aluno interrompeu ou fechou a página
-
-  const decoder = { out: new TextDecoder(), err: new TextDecoder() };
-  child.stdout.on("data", (chunk) => send({ out: decoder.out.decode(chunk, { stream: true }) }));
-  child.stderr.on("data", (chunk) => send({ out: decoder.err.decode(chunk, { stream: true }) }));
-
-  const code = await new Promise((resolve) => {
-    child.on("error", (err) => {
-      send({ out: `${err.message}\n` });
-      resolve(127);
-    });
-    child.on("close", (exit) => resolve(exit ?? 1));
-  });
-  clearTimeout(timer);
-
-  // o comando pode ter instalado o OpenCode: tenta ligar de novo
-  let error = null;
-  if (!opencode.running) {
-    opencode.retry();
-    try {
-      await opencode.start();
-      if (!pumping) pumpOpenCodeEvents();
-    } catch (err) {
-      error = err.message;
-    }
+function handleTerminal(req, socket) {
+  if (!originAllowed(req)) {
+    socket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
+    return;
   }
-  if (state.repo) scheduleStatus(state.repo.path);
-  send({ exit: code, opencode: { running: opencode.running, error } });
-  res.end();
+  const conn = acceptWebSocket(req, socket);
+  if (!conn) return;
+  const send = (payload) => conn.send(JSON.stringify(payload));
+  let session = null;
+  let detach = () => {};
+  const authTimer = setTimeout(() => conn.close(4401), 15000);
+
+  const attach = (target) => {
+    detach();
+    session = target;
+    const onData = (data) => send({ type: "output", data });
+    const onExit = (code) => send({ type: "exit", code });
+    target.on("data", onData);
+    target.on("exit", onExit);
+    detach = () => {
+      target.off("data", onData);
+      target.off("exit", onExit);
+    };
+    send({ type: "ready", replay: target.scrollback, pty: target.pty, running: target.running });
+  };
+
+  conn.on("message", async (text) => {
+    let message;
+    try {
+      message = JSON.parse(text);
+    } catch {
+      return;
+    }
+    if (!session) {
+      if (message.type !== "auth") return;
+      try {
+        await authenticateToken(message.token);
+      } catch (err) {
+        send({ type: "error", message: err.message });
+        conn.close(4403);
+        return;
+      }
+      clearTimeout(authTimer);
+      const current = shellSession?.running ? shellSession : newShell(message.cols, message.rows);
+      current.resize(message.cols, message.rows);
+      attach(current);
+      return;
+    }
+    if (message.type === "input" && typeof message.data === "string") session.write(message.data);
+    else if (message.type === "resize") session.resize(message.cols, message.rows);
+    else if (message.type === "restart") attach(newShell(session.cols, session.rows));
+  });
+  conn.on("close", () => {
+    clearTimeout(authTimer);
+    detach();
+  });
 }
 
 /* ------------------------------------------------------------------ routes */
@@ -367,12 +400,9 @@ function requireParam(value, message) {
 
 const routes = {
   "GET /api/bridge/whoami": async (req, url, login) => {
-    let error = null;
-    try {
-      await opencode.start();
-    } catch (err) {
-      error = err.message;
-    }
+    // responde na hora: o OpenCode liga em segundo plano (pode levar segundos)
+    ensureOpenCode().catch(() => {});
+    const error = opencode.running ? null : openCodeError;
     return {
       name: "vsx-bridge",
       version: VERSION,
@@ -450,6 +480,11 @@ const routes = {
 
   "GET /api/opencode/session": async () => {
     const { path, fullName } = requireRepo();
+    try {
+      await ensureOpenCode();
+    } catch (err) {
+      throw new HttpError(err.message, 503);
+    }
     const session = await opencode.sessionFor(path, { title: `vsx: ${fullName}` });
     return { session, models: await opencode.models(path), agents: await opencode.agents(path) };
   },
@@ -613,10 +648,6 @@ const server = http.createServer(async (req, res) => {
       handleStream(req, res);
       return;
     }
-    if (key === "POST /api/shell") {
-      await handleShell(req, res);
-      return;
-    }
     const handler = routes[key];
     if (!handler) throw new HttpError("Rota não encontrada", 404);
     sendJson(res, 200, (await handler(req, url, login)) ?? {});
@@ -625,6 +656,12 @@ const server = http.createServer(async (req, res) => {
     if (status >= 500) console.error(`[vsx] ${key}:`, err);
     if (!res.headersSent) sendJson(res, status, { error: err.message || "Erro inesperado" });
   }
+});
+
+server.on("upgrade", (req, socket) => {
+  const { pathname } = new URL(req.url, "http://localhost");
+  if (pathname === "/api/terminal") handleTerminal(req, socket);
+  else socket.end("HTTP/1.1 404 Not Found\r\n\r\n");
 });
 
 server.listen(PORT, HOST, () => {
@@ -646,6 +683,7 @@ server.listen(PORT, HOST, () => {
 
 function shutdown() {
   state.watcher?.close();
+  shellSession?.stop();
   opencode.stop();
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 1500).unref();

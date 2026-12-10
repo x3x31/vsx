@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="./vendor/codemirror/addon/fold/foldgutter.css" />
     <link rel="stylesheet" href="./vendor/seti/seti.css" />
     <link rel="stylesheet" href="./vendor/codicon/codicon.css" />
+    <link rel="stylesheet" href="./vendor/xterm/xterm.css" />
     <link rel="stylesheet" href="./css/app.css" />
   </head>
   <body>
@@ -42,8 +43,8 @@
         </div>
 
         <div class="titlebar-actions">
-          <button class="btn btn-ghost opencode-chip" id="btn-opencode" title="Ligar o OpenCode">
-            OpenCode: desligado
+          <button class="btn btn-ghost opencode-chip" id="btn-opencode" title="Ligar o Codespace (terminal e OpenCode)">
+            Codespace: desligado
           </button>
           <button class="btn" id="btn-save" disabled title="Salvar o arquivo aberto (Ctrl+S)">
             <span class="icon">⤓</span> <span class="btn-label">Salvar</span>
@@ -159,17 +160,25 @@
 
           <section class="terminal" id="terminal">
             <div class="terminal-head">
-              <span class="terminal-title">Terminal · OpenCode</span>
+              <div class="panel-tabs" role="tablist">
+                <button class="panel-tab active" id="tab-shell" role="tab" aria-selected="true">Terminal</button>
+                <button class="panel-tab" id="tab-chat" role="tab" aria-selected="false">OpenCode</button>
+              </div>
               <span class="terminal-target" id="terminal-target"></span>
               <div class="terminal-actions">
-                <button class="btn btn-ghost ai-chip" id="btn-ai" title="Conta de IA usada pelo OpenCode" disabled>
-                  IA
-                </button>
-                <select id="terminal-model" class="select" title="Modelo"></select>
-                <select id="terminal-agent" class="select" title="Agente"></select>
-                <button class="icon-btn" id="btn-interrupt" title="Interromper (Esc)" disabled>■</button>
-                <button class="icon-btn" id="btn-new-session" title="Nova sessão">＋</button>
-                <button class="icon-btn" id="btn-clear-terminal" title="Limpar terminal">⌫</button>
+                <span class="panel-actions" id="shell-actions">
+                  <button class="icon-btn" id="btn-shell-restart" title="Novo terminal (encerra o atual)">↻</button>
+                </span>
+                <span class="panel-actions" id="chat-actions" hidden>
+                  <button class="btn btn-ghost ai-chip" id="btn-ai" title="Conta de IA usada pelo OpenCode" disabled>
+                    IA
+                  </button>
+                  <select id="terminal-model" class="select" title="Modelo"></select>
+                  <select id="terminal-agent" class="select" title="Agente"></select>
+                  <button class="icon-btn" id="btn-interrupt" title="Interromper (Esc)" disabled>■</button>
+                  <button class="icon-btn" id="btn-new-session" title="Nova sessão">＋</button>
+                  <button class="icon-btn" id="btn-clear-terminal" title="Limpar a conversa">⌫</button>
+                </span>
                 <button
                   class="icon-btn"
                   id="btn-toggle-terminal"
@@ -182,23 +191,42 @@
               </div>
             </div>
 
-            <div class="terminal-log" id="terminal-log">
-              <div class="terminal-hint">
-                O OpenCode opera apenas dentro do repositório selecionado. Use <kbd>Enter</kbd> para enviar e
-                <kbd>Shift</kbd>+<kbd>Enter</kbd> para uma nova linha.
+            <div class="shell-view" id="shell-view">
+              <div class="shell-screen" id="shell-screen"></div>
+              <p class="shell-offline" id="shell-offline">
+                O terminal roda no seu Codespace. Clique em <strong>Codespace: desligado</strong>, no topo,
+                e depois em <strong>Ligar o Codespace</strong>.
+              </p>
+              <div class="shell-keys" id="shell-keys" aria-label="Teclas do terminal">
+                <button data-key="esc">Esc</button>
+                <button data-key="tab">Tab</button>
+                <button data-key="ctrl-c">Ctrl+C</button>
+                <button data-key="up" aria-label="Seta para cima">↑</button>
+                <button data-key="down" aria-label="Seta para baixo">↓</button>
+                <button data-key="left" aria-label="Seta para a esquerda">←</button>
+                <button data-key="right" aria-label="Seta para a direita">→</button>
               </div>
             </div>
 
-            <div class="terminal-permissions" id="terminal-permissions" hidden></div>
+            <div class="chat-view" id="chat-view" hidden>
+              <div class="terminal-log" id="terminal-log">
+                <div class="terminal-hint">
+                  O OpenCode opera apenas dentro do repositório selecionado. Use <kbd>Enter</kbd> para enviar e
+                  <kbd>Shift</kbd>+<kbd>Enter</kbd> para uma nova linha.
+                </div>
+              </div>
 
-            <form class="terminal-input" id="terminal-form">
-              <span class="prompt-symbol">❯</span>
-              <textarea
-                id="terminal-input"
-                rows="1"
-                placeholder="peça ao OpenCode ou digite um comando, como git status..."
-              ></textarea>
-            </form>
+              <div class="terminal-permissions" id="terminal-permissions" hidden></div>
+
+              <form class="terminal-input" id="terminal-form">
+                <span class="prompt-symbol">❯</span>
+                <textarea
+                  id="terminal-input"
+                  rows="1"
+                  placeholder="peça ao OpenCode para analisar ou modificar o repositório..."
+                ></textarea>
+              </form>
+            </div>
           </section>
         </section>
       </main>
@@ -239,15 +267,14 @@
 
     <div class="modal-backdrop" id="modal-opencode" hidden>
       <div class="modal">
-        <h2>Ligar o OpenCode</h2>
+        <h2>Ligar o Codespace</h2>
         <p class="modal-text">
-          O OpenCode é o assistente de IA do terminal e só enxerga o repositório aberto. Ele
-          roda num Codespace, um computador na nuvem da sua conta do GitHub: você não precisa
-          instalar nada.
+          O terminal do vsx roda num Codespace, um computador na nuvem da sua conta do GitHub.
+          Você não instala nada no seu aparelho: é no terminal que você instala e usa o OpenCode.
         </p>
 
         <div class="oauth-start" id="opencode-choices">
-          <button class="btn btn-primary btn-block" id="btn-opencode-codespace">Ligar o OpenCode</button>
+          <button class="btn btn-primary btn-block" id="btn-opencode-codespace">Ligar o Codespace</button>
           <p class="modal-hint">
             Na primeira vez o vsx cria o Codespace, o que leva alguns minutos; depois ele só liga
             o que já existe. O plano gratuito do GitHub dá cerca de 60 horas por mês.
@@ -260,8 +287,9 @@
 
         <ul class="bridge-tips" id="opencode-tips">
           <li>
-            O OpenCode já vem com <strong>modelos de IA gratuitos</strong>. Para usar a sua conta
-            (GitHub Copilot, por exemplo), clique em <strong>IA</strong>, no terminal.
+            Para instalar o OpenCode, digite no terminal:
+            <code>curl -fsSL https://opencode.ai/v2/install | bash</code>. Depois use a aba
+            <strong>OpenCode</strong> ou digite <code>opencode</code> no próprio terminal.
           </li>
           <li>O Codespace desliga sozinho depois de 30 minutos parado.</li>
         </ul>

@@ -72,7 +72,7 @@ export function opencodeBinary() {
   return "opencode";
 }
 
-const NOT_INSTALLED = `O OpenCode não está instalado aqui. Para instalar, digite no terminal do vsx: ${INSTALL_COMMAND}`;
+const NOT_INSTALLED = `O OpenCode ainda não está instalado. Na aba Terminal, digite: ${INSTALL_COMMAND}`;
 
 /** `?location[directory]=...` das rotas do OpenCode. */
 const locationQuery = (directory) =>
@@ -125,7 +125,6 @@ export class OpenCode {
   /** Esquece a falha anterior: o aluno pode ter acabado de instalar o OpenCode. */
   retry() {
     this.#unavailable = null;
-    npmGlobalRoot = undefined;
   }
 
   async start() {
