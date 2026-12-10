@@ -2135,6 +2135,50 @@ body.keys-on .shell-keys {
     display: none;
   }
 
+  /* com o arquivo na faixa, os outros botões ficam só com o ícone */
+  .dock.has-file .dock-btn:not(.dock-file) span {
+    display: none;
+  }
+
+  .dock.has-file .dock-btn:not(.dock-file) {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .dock-file {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    border-color: rgba(189, 147, 249, 0.55);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .dock-file .seti-icon,
+  .dock-file .tab-icon {
+    flex: 0 0 auto;
+  }
+
+  .dock-file-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* alteração não salva: o mesmo ponto laranja do botão Salvar */
+  .dock-file.dirty::after {
+    content: "";
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    margin-left: auto;
+    border-radius: 50%;
+    background: var(--orange);
+  }
+
   .splitter {
     display: none;
   }

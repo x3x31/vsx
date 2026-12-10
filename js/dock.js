@@ -8,8 +8,13 @@
  * dobrado se desdobra acima do conteúdo; um toque no botão também o traz de
  * volta. O que está na tela não pula: a rolagem é compensada a cada dobra.
  *
+ * Quando as abas do editor passam por baixo da barra superior, a faixa mostra
+ * o arquivo aberto (com o ponto laranja se houver alteração não salva); um
+ * toque nele volta ao editor.
+ *
  * No computador nada disso acontece: os painéis ficam lado a lado.
  */
+import { fileIcon } from "./icons.js";
 
 const stacked = () => window.matchMedia("(max-width: 860px)").matches;
 
@@ -17,19 +22,46 @@ const stacked = () => window.matchMedia("(max-width: 860px)").matches;
 const ORDER = ["panel-repos", "panel-files", "editor-area"];
 const FOLDABLE = ORDER.slice(0, 2);
 
-export function setupDock({ layout, titlebar, dock, measureTop, toggleButton }) {
+export function setupDock({ layout, titlebar, dock, measureTop, toggleButton, getFile }) {
   const node = (id) => document.getElementById(id);
   const docked = new Set();
+  const fileChip = node("dock-file");
+  const tabbar = node("editor-area").querySelector(".tabbar");
+  /** O arquivo está na faixa (as abas do editor passaram por baixo da barra). */
+  let showFile = false;
   let quiet = false;
   let lastY = window.scrollY;
 
   const sidebarCollapsed = () => Boolean(layout?.isCollapsed("sidebar"));
   const modalOpen = () => document.documentElement.classList.contains("modal-open");
 
+  function renderFile() {
+    const file = showFile ? getFile?.() : null;
+    fileChip.hidden = !file;
+    dock.classList.toggle("has-file", Boolean(file));
+    if (!file) return false;
+    const name = file.path.split("/").pop();
+    if (fileChip.dataset.path !== file.path) {
+      const [char, color] = fileIcon(name);
+      const icon = document.createElement("span");
+      icon.className = "seti-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = char;
+      icon.style.color = color;
+      fileChip.querySelector(".seti-icon")?.remove();
+      fileChip.prepend(icon);
+      fileChip.dataset.path = file.path;
+    }
+    node("dock-file-name").textContent = name;
+    fileChip.title = `${file.path}${file.dirty ? " (não salvo)" : ""}: voltar ao editor`;
+    fileChip.classList.toggle("dirty", Boolean(file.dirty));
+    return true;
+  }
+
   function render() {
     const phone = stacked();
     const collapsed = sidebarCollapsed();
-    let any = false;
+    let any = phone && renderFile();
     for (const button of dock.querySelectorAll("[data-open]")) {
       button.hidden = !(collapsed || docked.has(button.dataset.open));
       any ||= !button.hidden;
@@ -37,6 +69,27 @@ export function setupDock({ layout, titlebar, dock, measureTop, toggleButton }) 
     dock.hidden = !phone || !any;
     for (const id of FOLDABLE) node(id).classList.toggle("docked", phone && docked.has(id));
     measureTop();
+  }
+
+  /**
+   * Põe ou tira o arquivo da faixa. A barra superior muda de altura; a rolagem
+   * compensa para o conteúdo não pular.
+   */
+  function updateFile() {
+    const under = stacked() && Boolean(getFile?.()) && tabbar.getBoundingClientRect().bottom <= titlebar.offsetHeight;
+    if (under === showFile) {
+      if (showFile) renderFile(); // o arquivo ou o ponto de "não salvo" mudou
+      return;
+    }
+    const before = titlebar.offsetHeight;
+    showFile = under;
+    render();
+    const grew = titlebar.offsetHeight - before;
+    if (!grew) return;
+    quiet = true;
+    window.scrollBy(0, grew);
+    lastY = window.scrollY;
+    requestAnimationFrame(() => (quiet = false));
   }
 
   /** O primeiro painel à vista depois de `id` (o editor está sempre à vista). */
@@ -68,7 +121,9 @@ export function setupDock({ layout, titlebar, dock, measureTop, toggleButton }) 
       const y = window.scrollY;
       const down = y > lastY;
       lastY = y;
-      if (quiet || !stacked() || sidebarCollapsed() || modalOpen()) return;
+      if (quiet || !stacked() || modalOpen()) return;
+      updateFile();
+      if (sidebarCollapsed()) return;
 
       if (down) {
         // o painel que passou inteiro por baixo da barra superior se dobra
@@ -88,6 +143,12 @@ export function setupDock({ layout, titlebar, dock, measureTop, toggleButton }) 
 
   /** Rola até `element`, logo abaixo da barra superior. */
   function scrollTo(element) {
+    // os destinos são o editor ou os painéis acima dele: as abas do editor vão
+    // ficar à vista, então o arquivo sai da faixa antes de medir
+    if (showFile) {
+      showFile = false;
+      render();
+    }
     const top = element.getBoundingClientRect().top + window.scrollY - titlebar.offsetHeight;
     quiet = true;
     window.scrollTo({ top: Math.max(0, top) });
@@ -121,6 +182,9 @@ export function setupDock({ layout, titlebar, dock, measureTop, toggleButton }) 
     button.addEventListener("click", () => open(button.dataset.open));
   }
 
+  // o arquivo na faixa leva de volta ao editor
+  fileChip.addEventListener("click", () => scrollTo(node("editor-area")));
+
   // o botão de recolher a barra lateral: ao mostrar, os dois painéis voltam
   toggleButton?.addEventListener("click", () => {
     if (!sidebarCollapsed()) docked.clear();
@@ -130,5 +194,5 @@ export function setupDock({ layout, titlebar, dock, measureTop, toggleButton }) 
   window.addEventListener("resize", render);
   render();
 
-  return { fold, open, render };
+  return { fold, open, render, updateFile };
 }

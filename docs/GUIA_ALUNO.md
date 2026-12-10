@@ -18,7 +18,9 @@ A tela é uma coluna: Repositórios, Arquivos, editor e terminal. Ela funciona c
 sanfona: ao rolar para baixo, o painel que sai da tela se dobra e vira um botão na faixa
 logo abaixo da barra superior; ao voltar ao topo, ele se desdobra. Tocar num repositório
 dobra a lista e mostra os arquivos; tocar num arquivo dobra os dois e leva ao editor. Para
-reabrir um painel, toque no botão dele na faixa.
+reabrir um painel, toque no botão dele na faixa. Quando as abas do editor passam por baixo da barra, a faixa mostra
+o nome do arquivo aberto (com um ponto laranja se não estiver salvo); um toque nele volta ao
+editor.
 
 ## 2. Editar sem o OpenCode
 

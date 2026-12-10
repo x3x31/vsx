@@ -219,6 +219,26 @@ test("celular: os painéis se dobram como sanfona e a janela aberta trava a rola
     assert.ok(await page.locator('#dock [data-open="panel-files"]').isVisible());
     assert.ok(Math.abs((await topoDe("#editor-area")) - (await barra())) < 3, "o editor fica logo abaixo da barra");
 
+    // rolando, as abas do editor passam por baixo da barra: o arquivo aparece na faixa
+    assert.equal(await page.locator("#dock-file").isVisible(), false, "com as abas à vista, o nome não aparece");
+    await page.evaluate(() => window.scrollBy(0, 150));
+    await page.waitForTimeout(200);
+    assert.ok(await page.locator("#dock-file").isVisible(), "o arquivo aparece na faixa");
+    assert.equal((await page.textContent("#dock-file-name")).trim(), "index.html");
+    const sobEditor = await topoDe("#editor-area");
+    assert.ok(sobEditor < (await barra()), "o editor continua por baixo da barra (a tela não pulou)");
+
+    // alteração não salva: o ponto laranja aparece também na faixa
+    await page.evaluate(() => document.querySelector(".CodeMirror").CodeMirror.replaceRange("x", { line: 0, ch: 0 }));
+    await page.waitForTimeout(100);
+    assert.ok(await page.locator("#dock-file.dirty").count(), "o nome mostra que há alteração não salva");
+
+    // um toque no nome volta ao editor, logo abaixo da barra, e o nome sai da faixa
+    await page.tap("#dock-file");
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator("#dock-file").isVisible(), false);
+    assert.ok(Math.abs((await topoDe("#editor-area")) - (await barra())) < 3, "as abas do editor ficam à vista");
+
     // um toque na faixa traz os arquivos de volta
     await page.tap('#dock [data-open="panel-files"]');
     await page.waitForTimeout(300);

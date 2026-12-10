@@ -337,6 +337,7 @@ function updateSaveButton() {
   if (button.classList.contains("loading")) return;
   button.disabled = !dirty;
   button.classList.toggle("dirty", dirty);
+  dock?.updateFile(); // o nome do arquivo na faixa também mostra o "não salvo"
   button.title = dirty ? "Há alterações não salvas: clique para salvar (Ctrl+S)" : "Nada para salvar";
 }
 
@@ -1100,6 +1101,7 @@ async function boot() {
     dock: $("dock"),
     measureTop: screenView.measureTop,
     toggleButton: $("btn-toggle-sidebar"),
+    getFile: () => (editor.currentPath ? { path: editor.currentPath, dirty: editor.activeDirty } : null),
   });
   lockScrollBehindModals();
   setupShortcuts();
