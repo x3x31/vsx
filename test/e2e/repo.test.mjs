@@ -32,6 +32,14 @@ function fakeGithub() {
     permissions: { admin: true, push: true, pull: true },
   });
   repos.set("alice/site", make("site"));
+  // repositório de outra conta em que alice só colabora (pode escrever, não administra)
+  repos.set("bob/turma", {
+    ...make("turma"),
+    full_name: "bob/turma",
+    owner: { login: "bob" },
+    html_url: "https://github.com/bob/turma",
+    permissions: { admin: false, push: true, pull: true },
+  });
 
   const handle = (method, path, body) => {
     calls.push(`${method} ${path}`);
@@ -43,7 +51,7 @@ function fakeGithub() {
       repos.set(repo.full_name, repo);
       return [201, repo];
     }
-    const match = path.match(/^\/repos\/(alice\/[^/]+)(\/.*)?$/);
+    const match = path.match(/^\/repos\/([^/]+\/[^/]+)(\/.*)?$/);
     const repo = match && repos.get(match[1]);
     if (!repo) return [404, { message: "Not Found" }];
     const rest = match[2] || "";
@@ -269,6 +277,43 @@ test("celular: os painéis se dobram como sanfona e a janela aberta trava a rola
     await page.click("#btn-repo-close");
     assert.notEqual(await page.evaluate(() => getComputedStyle(document.body).overflow), "hidden", "fechou, rola de novo");
     assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});
+
+test("repositório em que a conta só colabora: explica de quem é e o que fazer", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  const fake = fakeGithub();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1366, height: 860 } });
+    await page.route("https://api.github.com/**", async (route) => {
+      const req = route.request();
+      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+      const [status, body] = fake.handle(req.method(), new URL(req.url()).pathname, req.postDataJSON?.() ?? null);
+      return route.fulfill({
+        status,
+        headers: { ...CORS, "content-type": "application/json" },
+        body: body === null ? "" : JSON.stringify(body),
+      });
+    });
+    await page.goto(site.url);
+    await page.evaluate(() => {
+      localStorage.setItem("vsx.token", "tok");
+      sessionStorage.setItem("vsx.offered", "1");
+    });
+    await page.reload();
+    await page.click(".repo-item >> text=turma");
+    await page.waitForFunction(() => document.getElementById("repo-name").textContent === "turma");
+    await page.click("#btn-repo-settings");
+    await page.waitForSelector("#modal-repo:not([hidden])");
+    await page.waitForFunction(() => document.getElementById("pages-status").hidden);
+    assert.match(await page.textContent("#repo-visibility-hint"), /é de bob.*colaboradora/);
+    assert.match(await page.textContent("#pages-hint"), /Só bob ou um administrador pode publicar/);
+    assert.ok(await page.isDisabled('input[name="repo-visibility"][value="private"]'), "não dá para mudar");
+    assert.ok(await page.isHidden("#btn-pages-publish"), "nem publicar");
   } finally {
     await browser.close();
     await site.close();

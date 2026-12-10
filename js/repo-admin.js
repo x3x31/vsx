@@ -126,8 +126,13 @@ export function setupRepoAdmin({ getRepo, findRepo, hasIndex, busy, onCreated, o
       ? current.private
         ? "Privado: só você e quem você convidar veem o código."
         : "Público: qualquer pessoa vê o código."
-      : "Só quem administra o repositório pode mudar isto.";
+      : `Hoje ele é ${current.private ? "privado" : "público"}. Este repositório é de ${ownerOf()}: ` +
+        "a sua conta é colaboradora (pode editar e enviar commits), mas o GitHub só deixa o dono " +
+        "ou um administrador mudar quem pode ver.";
   }
+
+  /** O dono do repositório aberto (a conta ou organização antes da barra). */
+  const ownerOf = () => current.owner || current.fullName.split("/")[0];
 
   function renderSite(site) {
     const admin = current.permissions?.admin;
@@ -145,7 +150,13 @@ export function setupRepoAdmin({ getRepo, findRepo, hasIndex, busy, onCreated, o
     $("btn-pages-share").hidden = !site || !navigator.share;
 
     let hint;
-    if (!admin) hint = "Só quem administra o repositório pode publicar o site.";
+    if (!admin) {
+      hint = site
+        ? `O site está no ar (link abaixo). Só ${ownerOf()} ou um administrador pode tirá-lo do ar ou trocar o branch.`
+        : `Só ${ownerOf()} ou um administrador pode publicar o site. Peça para publicar, ou para dar à sua ` +
+          "conta o papel de administrador (no GitHub: Settings → Collaborators). Você também pode entrar " +
+          `no vsx com a conta ${ownerOf()}.`;
+    }
     else if (site) hint = `O site mostra o branch ${site.branch}. Cada Commit & Push atualiza o site sozinho.`;
     else {
       hint = `Publica o branch ${branch} (pasta raiz) num endereço público.`;
