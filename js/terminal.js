@@ -14,6 +14,7 @@ const TOOL_SUMMARIES = {
   ls: (input) => input?.path || "",
   webfetch: (input) => input?.url || "",
   todowrite: () => "",
+  question: (input) => input?.questions?.[0]?.header || input?.questions?.[0]?.question || "",
 };
 
 function summarize(name, input = {}, root = "") {
@@ -41,6 +42,7 @@ export class Terminal {
     interruptButton,
     newSessionButton,
     clearButton,
+    formsNode,
     permissionsNode,
     getSession,
   }) {
@@ -53,6 +55,7 @@ export class Terminal {
     this.interruptButton = interruptButton;
     this.newSessionButton = newSessionButton;
     this.clearButton = clearButton;
+    this.formsNode = formsNode;
     this.permissionsNode = permissionsNode;
     this.getSession = getSession;
 
@@ -63,6 +66,8 @@ export class Terminal {
     this.reasoning = null;
     this.busy = false;
     this.permissionTimer = null;
+    this.formTimer = null;
+    this.lastFormIds = "";
 
     this.formNode.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -165,6 +170,7 @@ export class Terminal {
         );
       }
       this.pollPermissions();
+      this.pollForms();
     } catch (err) {
       this.openError = err.status === 503 ? err.message : `Não foi possível iniciar o OpenCode: ${err.message}`;
       this.log("system", this.openError);
@@ -185,10 +191,13 @@ export class Terminal {
 
   async detach() {
     clearInterval(this.permissionTimer);
+    clearInterval(this.formTimer);
     this.permissionTimer = null;
+    this.formTimer = null;
     this.session = null;
     this.stream = null;
     this.toolNodes?.clear();
+    this.renderForms([]);
     this.setBusy(false);
   }
 
@@ -494,9 +503,264 @@ export class Terminal {
         if (this.session) this.session.title = data.title;
         break;
       }
+      case "form.created":
+      case "form.replied":
+      case "form.cancelled": {
+        const formSession = data.form?.sessionID || data.sessionID;
+        if (formSession && this.session && formSession !== this.session.id) break;
+        this.refreshForms();
+        break;
+      }
       default:
         if (type.includes("permission")) this.refreshPermissions();
+        else if (type.includes("form")) this.refreshForms();
         break;
+    }
+  }
+
+  /* --------------------------------------------------------- perguntas */
+
+  pollForms() {
+    clearInterval(this.formTimer);
+    this.formTimer = setInterval(() => this.refreshForms(), 2000);
+  }
+
+  async refreshForms() {
+    if (!this.session) return;
+    try {
+      const { forms } = await bridge.forms();
+      this.renderForms(forms || []);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  renderForms(forms) {
+    clear(this.formsNode);
+    const ids = forms.map((form) => form.id).join(",");
+    if (ids && ids !== this.lastFormIds) {
+      this.log("system", "O OpenCode fez uma pergunta — responda abaixo para ele continuar.");
+    }
+    this.lastFormIds = ids;
+
+    if (!forms.length) {
+      this.formsNode.hidden = true;
+      return;
+    }
+
+    this.formsNode.hidden = false;
+    for (const form of forms) this.renderForm(form);
+  }
+
+  renderForm(form) {
+    const fields = (form.fields || []).filter((field) => field && !field.hidden);
+    const getters = new Map();
+
+    const card = el("div", { class: "form-card" }, [
+      el("div", { class: "form-title", text: form.title || "O OpenCode fez uma pergunta" }),
+    ]);
+
+    for (const field of fields) {
+      const block = el("div", { class: "form-field" });
+      if (field.title) block.append(el("div", { class: "form-question", text: field.title }));
+      if (field.description) block.append(el("div", { class: "form-description", text: field.description }));
+      block.append(this.formControl(field, getters));
+      card.append(block);
+    }
+
+    card.append(
+      el("div", { class: "form-actions" }, [
+        el("button", {
+          class: "btn btn-primary",
+          text: "Responder",
+          type: "button",
+          onclick: () => this.submitForm(form, fields, getters),
+        }),
+        el("button", {
+          class: "btn btn-ghost",
+          text: "Cancelar pergunta",
+          type: "button",
+          onclick: () => this.cancelForm(form),
+        }),
+      ]),
+    );
+
+    this.formsNode.append(card);
+  }
+
+  /** Monta o controle de um campo e registra como ler a resposta em `getters`. */
+  formControl(field, getters) {
+    const key = field.key;
+    const type = field.type || "string";
+    const hasOptions = Array.isArray(field.options) && field.options.length > 0;
+
+    if (type === "external") {
+      getters.set(key, () => undefined);
+      return el("a", {
+        class: "btn form-external",
+        text: field.title || "Abrir",
+        href: field.url,
+        target: "_blank",
+        rel: "noopener noreferrer",
+      });
+    }
+
+    if (type === "boolean") {
+      let value;
+      const yes = el("button", { class: "form-option", text: "Sim", type: "button" });
+      const no = el("button", { class: "form-option", text: "Não", type: "button" });
+      const pick = (next) => {
+        value = next;
+        yes.classList.toggle("selected", next === true);
+        no.classList.toggle("selected", next === false);
+      };
+      yes.addEventListener("click", () => pick(true));
+      no.addEventListener("click", () => pick(false));
+      if (field.default === true) pick(true);
+      if (field.default === false) pick(false);
+      getters.set(key, () => value);
+      return el("div", { class: "form-options" }, [yes, no]);
+    }
+
+    if (type === "number" || type === "integer") {
+      const input = el("input", {
+        class: "form-input",
+        type: "number",
+        step: type === "integer" ? "1" : "any",
+        min: field.minimum,
+        max: field.maximum,
+        value: field.default,
+        placeholder: field.placeholder || "",
+      });
+      getters.set(key, () => {
+        const text = input.value.trim();
+        if (!text) return undefined;
+        const value = Number(text);
+        return Number.isFinite(value) ? value : undefined;
+      });
+      return input;
+    }
+
+    if (type === "multiselect") {
+      const selected = new Set();
+      const row = el("div", { class: "form-options" });
+      for (const option of field.options || []) {
+        const button = el("button", {
+          class: "form-option",
+          text: option.label || option.value,
+          title: option.description || "",
+          type: "button",
+        });
+        button.addEventListener("click", () => {
+          if (selected.has(option.value)) selected.delete(option.value);
+          else selected.add(option.value);
+          button.classList.toggle("selected", selected.has(option.value));
+        });
+        row.append(button);
+      }
+
+      let customInput = null;
+      if (field.custom) {
+        customInput = el("input", {
+          class: "form-input form-custom",
+          type: "text",
+          placeholder: "Outra resposta (opcional)",
+        });
+      }
+
+      getters.set(key, () => {
+        const answer = [...selected];
+        const custom = customInput?.value.trim();
+        if (custom) answer.push(custom);
+        return answer.length ? answer : undefined;
+      });
+
+      const wrapper = el("div", { class: "form-control" }, [row, customInput]);
+      return wrapper;
+    }
+
+    // string: com opções vira uma escolha única; sem opções, texto livre
+    if (hasOptions) {
+      let selected;
+      let customInput = null;
+      const row = el("div", { class: "form-options" });
+      for (const option of field.options) {
+        const button = el("button", {
+          class: "form-option",
+          text: option.label || option.value,
+          title: option.description || "",
+          type: "button",
+        });
+        button.addEventListener("click", () => {
+          selected = option.value;
+          for (const other of row.children) other.classList.toggle("selected", other === button);
+          if (customInput) customInput.value = "";
+        });
+        row.append(button);
+      }
+
+      if (field.custom) {
+        customInput = el("input", {
+          class: "form-input form-custom",
+          type: "text",
+          placeholder: "Outra resposta…",
+        });
+        customInput.addEventListener("input", () => {
+          if (!customInput.value.trim()) return;
+          selected = undefined;
+          for (const other of row.children) other.classList.remove("selected");
+        });
+      }
+
+      getters.set(key, () => {
+        const custom = customInput?.value.trim();
+        return custom || selected;
+      });
+
+      return el("div", { class: "form-control" }, [row, customInput]);
+    }
+
+    const input = el("input", {
+      class: "form-input",
+      type: field.format === "email" ? "email" : field.format === "uri" ? "url" : "text",
+      placeholder: field.placeholder || "",
+      value: field.default,
+    });
+    getters.set(key, () => input.value.trim() || undefined);
+    return input;
+  }
+
+  async submitForm(form, fields, getters) {
+    const answer = {};
+    for (const field of fields) {
+      const value = getters.get(field.key)?.();
+      const empty = value === undefined || value === "" || (Array.isArray(value) && !value.length);
+      if (empty) {
+        if (field.required) {
+          toast(`Responda: ${field.title || field.key}`, "error");
+          return;
+        }
+        continue;
+      }
+      answer[field.key] = value;
+    }
+
+    try {
+      await bridge.replyForm(form.id, answer);
+      this.log("system", "Resposta enviada ao OpenCode.");
+      this.refreshForms();
+    } catch (err) {
+      this.log("error", err.message);
+    }
+  }
+
+  async cancelForm(form) {
+    try {
+      await bridge.cancelForm(form.id, "Pergunta cancelada pelo usuário");
+      this.log("system", "Pergunta cancelada.");
+      this.refreshForms();
+    } catch (err) {
+      this.log("error", err.message);
     }
   }
 

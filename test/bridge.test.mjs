@@ -407,3 +407,123 @@ test("instalado pelo terminal, o OpenCode liga sem reiniciar a ponte", async () 
     await fsp.rm(dir, { recursive: true, force: true }).catch(() => {});
   }
 });
+
+/**
+ * OpenCode falso: só o suficiente para a ponte criar a sessão e trocar as
+ * perguntas (forms) com a interface. O executável é um script Node com
+ * shebang, então o teste roda nos mesmos sistemas do dia a dia.
+ */
+const FAKE_OPENCODE = `#!/usr/bin/env node
+import http from "node:http";
+import fs from "node:fs";
+
+const args = process.argv.slice(2);
+const port = Number(args[args.indexOf("--port") + 1]);
+const record = process.env.FAKE_OPENCODE_RECORD;
+const form = {
+  id: "frm_test",
+  sessionID: "ses_test",
+  title: "Questions",
+  metadata: { kind: "question" },
+  fields: [
+    { key: "q0", title: "Escolha", type: "string", options: [{ value: "A", label: "A" }], custom: true },
+    { key: "q1", title: "Quais?", type: "multiselect", options: [{ value: "X", label: "X" }], custom: true },
+  ],
+};
+const body = (req) =>
+  new Promise((resolve) => {
+    let text = "";
+    req.on("data", (chunk) => (text += chunk));
+    req.on("end", () => resolve(text ? JSON.parse(text) : null));
+  });
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, "http://127.0.0.1:" + port);
+  const json = (payload) => {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify(payload));
+  };
+  if (url.pathname === "/api/event") {
+    res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" });
+    res.write('data: {"type":"server.connected","data":{}}\\n\\n');
+    return;
+  }
+  if (req.method === "GET" && url.pathname === "/api/session") return json({ data: [] });
+  if (req.method === "POST" && url.pathname === "/api/session") {
+    return json({ data: { id: "ses_test", title: "vsx" } });
+  }
+  if (req.method === "GET" && url.pathname === "/api/session/ses_test") return json({ data: { id: "ses_test" } });
+  if (req.method === "GET" && url.pathname === "/api/session/ses_test/form") return json({ data: [form] });
+  if (req.method === "POST" && url.pathname === "/api/session/ses_test/form/frm_test/reply") {
+    fs.appendFileSync(record, JSON.stringify({ type: "reply", body: await body(req) }) + "\\n");
+    res.writeHead(204).end();
+    return;
+  }
+  if (req.method === "DELETE" && url.pathname === "/api/session/ses_test/form/frm_test") {
+    fs.appendFileSync(record, JSON.stringify({ type: "cancel", search: url.search }) + "\\n");
+    res.writeHead(204).end();
+    return;
+  }
+  json({ data: [] });
+});
+
+server.listen(port, "127.0.0.1", () => console.log("server password senha-falsa"));
+`;
+
+test("a ponte lista e responde as perguntas do OpenCode", async (t) => {
+  if (process.platform === "win32") {
+    t.skip("o OpenCode falso usa shebang");
+    return;
+  }
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "vsx-pergunta-"));
+  const bin = path.join(dir, "opencode");
+  const record = path.join(dir, "record.jsonl");
+  await fsp.writeFile(bin, FAKE_OPENCODE, { mode: 0o755 });
+
+  const bridge = await startBridge({
+    github,
+    env: { VSX_GIT_BASE: gitBase.base, VSX_OPENCODE_BIN: bin, FAKE_OPENCODE_RECORD: record },
+  });
+  try {
+    const opened = await call(bridge, "/api/workspace/open", {
+      token: ALICE,
+      method: "POST",
+      body: { repo: "alice/projeto", branch: "main" },
+    });
+    assert.equal(opened.status, 200, await opened.clone().text());
+
+    const list = await call(bridge, "/api/opencode/form", { token: ALICE });
+    assert.equal(list.status, 200, await list.clone().text());
+    const forms = (await list.json()).forms;
+    assert.equal(forms.length, 1);
+    assert.equal(forms[0].metadata.kind, "question");
+
+    const reply = await call(bridge, "/api/opencode/form", {
+      token: ALICE,
+      method: "POST",
+      body: { formID: "frm_test", answer: { q0: "A", q1: ["X"] } },
+    });
+    assert.equal(reply.status, 200, await reply.clone().text());
+
+    const cancel = await call(bridge, "/api/opencode/form", {
+      token: ALICE,
+      method: "POST",
+      body: { formID: "frm_test", message: "deixa para depois" },
+    });
+    assert.equal(cancel.status, 200, await cancel.clone().text());
+
+    const entries = (await fsp.readFile(record, "utf8"))
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    assert.deepEqual(entries[0], {
+      type: "reply",
+      body: { answer: { q0: "A", q1: ["X"] } },
+    });
+    assert.equal(entries[1].type, "cancel");
+    assert.equal(new URLSearchParams(entries[1].search).get("message"), "deixa para depois");
+  } finally {
+    await bridge.stop();
+    await fsp.rm(dir, { recursive: true, force: true }).catch(() => {});
+  }
+});

@@ -92,7 +92,7 @@ Sem token, 401; com token de outra conta, 403. O token do dono também é o usad
 
 **Rotas.** `GET /api/bridge/whoami` (também inicia o OpenCode e informa se falhou);
 `/api/workspace/*` (open, files, file GET/PUT/DELETE, new, status, diff, commit, discard);
-`/api/opencode/*` (session, session/new, prompt, interrupt, permission, model, agent,
+`/api/opencode/*` (session, session/new, prompt, interrupt, permission, form, model, agent,
 messages); `GET /api/stream` (SSE com `opencode`, `git.status`, `fs.changed`).
 
 **Cópias git** em `~/.local/share/vsx/workspaces/<dono>/<repo>` (clone raso). Todo caminho
@@ -101,7 +101,10 @@ git, o commit usa `<login>@users.noreply.github.com`.
 
 **OpenCode.** `server/opencode.js` sobe um `opencode serve` dedicado em porta livre do
 loopback (senha lida da saída do processo) e cria cada sessão com `location.directory` na
-cópia do repositório: o agente só enxerga aquele repositório.
+cópia do repositório: o agente só enxerga aquele repositório. Quando a ferramenta
+`question` pergunta algo, o pedido fica pendente como um *form* do OpenCode; a aba do chat
+lista as alternativas (inclusive resposta livre e múltipla escolha) e devolve a escolha por
+`POST /api/opencode/form`, sem deixar o carregamento preso.
 
 ## 5. Codespace (`.devcontainer/`)
 

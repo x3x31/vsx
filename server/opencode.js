@@ -380,6 +380,24 @@ export class OpenCode {
     return this.request("POST", `/api/session/${sessionID}/permission/${requestID}/reply`, { body });
   }
 
+  /**
+   * Perguntas do OpenCode (a ferramenta `question`) chegam como "forms"
+   * pendentes: o agente fica esperando a resposta para continuar.
+   */
+  async forms(sessionID) {
+    const result = await this.request("GET", `/api/session/${sessionID}/form`);
+    return result?.data ?? [];
+  }
+
+  async replyForm(sessionID, formID, answer) {
+    return this.request("POST", `/api/session/${sessionID}/form/${formID}/reply`, { body: { answer } });
+  }
+
+  async cancelForm(sessionID, formID, message) {
+    const query = message ? `?message=${encodeURIComponent(message)}` : "";
+    return this.request("DELETE", `/api/session/${sessionID}/form/${formID}${query}`);
+  }
+
   /** Sessao ativa de um workspace (criada sob demanda, reaproveitada entre recargas). */
   async sessionFor(directory, { title, agent, model, create = true } = {}) {
     const cached = this.#sessions.get(directory);

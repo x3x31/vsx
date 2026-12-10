@@ -125,6 +125,7 @@ const terminal = new Terminal({
   interruptButton: $("btn-interrupt"),
   newSessionButton: $("btn-new-session"),
   clearButton: $("btn-clear-terminal"),
+  formsNode: $("terminal-forms"),
   permissionsNode: $("terminal-permissions"),
   getSession: () => state.repo,
 });

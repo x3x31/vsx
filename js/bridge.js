@@ -136,6 +136,18 @@ export class BridgeClient {
     return this.request("POST", "/api/opencode/permission", { requestID, decision, message });
   }
 
+  forms() {
+    return this.request("GET", "/api/opencode/form");
+  }
+
+  replyForm(formID, answer) {
+    return this.request("POST", "/api/opencode/form", { formID, answer });
+  }
+
+  cancelForm(formID, message) {
+    return this.request("POST", "/api/opencode/form", { formID, message });
+  }
+
   messages() {
     return this.request("GET", "/api/opencode/messages");
   }

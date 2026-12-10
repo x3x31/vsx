@@ -527,6 +527,23 @@ const routes = {
     return { ok: true };
   },
 
+  "GET /api/opencode/form": async () => {
+    const session = await opencode.sessionFor(requireRepo().path);
+    return { forms: await opencode.forms(session.id) };
+  },
+
+  "POST /api/opencode/form": async (req) => {
+    const { formID, answer, message } = await readBody(req);
+    if (!formID) throw new HttpError("Informe a pergunta", 400);
+    const session = await opencode.sessionFor(requireRepo().path);
+    if (answer === undefined || answer === null) {
+      await opencode.cancelForm(session.id, formID, message);
+      return { ok: true, cancelled: true };
+    }
+    await opencode.replyForm(session.id, formID, answer);
+    return { ok: true };
+  },
+
   "POST /api/opencode/model": async (req) => {
     const { model } = await readBody(req);
     const session = await opencode.sessionFor(requireRepo().path);
