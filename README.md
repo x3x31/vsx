@@ -40,6 +40,14 @@ outros, o aluno clica em **IA**, no terminal, e conecta a própria conta sem sai
 GitHub Copilot (gratuito para estudantes com o GitHub Education) pelo código de
 dispositivo, ou a chave de API de outro provedor (OpenAI, Anthropic, Google, OpenRouter...).
 
+**Comandos no terminal.** O terminal do vsx também roda comandos, na ponte (Codespace ou
+computador) e na pasta do repositório aberto: linhas que começam com `$` ou com um comando
+conhecido (`git`, `npm`, `curl`...). Nada roda no celular. Se o OpenCode não estiver
+instalado, o terminal mostra o comando que o instala:
+`curl -fsSL https://opencode.ai/v2/install | bash` (ou `npm install -g @opencode/cli` no
+Windows). Os dois baixam o mesmo programa, de uns 236 MB; o `curl` não precisa do Node.js.
+Ao terminar, a ponte encontra o OpenCode e o liga sem reiniciar.
+
 **Custo.** O Codespace usa a cota gratuita do próprio aluno (cerca de 60 horas por mês na
 máquina de 2 núcleos). Ele desliga sozinho depois de 30 minutos parado, e o botão
 *Desligar o Codespace* desliga na hora.

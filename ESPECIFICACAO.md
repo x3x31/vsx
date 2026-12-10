@@ -98,6 +98,15 @@ do terminal conecta outras contas pela API de integração do OpenCode, via pont
 `GET /api/ai/oauth` e `POST /api/ai/oauth/complete` (login com código, como o
 dispositivo do GitHub Copilot). Nada disso sai do vsx.
 
+**Comandos.** `POST /api/shell {command}` roda o comando com o bash (no Windows, o bash do
+Git, ou o cmd) na pasta do repositório aberto e responde NDJSON: `{"out"}` a cada pedaço da
+saída e `{"exit", "opencode"}` no fim. Limite de 15 minutos; fechar a conexão encerra o
+comando. Depois de cada comando, se o OpenCode não estava rodando, a ponte o procura de novo
+(`VSX_OPENCODE_BIN`, dependência `@opencode/cli`, `~/.opencode/bin` do instalador `curl`,
+`npm root -g`, PATH) e o liga. O terminal manda para `/api/shell` as linhas que começam com
+`$` ou com um comando conhecido (`SHELL_WORDS` em `js/terminal.js`). Não abre brecha nova:
+a ponte só atende o dono, e o OpenCode já executa comandos.
+
 O Codespace nasce de `CONFIG.codespaceRepo` (este repositório, público), na conta e na cota
 do aluno, com `idle_timeout_minutes: 30`. O aluno não precisa de permissão de escrita nele.
 

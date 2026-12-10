@@ -1,29 +1,78 @@
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import net from "node:net";
+import os from "node:os";
 import path from "node:path";
 
 const HOST = "127.0.0.1";
 
+const WINDOWS = process.platform === "win32";
+const EXE = WINDOWS ? "opencode.exe" : "opencode";
+
+/** Pasta onde o `curl -fsSL https://opencode.ai/v2/install | bash` instala. */
+export const OPENCODE_HOME_BIN = path.join(os.homedir(), ".opencode", "bin");
+
+/** Comando que o aluno digita no terminal do vsx para instalar o OpenCode. */
+export const INSTALL_COMMAND = WINDOWS
+  ? "npm install -g @opencode/cli"
+  : "curl -fsSL https://opencode.ai/v2/install | bash";
+
+/** Executável de um @opencode/cli instalado em `dir` (node_modules). */
+function binaryFromPackage(manifest) {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(manifest, "utf8"));
+    const binary = path.resolve(path.dirname(manifest), pkg.bin.opencode);
+    return fs.existsSync(binary) ? binary : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Pasta global do npm (`npm install -g`), lida uma vez. */
+let npmGlobalRoot;
+function globalModules() {
+  if (npmGlobalRoot === undefined) {
+    try {
+      npmGlobalRoot = execFileSync(WINDOWS ? "npm.cmd" : "npm", ["root", "-g"], {
+        encoding: "utf8",
+        shell: WINDOWS,
+        stdio: ["ignore", "pipe", "ignore"],
+        timeout: 15000,
+      }).trim();
+    } catch {
+      npmGlobalRoot = null;
+    }
+  }
+  return npmGlobalRoot;
+}
+
 /**
- * Executável do OpenCode: o de `VSX_OPENCODE_BIN`, o instalado junto com o
- * vsx (dependência @opencode/cli, caso do `npx -y github:x3x31/vsx`) ou o
- * do PATH (caso do Codespace).
+ * Executável do OpenCode, nesta ordem: `VSX_OPENCODE_BIN`; o instalado junto
+ * com o vsx (`npx -y github:x3x31/vsx`); o do instalador `curl`
+ * (~/.opencode/bin); o do `npm install -g @opencode/cli`; o do PATH.
+ * É procurado a cada início, para achar o que o aluno acabou de instalar.
  */
-function opencodeBinary() {
+export function opencodeBinary() {
   if (process.env.VSX_OPENCODE_BIN) return process.env.VSX_OPENCODE_BIN;
   try {
     const require = createRequire(import.meta.url);
-    const manifest = require.resolve("@opencode/cli/package.json");
-    const pkg = JSON.parse(fs.readFileSync(manifest, "utf8"));
-    const binary = path.resolve(path.dirname(manifest), pkg.bin.opencode);
-    if (fs.existsSync(binary)) return binary;
+    const found = binaryFromPackage(require.resolve("@opencode/cli/package.json"));
+    if (found) return found;
   } catch {
     /* não instalado junto */
   }
+  const fromCurl = path.join(OPENCODE_HOME_BIN, EXE);
+  if (fs.existsSync(fromCurl)) return fromCurl;
+  const npmRoot = globalModules();
+  if (npmRoot) {
+    const found = binaryFromPackage(path.join(npmRoot, "@opencode", "cli", "package.json"));
+    if (found) return found;
+  }
   return "opencode";
 }
+
+const NOT_INSTALLED = `O OpenCode não está instalado aqui. Para instalar, digite no terminal do vsx: ${INSTALL_COMMAND}`;
 
 /** `?location[directory]=...` das rotas do OpenCode. */
 const locationQuery = (directory) =>
@@ -73,6 +122,12 @@ export class OpenCode {
     return this.#unavailable;
   }
 
+  /** Esquece a falha anterior: o aluno pode ter acabado de instalar o OpenCode. */
+  retry() {
+    this.#unavailable = null;
+    npmGlobalRoot = undefined;
+  }
+
   async start() {
     if (this.running) return this.#url;
     if (this.#unavailable) throw new OpenCodeError(this.#unavailable, 503);
@@ -94,7 +149,7 @@ export class OpenCode {
       child.on("error", (err) => {
         if (err.code === "ENOENT") {
           this.#unavailable =
-            "O executavel 'opencode' nao foi encontrado no PATH. Instale o OpenCode para usar o terminal.";
+            NOT_INSTALLED;
         }
       });
 
@@ -142,7 +197,7 @@ export class OpenCode {
       if (err instanceof OpenCodeError) throw err;
       if (err.code === "ENOENT") {
         this.#unavailable =
-          "O executavel 'opencode' nao foi encontrado no PATH. Instale o OpenCode para usar o terminal.";
+          NOT_INSTALLED;
         throw new OpenCodeError(this.#unavailable, 503);
       }
       throw new OpenCodeError(`Falha ao iniciar o OpenCode: ${err.message}`, 503);

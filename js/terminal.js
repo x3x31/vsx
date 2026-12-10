@@ -16,6 +16,35 @@ const TOOL_SUMMARIES = {
   todowrite: () => "",
 };
 
+/** Primeiras palavras que fazem o terminal rodar a linha como comando. */
+const SHELL_WORDS = new Set([
+  "bash", "bun", "cat", "cp", "curl", "echo", "git", "ls", "mkdir", "mv", "node", "npm", "npx",
+  "opencode", "pip", "pip3", "pnpm", "pwd", "python", "python3", "rm", "sh", "touch", "wget",
+  "which", "yarn",
+]);
+
+/**
+ * Se a linha é um comando de terminal (começa com `$` ou com um comando
+ * conhecido, como `curl`, `npm` ou `git`), devolve o comando; senão, null
+ * e a linha vai para o OpenCode.
+ */
+export function shellCommand(text) {
+  const line = text.trim();
+  if (line.startsWith("$")) return line.slice(1).trim();
+  const word = line.split(/\s+/)[0];
+  return SHELL_WORDS.has(word) ? line : null;
+}
+
+/** Saída de terminal legível: sem cores e com as barras de progresso (\r) resolvidas. */
+function plainOutput(raw) {
+  return raw
+    .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "")
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((line) => line.slice(line.lastIndexOf("\r") + 1))
+    .join("\n");
+}
+
 function summarize(name, input = {}, root = "") {
   const fn = TOOL_SUMMARIES[name];
   let value = "";
@@ -126,7 +155,15 @@ export class Terminal {
   }
 
   async open() {
-    if (!this.getSession()) return;
+    this.openError = null;
+    if (!this.getSession()) {
+      // sem repositório ainda dá para rodar comandos (por exemplo, instalar o OpenCode)
+      if (bridge.online) {
+        this.inputNode.disabled = false;
+        this.setBusy(false);
+      }
+      return;
+    }
     await this.detach();
     this.inputNode.disabled = false;
     this.targetNode.textContent = this.getSession()?.fullName || "";
@@ -141,6 +178,13 @@ export class Terminal {
       this.session = session;
       this.models = models || [];
       this.agents = agents || [];
+      // logo depois de iniciar, o OpenCode ainda pode estar carregando o catálogo de modelos
+      for (let tries = 0; !this.models.length && tries < 3; tries++) {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        const again = await bridge.session();
+        this.models = again.models || [];
+        this.agents = again.agents || this.agents;
+      }
       this.renderSelectors();
       await this.renderHistory();
       if (!this.models.length) {
@@ -151,7 +195,8 @@ export class Terminal {
       }
       this.pollPermissions();
     } catch (err) {
-      this.log("system", `Não foi possível iniciar o OpenCode: ${err.message}`);
+      this.openError = err.status === 503 ? err.message : `Não foi possível iniciar o OpenCode: ${err.message}`;
+      this.log("system", this.openError);
     }
   }
 
@@ -212,7 +257,8 @@ export class Terminal {
           class: "terminal-hint",
           html:
             "O OpenCode opera apenas dentro do repositório selecionado. Use <kbd>Enter</kbd> para enviar e " +
-            "<kbd>Shift</kbd>+<kbd>Enter</kbd> para uma nova linha.",
+            "<kbd>Shift</kbd>+<kbd>Enter</kbd> para uma nova linha. Comandos como <kbd>git status</kbd> ou " +
+            "<kbd>npm test</kbd> rodam direto; para outros, comece com <kbd>$</kbd>.",
         }),
       );
 
@@ -247,12 +293,19 @@ export class Terminal {
       this.showOffline();
       return;
     }
+    const command = shellCommand(text);
+    if (command !== null) {
+      this.inputNode.value = "";
+      this.inputNode.style.height = "auto";
+      await this.runShell(command);
+      return;
+    }
     this.inputNode.value = "";
     this.inputNode.style.height = "auto";
     if (!this.session) await this.ready;
     if (!this.session) {
       this.inputNode.value = text;
-      this.log("system", "Abra um repositório antes de conversar com o OpenCode.");
+      this.log("system", this.openError || "Abra um repositório antes de conversar com o OpenCode.");
       return;
     }
     this.log("user", text);
@@ -266,7 +319,56 @@ export class Terminal {
     }
   }
 
+  /** Roda um comando na ponte e mostra a saída enquanto ele roda. */
+  async runShell(command) {
+    if (!command) return;
+    if (this.shellController) {
+      toast("Espere o comando anterior terminar (ou interrompa com ■).", "error");
+      return;
+    }
+    const firstNode = this.logNode.childNodes.length;
+    this.log("user", `$ ${command}`);
+    const output = el("pre", { class: "term-shell" });
+    this.logNode.append(output);
+    let raw = "";
+    this.shellController = new AbortController();
+    this.setBusy(true);
+    try {
+      const result = await bridge.shell(
+        command,
+        (chunk) => {
+          raw = (raw + chunk).slice(-200000);
+          output.textContent = plainOutput(raw);
+          this.scrollToEnd();
+        },
+        this.shellController.signal,
+      );
+      if (result.exit) this.log("error", `O comando terminou com erro (código ${result.exit}).`);
+      if (result.opencode?.running && !this.session) {
+        if (this.getSession()) {
+          // reabrir a sessão redesenha o terminal: a saída do comando continua visível
+          const kept = [...this.logNode.childNodes].slice(firstNode);
+          await this.attach();
+          this.logNode.append(...kept);
+          this.log("system", "OpenCode ligado. Já pode conversar com ele aqui.");
+        } else {
+          this.log("system", "OpenCode ligado. Abra um repositório para conversar com ele.");
+        }
+      }
+    } catch (err) {
+      if (err.name === "AbortError") this.log("system", "Comando interrompido.");
+      else this.log("error", err.message);
+    } finally {
+      this.shellController = null;
+      this.setBusy(false);
+    }
+  }
+
   async interrupt() {
+    if (this.shellController) {
+      this.shellController.abort();
+      return;
+    }
     try {
       await bridge.interrupt();
       this.log("system", "Interrompido pelo usuário.");
@@ -301,7 +403,7 @@ export class Terminal {
     this.interruptButton.disabled = !busy;
     this.inputNode.placeholder = busy
       ? "processando... (Esc para interromper)"
-      : "peça ao OpenCode para analisar ou modificar o repositório...";
+      : "peça ao OpenCode ou digite um comando, como git status...";
   }
 
   /* ------------------------------------------------------------- render */

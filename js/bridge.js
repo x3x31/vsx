@@ -78,6 +78,44 @@ export class BridgeClient {
     return payload ?? {};
   }
 
+  /**
+   * Roda um comando de terminal na ponte (Codespace ou computador), na pasta
+   * do repositório aberto. `onOutput(texto)` recebe a saída aos pedaços;
+   * devolve `{ exit, opencode }`. Abortar o `signal` encerra o comando.
+   */
+  async shell(command, onOutput, signal) {
+    if (!this.url) throw new Error("O OpenCode não está ligado.");
+    const res = await fetch(`${this.url}/api/shell`, {
+      method: "POST",
+      headers: this.headers({ "content-type": "application/json" }),
+      body: JSON.stringify({ command }),
+      signal,
+    });
+    if (!res.ok || !res.body) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || `A ponte respondeu ${res.status}`);
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let result = { exit: null, opencode: null };
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let index;
+      while ((index = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, index);
+        buffer = buffer.slice(index + 1);
+        if (!line) continue;
+        const item = JSON.parse(line);
+        if (item.out !== undefined) onOutput(item.out);
+        else result = item;
+      }
+    }
+    return result;
+  }
+
   /* -------------------------------------------------------- conta de IA */
 
   aiProviders() {

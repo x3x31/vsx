@@ -439,7 +439,8 @@ async function useBridge(info, saved, { persist = true } = {}) {
   if (state.repo) await openRepo(state.repo.fullName, state.repo.branch);
   else await terminal.attach();
   if (info.opencode?.error) {
-    toast(`A ponte respondeu, mas o OpenCode não iniciou: ${info.opencode.error}`, "error");
+    // por exemplo: o OpenCode ainda não está instalado (o erro já diz o comando que instala)
+    toast(info.opencode.error, "error");
   } else {
     toast(`OpenCode ligado${info.user ? ` para ${info.user}` : ""}`, "success");
   }

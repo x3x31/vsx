@@ -13,6 +13,7 @@
  */
 import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -25,7 +26,7 @@ import {
   publicUrlFor,
   WORKSPACE_DIR,
 } from "./config.js";
-import { OpenCode } from "./opencode.js";
+import { INSTALL_COMMAND, OPENCODE_HOME_BIN, OpenCode } from "./opencode.js";
 import * as ws from "./workspace.js";
 
 const PORT = Number(process.env.PORT || 4173);
@@ -234,8 +235,11 @@ function handleStream(req, res) {
   req.on("error", cleanup);
 }
 
+let pumping = false;
+
 /** Encaminha os eventos do OpenCode para o navegador. */
 async function pumpOpenCodeEvents() {
+  pumping = true;
   try {
     const res = await opencode.events();
     if (!res.ok || !res.body) throw new Error(`stream indisponível (${res.status})`);
@@ -262,8 +266,91 @@ async function pumpOpenCodeEvents() {
   } catch (err) {
     broadcast("opencode.error", { message: err.message });
   }
-  // não insiste se o opencode não estiver instalado
-  if (!opencode.unavailableReason) setTimeout(pumpOpenCodeEvents, 4000);
+  // não insiste se o opencode não estiver instalado (o terminal religa depois de instalar)
+  if (opencode.unavailableReason) pumping = false;
+  else setTimeout(pumpOpenCodeEvents, 4000);
+}
+
+/* ------------------------------------------------------------------ shell */
+
+const SHELL_TIMEOUT = 15 * 60 * 1000;
+
+/** bash no Linux e no Mac; no Windows o bash do Git, se houver, senão o cmd. */
+function shellFor(command) {
+  if (process.env.VSX_SHELL) return [process.env.VSX_SHELL, ["-c", command]];
+  if (process.platform !== "win32") {
+    return [fs.existsSync("/bin/bash") ? "/bin/bash" : "/bin/sh", ["-c", command]];
+  }
+  const gitBash = [process.env.ProgramFiles, process.env["ProgramFiles(x86)"], process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, "Programs")]
+    .filter(Boolean)
+    .map((dir) => path.join(dir, "Git", "bin", "bash.exe"))
+    .find((file) => fs.existsSync(file));
+  if (gitBash) return [gitBash, ["-c", command]];
+  return [process.env.ComSpec || "cmd.exe", ["/d", "/s", "/c", `"${command}"`]];
+}
+
+/**
+ * Roda um comando do terminal do vsx (por exemplo, o que instala o OpenCode)
+ * na pasta do repositório aberto. A resposta é NDJSON: `{"out": "..."}` a
+ * cada pedaço da saída e, no fim, `{"exit": código, "opencode": {...}}`.
+ */
+async function handleShell(req, res) {
+  const { command } = await readBody(req);
+  if (typeof command !== "string" || !command.trim()) throw new HttpError("Informe o comando", 400);
+  if (command.length > 4000) throw new HttpError("Comando grande demais", 400);
+
+  const cwd = state.repo?.path || os.homedir();
+  const [file, args] = shellFor(command.trim());
+  const env = {
+    ...process.env,
+    PATH: `${OPENCODE_HOME_BIN}${path.delimiter}${process.env.PATH || ""}`,
+    NO_COLOR: "1",
+    FORCE_COLOR: "0",
+    TERM: "dumb",
+  };
+
+  res.writeHead(200, { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" });
+  const send = (payload) => res.write(`${JSON.stringify(payload)}\n`);
+
+  const child = spawn(file, args, { cwd, env, stdio: ["ignore", "pipe", "pipe"], windowsVerbatimArguments: file.endsWith("cmd.exe") });
+  const kill = () => {
+    if (child.exitCode !== null || child.killed) return;
+    if (process.platform === "win32") spawn("taskkill", ["/pid", String(child.pid), "/t", "/f"]);
+    else child.kill("SIGTERM");
+  };
+  const timer = setTimeout(() => {
+    send({ out: "\n[vsx] Tempo esgotado (15 min): comando encerrado.\n" });
+    kill();
+  }, SHELL_TIMEOUT);
+  res.on("close", kill); // o aluno interrompeu ou fechou a página
+
+  const decoder = { out: new TextDecoder(), err: new TextDecoder() };
+  child.stdout.on("data", (chunk) => send({ out: decoder.out.decode(chunk, { stream: true }) }));
+  child.stderr.on("data", (chunk) => send({ out: decoder.err.decode(chunk, { stream: true }) }));
+
+  const code = await new Promise((resolve) => {
+    child.on("error", (err) => {
+      send({ out: `${err.message}\n` });
+      resolve(127);
+    });
+    child.on("close", (exit) => resolve(exit ?? 1));
+  });
+  clearTimeout(timer);
+
+  // o comando pode ter instalado o OpenCode: tenta ligar de novo
+  let error = null;
+  if (!opencode.running) {
+    opencode.retry();
+    try {
+      await opencode.start();
+      if (!pumping) pumpOpenCodeEvents();
+    } catch (err) {
+      error = err.message;
+    }
+  }
+  if (state.repo) scheduleStatus(state.repo.path);
+  send({ exit: code, opencode: { running: opencode.running, error } });
+  res.end();
 }
 
 /* ------------------------------------------------------------------ routes */
@@ -291,7 +378,7 @@ const routes = {
       version: VERSION,
       user: login,
       codespace: CODESPACE.detected,
-      opencode: { running: opencode.running, error },
+      opencode: { running: opencode.running, error, install: INSTALL_COMMAND },
     };
   },
 
@@ -524,6 +611,10 @@ const server = http.createServer(async (req, res) => {
     const login = await authenticate(req);
     if (url.pathname === "/api/stream") {
       handleStream(req, res);
+      return;
+    }
+    if (key === "POST /api/shell") {
+      await handleShell(req, res);
       return;
     }
     const handler = routes[key];

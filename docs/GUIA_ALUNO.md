@@ -35,6 +35,20 @@ O vsx é um editor dos seus repositórios do GitHub que abre no navegador, com o
    Quando o OpenCode pedir permissão para alguma ação, aprove ou recuse. As alterações
    aparecem no editor e na lista **Alterações**. Para enviar, use **Commit & Push**.
 
+### Comandos no terminal
+
+O terminal também roda comandos, como `git status`, `npm install` ou `npm test`. Eles rodam
+no Codespace (ou no computador onde está o vsx), na pasta do seu repositório, e não ocupam
+espaço no celular. Para um comando que o vsx não reconhece, comece a linha com `$`.
+
+Se aparecer “O OpenCode não está instalado aqui”, digite no terminal:
+
+```bash
+curl -fsSL https://opencode.ai/v2/install | bash
+```
+
+Espere terminar (cerca de um minuto): o OpenCode liga sozinho.
+
 ## 4. Ao terminar
 
 Clique em **OpenCode: ligado** → **Desligar o Codespace**. Se você esquecer, ele desliga
@@ -59,5 +73,6 @@ aberto enquanto usa.
 | --- | --- |
 | “ainda não tem permissão para Codespaces” | Clique em **Sair**, conecte de novo e aceite a permissão Codespaces |
 | “a ponte não respondeu” | Abra o Codespace, confira na aba **Ports** se a 4173 está **Public** e rode `bash .devcontainer/start.sh restart` |
+| “O OpenCode não está instalado aqui” | Digite no terminal `curl -fsSL https://opencode.ai/v2/install \| bash` |
 | A lista de modelos do terminal está vazia | Clique em **IA**, no terminal, e conecte uma conta |
 | “Esta ponte pertence a outra conta” | Você entrou no vsx com outra conta do GitHub. Saia e entre com a sua |

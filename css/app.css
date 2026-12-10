@@ -926,6 +926,20 @@ textarea {
   font-style: italic;
 }
 
+.term-shell {
+  margin: 2px 0 8px;
+  padding: 8px 10px;
+  max-height: 320px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: inherit;
+  color: var(--text-dim, var(--text));
+  background: rgba(0, 0, 0, 0.22);
+  border-left: 2px solid var(--green-bright);
+  border-radius: 4px;
+}
+
 .term-line.permission {
   color: var(--yellow);
 }

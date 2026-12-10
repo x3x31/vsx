@@ -218,3 +218,67 @@ test("o stream de eventos exige o token e responde com hello", async () => {
     await bridge.stop();
   }
 });
+
+/** Lê a resposta NDJSON de /api/shell: a saída junta e o resultado final. */
+async function shell(bridge, command, token = ALICE) {
+  const res = await call(bridge, "/api/shell", { token, method: "POST", body: { command } });
+  const lines = (await res.text()).split("\n").filter(Boolean).map((line) => JSON.parse(line));
+  return {
+    status: res.status,
+    output: lines.filter((line) => line.out !== undefined).map((line) => line.out).join(""),
+    result: lines.find((line) => line.exit !== undefined),
+  };
+}
+
+test("o terminal roda comandos na ponte e mostra a saída", async () => {
+  const bridge = await startBridge({ github });
+  try {
+    assert.equal((await call(bridge, "/api/shell", { method: "POST", body: { command: "echo oi" } })).status, 401);
+
+    const ok = await shell(bridge, "echo ola-do-vsx");
+    assert.equal(ok.status, 200);
+    assert.match(ok.output, /ola-do-vsx/);
+    assert.equal(ok.result.exit, 0);
+    // sem OpenCode, a resposta diz como instalar
+    assert.equal(ok.result.opencode.running, false);
+    assert.match(ok.result.opencode.error, /Para instalar, digite no terminal do vsx: (curl|npm)/);
+
+    const fail = await shell(bridge, "exit 3");
+    assert.equal(fail.result.exit, 3);
+  } finally {
+    await bridge.stop();
+  }
+});
+
+test("depois do comando que instala o OpenCode, a ponte o liga sem reiniciar", async () => {
+  const { createRequire } = await import("node:module");
+  let real;
+  try {
+    const require = createRequire(import.meta.url);
+    const manifest = require.resolve("@opencode/cli/package.json");
+    real = path.resolve(path.dirname(manifest), "bin", "opencode.exe");
+    await fsp.access(real);
+  } catch {
+    return; // @opencode/cli não instalado: nada a testar
+  }
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "vsx-instala-"));
+  const target = path.join(dir, process.platform === "win32" ? "opencode.exe" : "opencode");
+  const bridge = await startBridge({ github, env: { VSX_OPENCODE_BIN: target } });
+  try {
+    const before = await (await call(bridge, "/api/bridge/whoami", { token: ALICE })).json();
+    assert.equal(before.opencode.running, false);
+    assert.match(before.opencode.install, /opencode/);
+
+    // "instalação": coloca o executável onde a ponte procura
+    const copy = `node -e 'require("fs").copyFileSync(process.argv[1], process.argv[2])' ${JSON.stringify(real)} ${JSON.stringify(target)}`;
+    const installed = await shell(bridge, copy);
+    assert.equal(installed.result.exit, 0, installed.output);
+    assert.equal(installed.result.opencode.running, true, installed.result.opencode.error);
+
+    const after = await (await call(bridge, "/api/bridge/whoami", { token: ALICE })).json();
+    assert.equal(after.opencode.running, true);
+  } finally {
+    await bridge.stop();
+    await fsp.rm(dir, { recursive: true, force: true }).catch(() => {});
+  }
+});
