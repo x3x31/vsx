@@ -65,6 +65,20 @@ O vsx não é uma página de computador espremida. Cada tela foi pensada para o 
 No computador, a mesma interface vira um mini VS Code, com barra lateral, editor e
 terminal lado a lado, no tema Dracula.
 
+## Instalar no celular (PWA)
+
+O vsx é um **PWA** (aplicativo web instalável): pode ficar na tela inicial, abrir em tela
+cheia e guardar a interface no aparelho para abrir mesmo sem internet. O login, os
+repositórios, o terminal e a IA continuam precisando de conexão.
+
+- **Android/Chrome:** menu **⋮** → **Instalar app** (em versões antigas, "Adicionar à tela
+  inicial").
+- **iPhone/iPad (Safari):** botão **Compartilhar** → **Adicionar à Tela de Início**.
+- **Computador (Chrome/Edge):** ícone de instalação na barra de endereço.
+
+Um fork publicado no GitHub Pages também é instalável: o manifesto e o service worker usam
+caminhos relativos (`manifest.webmanifest`, `sw.js` e `icons/`).
+
 ## Quanto custa
 
 Nada. O vsx usa só o que o GitHub oferece de graça a qualquer conta:
@@ -115,6 +129,7 @@ próprio computador, e sempre pergunta antes.
 | Parte | O que faz | Onde roda |
 | --- | --- | --- |
 | Interface (`index.html`, `css/`, `js/`) | Repositórios, arquivos, editor, commit, terminal | GitHub Pages |
+| PWA (`manifest.webmanifest`, `sw.js`, `icons/`) | Instalação e interface em cache para abrir offline | Navegador de quem usa |
 | Broker (`broker/`) | Troca o código do login do GitHub por um token e não guarda nada | Cloudflare Workers |
 | Ponte (`server/`) | Terminal, OpenCode e a cópia git do repositório aberto | Codespace de quem usa, ou o computador dela |
 

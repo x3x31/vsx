@@ -65,6 +65,12 @@ test("no computador, a ponte serve a interface do vsx (e só ela)", async () => 
     assert.equal(page.status, 200);
     assert.match(await page.text(), /<title>vsx/);
     assert.equal((await call(bridge, "/js/main.js")).status, 200);
+    // o PWA também é servido pela ponte
+    const manifest = await call(bridge, "/manifest.webmanifest");
+    assert.equal(manifest.status, 200);
+    assert.match(manifest.headers.get("content-type") || "", /application\/manifest\+json/);
+    assert.equal((await call(bridge, "/sw.js")).status, 200);
+    assert.equal((await call(bridge, "/icons/icon-192.png")).status, 200);
     // nada fora da interface: nem o código da ponte, nem o resto do disco
     assert.equal((await call(bridge, "/server/index.js")).status, 404);
     assert.equal((await call(bridge, "/package.json")).status, 404);

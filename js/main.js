@@ -19,6 +19,7 @@ import { EditorPanel } from "./editor.js";
 import { FileTree } from "./tree.js";
 import { GitPanel } from "./git.js";
 import { setupLayout } from "./layout.js";
+import { setupPwa } from "./pwa.js";
 import { RepoPanel } from "./repos.js";
 import { setupRepoAdmin } from "./repo-admin.js";
 import { Shell } from "./shell.js";
@@ -1226,6 +1227,7 @@ function lockScrollBehindModals() {
 /* ------------------------------------------------------------------ boot */
 
 async function boot() {
+  setupPwa();
   layout = setupLayout({
     // o CodeMirror e o terminal precisam se reajustar quando o espaço muda
     onResize: () => {

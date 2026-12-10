@@ -108,7 +108,7 @@ test("criar repositório, publicar no GitHub Pages e tornar privado", async () =
   const browser = await launchBrowser();
   const fake = fakeGithub();
   try {
-    const context = await browser.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
+    const context = await browser.newContext({ serviceWorkers: "block", permissions: ["clipboard-read", "clipboard-write"] });
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (err) => errors.push(err.message));
@@ -205,7 +205,7 @@ test("celular: os painéis se dobram como sanfona e a janela aberta trava a rola
   const browser = await launchBrowser();
   const fake = fakeGithub();
   try {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const errors = [];
     page.on("pageerror", (err) => errors.push(err.message));
     await page.route("https://api.github.com/**", async (route) => {
@@ -304,7 +304,7 @@ test("repositório em que a conta só colabora: explica de quem é e o que fazer
   const browser = await launchBrowser();
   const fake = fakeGithub();
   try {
-    const page = await browser.newPage({ viewport: { width: 1366, height: 860 } });
+    const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 1366, height: 860 } });
     await page.route("https://api.github.com/**", async (route) => {
       const req = route.request();
       if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
@@ -367,7 +367,7 @@ test("repositório vazio: explica em português, não mostra arquivos de outro e
   const browser = await launchBrowser();
   const fake = fakeGithub();
   try {
-    const page = await browser.newPage({ viewport: { width: 1366, height: 860 } });
+    const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 1366, height: 860 } });
     const errors = [];
     page.on("pageerror", (err) => errors.push(err.message));
     await page.route("https://api.github.com/**", async (route) => {
@@ -421,7 +421,7 @@ test("menu da conta: fork do vsx e sair (sem botão de sair solto na barra)", as
   const browser = await launchBrowser();
   const fake = fakeGithub();
   try {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const errors = [];
     page.on("pageerror", (err) => errors.push(err.message));
     await page.route("https://api.github.com/**", async (route) => {
@@ -488,7 +488,7 @@ test("fork no GitHub Pages: entra pelo vsx original, sem configurar nada", async
   const browser = await launchBrowser();
   const fake = fakeGithub();
   try {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const errors = [];
     page.on("pageerror", (err) => errors.push(err.message));
     // o vsx original e um fork de bob, servidos pelos mesmos arquivos locais
@@ -553,7 +553,7 @@ test("o vsx original não entrega o login a qualquer endereço", async () => {
   const site = await startStaticServer();
   const browser = await launchBrowser();
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({ serviceWorkers: "block" });
     await page.route("https://x3x31.github.io/vsx/**", async (route) => {
       const url = new URL(route.request().url());
       const local = new URL(url.pathname.replace(/^[/]vsx[/]/, "/") + url.search, site.url);

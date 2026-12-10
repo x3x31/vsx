@@ -95,13 +95,14 @@ const MIME = {
   ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json",
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".woff": "font/woff",
   ".woff2": "font/woff2",
   ".ttf": "font/ttf",
 };
-const STATIC_TOP = new Set(["index.html", "css", "js", "vendor"]);
+const STATIC_TOP = new Set(["index.html", "manifest.webmanifest", "sw.js", "css", "js", "icons", "vendor"]);
 
 function serveStatic(res, pathname) {
   const relative = decodeURIComponent(pathname === "/" ? "/index.html" : pathname);

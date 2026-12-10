@@ -27,7 +27,7 @@ test("celular: editor e terminal descem para baixo da barra lateral", async () =
   const site = await startStaticServer();
   const browser = await launchBrowser();
   try {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
     await page.goto(site.url);
     await page.waitForTimeout(600);
     await semModal(page);
@@ -80,7 +80,7 @@ test("painéis expansíveis: recolher, abrir e guardar o estado", async () => {
   const site = await startStaticServer();
   const browser = await launchBrowser();
   try {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 1440, height: 900 } });
     await page.goto(site.url);
     await page.waitForTimeout(600);
     await semModal(page);
@@ -157,7 +157,7 @@ test("celular: barra superior fixa, nada passa da largura da tela e o Salvar avi
   const site = await startStaticServer();
   const browser = await launchBrowser();
   try {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await page.goto(site.url);
     await page.waitForTimeout(600);
     await semModal(page);

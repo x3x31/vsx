@@ -22,6 +22,13 @@ reabrir um painel, toque no botão dele na faixa. Quando as abas do editor passa
 o nome do arquivo aberto (com um ponto laranja se não estiver salvo); um toque nele volta ao
 editor.
 
+### Instalar como aplicativo
+
+O vsx também pode ficar na tela inicial, como um aplicativo. No Android (Chrome), menu
+**⋮** → **Instalar app**. No iPhone/iPad (Safari), **Compartilhar** → **Adicionar à Tela de
+Início**. Ele abre em tela cheia e a interface fica guardada no aparelho, mas o login, o
+terminal e a IA continuam precisando de internet.
+
 ## 2. Editar sem o OpenCode
 
 1. Clique num repositório e depois num arquivo.

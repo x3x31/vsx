@@ -53,6 +53,12 @@ do github.com pode cortar, e é ruim no celular.
 | `workspace.js` | Arquivos em dois modos: `github` (API, alterações pendentes até o commit) e `bridge` (cópia git) |
 | `main.js` | Liga tudo: login, painéis, botão OpenCode, stream de eventos |
 | `editor.js`, `tree.js`, `icons.js`, `git.js`, `repos.js`, `terminal.js`, `layout.js`, `dom.js` | Interface |
+| `pwa.js` | Registra o `sw.js`: instalação e interface em cache para abrir offline |
+
+**PWA.** `manifest.webmanifest` e `icons/` descrevem o aplicativo instalável; `js/pwa.js`
+registra o `sw.js`. O service worker guarda a interface (a lista de arquivos sai do próprio
+`index.html` e dos módulos e CSS que ele carrega) para abrir offline, mas nunca intercepta
+outras origens nem `/api/`: login, GitHub, terminal e OpenCode seguem exigindo rede.
 
 O estado do OpenCode (`off`, `starting`, `on`, `stopped`) aparece no botão do topo. O Codespace
 escolhido fica em `localStorage["vsx.opencode"]`. A janela do OpenCode só oferece o Codespace:
@@ -64,8 +70,9 @@ confirmação antes.
 
 ## 4. Ponte (`server/`)
 
-`server/index.js` é um servidor HTTP sem dependências. Ele só responde em `/api/*`; qualquer
-outro caminho redireciona para o vsx publicado.
+`server/index.js` é um servidor HTTP sem dependências. No Codespace ele só responde em
+`/api/*` e qualquer outro caminho redireciona para o vsx publicado; no computador (`npx`)
+ele também serve a interface, o manifesto e o service worker.
 
 **Autenticação.** Toda rota exige o cabeçalho `x-vsx-token` com um token do GitHub. A ponte
 consulta `GET /user` (com cache de 10 minutos por hash do token) e compara o login com o dono:

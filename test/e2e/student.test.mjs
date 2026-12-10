@@ -124,7 +124,7 @@ async function mockInternet(context, exchanges) {
 test("vsx publicado: conecta com o GitHub e o OpenCode liga só pelo Codespace", async () => {
   const browser = await launchBrowser();
   try {
-    const context = await browser.newContext();
+    const context = await browser.newContext({ serviceWorkers: "block" });
     const exchanges = [];
     await mockInternet(context, exchanges);
     const page = await context.newPage();
@@ -162,7 +162,7 @@ test("vsx publicado: conecta com o GitHub e o OpenCode liga só pelo Codespace",
 test("vsx aberto pelo npx: login pelo vsx publicado, OpenCode liga sozinho e o arquivo abre", async () => {
   const browser = await launchBrowser();
   try {
-    const context = await browser.newContext();
+    const context = await browser.newContext({ serviceWorkers: "block" });
     await mockInternet(context, []);
     const page = await context.newPage();
 
