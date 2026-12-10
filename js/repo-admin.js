@@ -4,6 +4,7 @@
  * compartilhar. Tudo pela API do GitHub, com o token do próprio aluno.
  */
 import { github } from "./api.js";
+import { ask } from "./dialog.js";
 import { toast } from "./dom.js";
 
 const $ = (id) => document.getElementById(id);
@@ -222,11 +223,22 @@ export function setupRepoAdmin({ getRepo, findRepo, hasIndex, busy, onCreated, o
     input.addEventListener("change", async () => {
       if (!input.checked || !current) return;
       const isPrivate = input.value === "private";
-      const question = isPrivate
-        ? "Tornar o repositório privado? Só você e quem você convidar vão ver o código. " +
-          "No plano gratuito, o site no GitHub Pages sai do ar."
-        : "Tornar o repositório público? Qualquer pessoa poderá ver o código.";
-      if (!window.confirm(question)) return renderVisibility();
+      const ok = await ask(
+        isPrivate
+          ? {
+              title: "Tornar privado",
+              text:
+                "Só você e quem você convidar vão ver o código. " +
+                "No plano gratuito, o site no GitHub Pages sai do ar.",
+              confirmLabel: "Tornar privado",
+            }
+          : {
+              title: "Tornar público",
+              text: "Qualquer pessoa poderá ver o código deste repositório.",
+              confirmLabel: "Tornar público",
+            },
+      );
+      if (!ok) return renderVisibility();
       showError("");
       try {
         const updated = await busy(github.setVisibility(current.fullName, isPrivate));
@@ -256,7 +268,13 @@ export function setupRepoAdmin({ getRepo, findRepo, hasIndex, busy, onCreated, o
   });
 
   $("btn-pages-unpublish").addEventListener("click", async () => {
-    if (!window.confirm("Tirar o site do ar? O link deixa de funcionar (o código continua no repositório).")) return;
+    const ok = await ask({
+      title: "Tirar o site do ar",
+      text: "O link deixa de funcionar. O código continua no repositório.",
+      confirmLabel: "Tirar do ar",
+      danger: true,
+    });
+    if (!ok) return;
     showError("");
     stopPolling();
     try {
@@ -276,7 +294,13 @@ export function setupRepoAdmin({ getRepo, findRepo, hasIndex, busy, onCreated, o
       await navigator.clipboard.writeText(url);
       toast("Link copiado", "success");
     } catch {
-      window.prompt("Copie o link:", url);
+      await ask({
+        title: "Copie o link",
+        text: "O navegador não deixou copiar sozinho. Selecione o link abaixo e copie.",
+        input: { value: url, readonly: true },
+        confirmLabel: "Fechar",
+        cancelLabel: null,
+      });
     }
   });
 

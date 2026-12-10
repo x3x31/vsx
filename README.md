@@ -20,7 +20,7 @@ Guia passo a passo para o aluno: [docs/GUIA_ALUNO.md](docs/GUIA_ALUNO.md).
    fica só no navegador dele.
 2. **Edição.** Sem o OpenCode, o vsx edita e faz commit direto pela API do GitHub.
    Pelo vsx o aluno também cria repositórios (**＋** no painel Repositórios), escolhe se
-   são públicos ou privados e publica o site no GitHub Pages (botão **Publicar**), com o
+   são públicos ou privados e publica o site no GitHub Pages (botão **Publicar**, ao lado de Salvar e Sincronizar), com o
    link para abrir, copiar e compartilhar.
 3. **Codespace.** O botão *Codespace*, no topo, cria (na primeira vez) ou liga um Codespace
    na conta do aluno, a partir deste repositório, e o `.devcontainer/` sobe a ponte. O aluno

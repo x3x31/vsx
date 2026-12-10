@@ -23,6 +23,7 @@ import { Shell } from "./shell.js";
 import { Terminal } from "./terminal.js";
 import { setupViewport } from "./viewport.js";
 import { setupDock } from "./dock.js";
+import { ask, setupDialog } from "./dialog.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -213,6 +214,7 @@ async function loadRepo(fullName, branch) {
     await renderBranches(result.branch);
 
     $("btn-sync").disabled = false;
+    $("btn-repo-settings").disabled = false;
     const canWrite = result.permissions?.push !== false;
     $("btn-commit").disabled = !canWrite;
     $("btn-commit").title = canWrite
@@ -276,7 +278,12 @@ async function createFile() {
     toast("Abra um repositório primeiro", "error");
     return;
   }
-  const path = window.prompt("Caminho do novo arquivo (ex.: src/novo.js):");
+  const path = await ask({
+    title: "Novo arquivo",
+    text: `Em ${state.repo.fullName}. Use / para criar dentro de uma pasta.`,
+    input: { label: "Caminho do arquivo", placeholder: "ex.: src/novo.js" },
+    confirmLabel: "Criar",
+  });
   if (!path) return;
   try {
     await busy(workspace.createFile(path.trim(), ""), $("btn-new-file"));
@@ -429,11 +436,23 @@ async function logout() {
   $("repo-chip").hidden = true;
   $("repo-empty").hidden = false;
   $("btn-sync").disabled = true;
+  $("btn-repo-settings").disabled = true;
+  $("btn-repo-settings").classList.remove("published");
   $("btn-commit").disabled = true;
   $("files-count").textContent = "";
   $("repo-list").replaceChildren(el("div", { class: "empty-state", text: "Conecte ao GitHub" }));
   toast("Você saiu da sua conta do GitHub");
   openConnectModal();
+}
+
+async function confirmLogout() {
+  const ok = await ask({
+    title: "Sair da conta",
+    text: `Sair da conta do GitHub (${state.user?.login})? Para voltar, é só conectar de novo.`,
+    confirmLabel: "Sair",
+    danger: true,
+  });
+  if (ok) await logout();
 }
 
 /** No vsx publicado: o vsx local pediu a conta do GitHub. Só com confirmação. */
@@ -630,10 +649,14 @@ async function startOrPrepare() {
 function confirmDropPending() {
   const pending = workspace.pendingDirect;
   if (!pending) return true;
-  return window.confirm(
-    `Você tem ${pending} alteração(ões) ainda não enviada(s). Elas serão descartadas ao ligar o ` +
-      "Codespace. Continuar mesmo assim? (Para guardar, cancele e faça Commit & Push antes.)",
-  );
+  return ask({
+    title: "Alterações não enviadas",
+    text:
+      `Você tem ${pending} alteração(ões) ainda não enviada(s). Elas serão descartadas ao ligar o ` +
+      "Codespace. Para guardar, cancele e faça Commit & Push antes.",
+    confirmLabel: "Descartar e ligar",
+    danger: true,
+  });
 }
 
 /**
@@ -674,8 +697,8 @@ async function useBridge(info, saved, { persist = true } = {}) {
 let resuming = null;
 
 /** Liga o Codespace e passa a usar a ponte dele. Devolve se deu certo. */
-function startCodespace() {
-  if (!confirmDropPending()) return false;
+async function startCodespace() {
+  if (!(await confirmDropPending())) return false;
   return busy(bootCodespace);
 }
 
@@ -1080,14 +1103,15 @@ async function boot() {
   });
   lockScrollBehindModals();
   setupShortcuts();
+  setupDialog();
 
   $("btn-oauth").addEventListener("click", login);
   $("btn-connect-cancel").addEventListener("click", () => ($("modal-connect").hidden = true));
   $("btn-user").addEventListener("click", () => {
     if (!state.user) openConnectModal();
-    else if (window.confirm(`Sair da conta do GitHub (${state.user.login})?`)) logout();
+    else confirmLogout();
   });
-  $("btn-logout").addEventListener("click", logout);
+  $("btn-logout").addEventListener("click", confirmLogout);
   $("btn-save").addEventListener("click", () => editor.save());
   $("btn-sync").addEventListener("click", syncRepo);
   $("btn-new-file").addEventListener("click", createFile);

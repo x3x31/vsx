@@ -128,15 +128,29 @@ test("criar repositório, publicar no GitHub Pages e tornar privado", async () =
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "https://alice.github.io/Meu-Site-Novo/");
     assert.ok(await page.locator("#btn-repo-settings.published").count(), "o botão mostra que o site está no ar");
 
-    // tornar privado (com confirmação)
-    page.once("dialog", (dialog) => dialog.accept());
+    // tornar privado: a confirmação é a janela do vsx (nenhuma janela nativa)
+    let nativa = false;
+    page.on("dialog", (dialog) => {
+      nativa = true;
+      dialog.dismiss();
+    });
     await page.click('label:has(input[name="repo-visibility"][value="private"])');
+    await page.waitForSelector("#modal-dialog:not([hidden])");
+    assert.equal(await page.textContent("#dialog-title"), "Tornar privado");
+    assert.ok(await page.isVisible("#modal-repo"), "a janela do repositório continua embaixo");
+    await page.click("#btn-dialog-ok");
     await page.waitForFunction(() => /Privado/.test(document.getElementById("repo-visibility-hint").textContent));
     assert.equal(fake.repos.get("alice/Meu-Site-Novo").private, true, "o GitHub recebeu a mudança");
 
-    // tirar do ar
-    page.once("dialog", (dialog) => dialog.accept());
+    // tirar do ar: Esc cancela só o diálogo; depois confirma
     await page.click("#btn-pages-unpublish");
+    await page.waitForSelector("#modal-dialog:not([hidden])");
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#modal-dialog", { state: "hidden" });
+    assert.ok(await page.isVisible("#modal-repo"), "Esc fecha só o diálogo");
+    assert.equal(fake.pages.size, 1, "cancelado, o site continua no ar");
+    await page.click("#btn-pages-unpublish");
+    await page.click("#btn-dialog-ok");
     await page.waitForSelector("#pages-link", { state: "hidden" });
     assert.equal(fake.pages.size, 0);
 
@@ -144,6 +158,17 @@ test("criar repositório, publicar no GitHub Pages e tornar privado", async () =
     await page.click("#btn-pages-publish");
     await page.waitForSelector("#repo-error:not([hidden])");
     assert.match(await page.textContent("#repo-error"), /públicos/);
+    await page.click("#btn-repo-close");
+
+    // novo arquivo também usa a janela do vsx
+    await page.click("#btn-new-file");
+    await page.waitForSelector("#modal-dialog:not([hidden])");
+    assert.equal(await page.textContent("#dialog-title"), "Novo arquivo");
+    await page.click("#btn-dialog-ok");
+    assert.match(await page.textContent("#dialog-error"), /Preencha/, "não cria sem nome");
+    await page.click("#btn-dialog-cancel");
+    await page.waitForSelector("#modal-dialog", { state: "hidden" });
+    assert.equal(nativa, false, "nenhuma janela nativa do navegador");
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

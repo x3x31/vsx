@@ -58,9 +58,6 @@
             <span class="repo-owner" id="repo-owner"></span>
             <span class="repo-name" id="repo-name"></span>
             <select class="repo-branch" id="branch-select" title="Trocar de branch"></select>
-            <button class="repo-settings" id="btn-repo-settings" title="Publicar o site e escolher quem pode ver">
-              <svg class="i"><use href="#i-globe" /></svg><span class="btn-label">Publicar</span>
-            </button>
           </div>
           <div class="repo-empty" id="repo-empty">Nenhum repositório aberto</div>
         </div>
@@ -71,6 +68,9 @@
           </button>
           <button class="btn btn-tool" id="btn-sync" disabled title="Buscar alterações no GitHub">
             <svg class="i"><use href="#i-sync" /></svg><span class="btn-label">Sincronizar</span>
+          </button>
+          <button class="btn btn-tool" id="btn-repo-settings" disabled title="Publicar o site no GitHub Pages e escolher quem pode ver">
+            <svg class="i"><use href="#i-globe" /></svg><span class="btn-label">Publicar</span>
           </button>
           <button class="btn btn-tool btn-primary" id="btn-commit" disabled title="Criar commit e enviar ao GitHub">
             <svg class="i"><use href="#i-push" /></svg><span class="btn-label">Commit &amp; Push</span>
@@ -485,6 +485,23 @@
           <button class="btn btn-primary" id="btn-handoff-ok">Continuar</button>
         </div>
       </div>
+    </div>
+
+    <!-- diálogo do vsx (no lugar de confirm/prompt do navegador) -->
+    <div class="modal-backdrop modal-dialog" id="modal-dialog" hidden>
+      <form class="modal" id="dialog-form" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+        <h2 id="dialog-title"></h2>
+        <p class="modal-text" id="dialog-text"></p>
+        <div class="dialog-field" id="dialog-field" hidden>
+          <label class="modal-label" for="dialog-input" id="dialog-label"></label>
+          <input type="text" id="dialog-input" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        </div>
+        <p class="modal-error" id="dialog-error" hidden></p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" id="btn-dialog-cancel">Cancelar</button>
+          <button class="btn btn-primary" type="submit" id="btn-dialog-ok">Confirmar</button>
+        </div>
+      </form>
     </div>
 
     <div class="toast" id="toast" hidden></div>

@@ -34,7 +34,8 @@ No painel **Repositórios**, clique em **＋**. Escreva o nome (espaços viram h
 
 ### Publicar o site no GitHub Pages
 
-Com o repositório aberto, clique em **Publicar**, ao lado do nome do branch, no topo:
+Com o repositório aberto, clique em **Publicar**, na barra superior, ao lado de **Salvar** e
+**Sincronizar** (no celular, o ícone de globo). Ele fica verde quando o site está no ar:
 
 - **Quem pode ver**: **Público** (qualquer pessoa vê o código) ou **Privado** (só você e
   quem você convidar). O vsx pede confirmação antes de mudar.
