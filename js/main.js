@@ -90,6 +90,11 @@ const tree = new FileTree({
 const editor = new EditorPanel({
   host: $("editor-host"),
   emptyNode: $("editor-empty"),
+  preview: {
+    container: $("markdown-view"),
+    body: $("markdown-body"),
+  },
+  previewToggle: $("btn-markdown-view"),
   tabbar: $("tabbar"),
   tabbarEmpty: $("tabbar-empty"),
   onOpen: (path) => {

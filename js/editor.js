@@ -1,5 +1,6 @@
 import { workspace } from "./api.js";
 import { toast } from "./dom.js";
+import { headingSlug, isMarkdownPath, renderMarkdown, resolveRelativePath } from "./markdown.js";
 
 const MODES = {
   js: "javascript",
@@ -20,6 +21,9 @@ const MODES = {
   py: "python",
   md: "markdown",
   markdown: "markdown",
+  mdown: "markdown",
+  mkd: "markdown",
+  mkdn: "markdown",
   sh: "shell",
   bash: "shell",
   zsh: "shell",
@@ -52,9 +56,13 @@ function modeFor(path) {
 }
 
 export class EditorPanel {
-  constructor({ host, emptyNode, tabbar, tabbarEmpty, onOpen, onDirty, onSaved }) {
+  constructor({ host, emptyNode, preview, previewToggle, tabbar, tabbarEmpty, onOpen, onDirty, onSaved }) {
     this.host = host;
     this.emptyNode = emptyNode;
+    this.preview = preview || null;
+    this.previewToggle = previewToggle || null;
+    this.previewIcon = this.previewToggle?.querySelector(".codicon") || null;
+    this.previewLabel = this.previewToggle?.querySelector(".markdown-toggle-label") || null;
     this.tabbar = tabbar;
     this.tabbarEmpty = tabbarEmpty;
     this.onOpen = onOpen;
@@ -63,6 +71,7 @@ export class EditorPanel {
 
     this.tabs = [];
     this.activePath = null;
+    this.empty = true;
 
     this.cm = window.CodeMirror(host, {
       mode: null,
@@ -94,16 +103,47 @@ export class EditorPanel {
       this.onDirty?.(tab.path);
     });
 
+    this.previewToggle?.addEventListener("click", () => this.toggleView());
+    this.preview?.body.addEventListener("click", (event) => this.openPreviewLink(event));
+
     this.setEmpty(true);
   }
 
   setEmpty(empty) {
+    this.empty = empty;
+    this.updateVisibility();
+  }
+
+  /** Mostra o editor, a prévia do Markdown ou o estado vazio. */
+  updateVisibility() {
+    const empty = this.empty;
+    const previewing = !empty && this.isPreviewing;
     if (this.emptyNode) this.emptyNode.hidden = !empty;
-    this.cm.getWrapperElement().style.visibility = empty ? "hidden" : "visible";
+    if (this.preview) this.preview.container.hidden = !previewing;
+    this.cm.getWrapperElement().style.visibility = empty || previewing ? "hidden" : "visible";
+
+    const markdown = !empty && isMarkdownPath(this.activePath);
+    if (!this.previewToggle) return;
+    this.previewToggle.hidden = !markdown;
+    if (!markdown) return;
+    if (this.previewIcon) {
+      this.previewIcon.className = `codicon ${previewing ? "codicon-edit" : "codicon-eye"}`;
+    }
+    if (this.previewLabel) this.previewLabel.textContent = previewing ? "Editar" : "Visualizar";
+    const title = previewing ? "Editar o Markdown" : "Visualizar o Markdown formatado";
+    this.previewToggle.title = title;
+    this.previewToggle.setAttribute("aria-label", title);
+    this.previewToggle.setAttribute("aria-pressed", String(previewing));
   }
 
   get activeTab() {
     return this.tabs.find((tab) => tab.path === this.activePath) || null;
+  }
+
+  /** A prévia formatada está no lugar do editor? */
+  get isPreviewing() {
+    const tab = this.activeTab;
+    return Boolean(this.preview && tab?.view === "preview" && isMarkdownPath(tab.path));
   }
 
   /** A aba ativa tem alteração que ainda não foi salva? */
@@ -136,7 +176,15 @@ export class EditorPanel {
         toast("Arquivo binário — não pode ser editado", "error");
         return;
       }
-      this.tabs.push({ path, content: file.content ?? "", dirty: false, scroll: 0 });
+      this.tabs.push({
+        path,
+        content: file.content ?? "",
+        dirty: false,
+        scroll: 0,
+        previewScroll: 0,
+        // Markdown abre formatado, como no GitHub; o botão volta para a edição.
+        view: isMarkdownPath(path) ? "preview" : "edit",
+      });
       this.activate(path);
     } catch (err) {
       toast(err.message || "Não foi possível abrir o arquivo", "error");
@@ -148,7 +196,11 @@ export class EditorPanel {
     if (!tab) return;
 
     if (this.activeTab && this.activeTab !== tab) {
-      this.activeTab.scroll = this.cm.getScrollInfo();
+      if (this.isPreviewing) {
+        this.activeTab.previewScroll = this.preview?.container.scrollTop || 0;
+      } else {
+        this.activeTab.scroll = this.cm.getScrollInfo();
+      }
     }
 
     this.activePath = path;
@@ -158,12 +210,106 @@ export class EditorPanel {
     this.cm.setValue(tab.content);
     this.cm.clearHistory();
     this.suppressChange = false;
-    const scroll = tab.scroll || { left: 0, top: 0 };
-    this.cm.scrollTo(scroll.left || 0, scroll.top || 0);
-    this.cm.focus();
     this.setEmpty(false);
+    this.applyView();
     this.renderTabs();
     this.onOpen?.(path);
+  }
+
+  /** Alterna entre o Markdown formatado e o texto para edição. */
+  toggleView() {
+    const tab = this.activeTab;
+    if (!tab || !isMarkdownPath(tab.path)) return;
+
+    if (tab.view === "preview") {
+      tab.view = "edit";
+    } else {
+      tab.scroll = this.cm.getScrollInfo();
+      tab.content = this.cm.getValue();
+      tab.view = "preview";
+    }
+    this.applyView();
+  }
+
+  /** Coloca na tela a vista escolhida para a aba ativa. */
+  applyView() {
+    const tab = this.activeTab;
+    if (!tab) {
+      this.updateVisibility();
+      return;
+    }
+
+    if (this.isPreviewing) {
+      this.renderPreview(tab);
+      if (this.preview) this.preview.container.scrollTop = tab.previewScroll || 0;
+    } else {
+      const scroll = tab.scroll || { left: 0, top: 0 };
+      this.cm.scrollTo(scroll.left || 0, scroll.top || 0);
+      requestAnimationFrame(() => {
+        this.cm.refresh();
+        this.cm.focus();
+      });
+    }
+    this.updateVisibility();
+  }
+
+  renderPreview(tab) {
+    if (!this.preview) return;
+    tab.content = this.cm.getValue();
+    this.preview.body.innerHTML = renderMarkdown(tab.content);
+    for (const checkbox of this.preview.body.querySelectorAll('input[type="checkbox"]')) {
+      checkbox.closest("li")?.classList.add("task-list-item");
+    }
+    for (const link of this.preview.body.querySelectorAll("a[href]")) {
+      const href = link.getAttribute("href") || "";
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+    }
+  }
+
+  /** Links relativos do Markdown abrem o arquivo no próprio editor. */
+  openPreviewLink(event) {
+    const link = event.target.closest?.("a[href]");
+    if (!link) return;
+    const href = link.getAttribute("href") || "";
+    if (!href) return;
+
+    // sumário do próprio arquivo: rola até o título correspondente
+    if (href.startsWith("#")) {
+      event.preventDefault();
+      let target = href.slice(1);
+      try {
+        target = decodeURIComponent(target);
+      } catch {
+        /* âncora com % inválido: usa como veio */
+      }
+      const seen = new Map();
+      let heading = null;
+      for (const item of this.preview.body.querySelectorAll("h1,h2,h3,h4,h5,h6")) {
+        const base = headingSlug(item.textContent);
+        const count = seen.get(base) || 0;
+        seen.set(base, count + 1);
+        // títulos repetidos viram #titulo-1, #titulo-2, como no GitHub
+        const slug = count ? `${base}-${count}` : base;
+        if (slug === target) {
+          heading = item;
+          break;
+        }
+      }
+      heading?.scrollIntoView({ block: "start" });
+      return;
+    }
+
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) return;
+
+    const tab = this.activeTab;
+    if (!tab) return;
+    const path = resolveRelativePath(tab.path, href);
+    if (!path) return;
+    event.preventDefault();
+    this.open(path);
   }
 
   async save() {
@@ -236,6 +382,7 @@ export class EditorPanel {
           this.suppressChange = true;
           this.cm.setValue(tab.content);
           this.suppressChange = false;
+          if (this.isPreviewing) this.renderPreview(tab);
         }
       })
       .catch(() => {});

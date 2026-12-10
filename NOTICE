@@ -16,5 +16,7 @@ Third-party components / Componentes de terceiros:
 
 - CodeMirror 5 (vendor/codemirror) - MIT License
 - xterm.js (vendor/xterm) - MIT License
+- marked (vendor/marked) - MIT License
+- DOMPurify (vendor/dompurify) - Apache-2.0 / MPL-2.0
 - Codicons (vendor/codicon) - see vendor/codicon/LICENSE and LICENSE-CODE
 - Seti UI icons (vendor/seti) - see vendor/seti/LICENSE

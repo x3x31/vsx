@@ -53,12 +53,19 @@ do github.com pode cortar, e é ruim no celular.
 | `workspace.js` | Arquivos em dois modos: `github` (API, alterações pendentes até o commit) e `bridge` (cópia git) |
 | `main.js` | Liga tudo: login, painéis, botão OpenCode, stream de eventos |
 | `editor.js`, `tree.js`, `icons.js`, `git.js`, `repos.js`, `terminal.js`, `layout.js`, `dom.js` | Interface |
+| `markdown.js` | Prévia de `.md` com a estrutura do GitHub (`marked` + `DOMPurify`) |
 | `pwa.js` | Registra o `sw.js`: instalação e interface em cache para abrir offline |
 
 **PWA.** `manifest.webmanifest` e `icons/` descrevem o aplicativo instalável; `js/pwa.js`
 registra o `sw.js`. O service worker guarda a interface (a lista de arquivos sai do próprio
 `index.html` e dos módulos e CSS que ele carrega) para abrir offline, mas nunca intercepta
 outras origens nem `/api/`: login, GitHub, terminal e OpenCode seguem exigindo rede.
+
+**Markdown.** Arquivos `.md` abrem na prévia formatada, com títulos, listas, tabelas,
+código cercado e caixas de tarefa no estilo do GitHub; o botão **Visualizar/Editar** volta
+ao CodeMirror sem perder o conteúdo. O HTML vem do `marked` e passa pelo `DOMPurify` antes
+de ir para a página (o conteúdo vem de repositórios de terceiros). Links relativos abrem o
+arquivo no editor e âncoras (`#titulo`) rolam até o título correspondente.
 
 O estado do OpenCode (`off`, `starting`, `on`, `stopped`) aparece no botão do topo. O Codespace
 escolhido fica em `localStorage["vsx.opencode"]`. A janela do OpenCode só oferece o Codespace:

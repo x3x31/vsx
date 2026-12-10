@@ -9,8 +9,8 @@
  * ficou guardado.
  */
 
-const SHELL_CACHE = "vsx-shell-v1";
-const ASSET_CACHE = "vsx-assets-v1";
+const SHELL_CACHE = "vsx-shell-v2";
+const ASSET_CACHE = "vsx-assets-v2";
 
 /* --------------------------------------------------------------- instalação */
 

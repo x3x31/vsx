@@ -33,7 +33,8 @@ computador.
 ## O que dá para fazer
 
 - **Editar os seus repositórios do GitHub**, com realce de sintaxe, abas, busca e ícones
-  por tipo de arquivo.
+  por tipo de arquivo. Arquivos Markdown abrem com a formatação do GitHub e voltam para a
+  edição com um botão.
 - **Usar um terminal Linux de verdade**, com `git`, `npm`, `python`, `nano` e o que mais
   você instalar. Ele roda no seu Codespace, na nuvem, e continua rodando quando a página
   fecha.

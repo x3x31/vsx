@@ -213,6 +213,17 @@
                 <div class="tabbar-empty" id="tabbar-empty">Selecione um arquivo para editar</div>
               </div>
               <button
+                class="btn btn-ghost markdown-toggle"
+                id="btn-markdown-view"
+                title="Visualizar o Markdown formatado"
+                aria-label="Visualizar o Markdown formatado"
+                aria-pressed="false"
+                hidden
+              >
+                <span class="codicon codicon-eye" aria-hidden="true"></span>
+                <span class="markdown-toggle-label">Visualizar</span>
+              </button>
+              <button
                 class="icon-btn tabbar-toggle"
                 id="btn-toggle-editor"
                 title="Recolher o editor"
@@ -223,6 +234,9 @@
               </button>
             </div>
             <div class="editor-host" id="editor-host">
+              <div class="markdown-view" id="markdown-view" hidden tabindex="0">
+                <article class="markdown-body" id="markdown-body"></article>
+              </div>
               <div class="empty-state" id="editor-empty">
                 <div class="empty-icon">⌘</div>
                 <p>Nenhum arquivo aberto</p>
