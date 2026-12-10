@@ -1,0 +1,152 @@
+/**
+ * Repositórios: criar um novo, publicar no GitHub Pages (com o link para abrir,
+ * copiar e compartilhar) e escolher entre público e privado. O GitHub é falso
+ * (rotas interceptadas no navegador).
+ *
+ *   npm run test:e2e
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { launchBrowser, startStaticServer } from "../helpers.mjs";
+
+const CORS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-headers": "*",
+  "access-control-allow-methods": "*",
+};
+
+function fakeGithub() {
+  const repos = new Map();
+  const pages = new Map();
+  const calls = [];
+  const make = (name, isPrivate = false) => ({
+    full_name: `alice/${name}`,
+    name,
+    owner: { login: "alice" },
+    description: "",
+    private: isPrivate,
+    default_branch: "main",
+    html_url: `https://github.com/alice/${name}`,
+    has_pages: false,
+    updated_at: new Date().toISOString(),
+    permissions: { admin: true, push: true, pull: true },
+  });
+  repos.set("alice/site", make("site"));
+
+  const handle = (method, path, body) => {
+    calls.push(`${method} ${path}`);
+    if (path === "/user") return [200, { login: "alice" }];
+    if (path === "/user/codespaces") return [200, { total_count: 0, codespaces: [] }];
+    if (path === "/user/repos" && method === "GET") return [200, [...repos.values()]];
+    if (path === "/user/repos" && method === "POST") {
+      const repo = make(body.name, body.private);
+      repos.set(repo.full_name, repo);
+      return [201, repo];
+    }
+    const match = path.match(/^\/repos\/(alice\/[^/]+)(\/.*)?$/);
+    const repo = match && repos.get(match[1]);
+    if (!repo) return [404, { message: "Not Found" }];
+    const rest = match[2] || "";
+    if (!rest && method === "PATCH") {
+      repo.private = body.private;
+      return [200, repo];
+    }
+    if (!rest) return [200, repo];
+    if (rest.startsWith("/branches")) return [200, [{ name: "main", commit: { sha: "a1" } }]];
+    if (rest.startsWith("/git/trees/")) {
+      return [200, { sha: "t1", truncated: false, tree: [{ path: "index.html", type: "blob", sha: "b1", size: 10 }] }];
+    }
+    if (rest === "/pages" && method === "GET") {
+      const site = pages.get(repo.full_name);
+      return site ? [200, site] : [404, { message: "Not Found" }];
+    }
+    if (rest === "/pages" && method === "POST") {
+      if (repo.private) return [422, { message: "Your current plan does not support GitHub Pages for this repository." }];
+      const site = { html_url: `https://alice.github.io/${repo.name}/`, status: "built", source: body.source };
+      pages.set(repo.full_name, site);
+      repo.has_pages = true;
+      return [201, site];
+    }
+    if (rest === "/pages" && method === "DELETE") {
+      pages.delete(repo.full_name);
+      repo.has_pages = false;
+      return [204, null];
+    }
+    if (rest === "/pages/builds/latest") return [200, { status: "built" }];
+    return [200, {}];
+  };
+
+  return { repos, pages, calls, handle };
+}
+
+test("criar repositório, publicar no GitHub Pages e tornar privado", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  const fake = fakeGithub();
+  try {
+    const context = await browser.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    await page.route("https://api.github.com/**", async (route) => {
+      const req = route.request();
+      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+      const url = new URL(req.url());
+      const [status, body] = fake.handle(req.method(), url.pathname, req.postDataJSON?.() ?? null);
+      return route.fulfill({
+        status,
+        headers: { ...CORS, "content-type": "application/json" },
+        body: body === null ? "" : JSON.stringify(body),
+      });
+    });
+    await page.goto(site.url);
+    await page.evaluate(() => {
+      localStorage.setItem("vsx.token", "tok");
+      sessionStorage.setItem("vsx.offered", "1"); // sem a pergunta de ligar o terminal
+    });
+    await page.reload();
+    await page.waitForSelector(".repo-item");
+
+    // criar: o nome é ajustado ao que o GitHub aceita e o repositório abre sozinho
+    await page.click("#btn-new-repo");
+    await page.fill("#new-repo-name", "Meu Site Novo");
+    assert.match(await page.textContent("#new-repo-hint"), /Meu-Site-Novo/);
+    await page.click("#btn-new-repo-create");
+    await page.waitForFunction(() => document.getElementById("repo-name").textContent === "Meu-Site-Novo");
+    assert.ok(fake.repos.has("alice/Meu-Site-Novo"), "o repositório foi criado no GitHub");
+    assert.equal(fake.repos.get("alice/Meu-Site-Novo").private, false, "nasce público");
+
+    // publicar no GitHub Pages: aparece o link, com abrir e copiar
+    await page.click("#btn-repo-settings");
+    await page.waitForSelector("#modal-repo:not([hidden])");
+    await page.click("#btn-pages-publish");
+    await page.waitForSelector("#pages-link:not([hidden])");
+    assert.equal(await page.textContent("#pages-url"), "https://alice.github.io/Meu-Site-Novo/");
+    assert.equal(await page.getAttribute("#btn-pages-open", "href"), "https://alice.github.io/Meu-Site-Novo/");
+    await page.waitForFunction(() => /No ar/.test(document.getElementById("pages-status-text").textContent));
+    await page.click("#btn-pages-copy");
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "https://alice.github.io/Meu-Site-Novo/");
+    assert.ok(await page.locator("#btn-repo-settings.published").count(), "o botão mostra que o site está no ar");
+
+    // tornar privado (com confirmação)
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.click('label:has(input[name="repo-visibility"][value="private"])');
+    await page.waitForFunction(() => /Privado/.test(document.getElementById("repo-visibility-hint").textContent));
+    assert.equal(fake.repos.get("alice/Meu-Site-Novo").private, true, "o GitHub recebeu a mudança");
+
+    // tirar do ar
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.click("#btn-pages-unpublish");
+    await page.waitForSelector("#pages-link", { state: "hidden" });
+    assert.equal(fake.pages.size, 0);
+
+    // repositório privado no plano gratuito: o erro explica o que fazer
+    await page.click("#btn-pages-publish");
+    await page.waitForSelector("#repo-error:not([hidden])");
+    assert.match(await page.textContent("#repo-error"), /públicos/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});

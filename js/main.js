@@ -18,6 +18,7 @@ import { FileTree } from "./tree.js";
 import { GitPanel } from "./git.js";
 import { setupLayout } from "./layout.js";
 import { RepoPanel } from "./repos.js";
+import { setupRepoAdmin } from "./repo-admin.js";
 import { Shell } from "./shell.js";
 import { Terminal } from "./terminal.js";
 import { setupViewport } from "./viewport.js";
@@ -197,6 +198,8 @@ async function loadRepo(fullName, branch) {
     $("repo-empty").hidden = true;
     $("repo-owner").textContent = `${fullName.split("/")[0]}/`;
     $("repo-name").textContent = fullName.split("/")[1];
+    const listed = repos.repos.find((repo) => repo.fullName === fullName);
+    $("btn-repo-settings").classList.toggle("published", Boolean(listed?.hasPages));
     await renderBranches(result.branch);
 
     $("btn-sync").disabled = false;
@@ -966,7 +969,38 @@ function stopStream() {
 
 /* -------------------------------------------------------------- shortcuts */
 
-const MODALS = ["modal-connect", "modal-commit", "modal-opencode", "modal-ai", "modal-handoff"];
+const MODALS = [
+  "modal-connect",
+  "modal-commit",
+  "modal-opencode",
+  "modal-ai",
+  "modal-handoff",
+  "modal-new-repo",
+  "modal-repo",
+];
+
+/* ------------------------------------------------- criar, publicar, visibilidade */
+
+const repoAdmin = setupRepoAdmin({
+  getRepo: () => state.repo,
+  findRepo: (fullName) => repos.repos.find((repo) => repo.fullName === fullName),
+  hasIndex: () => state.files.some((file) => /^index\.html?$/i.test(file.path)),
+  busy,
+  onCreated: async (repo) => {
+    await busy(repos.load());
+    // o GitHub leva um instante para criar o primeiro commit (README)
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await openRepo(repo.fullName);
+      if (state.repo?.fullName === repo.fullName) return;
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+  },
+  onChanged: (changed) => {
+    const item = repos.repos.find((repo) => repo.fullName === changed.fullName);
+    if (item) Object.assign(item, { private: changed.private, hasPages: changed.hasPages });
+    repos.render();
+  },
+});
 
 function setupShortcuts() {
   window.addEventListener("keydown", (event) => {
@@ -977,6 +1011,7 @@ function setupShortcuts() {
       if (open.length) {
         for (const id of open) $(id).hidden = true;
         stopAiPoll();
+        repoAdmin.stopPolling();
         return;
       }
       if (inTerminal && terminal.busy) terminal.interrupt();
@@ -1022,6 +1057,11 @@ async function boot() {
   $("btn-save").addEventListener("click", () => editor.save());
   $("btn-sync").addEventListener("click", syncRepo);
   $("btn-new-file").addEventListener("click", createFile);
+  $("btn-new-repo").addEventListener("click", () => {
+    if (!state.user) return openConnectModal();
+    repoAdmin.openNew();
+  });
+  $("btn-repo-settings").addEventListener("click", () => repoAdmin.open());
   $("branch-select").addEventListener("change", (event) => switchBranch(event.target.value));
   $("btn-commit").addEventListener("click", openCommitModal);
   $("btn-commit-send").addEventListener("click", sendCommit);

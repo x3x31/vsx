@@ -27,6 +27,8 @@
         <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H8a5 5 0 1 1 1.1-9.9A6 6 0 0 1 20 11.5a3.75 3.75 0 0 1-2.5 7.5z" /></symbol>
         <symbol id="i-repo" viewBox="0 0 24 24"><path d="M5 19V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0-2 2z" /><path d="M5 19a2 2 0 0 0 2 2h12v-4" /></symbol>
         <symbol id="i-files" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6" /></symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18" /></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="M5 12h14" /></symbol>
         <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></symbol>
       </svg>
 
@@ -56,6 +58,9 @@
             <span class="repo-owner" id="repo-owner"></span>
             <span class="repo-name" id="repo-name"></span>
             <select class="repo-branch" id="branch-select" title="Trocar de branch"></select>
+            <button class="repo-settings" id="btn-repo-settings" title="Publicar o site e escolher quem pode ver">
+              <svg class="i"><use href="#i-globe" /></svg><span class="btn-label">Publicar</span>
+            </button>
           </div>
           <div class="repo-empty" id="repo-empty">Nenhum repositório aberto</div>
         </div>
@@ -103,7 +108,10 @@
           <aside class="panel panel-repos" id="panel-repos">
             <div class="panel-head">
               <span class="panel-title">Repositórios</span>
-              <button class="icon-btn" id="btn-reload-repos" title="Atualizar lista">⟳</button>
+              <div class="panel-head-actions">
+                <button class="icon-btn" id="btn-new-repo" title="Criar repositório" aria-label="Criar repositório">＋</button>
+                <button class="icon-btn" id="btn-reload-repos" title="Atualizar lista">⟳</button>
+              </div>
             </div>
             <div class="search">
               <input type="search" id="repo-search" placeholder="filtrar repositórios..." autocomplete="off" />
@@ -354,6 +362,69 @@
           A primeira vez leva alguns minutos (o Codespace é criado); depois liga em menos de um minuto.
           Ele desliga sozinho após 30 minutos parado. O plano gratuito do GitHub dá cerca de 60 horas por mês.
         </p>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modal-new-repo" hidden>
+      <form class="modal" id="new-repo-form">
+        <h2>Novo repositório</h2>
+        <label class="modal-label" for="new-repo-name">Nome</label>
+        <input type="text" id="new-repo-name" placeholder="meu-projeto" autocomplete="off" autocapitalize="off" spellcheck="false" required />
+        <p class="modal-hint" id="new-repo-hint">Use letras, números, hífen ou ponto. Espaços viram hífen.</p>
+        <label class="modal-label" for="new-repo-description">Descrição (opcional)</label>
+        <input type="text" id="new-repo-description" placeholder="para que serve este projeto" autocomplete="off" />
+        <span class="modal-label">Quem pode ver</span>
+        <div class="segmented" role="radiogroup" aria-label="Quem pode ver">
+          <label><input type="radio" name="new-repo-visibility" value="public" checked /><span>Público</span></label>
+          <label><input type="radio" name="new-repo-visibility" value="private" /><span>Privado</span></label>
+        </div>
+        <p class="modal-hint" id="new-repo-visibility-hint">Público: qualquer pessoa vê o código e você pode publicar o site no GitHub Pages.</p>
+        <p class="modal-error" id="new-repo-error" hidden></p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" id="btn-new-repo-cancel">Cancelar</button>
+          <button class="btn btn-primary" type="submit" id="btn-new-repo-create">Criar</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-backdrop" id="modal-repo" hidden>
+      <div class="modal">
+        <h2 id="repo-modal-title">Repositório</h2>
+
+        <section class="repo-section">
+          <h3>Quem pode ver</h3>
+          <div class="segmented" role="radiogroup" aria-label="Quem pode ver">
+            <label><input type="radio" name="repo-visibility" value="public" /><span>Público</span></label>
+            <label><input type="radio" name="repo-visibility" value="private" /><span>Privado</span></label>
+          </div>
+          <p class="modal-hint" id="repo-visibility-hint"></p>
+        </section>
+
+        <section class="repo-section">
+          <h3>Site no GitHub Pages</h3>
+          <p class="modal-hint" id="pages-hint"></p>
+          <div class="start-progress idle" id="pages-status" hidden>
+            <span class="spinner" aria-hidden="true"></span><span id="pages-status-text"></span>
+          </div>
+          <div class="pages-link" id="pages-link" hidden>
+            <a id="pages-url" target="_blank" rel="noopener"></a>
+            <div class="pages-actions">
+              <a class="btn" id="btn-pages-open" target="_blank" rel="noopener">Abrir</a>
+              <button class="btn" id="btn-pages-copy">Copiar link</button>
+              <button class="btn" id="btn-pages-share" hidden>Compartilhar</button>
+            </div>
+          </div>
+          <div class="pages-buttons">
+            <button class="btn btn-primary" id="btn-pages-publish">Publicar no GitHub Pages</button>
+            <button class="btn btn-ghost" id="btn-pages-unpublish" hidden>Tirar do ar</button>
+          </div>
+        </section>
+
+        <p class="modal-error" id="repo-error" hidden></p>
+        <div class="modal-actions">
+          <a class="btn btn-ghost" id="btn-repo-github" target="_blank" rel="noopener">Ver no GitHub</a>
+          <button class="btn btn-ghost" id="btn-repo-close">Fechar</button>
+        </div>
       </div>
     </div>
 

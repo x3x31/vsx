@@ -19,6 +19,25 @@ você não precisa instalar nada no seu aparelho.
    para salvar).
 3. Clique em **Commit & Push**, escreva o que mudou e clique em **Enviar**.
 
+### Criar um repositório
+
+No painel **Repositórios**, clique em **＋**. Escreva o nome (espaços viram hífen), escolha
+**Público** ou **Privado** e clique em **Criar**. Ele já nasce com um README e abre no editor.
+
+### Publicar o site no GitHub Pages
+
+Com o repositório aberto, clique em **Publicar**, ao lado do nome do branch, no topo:
+
+- **Quem pode ver**: **Público** (qualquer pessoa vê o código) ou **Privado** (só você e
+  quem você convidar). O vsx pede confirmação antes de mudar.
+- **Site no GitHub Pages**: **Publicar no GitHub Pages** põe o site no ar em cerca de um
+  minuto, num endereço como `https://seu-usuario.github.io/nome-do-repositorio/`. Depois
+  aparecem **Abrir**, **Copiar link** e **Compartilhar** (no celular, abre o menu de
+  compartilhar do aparelho). Cada **Commit & Push** atualiza o site sozinho. **Tirar do ar**
+  desliga o site sem apagar o código.
+- O site abre pelo `index.html` da raiz do repositório.
+- No plano gratuito do GitHub, só repositórios **públicos** podem ter site.
+
 ## 3. Ligar o terminal e a IA
 
 1. Logo depois de entrar, o vsx pergunta se pode ligar o terminal na nuvem, com o

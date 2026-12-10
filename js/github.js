@@ -1,6 +1,28 @@
 const API = "https://api.github.com";
 const VERSION = "2022-11-28";
 
+/** Converte um repositório da API para o formato usado pelo vsx. */
+function mapRepo(repo) {
+  return {
+    fullName: repo.full_name,
+    name: repo.name,
+    owner: repo.owner.login,
+    description: repo.description || "",
+    private: Boolean(repo.private),
+    defaultBranch: repo.default_branch,
+    language: repo.language,
+    stars: repo.stargazers_count,
+    updatedAt: repo.updated_at,
+    htmlUrl: repo.html_url,
+    hasPages: Boolean(repo.has_pages),
+    permissions: {
+      admin: repo.permissions?.admin ?? false,
+      push: repo.permissions?.push ?? false,
+      pull: repo.permissions?.pull ?? false,
+    },
+  };
+}
+
 /** Cliente da API do GitHub rodando direto no navegador (usado no GitHub Pages). */
 export class GithubClient {
   constructor(token = null) {
@@ -73,22 +95,64 @@ export class GithubClient {
       repos.push(...batch);
       if (batch.length < 100) break;
     }
-    return repos.map((repo) => ({
-      fullName: repo.full_name,
-      name: repo.name,
-      owner: repo.owner.login,
-      description: repo.description || "",
-      private: Boolean(repo.private),
-      defaultBranch: repo.default_branch,
-      language: repo.language,
-      stars: repo.stargazers_count,
-      updatedAt: repo.updated_at,
-      permissions: {
-        admin: repo.permissions?.admin ?? false,
-        push: repo.permissions?.push ?? false,
-        pull: repo.permissions?.pull ?? false,
-      },
-    }));
+    return repos.map(mapRepo);
+  }
+
+  /**
+   * Cria um repositório na conta do usuário. Já nasce com um README (`auto_init`)
+   * para ter um branch e poder ser aberto no editor na hora.
+   */
+  async createRepo({ name, description = "", isPrivate = false }) {
+    const repo = await this.request("POST", "/user/repos", {
+      body: { name, description, private: isPrivate, auto_init: true },
+    });
+    return mapRepo(repo);
+  }
+
+  /** Torna o repositório público ou privado (só quem administra o repositório). */
+  async setVisibility(fullName, isPrivate) {
+    return mapRepo(await this.request("PATCH", `/repos/${fullName}`, { body: { private: isPrivate } }));
+  }
+
+  /* ------------------------------------------------------------ GitHub Pages */
+
+  /** O site do repositório no GitHub Pages, ou `null` se não está publicado. */
+  async getPages(fullName) {
+    try {
+      const site = await this.request("GET", `/repos/${fullName}/pages`);
+      return { url: site.html_url, status: site.status, branch: site.source?.branch, path: site.source?.path };
+    } catch (err) {
+      if (err.status === 404) return null;
+      throw err;
+    }
+  }
+
+  /** Publica o branch (pasta raiz) no GitHub Pages. */
+  async enablePages(fullName, branch) {
+    const source = { branch, path: "/" };
+    try {
+      await this.request("POST", `/repos/${fullName}/pages`, { body: { source } });
+    } catch (err) {
+      // já estava publicado: só troca o branch
+      if (err.status !== 409) throw err;
+      await this.request("PUT", `/repos/${fullName}/pages`, { body: { source } });
+    }
+    return this.getPages(fullName);
+  }
+
+  async disablePages(fullName) {
+    await this.request("DELETE", `/repos/${fullName}/pages`);
+  }
+
+  /** Situação da última publicação: `built`, `building`, `queued` ou `errored`. */
+  async latestPagesBuild(fullName) {
+    try {
+      const build = await this.request("GET", `/repos/${fullName}/pages/builds/latest`);
+      return { status: build.status, error: build.error?.message || null };
+    } catch (err) {
+      if (err.status === 404) return null;
+      throw err;
+    }
   }
 
   async listBranches(fullName) {

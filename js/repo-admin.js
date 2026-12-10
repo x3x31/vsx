@@ -1,0 +1,295 @@
+/**
+ * Repositórios: criar um novo, escolher quem pode ver (público ou privado) e
+ * publicar o site no GitHub Pages, com o link para abrir, copiar e
+ * compartilhar. Tudo pela API do GitHub, com o token do próprio aluno.
+ */
+import { github } from "./api.js";
+import { toast } from "./dom.js";
+
+const $ = (id) => document.getElementById(id);
+
+/** Só o que o GitHub aceita num nome de repositório; espaço vira hífen. */
+export function repoSlug(text) {
+  return text
+    .trim()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/[^A-Za-z0-9._-]/g, "")
+    .replace(/-{2,}/g, "-")
+    .slice(0, 100);
+}
+
+function friendly(err) {
+  const message = err?.message || "O GitHub recusou o pedido.";
+  if (/name already exists/i.test(message)) return "Você já tem um repositório com esse nome.";
+  if (/current plan|does not support GitHub Pages|upgrade|Pages.*private/i.test(message)) {
+    return "No plano gratuito do GitHub, só repositórios públicos podem ter site no GitHub Pages. Torne o repositório público para publicar.";
+  }
+  if (err?.status === 403) return "Sua conta não tem permissão para isso neste repositório.";
+  return message;
+}
+
+/**
+ * `getRepo()` devolve o repositório aberto, `findRepo(fullName)` o item da lista
+ * (com `private`, `permissions` e `hasPages`), `hasIndex()` diz se há um
+ * index.html na raiz, `busy(task, button)` mostra o carregamento,
+ * `onCreated(repo)` abre o repositório novo e `onChanged(repo)` atualiza a lista.
+ */
+export function setupRepoAdmin({ getRepo, findRepo, hasIndex, busy, onCreated, onChanged }) {
+  let pollTimer = null;
+  let current = null;
+
+  /* ---------------------------------------------------------- novo repositório */
+
+  const visibilityHint = (isPrivate) =>
+    isPrivate
+      ? "Privado: só você e quem você convidar veem o código. No plano gratuito não dá para publicar o site."
+      : "Público: qualquer pessoa vê o código e você pode publicar o site no GitHub Pages.";
+
+  const showNewError = (message) => {
+    $("new-repo-error").textContent = message || "";
+    $("new-repo-error").hidden = !message;
+  };
+
+  function openNew() {
+    $("new-repo-form").reset();
+    showNewError("");
+    $("new-repo-hint").textContent = "Use letras, números, hífen ou ponto. Espaços viram hífen.";
+    $("new-repo-visibility-hint").textContent = visibilityHint(false);
+    $("modal-new-repo").hidden = false;
+    $("new-repo-name").focus();
+  }
+
+  $("new-repo-name").addEventListener("input", () => {
+    const typed = $("new-repo-name").value;
+    const slug = repoSlug(typed);
+    $("new-repo-hint").textContent =
+      typed && slug !== typed.trim()
+        ? `Vai se chamar: ${slug || "(nome inválido)"}`
+        : "Use letras, números, hífen ou ponto. Espaços viram hífen.";
+  });
+
+  for (const input of document.querySelectorAll('input[name="new-repo-visibility"]')) {
+    input.addEventListener("change", () => {
+      $("new-repo-visibility-hint").textContent = visibilityHint(input.value === "private" && input.checked);
+    });
+  }
+
+  $("new-repo-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const name = repoSlug($("new-repo-name").value);
+    if (!name) return showNewError("Escreva um nome para o repositório.");
+    showNewError("");
+    const isPrivate = document.querySelector('input[name="new-repo-visibility"]:checked')?.value === "private";
+    try {
+      const repo = await busy(
+        github.createRepo({ name, description: $("new-repo-description").value.trim(), isPrivate }),
+        $("btn-new-repo-create"),
+      );
+      $("modal-new-repo").hidden = true;
+      toast(`Repositório ${repo.fullName} criado`, "success");
+      await onCreated(repo);
+    } catch (err) {
+      showNewError(friendly(err));
+    }
+  });
+
+  $("btn-new-repo-cancel").addEventListener("click", () => ($("modal-new-repo").hidden = true));
+
+  /* ------------------------------------------------- site e visibilidade */
+
+  const showError = (message) => {
+    $("repo-error").textContent = message || "";
+    $("repo-error").hidden = !message;
+  };
+
+  const stopPolling = () => {
+    clearTimeout(pollTimer);
+    pollTimer = null;
+  };
+
+  function setStatus(text, working = false) {
+    $("pages-status").hidden = !text;
+    $("pages-status").classList.toggle("idle", !working);
+    $("pages-status-text").textContent = text || "";
+  }
+
+  function renderVisibility() {
+    const admin = current.permissions?.admin;
+    for (const input of document.querySelectorAll('input[name="repo-visibility"]')) {
+      input.checked = (input.value === "private") === current.private;
+      input.disabled = !admin;
+    }
+    $("repo-visibility-hint").textContent = admin
+      ? current.private
+        ? "Privado: só você e quem você convidar veem o código."
+        : "Público: qualquer pessoa vê o código."
+      : "Só quem administra o repositório pode mudar isto.";
+  }
+
+  function renderSite(site) {
+    const admin = current.permissions?.admin;
+    const branch = getRepo()?.branch || current.defaultBranch;
+    $("pages-link").hidden = !site;
+    if (site) {
+      $("pages-url").textContent = site.url;
+      $("pages-url").href = site.url;
+      $("btn-pages-open").href = site.url;
+    }
+    const publishedHere = site && site.branch === branch;
+    $("btn-pages-publish").hidden = !admin || publishedHere;
+    $("btn-pages-publish").textContent = site ? `Publicar o branch ${branch}` : "Publicar no GitHub Pages";
+    $("btn-pages-unpublish").hidden = !admin || !site;
+    $("btn-pages-share").hidden = !site || !navigator.share;
+
+    let hint;
+    if (!admin) hint = "Só quem administra o repositório pode publicar o site.";
+    else if (site) hint = `O site mostra o branch ${site.branch}. Cada Commit & Push atualiza o site sozinho.`;
+    else {
+      hint = `Publica o branch ${branch} (pasta raiz) num endereço público.`;
+      if (!hasIndex()) hint += " Crie um index.html na raiz: é a página que abre primeiro.";
+      if (current.private) hint += " No plano gratuito, o repositório precisa ser público.";
+    }
+    $("pages-hint").textContent = hint;
+    current.hasPages = Boolean(site);
+    $("btn-repo-settings").classList.toggle("published", Boolean(site));
+  }
+
+  /** Acompanha a publicação até o site ficar no ar (ou dar erro). */
+  function watchBuild(fullName, started = Date.now()) {
+    stopPolling();
+    pollTimer = setTimeout(async () => {
+      if (current?.fullName !== fullName || $("modal-repo").hidden) return;
+      try {
+        const build = await github.latestPagesBuild(fullName);
+        if (build?.status === "built") {
+          setStatus("No ar. Se ainda aparecer a página antiga, recarregue em alguns segundos.");
+          return;
+        }
+        if (build?.status === "errored") {
+          setStatus("");
+          showError(`A publicação falhou: ${build.error || "confira os arquivos do repositório."}`);
+          return;
+        }
+      } catch {
+        /* tenta de novo */
+      }
+      if (Date.now() - started > 5 * 60 * 1000) {
+        setStatus("Ainda publicando. Pode fechar: o site entra no ar sozinho.");
+        return;
+      }
+      watchBuild(fullName, started);
+    }, 4000);
+  }
+
+  async function loadSite(watch = false) {
+    setStatus("Verificando o site…", true);
+    try {
+      const site = await busy(github.getPages(current.fullName));
+      renderSite(site);
+      if (site && (watch || site.status !== "built")) {
+        setStatus("Publicando… o site entra no ar em cerca de um minuto.", true);
+        watchBuild(current.fullName);
+      } else {
+        setStatus(site ? "No ar." : "");
+      }
+    } catch (err) {
+      setStatus("");
+      showError(friendly(err));
+    }
+  }
+
+  async function open() {
+    const repo = getRepo();
+    if (!repo) {
+      toast("Abra um repositório primeiro", "error");
+      return;
+    }
+    stopPolling();
+    showError("");
+    current = { ...repo, ...(findRepo(repo.fullName) || {}) };
+    $("repo-modal-title").textContent = current.fullName;
+    $("btn-repo-github").href = current.htmlUrl || `https://github.com/${current.fullName}`;
+    renderVisibility();
+    renderSite(null);
+    $("btn-pages-publish").hidden = true;
+    $("modal-repo").hidden = false;
+    await loadSite();
+  }
+
+  for (const input of document.querySelectorAll('input[name="repo-visibility"]')) {
+    input.addEventListener("change", async () => {
+      if (!input.checked || !current) return;
+      const isPrivate = input.value === "private";
+      const question = isPrivate
+        ? "Tornar o repositório privado? Só você e quem você convidar vão ver o código. " +
+          "No plano gratuito, o site no GitHub Pages sai do ar."
+        : "Tornar o repositório público? Qualquer pessoa poderá ver o código.";
+      if (!window.confirm(question)) return renderVisibility();
+      showError("");
+      try {
+        const updated = await busy(github.setVisibility(current.fullName, isPrivate));
+        current = { ...current, private: updated.private };
+        onChanged?.(current);
+        toast(updated.private ? "Agora o repositório é privado" : "Agora o repositório é público", "success");
+      } catch (err) {
+        showError(friendly(err));
+      }
+      renderVisibility();
+      await loadSite();
+    });
+  }
+
+  $("btn-pages-publish").addEventListener("click", async () => {
+    showError("");
+    const branch = getRepo()?.branch || current.defaultBranch;
+    try {
+      const site = await busy(github.enablePages(current.fullName, branch), $("btn-pages-publish"));
+      renderSite(site);
+      onChanged?.(current);
+      setStatus("Publicando… o site entra no ar em cerca de um minuto.", true);
+      watchBuild(current.fullName);
+    } catch (err) {
+      showError(friendly(err));
+    }
+  });
+
+  $("btn-pages-unpublish").addEventListener("click", async () => {
+    if (!window.confirm("Tirar o site do ar? O link deixa de funcionar (o código continua no repositório).")) return;
+    showError("");
+    stopPolling();
+    try {
+      await busy(github.disablePages(current.fullName), $("btn-pages-unpublish"));
+      renderSite(null);
+      onChanged?.(current);
+      setStatus("");
+      toast("Site tirado do ar");
+    } catch (err) {
+      showError(friendly(err));
+    }
+  });
+
+  $("btn-pages-copy").addEventListener("click", async () => {
+    const url = $("pages-url").href;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast("Link copiado", "success");
+    } catch {
+      window.prompt("Copie o link:", url);
+    }
+  });
+
+  $("btn-pages-share").addEventListener("click", () => {
+    navigator
+      .share({ title: current.name || current.fullName, url: $("pages-url").href })
+      .catch(() => {});
+  });
+
+  $("btn-repo-close").addEventListener("click", () => {
+    stopPolling();
+    $("modal-repo").hidden = true;
+  });
+
+  return { openNew, open, stopPolling };
+}
