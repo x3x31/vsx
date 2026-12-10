@@ -94,7 +94,12 @@ cópia do repositório: o agente só enxerga aquele repositório.
 Imagem padrão do Codespaces (`universal:2`), que fica em cache nos servidores do GitHub e
 já traz Node.js, Python, git e o GitHub CLI; nada é instalado na criação (o OpenCode, o aluno
 instala no terminal). `start.sh` atualiza a cópia do vsx (`git pull --ff-only`), sobe a
-ponte e torna a porta 4173 pública com `gh codespace ports visibility`. `start.sh restart`
+ponte (`nohup setsid`, porque o Codespace encerra o que o comando de início deixa rodando)
+e inicia `public-port.sh`, que mantém a porta 4173 pública com `gh codespace ports
+visibility`, conferindo a cada 15 s (o Codespace às vezes a volta para privada).
+Medido num Codespace real: criação do zero cerca de 8 min; religar, cerca de 30 s até a
+ponte responder pela porta pública. Num aparelho novo, o vsx se conecta sozinho ao Codespace
+que já estiver ligado (nunca liga um parado). `start.sh restart`
 reinicia a ponte e o OpenCode.
 
 **Contas de IA.** Sem conta, o OpenCode usa o provedor gratuito `opencode`. O botão **IA**
