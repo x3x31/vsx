@@ -1,4 +1,5 @@
 import { bridge, codespaces, github, workspace } from "./api.js";
+import { bridgeUrlFor } from "./codespaces.js";
 import {
   cancelHandoff,
   clearToken,
@@ -550,10 +551,22 @@ async function turnOffOpenCode() {
   else await terminal.attach();
 }
 
-/** Na volta ao vsx, reconecta sem gastar cota: só liga o que já está ligado. */
+/**
+ * Na volta ao vsx, reconecta sem gastar cota: só usa o que já está ligado.
+ * Num aparelho novo (do computador para o celular, por exemplo) não há nada
+ * guardado: usa o Codespace do aluno que já estiver ligado.
+ */
 async function resumeOpenCode() {
-  const saved = savedOpenCode();
-  if (!saved) return renderOpenCode();
+  let saved = savedOpenCode();
+  if (!saved) {
+    try {
+      const cs = await codespaces.find();
+      if (cs?.state === "Available") saved = { kind: "codespace", name: cs.name, url: bridgeUrlFor(cs.name) };
+    } catch {
+      /* sem permissão de Codespaces ou sem rede: fica desligado */
+    }
+    if (!saved) return renderOpenCode();
+  }
   state.opencode = { ...saved, status: "stopped" };
   renderOpenCode();
 
