@@ -2124,6 +2124,35 @@ body.keys-on .shell-keys {
   color: var(--text);
 }
 
+/* crédito ao autor: a licença pede que fique visível nas cópias */
+.credit {
+  color: var(--text-faint);
+  font-size: 11.5px;
+  text-decoration: none;
+}
+
+.credit b {
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.credit:hover b,
+.credit:focus-visible b {
+  color: var(--accent);
+}
+
+.user-menu .credit {
+  display: block;
+  margin-top: 4px;
+  padding: 8px 10px 4px;
+  border-top: 1px solid var(--border);
+}
+
+.modal-actions .credit {
+  margin-right: auto;
+  align-self: center;
+}
+
 /* ================================================================= celular */
 /*
  * No celular a página vira uma coluna: a barra lateral (repositórios e

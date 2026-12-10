@@ -6,6 +6,7 @@ import {
   completeHandoff,
   finishLogin,
   getToken,
+  handoffKind,
   loginThroughApp,
   pendingHandoff,
   servedByBridge,
@@ -13,7 +14,7 @@ import {
   takeHandoffToken,
 } from "./auth.js";
 import { el, toast } from "./dom.js";
-import { CONFIG } from "./config.js";
+import { CONFIG, isLoginApp } from "./config.js";
 import { EditorPanel } from "./editor.js";
 import { FileTree } from "./tree.js";
 import { GitPanel } from "./git.js";
@@ -434,6 +435,11 @@ function openConnectModal(message = "") {
   const errorNode = $("connect-error");
   errorNode.textContent = message;
   errorNode.hidden = !message;
+  if (!localApp && !isLoginApp()) {
+    $("connect-text").textContent =
+      `Este vsx é um fork de ${new URL(CONFIG.loginApp).host}: o login passa por lá. Você autoriza ` +
+      "com a sua conta do GitHub, confirma e volta para cá com os seus repositórios. O acesso fica só neste navegador.";
+  }
   $("modal-connect").hidden = false;
   $("btn-oauth").focus();
 }
@@ -441,8 +447,9 @@ function openConnectModal(message = "") {
 async function login() {
   $("btn-oauth").disabled = true;
   try {
-    // o vsx local pede o login ao vsx publicado (o OAuth App só volta para lá)
-    if (localApp) loginThroughApp();
+    // o vsx local e os forks pedem o login ao vsx original (o OAuth App só volta para lá)
+    if (localApp) loginThroughApp(true);
+    else if (!isLoginApp()) loginThroughApp(false);
     else await startLogin();
   } catch (err) {
     $("btn-oauth").disabled = false;
@@ -495,8 +502,10 @@ function closeUserMenu() {
 }
 
 /**
- * Fork do vsx na conta do usuário: uma cópia dele para personalizar e
- * publicar o próprio vsx. Se o fork já existe, o GitHub devolve o que existe.
+ * Fork do vsx na conta do usuário: uma cópia dele, já publicada no GitHub
+ * Pages e pronta para usar. O fork descobre o próprio endereço e pede o login
+ * ao vsx original, então não há nada para configurar (veja js/config.js).
+ * Se o fork já existe, o GitHub devolve o que existe.
  */
 async function forkVsx() {
   closeUserMenu();
@@ -507,7 +516,7 @@ async function forkVsx() {
   if (login.toLowerCase() === owner.toLowerCase()) {
     const open = await ask({
       title: "Fork do vsx",
-      text: `O vsx original já é da sua conta (${source}): o GitHub não faz fork de um repositório para a própria conta.`,
+      text: `Este vsx já é da sua conta (${source}): o GitHub não faz fork de um repositório para a própria conta.`,
       confirmLabel: "Abrir no GitHub",
       cancelLabel: "Fechar",
     });
@@ -516,29 +525,68 @@ async function forkVsx() {
   }
 
   const ok = await ask({
-    title: "Fazer um fork do vsx",
+    title: "Ter o seu próprio vsx",
     text:
-      `O GitHub cria uma cópia de ${source} na sua conta (${login}/${name}). Com ela você pode ` +
-      "personalizar o vsx e publicar o seu próprio. Se você já tem o fork, o vsx só mostra onde ele está.",
+      `O GitHub cria uma cópia de ${source} na sua conta (${login}/${name}) e o vsx a publica no ` +
+      `GitHub Pages, em https://${login.toLowerCase()}.github.io/${name}/. Funciona sem configurar nada, ` +
+      "e você pode mudar o que quiser. Se você já tem o fork, o vsx só confere a publicação.",
     confirmLabel: "Fazer o fork",
   });
   if (!ok) return;
 
+  let fork;
   try {
-    const fork = await busy(github.forkRepo(source), $("btn-user"));
-    await busy(repos.load());
-    const open = await ask({
-      title: "Fork pronto",
-      text:
-        `O vsx agora está em ${fork.fullName}, na sua lista de repositórios. ` +
-        "O GitHub pode levar alguns segundos para terminar a cópia.",
-      confirmLabel: "Abrir no GitHub",
-      cancelLabel: "Fechar",
-    });
-    if (open) window.open(fork.htmlUrl || `https://github.com/${fork.fullName}`, "_blank", "noopener");
+    fork = await busy(github.forkRepo(source), $("btn-user"));
   } catch (err) {
     toast(err.message || "Não foi possível fazer o fork do vsx", "error");
+    return;
   }
+
+  const site = await busy(publishFork(fork), $("btn-user"));
+  await busy(repos.load());
+  const fallback = `https://${fork.owner.toLowerCase()}.github.io/${fork.name}/`;
+
+  if (!site) {
+    const open = await ask({
+      title: "Fork pronto, falta publicar",
+      text:
+        `O vsx agora está em ${fork.fullName}, mas o GitHub ainda não aceitou publicá-lo. ` +
+        "Abra Settings → Pages no fork, escolha “Deploy from a branch”, o branch " +
+        `${fork.defaultBranch || "main"} e a pasta “/ (root)”. O endereço será ${fallback}.`,
+      confirmLabel: "Abrir Settings → Pages",
+      cancelLabel: "Fechar",
+    });
+    if (open) window.open(`https://github.com/${fork.fullName}/settings/pages`, "_blank", "noopener");
+    return;
+  }
+
+  const url = site.url || fallback;
+  const open = await ask({
+    title: "Seu vsx está no ar",
+    text:
+      `O fork ${fork.fullName} foi publicado em ${url}. Na primeira vez, o GitHub Pages leva um ou dois ` +
+      "minutos para mostrar o site. Não precisa configurar nada: é só abrir e entrar com o GitHub.",
+    input: { label: "Endereço do seu vsx", value: url, readonly: true },
+    confirmLabel: "Abrir o meu vsx",
+    cancelLabel: "Fechar",
+  });
+  if (open !== null && open !== false) window.open(url, "_blank", "noopener");
+}
+
+/**
+ * Liga o GitHub Pages no fork. O GitHub copia o repositório em segundo plano,
+ * então as primeiras tentativas podem dar 404: o vsx tenta por meio minuto.
+ */
+async function publishFork(fork, tries = 8) {
+  for (let attempt = 1; attempt <= tries; attempt += 1) {
+    try {
+      return await github.enablePages(fork.fullName, fork.defaultBranch || "main");
+    } catch (err) {
+      if (attempt === tries || ![404, 409, 422].includes(err.status)) return null;
+      await new Promise((resolve) => setTimeout(resolve, 4000));
+    }
+  }
+  return null;
 }
 
 async function confirmLogout() {
@@ -554,8 +602,12 @@ async function confirmLogout() {
 /** No vsx publicado: o vsx local pediu a conta do GitHub. Só com confirmação. */
 function askHandoff(target, token) {
   $("handoff-text").textContent =
-    `O vsx que você abriu neste computador (${target}) vai usar a sua conta do GitHub ` +
-    `(${state.user?.login}). Continuar?`;
+    handoffKind(target) === "local"
+      ? `O vsx que você abriu neste computador (${target}) vai usar a sua conta do GitHub ` +
+        `(${state.user?.login}). Continuar?`
+      : `O vsx publicado em ${target.replace(/^https:\/\//, "")} vai usar a sua conta do GitHub ` +
+        `(${state.user?.login}): ler e gravar os seus repositórios e ligar o seu Codespace. ` +
+        "Só continue se foi você que abriu esse endereço e confia em quem o publicou.";
   $("btn-handoff-ok").onclick = () => completeHandoff(target, token);
   $("btn-handoff-cancel").onclick = () => {
     cancelHandoff();
@@ -1268,9 +1320,10 @@ async function boot() {
   });
 
   localApp = await servedByBridge();
-  if (localApp) takeHandoffToken();
-  // no vsx publicado: um vsx local pode ter pedido a conta (?vsx_local=...)
-  const handoff = localApp ? null : pendingHandoff();
+  const borrowsLogin = localApp || !isLoginApp();
+  if (borrowsLogin) takeHandoffToken();
+  // no vsx original: um vsx local ou um fork pode ter pedido a conta (?vsx_local=...)
+  const handoff = borrowsLogin ? null : pendingHandoff();
   renderUser();
   renderOpenCode();
 
@@ -1284,7 +1337,13 @@ async function boot() {
 
   const token = getToken();
   if (!token) {
-    openConnectModal(handoff ? "Entre com o GitHub para usar o vsx deste computador." : "");
+    openConnectModal(
+      !handoff
+        ? ""
+        : handoffKind(handoff) === "local"
+          ? "Entre com o GitHub para usar o vsx deste computador."
+          : `Entre com o GitHub para usar o vsx de ${new URL(handoff).host}.`,
+    );
     return;
   }
 

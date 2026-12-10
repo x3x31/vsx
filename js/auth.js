@@ -108,17 +108,37 @@ export async function finishLogin() {
 }
 
 /* ---------------------------------------------------------------------------
- * vsx no computador do aluno (servido pela ponte em http://127.0.0.1:<porta>)
+ * Login emprestado do vsx original
  *
- * O OAuth App só aceita voltar para o endereço publicado, então o vsx local
- * pede o login ao vsx publicado: vai para `appUrl?vsx_local=<origem local>`,
- * o vsx publicado faz o login (ou usa o que já tem), pede confirmação e
- * devolve o token na âncora `#vsx_token=` — a âncora não vai para servidor
- * nenhum e o vsx local a apaga da barra de endereço na hora.
+ * O OAuth App só volta para o vsx original (CONFIG.loginApp). Dois tipos de
+ * vsx pedem o login a ele:
+ *
+ *   - o vsx no computador do aluno, servido pela ponte em
+ *     http://127.0.0.1:<porta> (o `npx`);
+ *   - um fork publicado no GitHub Pages (https://conta.github.io/repo/), que
+ *     assim funciona sem OAuth App nem broker próprios.
+ *
+ * O pedido vai para `loginApp?vsx_local=<endereço de quem pediu>`. O vsx
+ * original faz o login (ou usa o que já tem), pede confirmação mostrando o
+ * endereço e devolve o token na âncora `#vsx_token=`. A âncora não vai para
+ * servidor nenhum, e quem recebe a apaga da barra de endereço na hora.
  * ------------------------------------------------------------------------- */
 
 const HANDOFF_KEY = "vsx.handoff";
 const LOOPBACK = /^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}$/;
+const PAGES_SITE = /^https:\/\/[a-z0-9-]+\.github\.io\/([A-Za-z0-9._-]+\/)?$/;
+
+/** Endereços que podem receber o login: o vsx local e forks no GitHub Pages. */
+export function handoffAllowed(target) {
+  if (typeof target !== "string") return false;
+  if (LOOPBACK.test(target)) return true;
+  return PAGES_SITE.test(target) && target.toLowerCase() !== CONFIG.loginApp.toLowerCase();
+}
+
+/** `"local"` para o vsx do computador, `"site"` para um fork publicado. */
+export function handoffKind(target) {
+  return LOOPBACK.test(target) ? "local" : "site";
+}
 
 /** Esta página foi servida pela ponte (vsx no computador do aluno)? */
 export async function servedByBridge() {
@@ -132,14 +152,14 @@ export async function servedByBridge() {
   }
 }
 
-/** No vsx local: pede o login ao vsx publicado. */
-export function loginThroughApp() {
-  const url = new URL(CONFIG.appUrl);
-  url.searchParams.set("vsx_local", location.origin);
+/** No vsx local ou num fork: pede o login ao vsx original. */
+export function loginThroughApp(local = true) {
+  const url = new URL(CONFIG.loginApp);
+  url.searchParams.set("vsx_local", local ? location.origin : CONFIG.appUrl);
   location.assign(url.toString());
 }
 
-/** No vsx local: recebe o token devolvido pelo vsx publicado. */
+/** No vsx local ou num fork: recebe o token devolvido pelo vsx original. */
 export function takeHandoffToken() {
   const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
   const token = hash.get("vsx_token");
@@ -149,7 +169,7 @@ export function takeHandoffToken() {
   return token;
 }
 
-/** No vsx publicado: o vsx local que pediu o login, se houver. */
+/** No vsx original: quem pediu o login, se houver. */
 export function pendingHandoff() {
   const params = new URLSearchParams(location.search);
   const asked = params.get("vsx_local");
@@ -157,18 +177,19 @@ export function pendingHandoff() {
     params.delete("vsx_local");
     const query = params.toString();
     history.replaceState(null, "", `${location.pathname}${query ? `?${query}` : ""}`);
-    if (LOOPBACK.test(asked)) sessionStorage.setItem(HANDOFF_KEY, asked);
+    if (handoffAllowed(asked)) sessionStorage.setItem(HANDOFF_KEY, asked);
   }
   const target = sessionStorage.getItem(HANDOFF_KEY);
-  return target && LOOPBACK.test(target) ? target : null;
+  return handoffAllowed(target) ? target : null;
 }
 
 export function cancelHandoff() {
   sessionStorage.removeItem(HANDOFF_KEY);
 }
 
-/** No vsx publicado: devolve o token para o vsx local. */
+/** No vsx original: devolve o token para quem pediu. */
 export function completeHandoff(target, token) {
   sessionStorage.removeItem(HANDOFF_KEY);
-  location.assign(`${target}/#vsx_token=${encodeURIComponent(token)}`);
+  const base = target.endsWith("/") ? target : `${target}/`;
+  location.assign(`${base}#vsx_token=${encodeURIComponent(token)}`);
 }

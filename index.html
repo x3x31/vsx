@@ -94,12 +94,15 @@
             <p class="user-menu-head" id="user-menu-head"></p>
             <button class="user-menu-item" id="btn-fork-vsx" role="menuitem">
               <svg class="i"><use href="#i-fork" /></svg>
-              <span><b>Fazer um fork do vsx</b><small>Uma cópia do vsx na sua conta do GitHub</small></span>
+              <span><b>Ter o meu próprio vsx</b><small>Um fork na sua conta, publicado e pronto para usar</small></span>
             </button>
             <button class="user-menu-item danger" id="btn-logout" role="menuitem">
               <svg class="i"><use href="#i-logout" /></svg>
               <span><b>Sair</b><small>Desconectar a sua conta do GitHub deste navegador</small></span>
             </button>
+            <a class="credit" href="https://github.com/x3x31/vsx" target="_blank" rel="noopener">
+              vsx · criado por <b>Michel Alves</b>
+            </a>
           </div>
         </div>
 
@@ -313,7 +316,7 @@
 
         <div class="oauth-start">
           <button class="btn btn-primary btn-block" id="btn-oauth">Conectar com GitHub</button>
-          <p class="modal-text">
+          <p class="modal-text" id="connect-text">
             Você vai para o GitHub, confirma a autorização com a sua conta e volta para cá com os
             seus repositórios. O acesso fica só neste navegador.
           </p>
@@ -321,6 +324,9 @@
 
         <p class="modal-error" id="connect-error" hidden></p>
         <div class="modal-actions">
+          <a class="credit" href="https://github.com/x3x31/vsx" target="_blank" rel="noopener">
+            vsx · criado por <b>Michel Alves</b>
+          </a>
           <button class="btn btn-ghost" id="btn-connect-cancel">Cancelar</button>
         </div>
       </div>

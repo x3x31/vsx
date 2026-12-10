@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Se você usar o vsx em um trabalho, cite assim. / If you use vsx in your work, please cite it as below."
+title: "vsx: ambiente de programação no navegador, pensado para o celular"
+abstract: >-
+  vsx is a free, mobile-first coding environment in the browser: a GitHub
+  repository editor, a real Linux terminal in the user's own GitHub Codespace
+  and an AI coding agent, designed so that students without a computer can
+  learn to code on a phone.
+type: software
+authors:
+  - given-names: Michel
+    family-names: Alves
+    alias: x3x31
+repository-code: "https://github.com/x3x31/vsx"
+url: "https://x3x31.github.io/vsx/"
+keywords:
+  - education
+  - mobile-first
+  - code-editor
+  - github-codespaces
+  - opencode
+  - programming-education
+version: 2.2.0

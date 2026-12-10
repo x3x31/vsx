@@ -37,7 +37,7 @@ Cole esse endereço em `js/config.js` (campo `broker`) e faça o commit.
 | Variável | Onde | O que é |
 | --- | --- | --- |
 | `VSX_CLIENT_ID` | `wrangler.toml` | Client ID do OAuth App do vsx |
-| `VSX_ALLOWED_ORIGINS` | `wrangler.toml` | Origens autorizadas (use `*.github.io` para aceitar forks) |
+| `VSX_ALLOWED_ORIGINS` | `wrangler.toml` | Origens autorizadas. Forks no GitHub Pages não precisam dela: o login deles passa pelo vsx original |
 | `VSX_CLIENT_SECRET` | `wrangler secret put VSX_CLIENT_SECRET` | Só se a troca responder `incorrect_client_credentials` |
 | `VSX_GITHUB_TOKEN_URL` · `VSX_GITHUB_USER_URL` | `wrangler.toml` | Para apontar para um GitHub simulado nos testes |
 

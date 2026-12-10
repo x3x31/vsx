@@ -1,8 +1,15 @@
 {
   "name": "vsx",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
-  "description": "Editor de repositórios do GitHub no navegador, com o OpenCode no terminal",
+  "description": "Ambiente de programação no navegador, pensado para o celular: editor de repositórios do GitHub, terminal no Codespace e IA (OpenCode)",
+  "author": "Michel Alves (https://github.com/x3x31)",
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://x3x31.github.io/vsx/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/x3x31/vsx.git"
+  },
   "type": "module",
   "bin": {
     "vsx": "server/index.js"
@@ -12,7 +19,9 @@
     "index.html",
     "css/",
     "js/",
-    "vendor/"
+    "vendor/",
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
     "start": "node server/index.js",

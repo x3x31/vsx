@@ -449,20 +449,23 @@ test("menu da conta: fork do vsx e sair (sem botão de sair solto na barra)", as
     assert.match(await page.textContent("#user-menu-head"), /alice/);
     assert.ok(await page.isVisible("#btn-fork-vsx"));
     assert.ok(await page.isVisible("#btn-logout"));
+    assert.match(await page.textContent("#user-menu .credit"), /criado por Michel Alves/);
 
     // Esc fecha o menu
     await page.keyboard.press("Escape");
     await page.waitForSelector("#user-menu", { state: "hidden" });
 
-    // fork do vsx: confirma, o GitHub cria alice/vsx e o vsx oferece abrir
+    // fork do vsx: confirma, o GitHub cria alice/vsx, o vsx o publica no Pages e mostra o endereço
     await page.click("#btn-user");
     await page.click("#btn-fork-vsx");
     await page.waitForSelector("#modal-dialog:not([hidden])");
-    assert.equal(await page.textContent("#dialog-title"), "Fazer um fork do vsx");
+    assert.equal(await page.textContent("#dialog-title"), "Ter o seu próprio vsx");
+    assert.match(await page.textContent("#dialog-text"), /https:[/][/]alice[.]github[.]io[/]vsx[/]/);
     await page.click("#btn-dialog-ok");
-    await page.waitForFunction(() => document.getElementById("dialog-title").textContent === "Fork pronto");
+    await page.waitForFunction(() => document.getElementById("dialog-title").textContent === "Seu vsx está no ar");
     assert.ok(fake.repos.has("alice/vsx"), "o fork foi pedido ao GitHub");
-    assert.match(await page.textContent("#dialog-text"), /alice[/]vsx/);
+    assert.deepEqual(fake.pages.get("alice/vsx")?.source, { branch: "main", path: "/" }, "Pages ligado no fork");
+    assert.equal(await page.inputValue("#dialog-input"), "https://alice.github.io/vsx/");
     await page.click("#btn-dialog-cancel");
     await page.waitForSelector(".repo-item >> text=alice/vsx");
 
@@ -474,6 +477,96 @@ test("menu da conta: fork do vsx e sair (sem botão de sair solto na barra)", as
     await page.waitForSelector("#modal-connect:not([hidden])");
     assert.equal(await page.textContent("#user-label"), "Conectar");
     assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});
+
+test("fork no GitHub Pages: entra pelo vsx original, sem configurar nada", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  const fake = fakeGithub();
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const errors = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    // o vsx original e um fork de bob, servidos pelos mesmos arquivos locais
+    for (const host of ["https://x3x31.github.io/vsx/", "https://bob.github.io/vsx/"]) {
+      await page.route(`${host}**`, async (route) => {
+        const url = new URL(route.request().url());
+        const local = new URL(url.pathname.replace(/^[/]vsx[/]/, "/") + url.search, site.url);
+        return route.fulfill({ response: await route.fetch({ url: local.toString() }) });
+      });
+    }
+    await page.route("https://api.github.com/**", async (route) => {
+      const req = route.request();
+      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+      const [status, body] = fake.handle(req.method(), new URL(req.url()).pathname, req.postDataJSON?.() ?? null);
+      return route.fulfill({
+        status,
+        headers: { ...CORS, "content-type": "application/json" },
+        body: body === null ? "" : JSON.stringify(body),
+      });
+    });
+
+    // alice já entrou no vsx original
+    await page.goto("https://x3x31.github.io/vsx/");
+    await page.evaluate(() => {
+      localStorage.setItem("vsx.token", "tok");
+      sessionStorage.setItem("vsx.offered", "1");
+    });
+
+    // no fork, sem token: o login avisa que passa pelo vsx original
+    await page.goto("https://bob.github.io/vsx/");
+    await page.waitForSelector("#modal-connect:not([hidden])");
+    assert.match(await page.textContent("#connect-text"), /x3x31[.]github[.]io/);
+    await page.evaluate(() => sessionStorage.setItem("vsx.offered", "1"));
+    await page.click("#btn-oauth");
+
+    // o vsx original pede confirmação mostrando o endereço do fork
+    await page.waitForURL("https://x3x31.github.io/vsx/");
+    await page.waitForSelector("#modal-handoff:not([hidden])");
+    assert.match(await page.textContent("#handoff-text"), /bob[.]github[.]io[/]vsx/);
+    await page.click("#btn-handoff-ok");
+
+    // de volta ao fork, conectado e sem o token na barra de endereço
+    await page.waitForURL(/bob[.]github[.]io[/]vsx[/]/);
+    await page.waitForSelector(".repo-item");
+    assert.equal(await page.textContent("#user-label"), "alice");
+    assert.equal(page.url(), "https://bob.github.io/vsx/");
+
+    // o fork se reconhece: o fork dele nasce de bob/vsx
+    await page.click("#btn-user");
+    await page.click("#btn-fork-vsx");
+    await page.waitForSelector("#modal-dialog:not([hidden])");
+    assert.match(await page.textContent("#dialog-text"), /cópia de bob[/]vsx/);
+    await page.click("#btn-dialog-cancel");
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});
+
+test("o vsx original não entrega o login a qualquer endereço", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage();
+    await page.route("https://x3x31.github.io/vsx/**", async (route) => {
+      const url = new URL(route.request().url());
+      const local = new URL(url.pathname.replace(/^[/]vsx[/]/, "/") + url.search, site.url);
+      return route.fulfill({ response: await route.fetch({ url: local.toString() }) });
+    });
+    await page.route("https://api.github.com/**", (route) =>
+      route.fulfill({ status: 200, headers: { ...CORS, "content-type": "application/json" }, body: "{}" }),
+    );
+    await page.goto("https://x3x31.github.io/vsx/?vsx_local=https://evil.example.com/");
+    await page.waitForSelector("#modal-connect:not([hidden])");
+    const pending = await page.evaluate(() => sessionStorage.getItem("vsx.handoff"));
+    assert.equal(pending, null, "endereço fora do GitHub Pages é ignorado");
+    assert.equal(await page.isVisible("#modal-handoff"), false);
   } finally {
     await browser.close();
     await site.close();

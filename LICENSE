@@ -1,0 +1,46 @@
+vsx License (MIT with Attribution)
+
+Copyright (c) 2026 Michel Alves (https://github.com/x3x31)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+1. Notice. The above copyright notice and this permission notice shall be
+   included in all copies or substantial portions of the Software.
+
+2. Attribution. Every copy, fork, modified version or work derived from the
+   Software, including one made available to users as a website or an online
+   service, must give clear credit to the original author, with text such as:
+
+       Based on vsx, created by Michel Alves - https://github.com/x3x31/vsx
+
+   This credit must appear:
+
+   a) in the README or the main documentation; and
+   b) in a place users can see in the user interface, such as the existing
+      "vsx · criado por Michel Alves" link in the account menu and on the
+      sign-in screen, an "About" screen, or a footer.
+
+   The wording, language, style and position of the credit may change, as
+   long as it stays visible and legible, names Michel Alves as the creator of
+   the original vsx, and links to the original repository where links are
+   possible.
+
+3. Name. A modified version must not be presented as the original vsx, or
+   as made, endorsed or supported by Michel Alves, unless he has agreed to it
+   in writing.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Third-party code in the vendor/ folder (CodeMirror, xterm.js, Codicons, Seti
+UI icons) is distributed under its own licenses, found next to that code.

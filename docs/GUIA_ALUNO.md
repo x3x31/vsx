@@ -33,8 +33,10 @@ editor.
 
 Clique no seu nome, no canto da barra superior:
 
-- **Fazer um fork do vsx**: cria uma cópia do vsx na sua conta do GitHub, para você
-  personalizar e publicar o seu próprio vsx. Se o fork já existe, o vsx só mostra onde ele está.
+- **Ter o meu próprio vsx**: faz um fork do vsx na sua conta do GitHub e o publica no
+  GitHub Pages, em `https://seu-usuario.github.io/vsx/`. Ele funciona sem configurar nada (o
+  login passa pelo vsx original, que pede a sua confirmação) e você pode mudar o que quiser.
+  Se o fork já existe, o vsx só confere a publicação.
 - **Sair**: desconecta a sua conta do GitHub deste navegador.
 
 ### Criar um repositório

@@ -1,84 +1,166 @@
 # vsx
 
-Editor de repositórios do GitHub no navegador, com o **OpenCode** (assistente de IA) no
-terminal. Cada aluno entra com a própria conta do GitHub, edita os próprios projetos e faz
-commit sem instalar nada.
+**Programar de verdade no celular, sem pagar nada e sem instalar nada.**
 
-**Link para os alunos:** <https://x3x31.github.io/vsx/>
+O vsx é um ambiente de programação completo no navegador. Tem um editor dos seus
+repositórios do GitHub, um terminal Linux de verdade e um assistente de IA, o
+[OpenCode](https://opencode.ai). Foi desenhado primeiro para a tela de um celular e
+também funciona no computador.
 
-Guia passo a passo para o aluno: [docs/GUIA_ALUNO.md](docs/GUIA_ALUNO.md).
+**Abrir o vsx:** <https://x3x31.github.io/vsx/>
+
+Criado por **[Michel Alves](https://github.com/x3x31)**. Guia passo a passo para quem vai
+usar: [docs/GUIA_ALUNO.md](docs/GUIA_ALUNO.md).
+
+---
+
+## Por que o vsx existe
+
+Muita gente que quer aprender a programar não tem computador. Tem um celular, às vezes
+simples, às vezes emprestado, e um pacote de dados contado. As ferramentas profissionais
+partem do princípio contrário: um computador potente, espaço em disco, horas de
+instalação e uma tela grande.
+
+O vsx nasceu numa sala de aula para resolver isso. Michel Alves o criou para os alunos
+dele. A ideia é que um aluno com poucos recursos tenha a mesma prática de quem programa
+num computador: abrir um projeto, editar, rodar comandos, pedir ajuda a uma IA, fazer
+commit e publicar um site, tudo do celular.
+
+O projeto nasceu para alunos, mas serve para qualquer pessoa: quem estuda sozinho, quem
+ensina, quem quer corrigir um site no ônibus ou quem só não quer depender de um
+computador.
+
+## O que dá para fazer
+
+- **Editar os seus repositórios do GitHub**, com realce de sintaxe, abas, busca e ícones
+  por tipo de arquivo.
+- **Usar um terminal Linux de verdade**, com `git`, `npm`, `python`, `nano` e o que mais
+  você instalar. Ele roda no seu Codespace, na nuvem, e continua rodando quando a página
+  fecha.
+- **Programar com IA.** O OpenCode já vem pronto para uso, com modelos gratuitos e sem
+  criar conta. Se preferir, troque por Claude Code, Gemini CLI, Codex ou Copilot CLI, ou
+  conecte a sua própria conta.
+- **Salvar, sincronizar e fazer commit** sem decorar comandos. O botão Salvar muda de cor
+  quando há algo para salvar.
+- **Criar repositórios** e escolher se são públicos ou privados.
+- **Publicar sites no GitHub Pages** com um botão, com o link para abrir, copiar e
+  compartilhar.
+- **Ter o seu próprio vsx** com um toque: um fork na sua conta, já publicado e sem nada
+  para configurar (veja abaixo).
+
+## Pensado para o celular
+
+O vsx não é uma página de computador espremida. Cada tela foi pensada para o polegar:
+
+- a barra superior fica fixa e concentra o que mais se usa: Salvar, Sincronizar, Publicar
+  e Enviar;
+- os painéis funcionam como uma sanfona. Ao rolar, o painel que sai da tela vira um botão
+  logo abaixo da barra, e o nome do arquivo aberto fica sempre à vista;
+- ao abrir o teclado, a tela rola para o cursor continuar visível;
+- no terminal, uma barra fixa traz as teclas que o celular não tem: Esc, Tab, Ctrl+C e as
+  setas;
+- tudo acontece em janelas do próprio vsx, sem caixas de diálogo do navegador, e a tela de
+  trás não rola enquanto uma janela está aberta.
+
+No computador, a mesma interface vira um mini VS Code, com barra lateral, editor e
+terminal lado a lado, no tema Dracula.
+
+## Quanto custa
+
+Nada. O vsx usa só o que o GitHub oferece de graça a qualquer conta:
+
+| O quê | Para quê | Custo |
+| --- | --- | --- |
+| Conta do GitHub | Repositórios e login | Grátis |
+| GitHub Codespaces | O terminal e a IA rodam na nuvem, não no aparelho | Cota grátis de cerca de 60 horas por mês |
+| GitHub Pages | Publicar o vsx e os sites dos alunos | Grátis para repositórios públicos |
+| OpenCode | Assistente de IA | Modelos gratuitos, sem conta |
+
+O aparelho só precisa de um navegador. O trabalho pesado, como instalar pacotes, compilar
+ou rodar a IA, acontece no Codespace, que desliga sozinho depois de 30 minutos parado
+para não gastar a cota. Estudantes podem pedir o [GitHub Education](https://education.github.com),
+que amplia a cota e libera o GitHub Copilot.
+
+## Ter o seu próprio vsx
+
+Um fork do vsx funciona sem configurar nada.
+
+**Pelo próprio vsx (o caminho mais fácil):** toque no seu nome, no topo, e escolha **Ter
+o meu próprio vsx**. O vsx faz o fork na sua conta, liga o GitHub Pages e mostra o
+endereço, por exemplo `https://seu-usuario.github.io/vsx/`. Em um ou dois minutos o site
+está no ar.
+
+**Pelo GitHub:** clique em **Fork** neste repositório. Depois, no fork, abra Settings →
+Pages, escolha *Deploy from a branch*, o branch `main` e a pasta `/ (root)`.
+
+Por que não precisa de configuração:
+
+- **Endereço.** O vsx descobre sozinho onde está publicado. O repositório de onde nascem os
+  Codespaces passa a ser o seu fork ([js/config.js](js/config.js)).
+- **Login.** O login passa pelo vsx original, que tem o OAuth App e o broker. Ele pede a
+  sua confirmação, mostrando o endereço do fork, e devolve o acesso ao fork. Nenhum segredo
+  fica no seu repositório.
+- **Terminal.** A ponte que roda no Codespace aceita a página do repositório de onde o
+  Codespace nasceu ([server/config.js](server/config.js)).
+
+Para receber as novidades do vsx original, use **Sync fork** na página do seu fork no
+GitHub.
+
+Quem usa o vsx de outra pessoa deve confiar em quem o publicou, já que um fork pode mudar
+o código. O vsx original só entrega o login a endereços do GitHub Pages e ao vsx do
+próprio computador, e sempre pergunta antes.
 
 ## Como funciona
 
 | Parte | O que faz | Onde roda |
 | --- | --- | --- |
-| Interface (`index.html`, `css/`, `js/`) | Repositórios, árvore de arquivos, editor, commit, terminal | GitHub Pages |
-| Broker (`broker/`) | Troca o código do login do GitHub por um token. Não guarda nada | Cloudflare Workers |
-| Ponte (`server/`) | Roda o OpenCode e mantém a cópia git do repositório aberto | Codespace do aluno **ou** computador do aluno |
+| Interface (`index.html`, `css/`, `js/`) | Repositórios, arquivos, editor, commit, terminal | GitHub Pages |
+| Broker (`broker/`) | Troca o código do login do GitHub por um token e não guarda nada | Cloudflare Workers |
+| Ponte (`server/`) | Terminal, OpenCode e a cópia git do repositório aberto | Codespace de quem usa, ou o computador dela |
 
-1. **Login.** O aluno clica em *Conectar com GitHub* e autoriza (OAuth com PKCE). O token
-   fica só no navegador dele.
-2. **Edição.** Sem o OpenCode, o vsx edita e faz commit direto pela API do GitHub.
-   Pelo vsx o aluno também cria repositórios (**＋** no painel Repositórios), escolhe se
-   são públicos ou privados e publica o site no GitHub Pages (botão **Publicar**, ao lado de Salvar e Sincronizar), com o
-   link para abrir, copiar e compartilhar.
-3. **Codespace.** O botão *Codespace*, no topo, cria (na primeira vez) ou liga um Codespace
-   na conta do aluno, a partir deste repositório, e o `.devcontainer/` sobe a ponte. O aluno
-   não instala nada no aparelho; basta o navegador, inclusive no celular.
-4. **Terminal e OpenCode.** Como no VS Code, o painel de baixo tem a aba **Terminal**, um
-   terminal de verdade no Codespace, e a aba **OpenCode**, uma conversa com o OpenCode.
-   Depois do login o vsx pergunta se pode ligar, com o OpenCode já escolhido (ou outra IA:
-   Claude Code, Gemini CLI, Codex, Copilot CLI). Ao ligar, ele digita no terminal, à vista do
-   aluno, o comando que instala a IA na primeira vez
-   (`curl -fsSL https://opencode.ai/v2/install | bash` no caso do OpenCode) e a abre.
+1. **Login.** Você clica em *Conectar com GitHub* e autoriza (OAuth com PKCE). O token fica
+   só no seu navegador.
+2. **Edição.** Sem o Codespace, o vsx edita e faz commit direto pela API do GitHub.
+3. **Codespace.** O vsx cria (na primeira vez) ou liga um Codespace na sua conta, a partir
+   deste repositório. O `.devcontainer/` sobe a ponte.
+4. **Terminal e IA.** O painel de baixo tem a aba **Terminal**, com o xterm.js (o mesmo do
+   VS Code) ligado por WebSocket a um `bash` no Codespace, e a aba **OpenCode**. Ao ligar,
+   o vsx digita no terminal, à vista de quem usa, o comando que instala a IA escolhida.
+   Com o Codespace ligado, o editor usa a cópia git da ponte: o que a IA ou um comando
+   altera aparece na hora.
 
-   Com o Codespace ligado, o editor passa a usar a cópia git da ponte: o que o OpenCode ou um
-   comando altera aparece na hora, e o commit sai dali.
+**Segurança.** A ponte não tem senha. O navegador manda o token do GitHub, e a ponte só
+atende o dono do Codespace. Ela também só aceita chamadas da página do vsx (CORS). Isso
+importa porque a IA executa comandos.
 
-**Segurança.** A ponte não tem senha: o navegador manda o token do GitHub do aluno, e a
-ponte só atende o **dono**. No Codespace, o dono é quem criou o Codespace. No computador, é
-a primeira conta que se conecta. Isso importa porque o OpenCode executa comandos. A ponte
-também só aceita chamadas vindas da página do vsx (CORS).
+**Modelo de IA.** Na aba OpenCode, o botão **IA** conecta outra conta sem sair do vsx:
+GitHub Copilot, pelo código de dispositivo, ou a chave de API de outro provedor (OpenAI,
+Anthropic, Google, OpenRouter...).
 
-**Modelo de IA.** O OpenCode já funciona com os modelos gratuitos dele, sem conta. Para usar
-outros, o aluno clica em **IA**, na aba OpenCode, e conecta a própria conta sem sair do vsx:
-GitHub Copilot (gratuito para estudantes com o GitHub Education) pelo código de
-dispositivo, ou a chave de API de outro provedor (OpenAI, Anthropic, Google, OpenRouter...).
+Arquitetura e decisões: [ESPECIFICACAO.md](ESPECIFICACAO.md).
 
-**Terminal.** É o xterm.js (o mesmo do VS Code) ligado por WebSocket a um `bash` num PTY no
-Codespace: `opencode`, `nano`, `npm`, `git` funcionam como num terminal comum. O shell
-continua rodando quando a página fecha e, na volta, mostra o que passou. No celular aparece
-uma barra com Esc, Tab, Ctrl+C e setas. Nada roda no aparelho. O `curl` de instalação baixa
-uns 236 MB no Codespace e não precisa do Node.js; ao terminar, a ponte encontra o OpenCode e
-o liga sem reiniciar.
+## Hospedar em outro lugar
 
-**Custo.** O Codespace usa a cota gratuita do próprio aluno (cerca de 60 horas por mês na
-máquina de 2 núcleos). Ele desliga sozinho depois de 30 minutos parado, e o botão
-*Desligar o Codespace* desliga na hora.
+Fora do GitHub Pages (um domínio próprio, por exemplo), o login emprestado não vale. É
+preciso ter um login próprio:
 
-## Para o professor
-
-O link acima já funciona. Para publicar um vsx seu (num fork):
-
-1. Crie um OAuth App em <https://github.com/settings/developers> com
-   **Authorization callback URL** igual ao endereço do seu GitHub Pages
-   (ex.: `https://SEU-USUARIO.github.io/vsx/`, com a barra no fim).
+1. Crie um OAuth App em <https://github.com/settings/developers> com o **Authorization
+   callback URL** igual ao endereço do seu vsx, com a barra no fim.
 2. Publique o broker com o Client ID dele ([broker/README.md](broker/README.md)).
-3. Troque os valores de [js/config.js](js/config.js) (Client ID, broker e repositório do
-   Codespace) e o `APP_URL` de [server/config.js](server/config.js).
-4. Ative o GitHub Pages na branch `main`, pasta raiz.
+3. Troque `HOME`, `clientId` e `broker` em [js/config.js](js/config.js).
+4. No Codespace, defina `VSX_APP_URL` com o endereço do seu vsx, ou troque `HOME_APP_URL`
+   em [server/config.js](server/config.js).
 
-**Sem Codespace (opcional, fora da tela dos alunos).** Quem tem Node.js 20+ e git pode rodar
-`npx -y github:x3x31/vsx`: a ponte abre o próprio vsx em `http://127.0.0.1:4173`, com o
-OpenCode junto. O login passa pelo vsx publicado, que devolve o token à página local (o
-Chrome não deixa uma página pública chamar `127.0.0.1`).
+**Sem Codespace.** Quem tem Node.js 20+ e git pode rodar `npx -y github:x3x31/vsx`: a
+ponte abre o vsx em `http://127.0.0.1:4173`, com o OpenCode junto, e o login passa pelo
+vsx publicado.
 
 ## Desenvolvimento
 
 ```sh
 npm install           # só o Playwright, para os testes no navegador
-npm test              # broker e ponte (GitHub simulado, repositórios locais)
-npm run test:e2e      # no navegador: login, OpenCode no computador, layout
+npm test              # broker, ponte e fork (GitHub simulado, repositórios locais)
+npm run test:e2e      # no navegador: login, fork, celular, OpenCode no computador
 npm start             # sobe a ponte em http://127.0.0.1:4173
 ```
 
@@ -89,8 +171,44 @@ Variáveis da ponte:
 | `PORT` | `4173` | Porta |
 | `HOST` | `127.0.0.1` (`0.0.0.0` no Codespace) | Interface de escuta |
 | `VSX_OWNER` | dono do Codespace ou primeira conta | Fixa a conta do GitHub atendida |
-| `VSX_APP_URL` | `https://x3x31.github.io/vsx/` | Página do vsx (CORS) |
-| `CORS_ORIGINS` | origem do `VSX_APP_URL` | Lista de origens, separada por vírgula |
+| `VSX_APP_URL` | site do repositório do Codespace, ou `https://x3x31.github.io/vsx/` | Página do vsx (CORS) |
+| `CORS_ORIGINS` | origem do `VSX_APP_URL` e a do vsx original | Lista de origens, separada por vírgula |
 | `VSX_WORKSPACE_DIR` | `~/.local/share/vsx/workspaces` | Onde ficam as cópias git |
 
-Arquitetura e decisões: [ESPECIFICACAO.md](ESPECIFICACAO.md).
+## Licença e crédito
+
+O vsx é livre: você pode usar, copiar, modificar, publicar e até vender versões dele. A
+única condição é **dar o crédito pela ideia original**. Toda cópia ou versão derivada
+deve:
+
+1. manter o aviso de copyright e o arquivo [LICENSE](LICENSE);
+2. dizer no README, ou na documentação principal, que é baseada no vsx, criado por Michel
+   Alves, com o link <https://github.com/x3x31/vsx>;
+3. mostrar esse crédito em algum lugar visível da interface. O vsx já mostra "vsx · criado
+   por Michel Alves" no menu da conta e na tela de login: basta mantê-lo. Você pode mudar o
+   texto, o idioma e a posição, desde que continue visível;
+4. não se apresentar como o vsx original, nem como feita ou aprovada por Michel Alves.
+
+O texto que vale é o do [LICENSE](LICENSE) (MIT com cláusula de atribuição). As
+bibliotecas em `vendor/` (CodeMirror, xterm.js, Codicons, Seti) mantêm as próprias
+licenças, que estão nas pastas delas. Veja também o [NOTICE](NOTICE).
+
+**Como citar.** Em trabalhos acadêmicos, artigos ou apresentações, use o botão *Cite this
+repository* do GitHub ([CITATION.cff](CITATION.cff)) ou:
+
+> ALVES, Michel. **vsx**: ambiente de programação no navegador, pensado para o celular.
+> 2026. Disponível em: <https://github.com/x3x31/vsx>.
+
+## In English
+
+**vsx** is a free, mobile-first coding environment that runs in the browser. It puts a
+GitHub repository editor, a real Linux terminal (in the user's own GitHub Codespace) and
+an AI coding agent ([OpenCode](https://opencode.ai)) on a phone, with nothing to install
+and no cost beyond GitHub's free tiers. Michel Alves created it so that students without a
+computer could still learn to code and ship real projects. Anyone can use it at
+<https://x3x31.github.io/vsx/>. Anyone can also fork it: a fork on GitHub Pages works with
+zero configuration.
+
+The license is MIT with an attribution clause. You may use, copy, modify and redistribute
+vsx, as long as you credit **Michel Alves** as the creator of the original vsx, in your
+README and somewhere visible in the user interface. See [LICENSE](LICENSE).
