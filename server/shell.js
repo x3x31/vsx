@@ -3,7 +3,7 @@
  * aluno), como o terminal do VS Code. Continua rodando quando o navegador
  * fecha; quem volta recebe o que passou (scrollback) e segue de onde parou.
  *
- * No Linux e no Mac o shell roda num PTY (server/pty.py, Python da própria
+ * No Linux e no Mac o shell roda num PTY (server/vsx_pty.py, Python da própria
  * máquina): `opencode`, `nano` e afins funcionam. Sem Python (Windows), cai
  * num modo simples por pipes, bom para comandos de linha, não para telas
  * interativas.
@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PTY_HELPER = path.join(path.dirname(fileURLToPath(import.meta.url)), "pty.py");
+const PTY_HELPER = path.join(path.dirname(fileURLToPath(import.meta.url)), "vsx_pty.py");
 const SCROLLBACK = 256 * 1024;
 
 let pythonCommand;
@@ -84,7 +84,7 @@ export class ShellSession extends EventEmitter {
     this.#decoder = new TextDecoder();
     this.exitCode = null;
     this.#child = this.pty
-      ? spawn(py, [PTY_HELPER, ...program], { cwd: this.cwd, env, stdio: ["pipe", "pipe", "pipe", "pipe"] })
+      ? spawn(py, ["-I", PTY_HELPER, ...program], { cwd: this.cwd, env, stdio: ["pipe", "pipe", "pipe", "pipe"] })
       : spawn(program[0], program.slice(1), { cwd: this.cwd, env, stdio: ["pipe", "pipe", "pipe"] });
 
     const onData = (chunk) => {

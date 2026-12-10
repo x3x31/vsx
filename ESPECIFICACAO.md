@@ -108,7 +108,7 @@ dependências). O navegador não manda cabeçalhos num WebSocket: a primeira men
 `{"type":"auth","token","cols","rows"}`, e a ponte confere a origem (página do vsx) e o dono
 como nas outras rotas. Depois: `input`, `resize` e `restart`; a ponte manda `ready` (com o
 scrollback), `output`, `exit` e `error`. O shell (`server/shell.js`) é um `bash -l` num PTY
-criado por `server/pty.py` com o Python da máquina (sem módulo nativo do Node), na pasta do
+criado por `server/vsx_pty.py` com o Python da máquina (sem módulo nativo do Node), na pasta do
 repositório aberto, com `~/.opencode/bin` no PATH. Ele sobrevive à página fechada e guarda
 256 KB de scrollback. Sem Python (Windows), cai num modo por pipes, só para comandos de
 linha. Não abre brecha nova: a ponte só atende o dono, e o OpenCode já executava comandos.
@@ -135,7 +135,7 @@ do aluno, com `idle_timeout_minutes: 30`. O aluno não precisa de permissão de 
 ## 7. O que não é testado automaticamente
 
 - A criação e o início reais de um Codespace, o `gh codespace ports visibility` e o PTY do
-  Linux (`server/pty.py`): os testes rodam no Windows, no modo por pipes. Teste manual:
+  Linux (`server/vsx_pty.py`): os testes rodam no Windows, no modo por pipes. Teste manual:
   entrar no vsx com uma conta de aluno, **Ligar o Codespace** e instalar o OpenCode no
   terminal.
 - O OpenCode de verdade (os testes rodam sem ele e conferem que a ponte avisa a falta).
