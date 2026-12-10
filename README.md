@@ -19,13 +19,10 @@ Guia passo a passo para o aluno: [docs/GUIA_ALUNO.md](docs/GUIA_ALUNO.md).
 1. **Login.** O aluno clica em *Conectar com GitHub* e autoriza (OAuth com PKCE). O token
    fica só no navegador dele.
 2. **Edição.** Sem o OpenCode, o vsx edita e faz commit direto pela API do GitHub.
-3. **OpenCode.** O botão *OpenCode*, no topo, liga o assistente em um destes lugares:
-   - **No meu Codespace:** o vsx cria (na primeira vez) ou liga um Codespace na conta do
-     aluno, a partir deste repositório. O `.devcontainer/` instala o OpenCode e sobe a ponte.
-   - **Neste computador:** o aluno roda `npx -y github:x3x31/vsx` (precisa de Node.js 20+
-     e git; o OpenCode vem junto). A ponte abre o próprio vsx em `http://127.0.0.1:4173`, e
-     o OpenCode liga sozinho. O login passa pelo vsx publicado, que devolve o token à página
-     local (o Chrome não deixa uma página pública chamar `127.0.0.1`).
+3. **OpenCode.** O botão *OpenCode*, no topo, liga o assistente no Codespace do aluno: o
+   vsx cria (na primeira vez) ou liga um Codespace na conta dele, a partir deste
+   repositório, e o `.devcontainer/` instala o OpenCode e sobe a ponte. O aluno não instala
+   nada; basta o navegador, inclusive no celular.
 
    Com o OpenCode ligado, o editor passa a usar a cópia git da ponte: o que o OpenCode
    altera aparece na hora, e o commit sai dali.
@@ -63,6 +60,11 @@ O link acima já funciona. Para publicar um vsx seu (num fork):
 3. Troque os valores de [js/config.js](js/config.js) (Client ID, broker e repositório do
    Codespace) e o `APP_URL` de [server/config.js](server/config.js).
 4. Ative o GitHub Pages na branch `main`, pasta raiz.
+
+**Sem Codespace (opcional, fora da tela dos alunos).** Quem tem Node.js 20+ e git pode rodar
+`npx -y github:x3x31/vsx`: a ponte abre o próprio vsx em `http://127.0.0.1:4173`, com o
+OpenCode junto. O login passa pelo vsx publicado, que devolve o token à página local (o
+Chrome não deixa uma página pública chamar `127.0.0.1`).
 
 ## Desenvolvimento
 

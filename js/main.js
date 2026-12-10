@@ -366,7 +366,6 @@ function renderOpenCode() {
   const busy = status === "starting";
   $("opencode-choices").hidden = localApp;
   $("btn-opencode-codespace").disabled = busy;
-  $("btn-opencode-local").disabled = busy;
   $("btn-opencode-off").hidden = localApp || !kind || busy;
   $("btn-opencode-off").textContent = kind === "codespace" ? "Desligar o Codespace" : "Desconectar";
 }
@@ -396,7 +395,6 @@ function openOpenCodeModal() {
   } else if (status !== "starting") {
     setOpenCodeStatus("");
   }
-  $("opencode-local-steps").hidden = true;
   renderOpenCode();
   $("modal-opencode").hidden = false;
 }
@@ -469,11 +467,6 @@ async function startCodespace() {
     renderOpenCode();
     setOpenCodeStatus(err.message, true);
   }
-}
-
-/** No vsx publicado, "Neste computador" só explica o npx: quem roda é o aluno. */
-function showLocalSteps() {
-  $("opencode-local-steps").hidden = !$("opencode-local-steps").hidden;
 }
 
 /** No vsx aberto pelo npx, a ponte é a própria página: liga sozinho. */
@@ -780,7 +773,6 @@ async function boot() {
   $("btn-commit-cancel").addEventListener("click", () => ($("modal-commit").hidden = true));
   $("btn-opencode").addEventListener("click", openOpenCodeModal);
   $("btn-opencode-codespace").addEventListener("click", startCodespace);
-  $("btn-opencode-local").addEventListener("click", showLocalSteps);
   $("btn-opencode-off").addEventListener("click", turnOffOpenCode);
   $("btn-opencode-close").addEventListener("click", () => ($("modal-opencode").hidden = true));
   $("btn-ai").addEventListener("click", openAiModal);

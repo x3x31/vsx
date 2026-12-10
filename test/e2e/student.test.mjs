@@ -1,10 +1,9 @@
 /**
  * O caminho do aluno, no navegador.
  *
- * 1. No vsx publicado: conectar com o GitHub e ver os repositórios; o botão
- *    "Neste computador" só explica o npx (o navegador bloqueia uma página
- *    pública de falar com 127.0.0.1).
- * 2. No vsx aberto pelo npx (servido pela ponte): o login passa pelo vsx
+ * 1. No vsx publicado: conectar com o GitHub e ver os repositórios; o
+ *    OpenCode só oferece o Codespace (o aluno não instala nada).
+ * 2. No vsx aberto pelo npx (uso do professor, servido pela ponte): o login passa pelo vsx
  *    publicado, volta com o token, o OpenCode liga sozinho e o arquivo abre
  *    pela cópia git da ponte.
  *
@@ -122,7 +121,7 @@ async function mockInternet(context, exchanges) {
   });
 }
 
-test("vsx publicado: conecta com o GitHub e explica o modo neste computador", async () => {
+test("vsx publicado: conecta com o GitHub e o OpenCode liga só pelo Codespace", async () => {
   const browser = await launchBrowser();
   try {
     const context = await browser.newContext();
@@ -142,12 +141,10 @@ test("vsx publicado: conecta com o GitHub e explica o modo neste computador", as
     await page.waitForSelector(".repo-item");
     assert.match(await page.textContent("#repo-list"), /alice\/projeto/);
 
-    // "Neste computador" mostra o passo a passo, sem tentar falar com 127.0.0.1
+    // o aluno não instala nada: a janela do OpenCode só oferece o Codespace
     await page.click("#btn-opencode");
-    assert.ok(await page.isHidden("#opencode-local-steps"));
-    await page.click("#btn-opencode-local");
-    assert.ok(await page.isVisible("#opencode-local-steps"));
-    assert.match(await page.textContent("#opencode-local-steps"), /npx -y github:x3x31\/vsx/);
+    assert.equal((await page.textContent("#btn-opencode-codespace")).trim(), "Ligar o OpenCode");
+    assert.doesNotMatch(await page.textContent("#modal-opencode"), /npx|Node\.js|instalad/);
     assert.ok(await page.isDisabled("#btn-ai"), "o botão IA só funciona com o OpenCode ligado");
   } finally {
     await browser.close();

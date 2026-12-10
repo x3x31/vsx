@@ -20,7 +20,8 @@ O vsx é um editor dos seus repositórios do GitHub que abre no navegador, com o
 ## 3. Ligar o OpenCode
 
 1. Clique em **OpenCode: desligado**, no topo.
-2. Escolha **No meu Codespace**. Na primeira vez o vsx cria um Codespace na sua conta e isso
+2. Clique em **Ligar o OpenCode**. Ele roda num Codespace, um computador na nuvem da sua
+   conta do GitHub, e você não instala nada. Na primeira vez o vsx cria o Codespace e isso
    leva alguns minutos; depois ele só liga o que já existe. Espere aparecer
    **OpenCode: ligado**.
 3. O OpenCode já funciona com modelos gratuitos. Se quiser usar a sua conta de IA, clique
@@ -38,16 +39,8 @@ O vsx é um editor dos seus repositórios do GitHub que abre no navegador, com o
 ### Comandos no terminal
 
 O terminal também roda comandos, como `git status`, `npm install` ou `npm test`. Eles rodam
-no Codespace (ou no computador onde está o vsx), na pasta do seu repositório, e não ocupam
-espaço no celular. Para um comando que o vsx não reconhece, comece a linha com `$`.
-
-Se aparecer “O OpenCode não está instalado aqui”, digite no terminal:
-
-```bash
-curl -fsSL https://opencode.ai/v2/install | bash
-```
-
-Espere terminar (cerca de um minuto): o OpenCode liga sozinho.
+no Codespace, na pasta do seu repositório, e não ocupam espaço no celular. Para um comando
+que o vsx não reconhece, comece a linha com `$`.
 
 ## 4. Ao terminar
 
@@ -55,24 +48,12 @@ Clique em **OpenCode: ligado** → **Desligar o Codespace**. Se você esquecer, 
 sozinho depois de 30 minutos parado. O plano gratuito do GitHub dá cerca de 60 horas por
 mês de Codespace, então vale desligar.
 
-## Usar no seu próprio computador (opcional)
-
-Se você tem Node.js 20+ e git instalados, rode num terminal:
-
-```bash
-npx -y github:x3x31/vsx
-```
-
-O vsx abre sozinho no navegador, em `http://127.0.0.1:4173`, já com o OpenCode ligado.
-Clique em **Conectar com GitHub**, confirme em **Continuar** e pronto. Deixe o terminal
-aberto enquanto usa.
-
 ## Problemas comuns
 
 | O que aconteceu | O que fazer |
 | --- | --- |
 | “ainda não tem permissão para Codespaces” | Clique em **Sair**, conecte de novo e aceite a permissão Codespaces |
 | “a ponte não respondeu” | Abra o Codespace, confira na aba **Ports** se a 4173 está **Public** e rode `bash .devcontainer/start.sh restart` |
-| “O OpenCode não está instalado aqui” | Digite no terminal `curl -fsSL https://opencode.ai/v2/install \| bash` |
+| “O OpenCode não está instalado aqui” (raro: o Codespace já o instala) | Digite no terminal `curl -fsSL https://opencode.ai/v2/install \| bash` |
 | A lista de modelos do terminal está vazia | Clique em **IA**, no terminal, e conecte uma conta |
 | “Esta ponte pertence a outra conta” | Você entrou no vsx com outra conta do GitHub. Saia e entre com a sua |

@@ -241,26 +241,17 @@
       <div class="modal">
         <h2>Ligar o OpenCode</h2>
         <p class="modal-text">
-          O OpenCode é o assistente de IA do terminal. Ele roda numa máquina sua e só enxerga o
-          repositório aberto. Escolha onde ele vai rodar:
+          O OpenCode é o assistente de IA do terminal e só enxerga o repositório aberto. Ele
+          roda num Codespace, um computador na nuvem da sua conta do GitHub: você não precisa
+          instalar nada.
         </p>
 
         <div class="oauth-start" id="opencode-choices">
-          <button class="btn btn-primary btn-block" id="btn-opencode-codespace">No meu Codespace</button>
+          <button class="btn btn-primary btn-block" id="btn-opencode-codespace">Ligar o OpenCode</button>
           <p class="modal-hint">
-            O vsx cria (na primeira vez) ou liga um Codespace na sua conta do GitHub, sem sair
-            daqui. O plano gratuito do GitHub dá cerca de 60 horas por mês.
+            Na primeira vez o vsx cria o Codespace, o que leva alguns minutos; depois ele só liga
+            o que já existe. O plano gratuito do GitHub dá cerca de 60 horas por mês.
           </p>
-          <button class="btn btn-block" id="btn-opencode-local">Neste computador</button>
-          <div class="oauth-panel" id="opencode-local-steps" hidden>
-            <ol class="bridge-tips">
-              <li>Tenha o <strong>Node.js 20+</strong> e o <strong>git</strong> instalados.</li>
-              <li>
-                Num terminal, rode <code>npx -y github:x3x31/vsx</code> e deixe-o aberto.
-              </li>
-              <li>O vsx abre sozinho no navegador, já com o OpenCode ligado.</li>
-            </ol>
-          </div>
         </div>
 
         <div class="oauth-panel" id="opencode-progress" hidden>

@@ -7,8 +7,10 @@ Documento de referência para quem for manter o vsx. O uso está no [README](REA
 
 Editor de repositórios do GitHub no navegador (HTML, CSS e JavaScript puros, sem framework
 e sem build), com o OpenCode no terminal. Feito para turmas: cada aluno entra com a própria
-conta, edita os próprios repositórios e usa o OpenCode numa máquina dele (o próprio
-Codespace ou o próprio computador). Não existe servidor central com dados de alunos.
+conta, edita os próprios repositórios e usa o OpenCode no próprio Codespace, sem instalar
+nada: basta o navegador, inclusive no celular. Não existe servidor central com dados de
+alunos. (Fora da tela dos alunos, a ponte também roda num computador, pelo `npx`: uso do
+professor e desenvolvimento.)
 
 ```
                  navegador do aluno (GitHub Pages)
@@ -19,7 +21,7 @@ Codespace ou o próprio computador). Não existe servidor central com dados de a
       troca code → token                       ├─ cópia git do repositório
       não guarda nada                          └─ opencode serve
                                                no Codespace do aluno
-                                               ou no computador dele
+                                               (ou num computador, pelo npx)
 ```
 
 ## 2. Restrições do navegador que moldaram o desenho
@@ -33,7 +35,7 @@ Codespace ou o próprio computador). Não existe servidor central com dados de a
 | O endpoint de token é documentado com corpo form-encoded | O broker envia `application/x-www-form-urlencoded` e aceita resposta JSON ou form |
 | `EventSource` não envia cabeçalhos | O stream de eventos é lido com `fetch` + `ReadableStream`, que envia o token |
 | Uma porta **privada** do Codespace redireciona para login, inclusive no preflight | A porta 4173 fica **pública**; a proteção é o token do dono (§4) |
-| O Chrome bloqueia uma página pública chamando `127.0.0.1` (Local Network Access) | No modo "neste computador" a própria ponte serve o vsx em `127.0.0.1:4173`; o login passa pelo vsx publicado (`?vsx_local=`), que pede confirmação e devolve o token em `#vsx_token=` |
+| O Chrome bloqueia uma página pública chamando `127.0.0.1` (Local Network Access) | No modo `npx` (fora da tela dos alunos) a própria ponte serve o vsx em `127.0.0.1:4173`; o login passa pelo vsx publicado (`?vsx_local=`), que pede confirmação e devolve o token em `#vsx_token=` |
 
 O login é por **redirecionamento da página inteira**, não por pop-up: o pop-up dependia de
 `window.open` dentro do gesto do clique e de `window.opener`, que o `Cross-Origin-Opener-Policy`
@@ -52,8 +54,9 @@ do github.com pode cortar, e é ruim no celular.
 | `main.js` | Liga tudo: login, painéis, botão OpenCode, stream de eventos |
 | `editor.js`, `tree.js`, `icons.js`, `git.js`, `repos.js`, `terminal.js`, `layout.js`, `dom.js` | Interface |
 
-O estado do OpenCode (`off`, `starting`, `on`, `stopped`) aparece no botão do topo. A escolha
-(Codespace ou computador) fica em `localStorage["vsx.opencode"]`. Na volta ao vsx ele
+O estado do OpenCode (`off`, `starting`, `on`, `stopped`) aparece no botão do topo. O Codespace
+escolhido fica em `localStorage["vsx.opencode"]`. A janela do OpenCode só oferece o Codespace:
+o aluno não instala nada. Na volta ao vsx ele
 reconecta **sem ligar** um Codespace parado, para não gastar a cota do aluno.
 
 Ao ligar o OpenCode, alterações pendentes do modo direto seriam perdidas; o vsx pede
@@ -115,7 +118,7 @@ do aluno, com `idle_timeout_minutes: 30`. O aluno não precisa de permissão de 
 - `npm test`: broker (GitHub simulado) e ponte (GitHub simulado + repositório git local via
   `VSX_GIT_BASE`): dono, CORS, stream, abrir, editar, commit e push.
 - `npm run test:e2e` (Playwright; usa o Chrome instalado se o Chromium não estiver baixado):
-  o caminho do aluno (login, OpenCode neste computador, arquivo aberto pela ponte) e o
+  o caminho do aluno (login, janela do OpenCode sem passos de instalação; e, no modo `npx`, OpenCode ligado e arquivo aberto pela ponte) e o
   layout responsivo.
 
 ## 7. O que não é testado automaticamente
