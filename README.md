@@ -241,6 +241,7 @@ npm test              # broker, ponte e fork (GitHub simulado, repositórios loc
 npm run test:e2e      # no navegador: login, fork, celular, OpenCode no computador
 npm start             # sobe a ponte em http://127.0.0.1:4173
 node docs/manual/capture.mjs   # refaz as telas do manual (celular simulado)
+node docs/manual/qr.mjs        # refaz e confere o QR Code do passo 1
 node docs/manual/build.mjs     # gera docs/manual-do-aluno.pdf
 ```
 

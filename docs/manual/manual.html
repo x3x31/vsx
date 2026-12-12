@@ -132,6 +132,11 @@
     font-size: 7.5pt;
     color: var(--faint);
   }
+  /* coluna do celular com o QR Code embaixo (passo 1) */
+  .side { flex: none; display: flex; flex-direction: column; align-items: center; gap: 5mm; }
+  .qr { margin: 0; width: 34mm; text-align: center; }
+  .qr img { display: block; width: 100%; border-radius: 2mm; box-shadow: 0 0 0 0.3mm var(--line); }
+  .qr figcaption { margin-top: 1.5mm; font-size: 7.5pt; font-weight: 650; color: var(--soft); }
   .pair { display: flex; gap: 6mm; justify-content: center; margin-top: 4mm; }
 
   /* marcadores numerados sobre a tela */
@@ -384,7 +389,7 @@
   <div class="split">
     <div class="text">
       <ol>
-        <li>Abra o navegador e entre em <span class="mono">x3x31.github.io/vsx</span>.</li>
+        <li>Abra o navegador e entre em <span class="mono">x3x31.github.io/vsx</span>, ou aponte a câmera do celular para o QR Code.</li>
         <li>Toque em <span class="btn">Conectar com GitHub</span>.</li>
         <li>O GitHub abre e pergunta se você autoriza o vsx. Toque em <b>Authorize</b>.</li>
         <li>Você volta para o vsx com o seu nome no topo e a lista dos seus projetos.</li>
@@ -393,7 +398,10 @@
       <div class="tip"><b>Instale como aplicativo.</b> No Chrome do Android, abra o menu ⋮ e toque em <b>Instalar app</b>. No iPhone, use <b>Compartilhar</b> e depois <b>Adicionar à Tela de Início</b>. O vsx ganha um ícone e abre em tela cheia.</div>
       <div class="tip"><b>Seu acesso fica só no seu celular.</b> Em celular emprestado, saia da conta ao terminar: toque no seu nome e depois em <b>Sair</b>.</div>
     </div>
-    <figure class="phone big"><img src="img/01-entrar.png" alt="Tela de entrada do vsx" /></figure>
+    <div class="side">
+      <figure class="phone big"><img src="img/01-entrar.png" alt="Tela de entrada do vsx" /></figure>
+      <figure class="qr"><img src="img/qr-vsx.svg" alt="QR Code que abre x3x31.github.io/vsx" /><figcaption>Aponte a câmera</figcaption></figure>
+    </div>
   </div>
   <div class="folio"><span>Manual do aluno · vsx</span><span>4</span></div>
 </section>

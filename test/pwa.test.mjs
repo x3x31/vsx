@@ -76,4 +76,7 @@ test("o menu da conta abre o manual do aluno, que existe e tem o PDF para baixar
   assert.match(manual, /<section class="page cover">\s*<svg class="logo"/);
   assert.match(manual, /href="\.\.\/manual-do-aluno\.pdf" download/);
   await fsp.access(path.join(ROOT, "docs", "manual-do-aluno.pdf"));
+  // o QR Code do passo 1 aponta para o vsx (qr.mjs só grava depois de ler o código de volta)
+  assert.ok(manual.includes('<img src="img/qr-vsx.svg"'));
+  assert.ok((await read("docs/manual/img/qr-vsx.svg")).includes("<title>QR Code para https://x3x31.github.io/vsx/</title>"));
 });
