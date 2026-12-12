@@ -132,7 +132,7 @@ test("vsx publicado: conecta com o GitHub e o OpenCode liga só pelo Codespace",
     await page.goto(site.url);
     await page.waitForSelector("#modal-connect:not([hidden])");
     await page.click("#btn-oauth");
-    await page.waitForFunction(() => document.getElementById("user-label").textContent === "alice");
+    await page.waitForFunction(() => document.getElementById("user-label")?.textContent === "alice");
     assert.equal(exchanges.length, 1);
     assert.equal(exchanges[0].redirectUri, `${site.url}/`);
     assert.ok(exchanges[0].verifier, "o verifier do PKCE vai para o broker");
@@ -182,7 +182,7 @@ test("vsx aberto pelo npx: login pelo vsx publicado, OpenCode liga sozinho e o a
 
     // de volta ao vsx local, com a conta e o OpenCode ligado
     await page.waitForURL(`${bridge.url}/**`);
-    await page.waitForFunction(() => document.getElementById("user-label").textContent === "alice");
+    await page.waitForFunction(() => document.getElementById("user-label")?.textContent === "alice");
     assert.equal(new URL(page.url()).hash, "", "o token sai da barra de endereço");
     await page.waitForFunction(() => document.getElementById("btn-opencode").textContent.trim() === "Computador: ligado");
 

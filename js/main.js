@@ -22,6 +22,7 @@ import { setupLayout } from "./layout.js";
 import { setupPwa } from "./pwa.js";
 import { VERSION, checkForUpdate, updateApp } from "./version.js";
 import { setupPullToRefresh } from "./pull.js";
+import { currentIdentity, finishSplash, playSplash, setIdentity } from "./identity.js";
 import { RepoPanel } from "./repos.js";
 import { setupRepoAdmin } from "./repo-admin.js";
 import { Shell } from "./shell.js";
@@ -441,10 +442,44 @@ function renderUser() {
   $("btn-user").title = login ? `Conectado como ${login}` : "Conectar com o GitHub";
   $("user-menu-head").replaceChildren("Conectado como ", el("b", { text: login || "" }));
   if (!login) closeUserMenu();
+  else loggedOut = false;
   renderOpenCode();
 }
 
+/** Saiu da conta neste aparelho: a janela de conexão ganha o "Fechar o vsx". */
+let loggedOut = false;
+const isPhone = () => matchMedia("(max-width: 860px)").matches || matchMedia("(pointer: coarse)").matches;
+const isInstalledApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+/**
+ * Fecha o vsx. Instalado (PWA), tenta fechar o app; o navegador pode recusar
+ * (a janela não foi aberta por um script), e aí fica uma tela avisando que já
+ * dá para fechar. Numa aba comum, só fecha a janela de conexão.
+ */
+function closeApp() {
+  $("modal-connect").hidden = true;
+  if (!isInstalledApp()) {
+    toast("Para sair de vez, feche esta aba do navegador.");
+    return;
+  }
+  window.close();
+  setTimeout(() => {
+    if (!window.closed) $("closed-screen").hidden = false;
+  }, 300);
+}
+
 function openConnectModal(message = "") {
+  const closeButton = $("btn-close-app");
+  closeButton.hidden = !(loggedOut && isPhone());
+  closeButton.textContent = isInstalledApp() ? "Fechar o vsx" : "Fechar";
+  // numa aba comum os dois fariam o mesmo: fica só o "Fechar"
+  $("btn-connect-cancel").hidden = !closeButton.hidden && !isInstalledApp();
+  // sem conta, a lista de repositórios convida a conectar (um toque nela abre esta janela)
+  if (!state.user && !$("repo-list").querySelector(".repo-item")) {
+    $("repo-list").replaceChildren(
+      el("div", { class: "empty-state empty-connect", text: "Toque aqui para conectar ao GitHub" }),
+    );
+  }
   const errorNode = $("connect-error");
   errorNode.textContent = message;
   errorNode.hidden = !message;
@@ -496,7 +531,7 @@ async function logout() {
   $("btn-repo-settings").classList.remove("published");
   $("btn-commit").disabled = true;
   $("files-count").textContent = "";
-  $("repo-list").replaceChildren(el("div", { class: "empty-state", text: "Conecte ao GitHub" }));
+  $("repo-list").replaceChildren(el("div", { class: "empty-state empty-connect", text: "Toque aqui para conectar ao GitHub" }));
   toast("Você saiu da sua conta do GitHub");
   openConnectModal();
 }
@@ -507,7 +542,12 @@ function openUserMenu() {
   const logged = Boolean(state.user);
   $("btn-fork-vsx").hidden = !logged;
   $("btn-logout").hidden = !logged;
-  $("btn-menu-connect").hidden = logged;
+  $("btn-menu-connect").hidden = false;
+  // conectado, o mesmo item serve para entrar de novo ou com outra conta
+  $("menu-connect-text").textContent = logged
+    ? "Entrar de novo ou com outra conta"
+    : "Entrar para abrir os seus repositórios";
+  renderIdentity();
   if (!logged) $("user-menu-head").textContent = "Você não está conectado";
   $("user-menu").hidden = false;
   $("btn-user").setAttribute("aria-expanded", "true");
@@ -518,6 +558,25 @@ function openUserMenu() {
 function closeUserMenu() {
   $("user-menu").hidden = true;
   $("btn-user").setAttribute("aria-expanded", "false");
+}
+
+/* ---------------------------------------------------- identidade visual */
+
+function renderIdentity() {
+  const escola = currentIdentity() === "escola";
+  $("identity-title").textContent = escola ? "Voltar às cores do vsx" : "Testar as cores da escola";
+  $("identity-text").textContent = escola
+    ? "A identidade original, no tema Dracula"
+    : "Prévia no tema escuro; dá para voltar a qualquer momento";
+}
+
+function toggleIdentity() {
+  const escola = currentIdentity() !== "escola";
+  setIdentity(escola ? "escola" : "vsx");
+  closeUserMenu();
+  renderIdentity();
+  if (escola) playSplash();
+  toast(escola ? "Prévia com as cores da escola" : "De volta às cores do vsx");
 }
 
 /* ------------------------------------------------------------ atualização */
@@ -649,7 +708,10 @@ async function confirmLogout() {
     confirmLabel: "Sair",
     danger: true,
   });
-  if (ok) await logout();
+  if (ok) {
+    loggedOut = true;
+    await logout();
+  }
 }
 
 /** No vsx publicado: o vsx local pediu a conta do GitHub. Só com confirmação. */
@@ -1280,6 +1342,7 @@ function lockScrollBehindModals() {
 
 async function boot() {
   setupPwa();
+  finishSplash();
   setupPullToRefresh({ bar: $("titlebar"), indicator: $("pull-indicator"), glow: $("pull-glow") });
   layout = setupLayout({
     // o CodeMirror e o terminal precisam se reajustar quando o espaço muda
@@ -1314,6 +1377,8 @@ async function boot() {
 
   $("btn-oauth").addEventListener("click", login);
   $("btn-connect-cancel").addEventListener("click", () => ($("modal-connect").hidden = true));
+  $("btn-close-app").addEventListener("click", closeApp);
+  $("btn-reopen").addEventListener("click", () => location.reload());
   $("btn-user").addEventListener("click", (event) => {
     event.stopPropagation();
     // sem conta, o botão conecta; com uma versão nova, abre o menu para atualizar
@@ -1323,6 +1388,14 @@ async function boot() {
   });
   $("btn-fork-vsx").addEventListener("click", forkVsx);
   $("btn-update").addEventListener("click", runUpdate);
+  $("btn-identity").addEventListener("click", toggleIdentity);
+  // sem repositórios na lista, tocar no painel conecta (ou abre o menu da conta)
+  $("repo-list").addEventListener("click", (event) => {
+    if ($("repo-list").querySelector(".repo-item")) return;
+    event.stopPropagation();
+    if (!state.user) openConnectModal();
+    else if ($("user-menu").hidden) openUserMenu();
+  });
   $("btn-menu-connect").addEventListener("click", () => {
     closeUserMenu();
     openConnectModal();
@@ -1360,7 +1433,11 @@ async function boot() {
   $("btn-commit-cancel").addEventListener("click", () => ($("modal-commit").hidden = true));
   $("btn-opencode").addEventListener("click", openOpenCodeModal);
   $("tab-shell").addEventListener("click", () => showPanel("shell"));
-  $("tab-chat").addEventListener("click", () => showPanel("chat"));
+  $("tab-chat").addEventListener("click", () => {
+    showPanel("chat");
+    // sem o Codespace ligado não há OpenCode: abre a janela para ligar
+    if (state.opencode.status !== "on" && state.opencode.status !== "starting") openOpenCodeModal();
+  });
   $("btn-shell-restart").addEventListener("click", () => shell.restart());
   $("btn-toggle-terminal").addEventListener("click", () => requestAnimationFrame(() => shell.fit()));
   showPanel(localStorage.getItem(PANEL_KEY) === "chat" ? "chat" : "shell", { expand: false });

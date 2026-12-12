@@ -33,6 +33,20 @@ const THEME = {
   brightWhite: "#ffffff",
 };
 
+/** Prévia com as cores da escola (js/identity.js): o fundo do terminal acompanha. */
+const ESCOLA = {
+  ...THEME,
+  background: "#161a3a",
+  cursorAccent: "#161a3a",
+  selectionBackground: "#2e3477",
+  black: "#11142e",
+  yellow: "#ffe600",
+  blue: "#3ec1f0",
+  cyan: "#7fd6f5",
+  brightBlack: "#7a82c4",
+};
+const themeNow = () => (document.documentElement.dataset.identity === "escola" ? ESCOLA : THEME);
+
 /** Teclas da barra do celular. */
 const KEYS = {
   esc: "\x1b",
@@ -81,7 +95,7 @@ export class Shell {
     if (this.term) return;
     const font = getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim();
     this.term = new Terminal({
-      theme: THEME,
+      theme: themeNow(),
       fontFamily: font || "monospace",
       fontSize: 13,
       cursorBlink: true,
@@ -90,6 +104,9 @@ export class Shell {
     });
     this.fitAddon = new FitAddon();
     this.term.loadAddon(this.fitAddon);
+    window.addEventListener("vsx-identity", () => {
+      if (this.term) this.term.options.theme = themeNow();
+    });
     this.term.open(this.screen);
     this.term.onData((data) => this.send({ type: "input", data }));
     this.term.onResize(({ cols, rows }) => this.send({ type: "resize", cols, rows }));

@@ -181,6 +181,10 @@ test("a ponte e a interface ligam as perguntas do OpenCode", async () => {
   assert.match(terminal, /Responder depois/);
   // a consulta a cada 2 s não remonta a janela (não apaga a escolha)
   assert.match(terminal, /if \(ids === this\.lastFormIds\) return;/);
+  // parar sem o aluno tocar no botão: o chat diz o motivo
+  assert.match(terminal, /this\.stopping = true;/);
+  assert.match(terminal, /O OpenCode parou antes de terminar/);
+  assert.match(terminal, /Uma etapa do OpenCode falhou/);
   // a explicação da alternativa aparece também no celular
   assert.match(terminal, /form-option-description/);
 

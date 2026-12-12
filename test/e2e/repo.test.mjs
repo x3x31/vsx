@@ -469,13 +469,25 @@ test("menu da conta: fork do vsx e sair (sem botão de sair solto na barra)", as
     await page.click("#btn-dialog-cancel");
     await page.waitForSelector(".repo-item >> text=alice/vsx");
 
-    // sair pelo menu, com confirmação
+    // sair pelo menu, com confirmação (como app instalado no celular: PWA)
+    await page.evaluate(() => {
+      const original = window.matchMedia.bind(window);
+      window.matchMedia = (query) =>
+        query.includes("display-mode: standalone") ? { matches: true, media: query, addEventListener() {} } : original(query);
+      window.close = () => {}; // o navegador recusa fechar: fica a tela de aviso
+    });
     await page.click("#btn-user");
     await page.click("#btn-logout");
     await page.waitForFunction(() => document.getElementById("dialog-title").textContent === "Sair da conta");
     await page.click("#btn-dialog-ok");
     await page.waitForSelector("#modal-connect:not([hidden])");
     assert.equal(await page.textContent("#user-label"), "Conectar");
+    // depois de Sair, no celular, a janela de conexão também deixa fechar o app
+    assert.equal(await page.textContent("#btn-close-app"), "Fechar o vsx");
+    assert.ok(await page.isVisible("#btn-connect-cancel"), "no app, Cancelar continua");
+    await page.click("#btn-close-app");
+    await page.waitForSelector("#closed-screen:not([hidden])");
+    assert.match(await page.textContent("#closed-screen"), /Você saiu do vsx/);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

@@ -248,6 +248,10 @@ test("celular: divisórias com botão de arrastar, faixa fixa no rodapé e botã
     await page.click("#dock-bottom [data-tab=tab-chat]");
     await page.waitForTimeout(300);
     assert.ok(await page.isVisible("#chat-view"), "a aba OpenCode ficou à vista");
+    // sem Codespace ligado (e sem conta), a aba OpenCode chama a janela para conectar
+    assert.equal(await page.isVisible("#modal-connect"), true, "a aba OpenCode pede para conectar");
+    await page.evaluate(() => (document.getElementById("modal-connect").hidden = true));
+    await page.waitForTimeout(200);
     const terminal = await caixa(page, "#terminal");
     const topo = await caixa(page, ".titlebar");
     assert.ok(Math.abs(terminal.top - topo.bottom) < 4, "o terminal fica logo abaixo da barra superior");

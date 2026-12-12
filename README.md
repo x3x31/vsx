@@ -104,6 +104,20 @@ O vsx não é uma página de computador espremida. Cada tela foi pensada para o 
 - tudo acontece em janelas do próprio vsx, sem caixas de diálogo do navegador, e a tela de
   trás não rola enquanto uma janela está aberta.
 
+Sem conta conectada, tocar na lista de repositórios vazia abre a janela para conectar ao
+GitHub; conectado, abre o menu da conta. Tocar na aba OpenCode com o Codespace desligado
+abre a janela para ligá-lo.
+
+Depois de **Sair**, no celular, a janela de conexão traz **Fechar o vsx**: no app instalado
+(PWA) ele fecha o aplicativo; se o navegador não deixar, fica uma tela avisando que já dá para
+fechar.
+
+**Prévia com as cores da escola.** No menu da conta, **Testar as cores da escola** troca o
+Dracula pela paleta da E. E. Prof. Abel Freire Coelho (azul-marinho, amarelo, azul-claro e
+vermelho), ainda no tema escuro, com uma marca do vsx nessas cores e uma tela de
+apresentação ao abrir. É só uma prévia, guardada no navegador: **Voltar às cores do vsx**
+desfaz, e a identidade padrão continua a do Dracula (`js/identity.js`).
+
 No computador, a mesma interface vira um mini VS Code, com barra lateral, editor e
 terminal lado a lado, no tema Dracula.
 

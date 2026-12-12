@@ -48,6 +48,13 @@ Puxar a tela para baixo só recarrega o vsx quando você começa o gesto na barr
 topo. No meio do código, do terminal ou da conversa, puxar só mostra um brilho: nada
 recarrega e nada do que você digitou se perde.
 
+Se você ainda não conectou, tocar na lista de repositórios abre a janela para conectar ao
+GitHub. Tocar na aba **OpenCode** com o Codespace desligado abre a janela para ligá-lo.
+
+Para sair da sua conta, toque no seu nome → **Sair**. No celular, a janela que aparece em
+seguida tem o botão **Fechar o vsx**, que fecha o aplicativo instalado (se o celular não
+deixar, aparece um aviso de que você já pode fechá-lo).
+
 ### Versão nova
 
 Quando sai uma versão nova do vsx, aparece um **ponto verde** no botão da sua conta (no
@@ -156,5 +163,6 @@ continua lá na próxima vez.
 | “ainda não tem permissão para Codespaces” | Clique no seu nome → **Sair**, conecte de novo e aceite a permissão Codespaces |
 | “a ponte não respondeu” | Abra o Codespace, confira na aba **Ports** se a 4173 está **Public** e rode `bash .devcontainer/start.sh restart` |
 | “O OpenCode ainda não está instalado” | Na aba **Terminal**, digite `curl -fsSL https://opencode.ai/v2/install \| bash` |
+| “O OpenCode parou antes de terminar” | Ele parou sozinho (o motivo aparece depois dos dois-pontos, quando ele diz). Mande a mensagem de novo; se repetir, troque o modelo ou toque em **＋** para uma sessão nova |
 | A lista de modelos da aba OpenCode está vazia | Clique em **IA**, na aba OpenCode, e conecte uma conta |
 | “Esta ponte pertence a outra conta” | Você entrou no vsx com outra conta do GitHub. Saia e entre com a sua |

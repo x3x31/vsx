@@ -17,6 +17,14 @@ const TOOL_SUMMARIES = {
   question: (input) => input?.questions?.[0]?.header || input?.questions?.[0]?.question || "",
 };
 
+/** O motivo que o OpenCode manda num evento de falha ou interrupção (se mandar). */
+export function errorText(data = {}) {
+  const error = data.error ?? data.reason ?? data.message;
+  if (!error) return "";
+  if (typeof error === "string") return error;
+  return error.data?.message || error.message || error.name || "";
+}
+
 function summarize(name, input = {}, root = "") {
   const fn = TOOL_SUMMARIES[name];
   let value = "";
@@ -323,6 +331,8 @@ export class Terminal {
   }
 
   async interrupt() {
+    // marca que foi o aluno: o aviso de "parou sozinho" não aparece
+    this.stopping = true;
     try {
       await bridge.interrupt();
       this.log("system", "Interrompido pelo usuário.");
@@ -437,6 +447,12 @@ export class Terminal {
 
     if (sessionID && this.session && sessionID !== this.session.id) return;
 
+    // o OpenCode segue trabalhando (por exemplo, tentando de novo depois de uma
+    // etapa que falhou): o botão de parar volta a valer
+    if (!this.busy && /^session\.(text\.delta|reasoning\.(started|delta)|tool\.(input\.started|called))$/.test(type)) {
+      this.setBusy(true);
+    }
+
     switch (type) {
       case "session.text.delta": {
         const key = data.assistantMessageID;
@@ -536,17 +552,30 @@ export class Terminal {
       }
       case "session.step.failed": {
         // etapa do agente falhou: encerra o ciclo sem deixar o terminal "processando..."
+        // e diz o motivo (sem ele, parecia que o botão de parar tinha sido tocado)
+        const reason = errorText(data);
+        this.log("error", `Uma etapa do OpenCode falhou${reason ? `: ${reason}` : "."}`);
         this.setBusy(false);
         this.stream = null;
         break;
       }
       case "session.execution.interrupted": {
+        if (!this.stopping) {
+          const reason = errorText(data);
+          this.log("system", `O OpenCode parou antes de terminar${reason ? `: ${reason}` : "."} Você não tocou em parar; tente mandar a mensagem de novo.`);
+        }
+        this.stopping = false;
         this.setBusy(false);
         this.stream = null;
         break;
       }
       case "session.execution.succeeded":
       case "session.execution.failed": {
+        if (type.endsWith("failed")) {
+          const reason = errorText(data);
+          this.log("error", `O OpenCode não conseguiu terminar${reason ? `: ${reason}` : "."}`);
+        }
+        this.stopping = false;
         this.setBusy(false);
         this.stream = null;
         if (data.cost !== undefined) {

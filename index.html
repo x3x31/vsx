@@ -24,11 +24,46 @@
     <link rel="stylesheet" href="./vendor/codicon/codicon.css" />
     <link rel="stylesheet" href="./vendor/xterm/xterm.css" />
     <link rel="stylesheet" href="./css/app.css" />
+    <!-- prévia com as cores da escola: aplicada antes da primeira pintura (js/identity.js) -->
+    <script>
+      try {
+        if (localStorage.getItem("vsx.identity") === "escola") document.documentElement.dataset.identity = "escola";
+      } catch (e) {}
+    </script>
   </head>
   <body>
+    <!-- apresentação com a marca nas cores da escola (só na prévia da escola) -->
+    <div class="splash" id="splash" aria-hidden="true">
+      <div class="splash-stripes"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="splash-center">
+        <svg class="splash-logo" viewBox="0 0 96 96"><use href="#logo-escola" /></svg>
+        <div class="splash-name">vs<b>x</b></div>
+        <div class="splash-sub">programar de verdade no celular</div>
+      </div>
+      <div class="splash-stripes"><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+
+    <!-- quando o celular não deixa o app se fechar sozinho -->
+    <div class="closed-screen" id="closed-screen" hidden>
+      <div class="closed-box">
+        <h2>Você saiu do vsx</h2>
+        <p>A sua conta do GitHub foi desconectada deste aparelho. Já pode fechar o aplicativo.</p>
+        <button class="btn btn-primary" id="btn-reopen" type="button">Abrir de novo</button>
+      </div>
+    </div>
+
     <div class="app">
       <!-- ícones (traço simples, herdam a cor do botão) -->
       <svg class="sprite" aria-hidden="true">
+        <!-- marca do vsx nas cores da escola: janela de código com o cursor -->
+        <symbol id="logo-escola" viewBox="0 0 96 96">
+          <rect x="4" y="4" width="88" height="88" rx="24" fill="#2b2f8f" />
+          <rect x="18" y="22" width="60" height="52" rx="10" fill="#ffe600" />
+          <path d="M18 32a10 10 0 0 1 10-10h40a10 10 0 0 1 10 10v3H18z" fill="#3ec1f0" />
+          <path d="m31 46 11 9-11 9" fill="none" stroke="#2b2f8f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="61" cy="63" r="6.5" fill="#e8202a" />
+        </symbol>
+        <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.7 1.6-1.5 0-1.2-1-1.6-1-2.6 0-.9.7-1.4 1.6-1.4H16a5 5 0 0 0 5-5c0-4.1-4-7.5-9-7.5z" /><circle cx="7.5" cy="11" r="1" /><circle cx="10.5" cy="7" r="1" /><circle cx="15" cy="7.5" r="1" /></symbol>
         <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /></symbol>
         <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M7 3v5h8V3" /><path d="M7 21v-7h10v7" /></symbol>
         <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16" /><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8" /><path d="M21 3v5h-5" /><path d="M3 21v-5h5" /></symbol>
@@ -62,6 +97,7 @@
         </button>
 
         <div class="brand">
+          <svg class="brand-logo" viewBox="0 0 96 96" aria-hidden="true"><use href="#logo-escola" /></svg>
           <span class="brand-mark">vsx</span>
           <span class="brand-sub">editor de repositórios</span>
         </div>
@@ -116,7 +152,11 @@
             </button>
             <button class="user-menu-item" id="btn-menu-connect" role="menuitem" hidden>
               <svg class="i"><use href="#i-user" /></svg>
-              <span><b>Conectar com o GitHub</b><small>Entrar para abrir os seus repositórios</small></span>
+              <span><b>Conectar ao GitHub</b><small id="menu-connect-text">Entrar para abrir os seus repositórios</small></span>
+            </button>
+            <button class="user-menu-item" id="btn-identity" role="menuitem">
+              <svg class="i"><use href="#i-palette" /></svg>
+              <span><b id="identity-title">Testar as cores da escola</b><small id="identity-text">Prévia no tema escuro; dá para voltar a qualquer momento</small></span>
             </button>
             <button class="user-menu-item" id="btn-fork-vsx" role="menuitem">
               <svg class="i"><use href="#i-fork" /></svg>
@@ -432,6 +472,8 @@
             vsx · criado por <b>Michel Alves</b>
           </a>
           <button class="btn btn-ghost" id="btn-connect-cancel">Cancelar</button>
+          <!-- celular, depois de Sair: fecha o app (PWA) ou a janela -->
+          <button class="btn" id="btn-close-app" hidden>Fechar o vsx</button>
         </div>
       </div>
     </div>
