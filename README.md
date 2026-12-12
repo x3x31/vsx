@@ -48,7 +48,7 @@ computador.
 - **Usar um terminal Linux de verdade**, com `git`, `npm`, `python`, `nano` e o que mais
   você instalar. Ele roda no seu Codespace, na nuvem, e continua rodando quando a página
   fecha.
-- **Programar com IA.** O OpenCode já vem pronto para uso, com modelos gratuitos e sem
+- **Programar com IA, inclusive em vibe coding.** O OpenCode já vem pronto para uso, com modelos gratuitos e sem
   criar conta. Se preferir, troque por Claude Code, Gemini CLI, Codex ou Copilot CLI, ou
   conecte a sua própria conta.
 - **Salvar, sincronizar e fazer commit** sem decorar comandos. O botão Salvar muda de cor
@@ -58,6 +58,20 @@ computador.
   compartilhar.
 - **Ter o seu próprio vsx** com um toque: um fork na sua conta, já publicado e sem nada
   para configurar (veja abaixo).
+
+## Vibe coding pelo celular
+
+Com o vsx dá para fazer *vibe coding*: descrever em português o que você quer e deixar a
+IA escrever o código, enquanto você testa e pede ajustes. A diferença é que tudo acontece
+num projeto de verdade. A IA roda no seu Codespace, lê e altera os arquivos do
+repositório, cada mudança aparece no editor e no histórico do git, e o resultado vai para o
+ar no GitHub Pages com um toque. Assim, uma ideia vira um site publicado sem sair do
+celular.
+
+Para quem está aprendendo, o vsx incentiva o uso consciente: a IA mostra o que lê e o que
+altera, pede permissão antes de executar comandos e pode explicar cada mudança. O
+[manual do aluno](https://x3x31.github.io/vsx/docs/manual-do-aluno.pdf) traz um roteiro
+de vibe coding e regras simples para usar a IA sem deixar de aprender.
 
 ## Pensado para o celular
 

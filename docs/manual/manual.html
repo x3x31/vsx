@@ -166,15 +166,17 @@
   .check { list-style: none; padding: 0; counter-reset: step; }
   .check li {
     counter-increment: step;
-    display: flex;
-    gap: 2.6mm;
-    padding: 1.7mm 0;
+    position: relative;
+    min-height: 5.4mm;
+    padding: 1.7mm 0 1.7mm 8mm;
     border-bottom: 0.3mm solid var(--line);
     margin: 0;
   }
   .check li::before {
     content: counter(step);
-    flex: none;
+    position: absolute;
+    left: 0;
+    top: 1.4mm;
     width: 5.4mm; height: 5.4mm;
     border-radius: 50%;
     border: 0.4mm solid var(--accent);
@@ -555,6 +557,34 @@
   <div class="folio"><span>Manual do aluno · vsx</span><span>13</span></div>
 </section>
 
+<!-- vibe coding -->
+<section class="page">
+  <p class="kicker">FERRAMENTAS</p>
+  <h2>Vibe coding: criar conversando</h2>
+  <p class="lead">Vibe coding é programar descrevendo em português o que você quer, enquanto a IA escreve o código. Você faz o papel de quem dirige o projeto: imagina, testa e pede ajustes.</p>
+  <p>No vsx, isso funciona do celular. A IA roda no seu Codespace, lê e altera os arquivos do repositório, e você vê cada mudança no editor.</p>
+
+  <h3>Como fazer</h3>
+  <ol class="check">
+    <li>Crie um repositório e ligue o Codespace.</li>
+    <li>Na aba <b>OPENCODE</b>, descreva a ideia: <i>"Crie um jogo da velha em HTML, CSS e JavaScript, com placar e botão de recomeçar."</i></li>
+    <li>Publique o site e teste no celular.</li>
+    <li>Peça melhorias, uma de cada vez: <i>"Deixe os botões maiores para o dedo."</i>, <i>"Destaque a linha vencedora."</i></li>
+    <li>Gostou de uma versão? Faça o <b>Commit &amp; Push</b>. Se a próxima mudança der errado, dá para voltar.</li>
+  </ol>
+
+  <h3>Vibe coding para aprender</h3>
+  <p>A IA acelera, mas quem aprende é você. Use estas regras:</p>
+  <ul>
+    <li><b>Entenda antes de enviar.</b> Pergunte: <i>"Explique o que você mudou e por quê."</i></li>
+    <li><b>Mexa você também.</b> Mude uma cor, um texto ou um número no editor e veja o que acontece.</li>
+    <li><b>Peça dicas, não só respostas,</b> quando o objetivo for treinar: <i>"Me ajude a achar o erro sem corrigir por mim."</i></li>
+    <li><b>Confira o que a IA pede para executar.</b> Se não entender um comando, recuse e pergunte.</li>
+  </ul>
+  <div class="tip warn"><b>Em atividades da escola,</b> siga o combinado com o professor sobre o uso de IA.</div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>14</span></div>
+</section>
+
 <!-- 13. sanfona -->
 <section class="page">
   <p class="kicker">DICAS PARA O CELULAR</p>
@@ -573,7 +603,7 @@
     </div>
     <figure class="phone"><img src="img/13-sanfona.png" alt="Faixa com o nome do arquivo aberto" /></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>14</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>15</span></div>
 </section>
 
 <!-- 14. projeto guiado -->
@@ -601,7 +631,7 @@
     &lt;p&gt;Estou aprendendo a programar.&lt;/p&gt;
   &lt;/body&gt;
 &lt;/html&gt;</pre>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>15</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>16</span></div>
 </section>
 
 <!-- 15. ao terminar e problemas -->
@@ -626,7 +656,7 @@
     <tr><td>Não consigo publicar o site</td><td>O repositório precisa ser público e ter um <code>index.html</code> na pasta principal.</td></tr>
     <tr><td>O site não mudou</td><td>Confira se você fez o Commit &amp; Push. Depois, espere um minuto e recarregue.</td></tr>
   </table>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>16</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>17</span></div>
 </section>
 
 <!-- 16. seu próprio vsx e crédito -->
@@ -649,7 +679,7 @@
   <h3>Sobre o vsx</h3>
   <p>O vsx foi criado por <b>Michel Alves</b> em 2026 para a turma do 3º ano INFV3A do Curso Técnico em Informática da Escola Estadual Professor Abel Freire Coelho. A ideia é que qualquer pessoa, mesmo sem computador, possa aprender a programar e criar projetos de verdade usando só o celular, de graça.</p>
   <p style="color: var(--soft); font-size: 8.6pt">Código e licença: <span class="mono">github.com/x3x31/vsx</span>. Você pode copiar e melhorar o vsx, desde que mantenha o crédito ao autor.</p>
-  <div class="folio"><span>vsx · criado por Michel Alves</span><span>17</span></div>
+  <div class="folio"><span>vsx · criado por Michel Alves</span><span>18</span></div>
 </section>
 
 </body>
