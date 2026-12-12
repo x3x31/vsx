@@ -79,8 +79,10 @@ O vsx não é uma página de computador espremida. Cada tela foi pensada para o 
 
 - a barra superior fica fixa e concentra o que mais se usa: Salvar, Sincronizar, Publicar
   e Enviar;
-- os painéis funcionam como uma sanfona. Ao rolar, o painel que sai da tela vira um botão
-  logo abaixo da barra, e o nome do arquivo aberto fica sempre à vista;
+- os painéis funcionam como uma sanfona. Repositórios, arquivos, editor e terminal
+  (Terminal/OpenCode) podem ser recolhidos pelo cabeçalho; quando só um fica aberto, ele
+  ocupa todo o espaço que sobrou. Ao rolar, o painel que sai da tela vira um botão logo
+  abaixo da barra, e o nome do arquivo aberto fica sempre à vista;
 - ao abrir o teclado, a tela rola para o cursor continuar visível;
 - no terminal, uma barra fixa traz as teclas que o celular não tem: Esc, Tab, Ctrl+C e as
   setas;
