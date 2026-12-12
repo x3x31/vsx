@@ -564,9 +564,6 @@ function closeUserMenu() {
 
 function renderIdentity() {
   const escola = currentIdentity() === "escola";
-  // a prévia das cores da escola está oculta: o item só aparece para quem já
-  // está com ela ligada, para poder voltar às cores do vsx
-  $("btn-identity").hidden = !escola;
   $("identity-title").textContent = escola ? "Voltar às cores do vsx" : "Testar as cores da escola";
   $("identity-text").textContent = escola
     ? "A identidade original, no tema Dracula"

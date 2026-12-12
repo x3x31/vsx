@@ -14,8 +14,7 @@ test("o padrão continua o Dracula; a escola é uma prévia escolhida no menu", 
   const html = await read("index.html");
   assert.match(html, /<html lang="pt-BR">/, "a página não abre marcada com a escola");
   assert.match(html, /localStorage\.getItem\("vsx\.identity"\) === "escola"/);
-  // o item fica oculto: só aparece para quem já está com a prévia ligada
-  assert.match(html, /id="btn-identity" role="menuitem" hidden>/);
+  assert.match(html, /id="btn-identity"/);
   assert.match(html, /id="splash"/);
   assert.match(html, /<symbol id="logo-escola"/);
 
