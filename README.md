@@ -112,7 +112,9 @@ Depois de **Sair**, no celular, a janela de conexão traz **Fechar o vsx**: no a
 (PWA) ele fecha o aplicativo; se o navegador não deixar, fica uma tela avisando que já dá para
 fechar.
 
-**Prévia com as cores da escola.** No menu da conta, **Testar as cores da escola** troca o
+**Prévia com as cores da escola (oculta).** O recurso está no código, mas o item **Testar as
+cores da escola** não aparece no menu da conta (só quem já estava com a prévia ligada vê
+**Voltar às cores do vsx**; para mostrar de novo, veja `renderIdentity` em `js/main.js`). Ele troca o
 Dracula pela paleta da E. E. Prof. Abel Freire Coelho (azul-marinho, amarelo, azul-claro e
 vermelho), ainda no tema escuro. A marca é a mesma do vsx, só com as cores trocadas, e
 aparece sozinha numa tela de apresentação ao abrir e ao trocar de identidade. Ícone e
