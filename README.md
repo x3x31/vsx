@@ -88,6 +88,9 @@ O vsx não é uma página de computador espremida. Cada tela foi pensada para o 
   também com o dedo;
 - na conversa com o OpenCode, quem rola para reler o histórico não é puxado de volta pelas
   mensagens novas: um botão flutuante leva ao fim (com um ponto verde quando chegou algo);
+- quando o OpenCode faz uma pergunta, ela abre numa janela por cima de qualquer aba, com as
+  alternativas grandes e a explicação de cada uma; dá para responder depois, por um aviso
+  que fica no chat;
 - ao abrir o teclado, a tela rola para o cursor continuar visível;
 - puxar a tela para baixo só recarrega quando o gesto começa nas barras fixas do topo; no
   código, no terminal ou na conversa, aparece só um brilho e nada se perde;

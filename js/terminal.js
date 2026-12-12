@@ -43,6 +43,8 @@ export class Terminal {
     newSessionButton,
     clearButton,
     formsNode,
+    questionModal,
+    questionBody,
     permissionsNode,
     endButton,
     getSession,
@@ -57,6 +59,13 @@ export class Terminal {
     this.newSessionButton = newSessionButton;
     this.clearButton = clearButton;
     this.formsNode = formsNode;
+    this.questionModal = questionModal || null;
+    this.questionBody = questionBody || null;
+    /** Perguntas que o aluno deixou para responder depois (não reabrem sozinhas). */
+    this.deferredForms = new Set();
+    this.questionModal?.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") this.deferQuestions();
+    });
     this.permissionsNode = permissionsNode;
     this.endButton = endButton;
     this.getSession = getSession;
@@ -586,24 +595,69 @@ export class Terminal {
     }
   }
 
+  /**
+   * As perguntas abrem numa janela por cima de qualquer aba, com as
+   * alternativas grandes. No chat fica só um aviso para reabrir a janela.
+   * A janela só é montada de novo quando as perguntas mudam: a consulta a
+   * cada 2 s não apaga o que o aluno já escolheu.
+   */
   renderForms(forms) {
-    clear(this.formsNode);
     const ids = forms.map((form) => form.id).join(",");
-    if (ids && ids !== this.lastFormIds) {
-      this.log("system", "O OpenCode fez uma pergunta — responda abaixo para ele continuar.");
-    }
+    if (ids === this.lastFormIds) return;
+    const fresh = forms.some((form) => !this.deferredForms.has(form.id));
+    if (ids && fresh) this.log("system", "O OpenCode fez uma pergunta — responda para ele continuar.");
     this.lastFormIds = ids;
+    for (const id of [...this.deferredForms]) {
+      if (!forms.some((form) => form.id === id)) this.deferredForms.delete(id);
+    }
 
+    const target = this.questionBody || this.formsNode;
+    clear(target);
+    clear(this.formsNode);
     if (!forms.length) {
       this.formsNode.hidden = true;
+      if (this.questionModal) this.questionModal.hidden = true;
       return;
     }
 
+    for (const form of forms) this.renderForm(form, target);
+    if (!this.questionModal) {
+      this.formsNode.hidden = false;
+      return;
+    }
+
+    // no chat, só o aviso com o botão para abrir a pergunta
+    this.formsNode.append(
+      el("div", { class: "form-pending" }, [
+        el("span", { text: "O OpenCode está esperando a sua resposta." }),
+        el("button", {
+          class: "btn btn-primary",
+          type: "button",
+          text: "Ver a pergunta",
+          onclick: () => this.showQuestions(),
+        }),
+      ]),
+    );
     this.formsNode.hidden = false;
-    for (const form of forms) this.renderForm(form);
+    if (fresh) this.showQuestions();
   }
 
-  renderForm(form) {
+  /** Abre a janela da pergunta. */
+  showQuestions() {
+    if (!this.questionModal) return;
+    this.questionModal.hidden = false;
+    this.questionBody.scrollTop = 0;
+    // o foco vai para a janela (o Tab leva às alternativas e o Esc fecha)
+    this.questionModal.querySelector(".question-modal")?.focus({ preventScroll: true });
+  }
+
+  /** "Responder depois": fecha a janela; o aviso no chat continua. */
+  deferQuestions() {
+    for (const id of this.lastFormIds?.split(",") || []) if (id) this.deferredForms.add(id);
+    if (this.questionModal) this.questionModal.hidden = true;
+  }
+
+  renderForm(form, target = this.formsNode) {
     const fields = (form.fields || []).filter((field) => field && !field.hidden);
     const getters = new Map();
 
@@ -627,6 +681,14 @@ export class Terminal {
           type: "button",
           onclick: () => this.submitForm(form, fields, getters),
         }),
+        this.questionModal
+          ? el("button", {
+              class: "btn",
+              text: "Responder depois",
+              type: "button",
+              onclick: () => this.deferQuestions(),
+            })
+          : null,
         el("button", {
           class: "btn btn-ghost",
           text: "Cancelar pergunta",
@@ -636,7 +698,7 @@ export class Terminal {
       ]),
     );
 
-    this.formsNode.append(card);
+    target.append(card);
   }
 
   /** Monta o controle de um campo e registra como ler a resposta em `getters`. */
@@ -696,12 +758,7 @@ export class Terminal {
       const selected = new Set();
       const row = el("div", { class: "form-options" });
       for (const option of field.options || []) {
-        const button = el("button", {
-          class: "form-option",
-          text: option.label || option.value,
-          title: option.description || "",
-          type: "button",
-        });
+        const button = this.optionButton(option);
         button.addEventListener("click", () => {
           if (selected.has(option.value)) selected.delete(option.value);
           else selected.add(option.value);
@@ -736,12 +793,7 @@ export class Terminal {
       let customInput = null;
       const row = el("div", { class: "form-options" });
       for (const option of field.options) {
-        const button = el("button", {
-          class: "form-option",
-          text: option.label || option.value,
-          title: option.description || "",
-          type: "button",
-        });
+        const button = this.optionButton(option);
         button.addEventListener("click", () => {
           selected = option.value;
           for (const other of row.children) other.classList.toggle("selected", other === button);
@@ -779,6 +831,17 @@ export class Terminal {
     });
     getters.set(key, () => input.value.trim() || undefined);
     return input;
+  }
+
+  /** Alternativa com o texto e, embaixo, a explicação (visível também no celular). */
+  optionButton(option) {
+    const label = option.label || option.value;
+    return el("button", { class: "form-option", type: "button", title: option.description || "" }, [
+      el("span", { class: "form-option-label", text: label }),
+      option.description && option.description !== label
+        ? el("span", { class: "form-option-description", text: option.description })
+        : null,
+    ]);
   }
 
   async submitForm(form, fields, getters) {

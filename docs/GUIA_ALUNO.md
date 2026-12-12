@@ -35,6 +35,11 @@ Na aba **OpenCode**, você pode rolar para cima para reler a conversa sem ser pu
 quando chega mensagem nova. Toque no botão com a seta para baixo para voltar ao fim; o ponto
 verde nele avisa que chegou algo novo.
 
+Quando o OpenCode precisa de uma escolha sua, a pergunta abre numa janela por cima da tela,
+em qualquer aba. Toque na alternativa (embaixo de cada uma aparece a explicação) e em
+**Responder**. Se quiser pensar antes, toque em **Responder depois**: no chat fica o aviso
+com o botão **Ver a pergunta**, e o OpenCode espera a sua resposta.
+
 Puxar a tela para baixo só recarrega o vsx quando você começa o gesto na barra fixa do
 topo. No meio do código, do terminal ou da conversa, puxar só mostra um brilho: nada
 recarrega e nada do que você digitou se perde.

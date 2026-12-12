@@ -128,6 +128,8 @@ const terminal = new Terminal({
   newSessionButton: $("btn-new-session"),
   clearButton: $("btn-clear-terminal"),
   formsNode: $("terminal-forms"),
+  questionModal: $("modal-question"),
+  questionBody: $("question-body"),
   permissionsNode: $("terminal-permissions"),
   endButton: $("btn-chat-end"),
   getSession: () => state.repo,

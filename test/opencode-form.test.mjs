@@ -163,7 +163,7 @@ test("a ponte e a interface ligam as perguntas do OpenCode", async () => {
   const terminal = await read("js/terminal.js");
   assert.match(terminal, /pollForms\(\)/);
   assert.match(terminal, /refreshForms\(\)/);
-  assert.match(terminal, /renderForm\(form\)/);
+  assert.match(terminal, /renderForm\(form, target\)/);
   assert.match(terminal, /case "form\.created":/);
   assert.match(terminal, /case "form\.replied":/);
   assert.match(terminal, /case "form\.cancelled":/);
@@ -174,9 +174,19 @@ test("a ponte e a interface ligam as perguntas do OpenCode", async () => {
 
   const page = await read("index.html");
   assert.match(page, /id="terminal-forms"/);
+  // a pergunta abre numa janela por cima de qualquer aba
+  assert.match(page, /class="modal-backdrop" id="modal-question"/);
+  assert.match(page, /id="question-body"/);
+  assert.match(terminal, /showQuestions\(\)/);
+  assert.match(terminal, /Responder depois/);
+  // a consulta a cada 2 s não remonta a janela (não apaga a escolha)
+  assert.match(terminal, /if \(ids === this\.lastFormIds\) return;/);
+  // a explicação da alternativa aparece também no celular
+  assert.match(terminal, /form-option-description/);
 
   const main = await read("js/main.js");
   assert.match(main, /formsNode: \$\("terminal-forms"\)/);
+  assert.match(main, /questionModal: \$\("modal-question"\)/);
 
   const css = await read("css/app.css");
   assert.match(css, /\.terminal-forms/);

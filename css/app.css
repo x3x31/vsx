@@ -1445,6 +1445,151 @@ textarea {
   color: var(--text);
 }
 
+.form-option-label,
+.form-option-description {
+  display: block;
+}
+
+.form-option-description {
+  color: var(--text-faint);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+/* aviso no chat enquanto a pergunta espera resposta */
+.form-pending {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--text);
+  font-size: 12.5px;
+}
+
+.form-pending .btn {
+  flex: none;
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+/* ------------------------------------------- janela da pergunta do OpenCode */
+.question-modal {
+  width: min(560px, 94vw);
+  max-height: calc(var(--vvh, 100dvh) - 32px);
+  padding: 16px;
+  gap: 10px;
+}
+
+/* a janela fica parada; quem rola é o corpo, com os botões sempre à vista */
+.modal.question-modal {
+  overflow: hidden;
+  outline: none;
+}
+
+@media (max-width: 860px) {
+  .question-body .form-input {
+    font-size: 16px; /* abaixo de 16px o iPhone dá zoom ao focar */
+  }
+}
+
+.question-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--purple);
+}
+
+.question-heading .i {
+  width: 18px;
+  height: 18px;
+}
+
+.question-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+
+.question-body .form-card {
+  gap: 14px;
+  padding: 0;
+}
+
+.question-body .form-card + .form-card {
+  margin-top: 14px;
+  padding-top: 14px;
+}
+
+.question-body .form-title {
+  display: none;
+}
+
+.question-body .form-question {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.question-body .form-description {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* alternativas grandes, uma por linha, fáceis de tocar */
+.question-body .form-options {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.question-body .form-option {
+  height: auto;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.question-body .form-option-description {
+  margin-top: 2px;
+  font-size: 12.5px;
+}
+
+.question-body .form-option.selected {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.question-body .form-input {
+  height: 40px;
+  font-size: 14px;
+}
+
+.question-body .form-actions {
+  position: sticky;
+  bottom: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 0 2px;
+  background: var(--bg-elevated);
+}
+
+.question-body .form-actions .btn {
+  height: 38px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+.question-body .form-actions .btn-ghost {
+  margin-left: auto;
+}
+
 .form-input {
   height: 28px;
   padding: 0 10px;
