@@ -24,6 +24,16 @@ test("o padrão continua o Dracula; a escola é uma prévia escolhida no menu", 
   // a splash só aparece na prévia da escola
   assert.match(css, /\.splash \{\s*display: none;/);
 
+  // a mesma marca do vsx, só com as cores trocadas; a splash é só a marca
+  assert.match(html, /<symbol id="logo-vsx"/);
+  assert.doesNotMatch(html, /splash-name|splash-stripes/);
+  const shape = (svg) => svg.match(/d="([^"]+)"/)[1];
+  assert.equal(shape(await read("icons/escola/icon.svg")), shape(await read("icons/icon.svg")), "o desenho é o mesmo");
+  // ícone e manifesto da escola existem e são do mesmo app
+  const manifest = JSON.parse(await read("manifest-escola.webmanifest"));
+  for (const icon of manifest.icons) await fsp.access(path.join(ROOT, icon.src));
+  assert.equal(JSON.parse(await read("manifest.webmanifest")).id, manifest.id, "é o mesmo app");
+
   const main = await read("js/main.js");
   assert.match(main, /\$\("btn-identity"\)\.addEventListener\("click", toggleIdentity\)/);
 });

@@ -575,7 +575,7 @@ function toggleIdentity() {
   setIdentity(escola ? "escola" : "vsx");
   closeUserMenu();
   renderIdentity();
-  if (escola) playSplash();
+  playSplash();
   toast(escola ? "Prévia com as cores da escola" : "De volta às cores do vsx");
 }
 

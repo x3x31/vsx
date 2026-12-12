@@ -3484,18 +3484,19 @@ html[data-identity="escola"] .brand-mark {
 }
 
 /* --------------------------------------------------------------- splash */
+/* só a marca, no fundo da identidade: ao abrir na prévia da escola e ao trocar */
 .splash {
   display: none;
 }
 
-html[data-identity="escola"] .splash:not(.done) {
+html[data-identity="escola"] .splash:not(.done),
+.splash.playing:not(.done) {
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: radial-gradient(circle at 50% 42%, #1d2257 0%, #11142e 62%);
+  display: grid;
+  place-items: center;
+  background: var(--bg-elevated);
   transition: opacity 0.4s ease;
 }
 
@@ -3504,73 +3505,31 @@ html[data-identity="escola"] .splash:not(.done) {
   pointer-events: none;
 }
 
-.splash-center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  text-align: center;
-}
-
 .splash-logo {
-  width: 112px;
-  height: 112px;
-  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
+  width: 128px;
+  height: 128px;
+  filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.45));
   animation: splash-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-.splash-name {
-  color: #fff;
-  font-family: var(--font-mono);
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  animation: splash-in 0.6s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+.splash-logo-escola,
+html[data-identity="escola"] .splash-logo-vsx {
+  display: none;
 }
 
-.splash-name b {
-  color: #ffe600;
-}
-
-.splash-sub {
-  color: #c3c8ea;
-  font-size: 13.5px;
-  animation: splash-in 0.6s 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-/* as faixas laterais: marinho, azul-claro e amarelo */
-.splash-stripes {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 30px;
-}
-
-.splash-stripes span {
-  height: 10px;
-  background: #2b2f8f;
-}
-
-.splash-stripes span:nth-child(2),
-.splash-stripes span:nth-child(4) {
-  background: #3ec1f0;
-}
-
-.splash-stripes span:nth-child(3) {
-  background: #ffe600;
+html[data-identity="escola"] .splash-logo-escola {
+  display: block;
 }
 
 @keyframes splash-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.96);
+    transform: scale(0.92);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .splash-logo,
-  .splash-name,
-  .splash-sub {
+  .splash-logo {
     animation: none;
   }
 }

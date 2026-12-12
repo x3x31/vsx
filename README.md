@@ -114,9 +114,12 @@ fechar.
 
 **Prévia com as cores da escola.** No menu da conta, **Testar as cores da escola** troca o
 Dracula pela paleta da E. E. Prof. Abel Freire Coelho (azul-marinho, amarelo, azul-claro e
-vermelho), ainda no tema escuro, com uma marca do vsx nessas cores e uma tela de
-apresentação ao abrir. É só uma prévia, guardada no navegador: **Voltar às cores do vsx**
-desfaz, e a identidade padrão continua a do Dracula (`js/identity.js`).
+vermelho), ainda no tema escuro. A marca é a mesma do vsx, só com as cores trocadas, e
+aparece sozinha numa tela de apresentação ao abrir e ao trocar de identidade. Ícone e
+manifesto também mudam (`icons/escola/` e `manifest-escola.webmanifest`): quem instala o app
+com as cores da escola leva esse ícone para a tela do celular. É só uma prévia, guardada no
+navegador: **Voltar às cores do vsx** desfaz, e a identidade padrão continua a do Dracula
+(`js/identity.js`; os PNG saem de `node icons/escola/render.mjs`).
 
 No computador, a mesma interface vira um mini VS Code, com barra lateral, editor e
 terminal lado a lado, no tema Dracula.
