@@ -7,9 +7,11 @@
  *   - a **altura da lista de repositórios** dentro da barra lateral;
  *   - a **altura do terminal** — o editor fica com o resto do espaço.
  *
- * E três painéis que podem ser recolhidos: a **barra lateral**, o **editor** e
- * o **terminal**. Recolhidos, eles encolhem até o cabeçalho (ou somem, no
- * caso da barra lateral) e abrem de novo pelo mesmo botão.
+ * E cinco painéis que podem ser recolhidos: os **repositórios**, os
+ * **arquivos**, o **editor** e o **terminal** (com as abas Terminal e
+ * OpenCode), além da **barra lateral** inteira. Recolhidos, eles encolhem até
+ * o cabeçalho (ou somem, no caso da barra lateral) e abrem de novo pelo mesmo
+ * botão. Quando só um deles fica aberto, ele ocupa todo o espaço que sobra.
  *
  * Os tamanhos e o estado dos painéis ficam no `localStorage` (`vsx.layout`),
  * então a página volta do jeito que o usuário deixou. Cada divisória também
@@ -24,7 +26,7 @@ const DEFAULTS = {
   sidebarWidth: 300,
   reposHeight: 0,
   terminalHeight: 0,
-  collapsed: { sidebar: false, editor: false, terminal: false },
+  collapsed: { sidebar: false, repos: false, files: false, editor: false, terminal: false },
 };
 
 /** Limites: o que for menor que isso não dá para usar. */
@@ -43,9 +45,29 @@ const empilhado = () => window.matchMedia("(max-width: 860px)").matches;
 /** Rótulos dos botões de recolher (o ícone é um chevron que gira). */
 const PANELS = {
   sidebar: { title: "a barra lateral", glyph: null },
+  repos: { title: "os repositórios", glyph: "▾" },
+  files: { title: "os arquivos", glyph: "▾" },
   editor: { title: "o editor", glyph: "▾" },
   terminal: { title: "o terminal", glyph: "▾" },
 };
+
+/** Os painéis que estão à vista, de cima para baixo (ou da esquerda para a direita). */
+export function expandedPanels(collapsed = {}) {
+  const open = [];
+  if (!collapsed.sidebar) {
+    if (!collapsed.repos) open.push("repos");
+    if (!collapsed.files) open.push("files");
+  }
+  if (!collapsed.editor) open.push("editor");
+  if (!collapsed.terminal) open.push("terminal");
+  return open;
+}
+
+/** O painel que fica sozinho à vista — ele recebe todo o espaço restante. */
+export function soloPanel(collapsed = {}) {
+  const open = expandedPanels(collapsed);
+  return open.length === 1 ? open[0] : null;
+}
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
@@ -131,23 +153,28 @@ export function setupLayout({ onResize } = {}) {
   const layout = document.querySelector(".layout");
   const sidebar = document.getElementById("sidebar");
   const repos = document.getElementById("panel-repos");
+  const files = document.getElementById("panel-files");
   const terminal = document.getElementById("terminal");
   const main = document.querySelector(".panel-main");
   const editorArea = document.getElementById("editor-area");
 
-  if (!layout || !sidebar || !repos || !terminal || !main || !editorArea) return null;
+  if (!layout || !sidebar || !repos || !files || !terminal || !main || !editorArea) return null;
 
   const state = read();
 
   /** Os nós e os botões de cada painel expansível. */
   const nodes = {
     sidebar,
+    repos,
+    files,
     editor: editorArea,
     terminal,
   };
 
   const buttons = {
     sidebar: document.getElementById("btn-toggle-sidebar"),
+    repos: document.getElementById("btn-toggle-repos"),
+    files: document.getElementById("btn-toggle-files"),
     editor: document.getElementById("btn-toggle-editor"),
     terminal: document.getElementById("btn-toggle-terminal"),
   };
@@ -169,13 +196,22 @@ export function setupLayout({ onResize } = {}) {
     layout.style.setProperty("--repos-height", `${state.reposHeight}px`);
   };
 
-  /** O tamanho do terminal só vale enquanto ele está aberto. */
+  /** O tamanho do terminal só vale enquanto ele divide o espaço com o editor. */
   const applyTerminalSize = () => {
-    if (empilhado() || state.collapsed.terminal || state.terminalHeight <= 0) {
+    const fill =
+      state.collapsed.editor || state.collapsed.terminal || soloPanel(state.collapsed) === "terminal";
+    if (empilhado() || fill || state.terminalHeight <= 0) {
       terminal.style.flex = "";
       return;
     }
     terminal.style.flex = `0 0 ${state.terminalHeight}px`;
+  };
+
+  /** Marca no layout o painel que está sozinho, para o CSS dar todo o espaço a ele. */
+  const applySolo = () => {
+    const solo = soloPanel(state.collapsed);
+    if (solo) layout.dataset.solo = solo;
+    else delete layout.dataset.solo;
   };
 
   const applyTerminal = (height) => {
@@ -246,8 +282,14 @@ export function setupLayout({ onResize } = {}) {
 
     if (name === "terminal") {
       main.classList.toggle("terminal-collapsed", collapsed);
-      applyTerminalSize();
+    } else if (name === "editor") {
+      main.classList.toggle("editor-collapsed", collapsed);
+    } else if (name === "repos" || name === "files") {
+      sidebar.classList.toggle(`${name}-collapsed`, collapsed);
     }
+
+    applySolo();
+    applyTerminalSize();
 
     const button = buttons[name];
     if (button) {
@@ -256,6 +298,7 @@ export function setupLayout({ onResize } = {}) {
       button.classList.toggle("active", collapsed);
       if (panel.glyph) button.textContent = collapsed ? "▴" : panel.glyph;
       button.title = `${collapsed ? "Mostrar" : "Recolher"} ${panel.title}`;
+      button.setAttribute("aria-label", button.title);
     }
   };
 

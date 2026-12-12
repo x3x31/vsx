@@ -253,6 +253,12 @@ textarea {
   gap: 6px;
 }
 
+.panel-toggle {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+
 .repo-empty {
   color: var(--text-faint);
   font-size: 12px;
@@ -1095,6 +1101,37 @@ textarea {
   display: none;
 }
 
+/* repositórios e arquivos são uma sanfona dentro da barra lateral: recolhido,
+   o painel deixa só o título; o outro fica com o resto da altura */
+.panel-repos.collapsed,
+.panel-files.collapsed {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+}
+
+.panel-repos.collapsed .search,
+.panel-repos.collapsed .panel-body,
+.panel-files.collapsed .panel-body,
+.panel-files.collapsed .git-status {
+  display: none;
+}
+
+.sidebar.repos-collapsed #splitter-repos,
+.sidebar.files-collapsed #splitter-repos {
+  display: none;
+}
+
+.sidebar.files-collapsed .panel-repos:not(.collapsed) {
+  flex: 1 1 auto;
+}
+
+/* só um painel aberto: ele recebe toda a altura que sobrou no seu lado */
+.layout[data-solo="repos"] .panel-repos,
+.layout[data-solo="files"] .panel-files {
+  flex: 1 1 auto;
+}
+
 .editor-area.collapsed {
   flex: 0 0 auto;
   height: auto;
@@ -1119,9 +1156,19 @@ textarea {
   display: none;
 }
 
-/* a divisória do terminal some junto com ele */
+/* a divisória do terminal some quando qualquer um dos dois lados está recolhido */
+.panel-main.editor-collapsed #splitter-terminal,
 .panel-main.terminal-collapsed #splitter-terminal {
   display: none;
+}
+
+/* um único painel aberto embaixo ocupa todo o espaço restante */
+.panel-main.editor-collapsed:not(.terminal-collapsed) .terminal {
+  flex: 1 1 auto;
+}
+
+.panel-main.terminal-collapsed:not(.editor-collapsed) .editor-area {
+  flex: 1 1 auto;
 }
 
 /* =============================================================== terminal */
@@ -2686,6 +2733,21 @@ body.keys-on .shell-keys {
   .panel-files {
     flex: none;
     height: 50vh;
+  }
+
+  /* cada painel recolhido vira só o título na sanfona */
+  .panel-repos.collapsed,
+  .panel-files.collapsed {
+    height: auto;
+  }
+
+  /* um único painel aberto ocupa a tela toda que sobra */
+  .layout[data-solo="repos"] .panel-repos,
+  .layout[data-solo="files"] .panel-files,
+  .layout[data-solo="editor"] .editor-area,
+  .layout[data-solo="terminal"] .terminal {
+    height: calc(var(--vvh, 100dvh) - var(--top-h, 92px) - var(--keys-h, 0px));
+    min-height: 240px;
   }
 
   /* sanfona: o painel recolhido (ou dobrado ao rolar) sai da página e vira um
