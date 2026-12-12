@@ -5,7 +5,9 @@ abstract: >-
   vsx is a free, mobile-first coding environment in the browser: a GitHub
   repository editor, a real Linux terminal in the user's own GitHub Codespace
   and an AI coding agent, designed so that students without a computer can
-  learn to code on a phone.
+  learn to code on a phone. Created in 2026 for the class 3º ano INFV3A of the
+  Curso Técnico de Nível Médio em Informática, Escola Estadual Professor Abel
+  Freire Coelho (Brazil).
 type: software
 authors:
   - given-names: Michel

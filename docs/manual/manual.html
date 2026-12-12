@@ -248,6 +248,19 @@
   .callout.down { bottom: 0; }
   .callout.down::after { bottom: 4.6mm; height: calc(44.7mm - var(--y) - 4.6mm); }
   .legend.cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5mm; }
+  .dedication-page { display: flex; flex-direction: column; justify-content: center; padding-left: 18mm; padding-right: 18mm; }
+  .dedication {
+    margin: 0 0 30mm;
+    padding: 0 0 0 6mm;
+    border-left: 1mm solid var(--accent);
+    font-size: 11pt;
+    line-height: 1.6;
+    font-style: italic;
+    color: var(--soft);
+  }
+  .dedication p { margin: 0 0 3mm; }
+  .dedication b { color: var(--ink); font-style: normal; }
+  .dedication cite { display: block; text-align: right; font-style: normal; font-weight: 650; color: var(--accent); }
 </style>
 </head>
 <body>
@@ -263,6 +276,15 @@
     <p class="url">x3x31.github.io/vsx</p>
     vsx · criado por <b>Michel Alves</b>
   </div>
+</section>
+
+<!-- dedicatória -->
+<section class="page dedication-page">
+  <blockquote class="dedication">
+    <p>Para a turma do <b>3º ano INFV3A</b> de 2026, do Curso Técnico de Nível Médio em Informática da Escola Estadual Professor Abel Freire Coelho. Nem todos vocês tinham computador, e foi por vocês que o vsx nasceu. Vocês foram os meus primeiros alunos depois que troquei de carreira e me tornei professor, e estive com vocês desde o primeiro ano.</p>
+    <cite>Michel Alves</cite>
+  </blockquote>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>2</span></div>
 </section>
 
 <!-- 2. o que é -->
@@ -295,7 +317,7 @@
     <div><b>OpenCode</b>A IA que ajuda você a programar, dentro do vsx.</div>
     <div><b>GitHub Pages</b>O serviço que coloca o seu site no ar, de graça.</div>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>2</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>3</span></div>
 </section>
 
 <!-- 3. entrar -->
@@ -316,7 +338,7 @@
     </div>
     <figure class="phone big"><img src="img/01-entrar.png" alt="Tela de entrada do vsx" /></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>3</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>4</span></div>
 </section>
 
 <!-- 4. ligar -->
@@ -337,7 +359,7 @@
     </div>
     <figure class="phone big"><img src="img/02-ligar.png" alt="Janela para ligar o terminal na nuvem" /></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>4</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>5</span></div>
 </section>
 
 <!-- 5. conhecendo a tela -->
@@ -369,7 +391,7 @@
     <li><span class="n">9</span><span><b>Painéis dobrados.</b> Toque para abrir de novo a lista de repositórios ou de arquivos.</span></li>
   </ul>
   <div class="tip"><b>No celular, a tela é uma coluna:</b> repositórios, arquivos, editor e, embaixo, o terminal. Role para cima e para baixo para passar de um para o outro.</div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>5</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>6</span></div>
 </section>
 
 <!-- 6. criar repositório -->
@@ -395,7 +417,7 @@
     </div>
     <figure class="phone big"><img src="img/04-novo-repositorio.png" alt="Janela de novo repositório" /></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>6</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>7</span></div>
 </section>
 
 <!-- 7. arquivos -->
@@ -411,7 +433,7 @@
     <figure class="phone small"><img src="img/05-arquivos.png" alt="Lista de arquivos" /><figcaption>Os arquivos do projeto</figcaption></figure>
     <figure class="phone small"><img src="img/06-novo-arquivo.png" alt="Criar um arquivo" /><figcaption>Criando um arquivo novo</figcaption></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>7</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>8</span></div>
 </section>
 
 <!-- 8. editar e salvar -->
@@ -431,7 +453,7 @@
     </div>
     <figure class="phone big"><img src="img/07-editor.png" alt="Editor com o index.html aberto" /></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>8</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>9</span></div>
 </section>
 
 <!-- 9. commit -->
@@ -452,7 +474,7 @@
     </div>
     <figure class="phone big"><img src="img/14-enviar.png" alt="Janela de enviar alterações" /></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>9</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>10</span></div>
 </section>
 
 <!-- 10. publicar -->
@@ -474,7 +496,7 @@
     </div>
     <figure class="phone big"><img src="img/08-publicar.png" alt="Janela de publicar no GitHub Pages" /></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>10</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>11</span></div>
 </section>
 
 <!-- 11. terminal -->
@@ -503,7 +525,7 @@
     <tr><td><code>node script.js</code></td><td>Roda um programa em JavaScript</td></tr>
     <tr><td><code>npm install</code></td><td>Instala o que um projeto JavaScript precisa</td></tr>
   </table>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>11</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>12</span></div>
 </section>
 
 <!-- 12. opencode -->
@@ -530,7 +552,7 @@
     <li><b>Peça para explicar:</b> "Explique linha por linha o que o script.js faz."</li>
     <li><b>Aprenda junto:</b> "Me dê uma dica para eu mesmo corrigir, sem me dar a resposta."</li>
   </ul>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>12</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>13</span></div>
 </section>
 
 <!-- 13. sanfona -->
@@ -551,7 +573,7 @@
     </div>
     <figure class="phone"><img src="img/13-sanfona.png" alt="Faixa com o nome do arquivo aberto" /></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>13</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>14</span></div>
 </section>
 
 <!-- 14. projeto guiado -->
@@ -579,7 +601,7 @@
     &lt;p&gt;Estou aprendendo a programar.&lt;/p&gt;
   &lt;/body&gt;
 &lt;/html&gt;</pre>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>14</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>15</span></div>
 </section>
 
 <!-- 15. ao terminar e problemas -->
@@ -604,7 +626,7 @@
     <tr><td>Não consigo publicar o site</td><td>O repositório precisa ser público e ter um <code>index.html</code> na pasta principal.</td></tr>
     <tr><td>O site não mudou</td><td>Confira se você fez o Commit &amp; Push. Depois, espere um minuto e recarregue.</td></tr>
   </table>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>15</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>16</span></div>
 </section>
 
 <!-- 16. seu próprio vsx e crédito -->
@@ -625,9 +647,9 @@
     <figure class="phone big"><img src="img/09-conta.png" alt="Menu da conta" /></figure>
   </div>
   <h3>Sobre o vsx</h3>
-  <p>O vsx foi criado por <b>Michel Alves</b> para os alunos dele. A ideia é que qualquer pessoa, mesmo sem computador, possa aprender a programar e criar projetos de verdade usando só o celular, de graça.</p>
+  <p>O vsx foi criado por <b>Michel Alves</b> em 2026 para a turma do 3º ano INFV3A do Curso Técnico em Informática da Escola Estadual Professor Abel Freire Coelho. A ideia é que qualquer pessoa, mesmo sem computador, possa aprender a programar e criar projetos de verdade usando só o celular, de graça.</p>
   <p style="color: var(--soft); font-size: 8.6pt">Código e licença: <span class="mono">github.com/x3x31/vsx</span>. Você pode copiar e melhorar o vsx, desde que mantenha o crédito ao autor.</p>
-  <div class="folio"><span>vsx · criado por Michel Alves</span><span>16</span></div>
+  <div class="folio"><span>vsx · criado por Michel Alves</span><span>17</span></div>
 </section>
 
 </body>

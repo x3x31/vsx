@@ -24,10 +24,17 @@ simples, às vezes emprestado, e um pacote de dados contado. As ferramentas prof
 partem do princípio contrário: um computador potente, espaço em disco, horas de
 instalação e uma tela grande.
 
-O vsx nasceu numa sala de aula para resolver isso. Michel Alves o criou para os alunos
-dele. A ideia é que um aluno com poucos recursos tenha a mesma prática de quem programa
-num computador: abrir um projeto, editar, rodar comandos, pedir ajuda a uma IA, fazer
-commit e publicar um site, tudo do celular.
+O vsx nasceu numa sala de aula para resolver isso. Michel Alves o criou em 2026 para a
+turma do **3º ano INFV3A** do **Curso Técnico de Nível Médio em Informática** da **Escola
+Estadual Professor Abel Freire Coelho**. Nem todos os alunos da turma tinham computador. A
+ideia é que um aluno com poucos recursos tenha a mesma prática de quem programa num
+computador: abrir um projeto, editar, rodar comandos, pedir ajuda a uma IA, fazer commit e
+publicar um site, tudo do celular.
+
+> Esta turma foi a minha primeira depois que troquei de carreira e me tornei professor.
+> Estive com eles desde o primeiro ano, e o vsx é para eles.
+>
+> — Michel Alves
 
 O projeto nasceu para alunos, mas serve para qualquer pessoa: quem estuda sozinho, quem
 ensina, quem quer corrigir um site no ônibus ou quem só não quer depender de um
@@ -225,8 +232,10 @@ repository* do GitHub ([CITATION.cff](CITATION.cff)) ou:
 **vsx** is a free, mobile-first coding environment that runs in the browser. It puts a
 GitHub repository editor, a real Linux terminal (in the user's own GitHub Codespace) and
 an AI coding agent ([OpenCode](https://opencode.ai)) on a phone, with nothing to install
-and no cost beyond GitHub's free tiers. Michel Alves created it so that students without a
-computer could still learn to code and ship real projects. Anyone can use it at
+and no cost beyond GitHub's free tiers. Michel Alves created it in 2026 for his class 3º ano INFV3A
+(Computer Technician course, Escola Estadual Professor Abel Freire Coelho, Brazil), where
+not every student had a computer, so that they could still learn to code and ship real
+projects. Anyone can use it at
 <https://x3x31.github.io/vsx/>. Anyone can also fork it: a fork on GitHub Pages works with
 zero configuration.
 
