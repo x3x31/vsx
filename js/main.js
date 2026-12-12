@@ -20,6 +20,8 @@ import { FileTree } from "./tree.js";
 import { GitPanel } from "./git.js";
 import { setupLayout } from "./layout.js";
 import { setupPwa } from "./pwa.js";
+import { VERSION, checkForUpdate, updateApp } from "./version.js";
+import { setupPullToRefresh } from "./pull.js";
 import { RepoPanel } from "./repos.js";
 import { setupRepoAdmin } from "./repo-admin.js";
 import { Shell } from "./shell.js";
@@ -500,14 +502,54 @@ async function logout() {
 /* --------------------------------------------------------- menu da conta */
 
 function openUserMenu() {
+  const logged = Boolean(state.user);
+  $("btn-fork-vsx").hidden = !logged;
+  $("btn-logout").hidden = !logged;
+  $("btn-menu-connect").hidden = logged;
+  if (!logged) $("user-menu-head").textContent = "Você não está conectado";
   $("user-menu").hidden = false;
   $("btn-user").setAttribute("aria-expanded", "true");
-  $("btn-fork-vsx").focus();
+  const first = [...$("user-menu").querySelectorAll(".user-menu-item")].find((item) => !item.hidden);
+  first?.focus();
 }
 
 function closeUserMenu() {
   $("user-menu").hidden = true;
   $("btn-user").setAttribute("aria-expanded", "false");
+}
+
+/* ------------------------------------------------------------ atualização */
+
+/** Versão nova publicada (ou null): mostra a marca no botão da conta. */
+let newVersion = null;
+
+function renderVersion() {
+  $("update-dot").hidden = !newVersion;
+  $("btn-update").hidden = !newVersion;
+  $("btn-user").classList.toggle("has-update", Boolean(newVersion));
+  if (newVersion) $("update-title").textContent = `Atualizar para a versão ${newVersion}`;
+  $("user-menu-version").textContent = newVersion
+    ? `Versão ${VERSION} · a ${newVersion} já está disponível`
+    : `Versão ${VERSION}`;
+}
+
+/** Ao abrir e ao voltar para o app: há uma versão nova publicada? */
+let lastCheck = 0;
+async function lookForUpdate() {
+  if (Date.now() - lastCheck < 60_000) return;
+  lastCheck = Date.now();
+  const latest = await checkForUpdate();
+  if (latest && latest !== newVersion) {
+    newVersion = latest;
+    renderVersion();
+  }
+}
+
+async function runUpdate() {
+  const button = $("btn-update");
+  button.classList.add("loading");
+  $("update-title").textContent = "Atualizando…";
+  await updateApp();
 }
 
 /**
@@ -1236,6 +1278,7 @@ function lockScrollBehindModals() {
 
 async function boot() {
   setupPwa();
+  setupPullToRefresh({ bar: $("titlebar"), indicator: $("pull-indicator"), glow: $("pull-glow") });
   layout = setupLayout({
     // o CodeMirror e o terminal precisam se reajustar quando o espaço muda
     onResize: () => {
@@ -1271,11 +1314,22 @@ async function boot() {
   $("btn-connect-cancel").addEventListener("click", () => ($("modal-connect").hidden = true));
   $("btn-user").addEventListener("click", (event) => {
     event.stopPropagation();
-    if (!state.user) openConnectModal();
+    // sem conta, o botão conecta; com uma versão nova, abre o menu para atualizar
+    if (!state.user && !newVersion) openConnectModal();
     else if ($("user-menu").hidden) openUserMenu();
     else closeUserMenu();
   });
   $("btn-fork-vsx").addEventListener("click", forkVsx);
+  $("btn-update").addEventListener("click", runUpdate);
+  $("btn-menu-connect").addEventListener("click", () => {
+    closeUserMenu();
+    openConnectModal();
+  });
+  renderVersion();
+  lookForUpdate();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") lookForUpdate();
+  });
   $("btn-logout").addEventListener("click", () => {
     closeUserMenu();
     confirmLogout();

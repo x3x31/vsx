@@ -44,6 +44,8 @@
         <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5 8 4 4-4 4" /><path d="M12 17h7" /></symbol>
         <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z" /></symbol>
         <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></symbol>
+        <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></symbol>
         <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="M5 12h14" /></symbol>
         <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></symbol>
       </svg>
@@ -103,10 +105,19 @@
             aria-expanded="false"
           >
             <svg class="i"><use href="#i-user" /></svg><span class="btn-label" id="user-label">Conectar</span>
+            <span class="update-dot" id="update-dot" hidden></span>
           </button>
-          <!-- menu da conta: fork do vsx e sair -->
+          <!-- menu da conta: versão nova, fork do vsx e sair -->
           <div class="user-menu" id="user-menu" role="menu" hidden>
             <p class="user-menu-head" id="user-menu-head"></p>
+            <button class="user-menu-item update" id="btn-update" role="menuitem" hidden>
+              <svg class="i"><use href="#i-sync" /></svg>
+              <span><b id="update-title">Atualizar o vsx</b><small>Baixa a versão nova e limpa o cache deste aparelho</small></span>
+            </button>
+            <button class="user-menu-item" id="btn-menu-connect" role="menuitem" hidden>
+              <svg class="i"><use href="#i-user" /></svg>
+              <span><b>Conectar com o GitHub</b><small>Entrar para abrir os seus repositórios</small></span>
+            </button>
             <button class="user-menu-item" id="btn-fork-vsx" role="menuitem">
               <svg class="i"><use href="#i-fork" /></svg>
               <span><b>Ter o meu próprio vsx</b><small>Um fork na sua conta, publicado e pronto para usar</small></span>
@@ -118,6 +129,7 @@
             <a class="credit" href="https://github.com/x3x31/vsx" target="_blank" rel="noopener">
               vsx · criado por <b>Michel Alves</b>
             </a>
+            <p class="user-menu-version" id="user-menu-version"></p>
           </div>
         </div>
 
@@ -242,7 +254,7 @@
                 aria-pressed="false"
                 hidden
               >
-                <span class="codicon codicon-eye" aria-hidden="true"></span>
+                <svg class="i markdown-toggle-icon" aria-hidden="true"><use href="#i-eye" /></svg>
                 <span class="markdown-toggle-label">Visualizar</span>
               </button>
               <button
@@ -378,6 +390,12 @@
         <svg class="i"><use href="#i-chat" /></svg><span>OpenCode</span>
       </button>
     </nav>
+
+    <!-- celular: puxar para baixo nas barras do topo recarrega; no resto, só o brilho -->
+    <div class="pull-indicator" id="pull-indicator" aria-hidden="true" hidden>
+      <svg class="i"><use href="#i-sync" /></svg>
+    </div>
+    <div class="pull-glow" id="pull-glow" aria-hidden="true" hidden></div>
 
     <div class="modal-backdrop" id="modal-connect" hidden>
       <div class="modal">

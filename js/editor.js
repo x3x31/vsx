@@ -1,5 +1,6 @@
 import { workspace } from "./api.js";
 import { toast } from "./dom.js";
+import { detectIndent } from "./indent.js";
 import { headingSlug, isMarkdownPath, renderMarkdown, resolveRelativePath } from "./markdown.js";
 
 const MODES = {
@@ -61,7 +62,7 @@ export class EditorPanel {
     this.emptyNode = emptyNode;
     this.preview = preview || null;
     this.previewToggle = previewToggle || null;
-    this.previewIcon = this.previewToggle?.querySelector(".codicon") || null;
+    this.previewIcon = this.previewToggle?.querySelector(".markdown-toggle-icon use") || null;
     this.previewLabel = this.previewToggle?.querySelector(".markdown-toggle-label") || null;
     this.tabbar = tabbar;
     this.tabbarEmpty = tabbarEmpty;
@@ -80,7 +81,7 @@ export class EditorPanel {
       lineWrapping: false,
       indentUnit: 2,
       tabSize: 2,
-      indentWithTabs: true,
+      indentWithTabs: false,
       smartIndent: true,
       autoCloseBrackets: true,
       autoCloseTags: true,
@@ -90,6 +91,10 @@ export class EditorPanel {
       extraKeys: {
         "Ctrl-S": () => this.save(),
         "Cmd-S": () => this.save(),
+        Tab: (cm) => {
+          if (cm.somethingSelected()) cm.indentSelection("add");
+          else cm.execCommand(cm.getOption("indentWithTabs") ? "insertTab" : "insertSoftTab");
+        },
       },
     });
 
@@ -127,7 +132,7 @@ export class EditorPanel {
     this.previewToggle.hidden = !markdown;
     if (!markdown) return;
     if (this.previewIcon) {
-      this.previewIcon.className = `codicon ${previewing ? "codicon-edit" : "codicon-eye"}`;
+      this.previewIcon.setAttribute("href", previewing ? "#i-edit" : "#i-eye");
     }
     if (this.previewLabel) this.previewLabel.textContent = previewing ? "Editar" : "Visualizar";
     const title = previewing ? "Editar o Markdown" : "Visualizar o Markdown formatado";
@@ -207,6 +212,7 @@ export class EditorPanel {
     this.cm.setOption("mode", modeFor(path));
     this.cm.setOption("readOnly", false);
     this.suppressChange = true;
+    this.applyIndent(tab.content);
     this.cm.setValue(tab.content);
     this.cm.clearHistory();
     this.suppressChange = false;
@@ -214,6 +220,17 @@ export class EditorPanel {
     this.applyView();
     this.renderTabs();
     this.onOpen?.(path);
+  }
+
+  /**
+   * Segue a indentação do próprio arquivo (tabulação ou N espaços): o Enter
+   * não mistura tabulação num arquivo indentado com espaços.
+   */
+  applyIndent(content) {
+    const { tabs, unit } = detectIndent(content);
+    this.cm.setOption("indentWithTabs", tabs);
+    this.cm.setOption("indentUnit", unit);
+    this.cm.setOption("tabSize", unit);
   }
 
   /** Alterna entre o Markdown formatado e o texto para edição. */
@@ -380,6 +397,7 @@ export class EditorPanel {
         tab.content = file.content ?? "";
         if (this.activePath === path) {
           this.suppressChange = true;
+          this.applyIndent(tab.content);
           this.cm.setValue(tab.content);
           this.suppressChange = false;
           if (this.isPreviewing) this.renderPreview(tab);

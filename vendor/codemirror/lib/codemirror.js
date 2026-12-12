@@ -9257,7 +9257,15 @@
       if (node.nodeType == 1) {
         var cmText = node.getAttribute("cm-text");
         if (cmText) {
-          addText(cmText);
+          // vsx: no celular o teclado pode escrever dentro do <span> da
+          // tabulação; sem isto o texto digitado ali some (só valia o cm-text).
+          var shown = cmText == "\t" ? node.textContent.replace(/​/g, "").replace(/ /g, " ") : "";
+          if (/[^ ]/.test(shown)) {
+            var parts = /^([^]*?) +([^]*)$/.exec(shown);
+            addText(parts ? parts[1] + cmText + parts[2] : cmText + shown);
+          } else {
+            addText(cmText);
+          }
           return
         }
         var markerID = node.getAttribute("cm-marker"), range;

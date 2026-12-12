@@ -89,6 +89,10 @@ O vsx não é uma página de computador espremida. Cada tela foi pensada para o 
 - na conversa com o OpenCode, quem rola para reler o histórico não é puxado de volta pelas
   mensagens novas: um botão flutuante leva ao fim (com um ponto verde quando chegou algo);
 - ao abrir o teclado, a tela rola para o cursor continuar visível;
+- puxar a tela para baixo só recarrega quando o gesto começa nas barras fixas do topo; no
+  código, no terminal ou na conversa, aparece só um brilho e nada se perde;
+- o Enter segue a indentação do próprio arquivo (espaços ou tabulação), sem misturar as
+  duas, e o texto digitado no celular logo depois da indentação não some mais;
 - no terminal, uma barra fixa traz as teclas que o celular não tem: Esc, Tab, Ctrl+C e as
   setas;
 - tudo acontece em janelas do próprio vsx, sem caixas de diálogo do navegador, e a tela de
@@ -107,6 +111,11 @@ repositórios, o terminal e a IA continuam precisando de conexão.
   inicial").
 - **iPhone/iPad (Safari):** botão **Compartilhar** → **Adicionar à Tela de Início**.
 - **Computador (Chrome/Edge):** ícone de instalação na barra de endereço.
+
+Quando sai uma versão nova, aparece um ponto verde no botão da conta. No menu dele ficam a
+versão atual e a opção **Atualizar**, que baixa a versão nova e limpa o cache do aparelho.
+O número da versão fica em `js/version.js`, `version.json` e `package.json` (o teste
+`test/version.test.mjs` confere que os três batem).
 
 Um fork publicado no GitHub Pages também é instalável: o manifesto e o service worker usam
 caminhos relativos (`manifest.webmanifest`, `sw.js` e `icons/`).

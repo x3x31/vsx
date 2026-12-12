@@ -114,7 +114,9 @@ test("o editor liga a prévia ao Markdown e mantém o botão de edição", async
   assert.match(html, /id="markdown-view"/);
   assert.match(html, /class="markdown-body" id="markdown-body"/);
   assert.match(html, /id="btn-markdown-view"/);
-  assert.match(html, /class="codicon codicon-eye"/);
+  // ícones do próprio vsx: o codicon.css daqui não tem olho nem lápis
+  assert.match(html, /class="i markdown-toggle-icon"[^>]*><use href="#i-eye"/);
+  assert.match(html, /<symbol id="i-edit"/);
 
   const main = await read("js/main.js");
   assert.match(main, /container: \$\("markdown-view"\)/);

@@ -35,6 +35,16 @@ Na aba **OpenCode**, você pode rolar para cima para reler a conversa sem ser pu
 quando chega mensagem nova. Toque no botão com a seta para baixo para voltar ao fim; o ponto
 verde nele avisa que chegou algo novo.
 
+Puxar a tela para baixo só recarrega o vsx quando você começa o gesto na barra fixa do
+topo. No meio do código, do terminal ou da conversa, puxar só mostra um brilho: nada
+recarrega e nada do que você digitou se perde.
+
+### Versão nova
+
+Quando sai uma versão nova do vsx, aparece um **ponto verde** no botão da sua conta (no
+canto de cima). Toque nele: o menu mostra a versão que você está usando e a opção
+**Atualizar para a versão…**, que baixa a versão nova e limpa o cache do aparelho.
+
 ### Instalar como aplicativo
 
 O vsx também pode ficar na tela inicial, como um aplicativo. No Android (Chrome), menu
