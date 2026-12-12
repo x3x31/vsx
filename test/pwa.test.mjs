@@ -19,8 +19,8 @@ test("o manifesto descreve o vsx e aponta para ícones que existem", async () =>
   assert.equal(manifest.start_url, "./");
   assert.equal(manifest.scope, "./");
   assert.equal(manifest.display, "standalone");
-  assert.equal(manifest.theme_color, "#282a36");
-  assert.equal(manifest.background_color, "#282a36");
+  assert.equal(manifest.theme_color, "#11142e");
+  assert.equal(manifest.background_color, "#11142e");
   assert.equal(manifest.lang, "pt-BR");
 
   const sizes = manifest.icons.map((icon) => icon.sizes);
@@ -48,10 +48,10 @@ test("os ícones PNG têm o tamanho anunciado no manifesto", async () => {
 test("o index.html liga o manifesto e a instalação no iPhone", async () => {
   const html = await read("index.html");
   assert.match(html, /<link rel="manifest" href="\.\/manifest\.webmanifest" \/>/);
-  assert.match(html, /<link rel="apple-touch-icon" href="\.\/icons\/apple-touch-icon\.png" \/>/);
-  assert.match(html, /<meta name="theme-color" content="#282a36" \/>/);
+  assert.match(html, /<link rel="apple-touch-icon" href="\.\/icons\/escola\/apple-touch-icon\.png" \/>/);
+  assert.match(html, /<meta name="theme-color" content="#11142e" \/>/);
   assert.match(html, /<meta name="apple-mobile-web-app-capable" content="yes" \/>/);
-  await fsp.access(path.join(ROOT, "icons", "apple-touch-icon.png"));
+  await fsp.access(path.join(ROOT, "icons", "escola", "apple-touch-icon.png"));
 });
 
 test("o app registra o service worker e ele não guarda dados da ponte", async () => {

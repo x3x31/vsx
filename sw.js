@@ -9,8 +9,8 @@
  * ficou guardado.
  */
 
-const SHELL_CACHE = "vsx-shell-v2";
-const ASSET_CACHE = "vsx-assets-v2";
+const SHELL_CACHE = "vsx-shell-v3";
+const ASSET_CACHE = "vsx-assets-v3";
 
 /* --------------------------------------------------------------- instalação */
 
@@ -48,8 +48,8 @@ async function precache() {
   const seen = new Set();
   await cacheFile(cache, "./index.html", seen);
   await cacheFile(cache, "./manifest.webmanifest", seen);
-  await cacheFile(cache, "./icons/icon-192.png", seen);
-  await cacheFile(cache, "./icons/icon-512.png", seen);
+  await cacheFile(cache, "./icons/escola/icon-192.png", seen);
+  await cacheFile(cache, "./icons/escola/icon-512.png", seen);
 
   const page = await cache.match(new URL("./index.html", self.registration.scope).href);
   if (!page) return;

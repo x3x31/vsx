@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-identity="escola">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
@@ -8,10 +8,10 @@
       name="description"
       content="Ambiente de programação no navegador, pensado para o celular: editor de repositórios do GitHub, terminal no Codespace e IA (OpenCode)."
     />
-    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./icons/escola/icon.svg" type="image/svg+xml" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-    <meta name="theme-color" content="#282a36" />
+    <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
+    <meta name="theme-color" content="#11142e" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -24,18 +24,6 @@
     <link rel="stylesheet" href="./vendor/codicon/codicon.css" />
     <link rel="stylesheet" href="./vendor/xterm/xterm.css" />
     <link rel="stylesheet" href="./css/app.css" />
-    <!-- prévia com as cores da escola: aplicada antes da primeira pintura (js/identity.js) -->
-    <script>
-      try {
-        if (localStorage.getItem("vsx.identity") === "escola") {
-          document.documentElement.dataset.identity = "escola";
-          // ícone e manifesto da escola: quem instalar agora leva o ícone nessas cores
-          document.querySelector('link[rel="icon"]').href = "./icons/escola/icon.svg";
-          document.querySelector('link[rel="manifest"]').href = "./manifest-escola.webmanifest";
-          document.querySelector('link[rel="apple-touch-icon"]').href = "./icons/escola/apple-touch-icon.png";
-        }
-      } catch (e) {}
-    </script>
   </head>
   <body>
     <!-- apresentação: só a marca (cores da escola ao abrir na prévia; ao trocar, a da identidade escolhida) -->
@@ -155,7 +143,7 @@
               <svg class="i"><use href="#i-user" /></svg>
               <span><b>Conectar ao GitHub</b><small id="menu-connect-text">Entrar para abrir os seus repositórios</small></span>
             </button>
-            <button class="user-menu-item" id="btn-identity" role="menuitem">
+            <button class="user-menu-item" id="btn-identity" role="menuitem" hidden>
               <svg class="i"><use href="#i-palette" /></svg>
               <span><b id="identity-title">Testar as cores da escola</b><small id="identity-text">Prévia no tema escuro; dá para voltar a qualquer momento</small></span>
             </button>

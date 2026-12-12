@@ -1,25 +1,20 @@
 /**
- * Identidade visual: a do vsx (Dracula, padrão) ou a prévia com as cores da
- * Escola Estadual Professor Abel Freire Coelho (azul-marinho, amarelo e
- * vermelho), ainda no tema escuro. A marca é a mesma nas duas: só as cores
- * mudam.
+ * Identidade visual do vsx: as cores da Escola Estadual Professor Abel Freire
+ * Coelho (azul-marinho, amarelo e vermelho) no tema escuro. É a identidade
+ * oficial: o index.html já abre com data-identity="escola" e aponta para o
+ * ícone e o manifesto da escola (icons/escola/, manifest.webmanifest).
  *
- * É só uma prévia, guardada neste navegador: o padrão continua sendo a
- * identidade do vsx. Com as cores da escola, o vsx abre com a marca nessas
- * cores (splash), e ícone e manifesto passam a ser os da escola: quem instalar
- * o app assim leva o ícone da escola para a tela do celular. Trocar de
- * identidade mostra a splash da identidade escolhida.
- *
- * O <head> do index.html aplica a escolha antes da primeira pintura, para a
- * tela não piscar com as cores erradas.
+ * A identidade anterior (Dracula, com icons/ e manifest-vsx.webmanifest)
+ * continua aqui, mas o item do menu que alternava entre as duas está oculto.
+ * Ao abrir, o vsx mostra a marca (splash) nas cores da escola.
  */
 const KEY = "vsx.identity";
 const THEME_COLOR = { vsx: "#282a36", escola: "#11142e" };
 const ICONS = {
-  vsx: { icon: "./icons/icon.svg", manifest: "./manifest.webmanifest", apple: "./icons/apple-touch-icon.png" },
+  vsx: { icon: "./icons/icon.svg", manifest: "./manifest-vsx.webmanifest", apple: "./icons/apple-touch-icon.png" },
   escola: {
     icon: "./icons/escola/icon.svg",
-    manifest: "./manifest-escola.webmanifest",
+    manifest: "./manifest.webmanifest",
     apple: "./icons/escola/apple-touch-icon.png",
   },
 };

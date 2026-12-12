@@ -112,17 +112,15 @@ Depois de **Sair**, no celular, a janela de conexão traz **Fechar o vsx**: no a
 (PWA) ele fecha o aplicativo; se o navegador não deixar, fica uma tela avisando que já dá para
 fechar.
 
-**Prévia com as cores da escola.** No menu da conta, **Testar as cores da escola** troca o
-Dracula pela paleta da E. E. Prof. Abel Freire Coelho (azul-marinho, amarelo, azul-claro e
-vermelho), ainda no tema escuro. A marca é a mesma do vsx, só com as cores trocadas, e
-aparece sozinha numa tela de apresentação ao abrir e ao trocar de identidade. Ícone e
-manifesto também mudam (`icons/escola/` e `manifest-escola.webmanifest`): quem instala o app
-com as cores da escola leva esse ícone para a tela do celular. É só uma prévia, guardada no
-navegador: **Voltar às cores do vsx** desfaz, e a identidade padrão continua a do Dracula
-(`js/identity.js`; os PNG saem de `node icons/escola/render.mjs`).
+**Cores da escola.** O vsx usa a paleta da E. E. Prof. Abel Freire Coelho (azul-marinho,
+amarelo e vermelho) no tema escuro, com a mesma marca `>_`, que aparece sozinha numa tela de
+apresentação ao abrir. O ícone do app instalado também é o da escola (`icons/escola/`, gerado
+por `node icons/escola/render.mjs`, e `manifest.webmanifest`). A identidade anterior, no tema
+Dracula, continua no código (`icons/`, `manifest-vsx.webmanifest` e `js/identity.js`), com o
+item do menu que alternava entre as duas oculto.
 
 No computador, a mesma interface vira um mini VS Code, com barra lateral, editor e
-terminal lado a lado, no tema Dracula.
+terminal lado a lado, no mesmo tema escuro com as cores da escola.
 
 ## Instalar no celular (PWA)
 
