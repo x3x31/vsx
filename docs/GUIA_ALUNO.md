@@ -20,13 +20,17 @@ A tela é uma coluna: Repositórios, Arquivos, editor e terminal. Ela funciona c
 sanfona: ao rolar para baixo, o painel que sai da tela se dobra e vira um botão na faixa
 logo abaixo da barra superior; ao voltar ao topo, ele se desdobra. Tocar num repositório
 dobra a lista e mostra os arquivos; tocar num arquivo dobra os dois e leva ao editor. Para
-reabrir um painel, toque no botão dele na faixa. Quando as abas do editor passam por baixo da barra, a faixa mostra
-o nome do arquivo aberto (com um ponto laranja se não estiver salvo); um toque nele volta ao
-editor.
+reabrir um painel, toque no botão dele na faixa. Assim que o título de um painel passa por
+baixo da barra, ele já entra na faixa, e só sai quando o título volta a aparecer ou quando
+você toca nele. O editor aparece como o nome do arquivo aberto (com um ponto laranja se não
+estiver salvo).
 
-Embaixo acontece o mesmo ao contrário: o que ainda está mais abaixo da tela (editor,
-**Terminal**, **OpenCode**) aparece numa faixa fixa no rodapé, e um toque leva até lá. A faixa
-some enquanto você digita e quando o terminal está à vista.
+Embaixo acontece o mesmo ao contrário: enquanto o título de um painel (editor,
+**Terminal**, **OpenCode**) está atrás da faixa fixa do rodapé, ou mais abaixo, ele aparece
+nela, e um toque leva até lá. A faixa some enquanto você digita.
+
+Enquanto o OpenCode trabalha, a aba dele e o botão nas faixas mostram um anel girando, e o
+botão de parar (■) fica vermelho: toque nele para interromper.
 
 Para mudar o tamanho de um painel, segure o botão com tracinhos na divisória entre dois
 painéis e arraste. Dois toques rápidos nele voltam ao tamanho padrão.

@@ -2,21 +2,24 @@
  * Sanfona do celular.
  *
  * No celular a página é uma coluna: Repositórios, Arquivos, editor e terminal.
- * Ao rolar para baixo, o painel que sai por cima da tela se dobra: some da
- * página e vira um botão na faixa da barra superior (a mesma faixa que aparece
- * quando a barra lateral é recolhida). Ao voltar ao topo, o último painel
- * dobrado se desdobra acima do conteúdo; um toque no botão também o traz de
- * volta. O que está na tela não pula: a rolagem é compensada a cada dobra.
+ * Assim que o título de um painel passa por baixo da barra superior, o painel
+ * entra na faixa da barra (a mesma faixa que aparece quando a barra lateral é
+ * recolhida) e só sai dela quando o título volta a aparecer ou com um toque no
+ * botão, que rola até ele. O editor aparece como o arquivo aberto (com o ponto
+ * laranja se houver alteração não salva) e o terminal como a aba à vista
+ * (Terminal ou OpenCode, girando enquanto o OpenCode trabalha).
  *
- * Quando as abas do editor passam por baixo da barra superior, a faixa mostra
- * o arquivo aberto (com o ponto laranja se houver alteração não salva); um
- * toque nele volta ao editor.
+ * Os painéis da barra lateral, depois de passarem inteiros por baixo da barra,
+ * se dobram: saem da página. Ao voltar ao topo, o último dobrado se desdobra
+ * acima do conteúdo. O que está na tela não pula: a rolagem é compensada a
+ * cada mudança na altura da barra.
  *
- * Embaixo acontece o espelho disso: os painéis que ainda estão abaixo da
- * tela (arquivos, editor, terminal e OpenCode) ficam como botões numa faixa
- * fixa no rodapé. Um toque leva até o painel; ao rolar até ele, o botão sai
- * da faixa. A faixa some enquanto se digita (o teclado ocupa o rodapé), com
- * uma janela aberta e quando as teclas do terminal estão à vista.
+ * Embaixo acontece o espelho disso: enquanto o título de um painel (arquivos,
+ * editor, terminal e OpenCode) está atrás da faixa fixa do rodapé, ou mais
+ * abaixo, o painel fica como botão nela. Um toque leva até o painel; quando o
+ * título sobe acima da faixa, o botão sai. A faixa some enquanto se digita (o
+ * teclado ocupa o rodapé), com uma janela aberta e quando as teclas do
+ * terminal estão à vista.
  *
  * No computador nada disso acontece: os painéis ficam lado a lado.
  */
@@ -28,21 +31,35 @@ const stacked = () => window.matchMedia("(max-width: 860px)").matches;
 const ORDER = ["panel-repos", "panel-files", "editor-area"];
 const FOLDABLE = ORDER.slice(0, 2);
 
+/** O título de cada painel: é ele que decide quando o painel entra nas faixas. */
+const HEADS = [
+  ["panel-repos", ".panel-head"],
+  ["panel-files", ".panel-head"],
+  ["editor-area", ".tabbar"],
+  ["terminal", ".terminal-head"],
+];
+const headOf = (panel) => {
+  const selector = HEADS.find(([id]) => id === panel.id)?.[1];
+  return (selector && panel.querySelector(selector)) || panel;
+};
+
 export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, toggleButton, getFile }) {
   const node = (id) => document.getElementById(id);
   const docked = new Set();
+  /** Painéis com o título escondido atrás da barra superior. */
+  let peek = new Set();
   const fileChip = node("dock-file");
-  const tabbar = node("editor-area").querySelector(".tabbar");
-  /** O arquivo está na faixa (as abas do editor passaram por baixo da barra). */
-  let showFile = false;
+  const terminalChip = node("dock-terminal");
+  const tabChat = node("tab-chat");
   let quiet = false;
   let lastY = window.scrollY;
 
   const sidebarCollapsed = () => Boolean(layout?.isCollapsed("sidebar"));
   const modalOpen = () => document.documentElement.classList.contains("modal-open");
+  const chatWorking = () => Boolean(tabChat?.classList.contains("working"));
 
   function renderFile() {
-    const file = showFile ? getFile?.() : null;
+    const file = peek.has("editor-area") ? getFile?.() : null;
     fileChip.hidden = !file;
     dock.classList.toggle("has-file", Boolean(file));
     if (!file) return false;
@@ -64,39 +81,76 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
     return true;
   }
 
+  /** A aba à vista no terminal (Terminal ou OpenCode) e o "trabalhando" do OpenCode. */
+  function renderWorking() {
+    const chat = Boolean(tabChat?.classList.contains("active"));
+    if (terminalChip) {
+      node("dock-terminal-name").textContent = chat ? "OpenCode" : "Terminal";
+      terminalChip.querySelector("use")?.setAttribute("href", chat ? "#i-chat" : "#i-terminal");
+      terminalChip.title = chat ? "Voltar ao OpenCode" : "Voltar ao terminal";
+      terminalChip.classList.toggle("working", chat && chatWorking());
+    }
+    for (const button of document.querySelectorAll('.dock-btn[data-tab="tab-chat"]')) {
+      button.classList.toggle("working", chatWorking());
+    }
+  }
+
   function render() {
     const phone = stacked();
     const collapsed = sidebarCollapsed();
-    let any = phone && renderFile();
+    const file = phone && renderFile();
+    let any = file;
     for (const button of dock.querySelectorAll("[data-open]")) {
-      button.hidden = !(collapsed || docked.has(button.dataset.open));
+      const id = button.dataset.open;
+      let show = docked.has(id) || peek.has(id) || (collapsed && FOLDABLE.includes(id));
+      // o editor com arquivo aberto aparece como o arquivo
+      if (id === "editor-area" && file) show = false;
+      button.hidden = !(phone && show);
       any ||= !button.hidden;
     }
+    renderWorking();
     dock.hidden = !phone || !any;
     for (const id of FOLDABLE) node(id).classList.toggle("docked", phone && docked.has(id));
     measureTop();
     renderBottom();
   }
 
-  /**
-   * Põe ou tira o arquivo da faixa. A barra superior muda de altura; a rolagem
-   * compensa para o conteúdo não pular.
-   */
-  function updateFile() {
-    const under = stacked() && Boolean(getFile?.()) && tabbar.getBoundingClientRect().bottom <= titlebar.offsetHeight;
-    if (under === showFile) {
-      if (showFile) renderFile(); // o arquivo ou o ponto de "não salvo" mudou
-      return;
-    }
-    const before = titlebar.offsetHeight;
-    showFile = under;
-    render();
+  /** Muda a altura da barra sem o conteúdo pular: a rolagem compensa. */
+  function compensate(before) {
     const grew = titlebar.offsetHeight - before;
     if (!grew) return;
     quiet = true;
     window.scrollBy(0, grew);
     lastY = window.scrollY;
     requestAnimationFrame(() => (quiet = false));
+  }
+
+  /** Os painéis com o título atrás da barra superior. */
+  function underBar() {
+    const next = new Set();
+    if (!stacked()) return next;
+    const limit = titlebar.offsetHeight - 1;
+    for (const [id] of HEADS) {
+      if (docked.has(id)) continue;
+      const panel = node(id);
+      if (!panel?.offsetParent) continue; // fora da página (barra lateral recolhida)
+      if (headOf(panel).getBoundingClientRect().top < limit) next.add(id);
+    }
+    return next;
+  }
+
+  /** Põe na faixa os painéis cujo título passou por baixo da barra e tira os que voltaram. */
+  function updatePeek() {
+    const next = underBar();
+    const same = next.size === peek.size && [...next].every((id) => peek.has(id));
+    if (same) {
+      if (peek.has("editor-area")) renderFile(); // o arquivo ou o ponto de "não salvo" mudou
+      return;
+    }
+    const before = titlebar.offsetHeight;
+    peek = next;
+    render();
+    compensate(before);
   }
 
   /** O primeiro painel à vista depois de `id` (o editor está sempre à vista). */
@@ -142,12 +196,12 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
       !stacked() || modalOpen() || editing() || document.body.classList.contains("keys-on");
     let any = false;
     if (!off) {
-      // o painel conta como "mais abaixo" enquanto não aparece nem um pouco na tela
-      const limit = visibleBottom() - (bottomDock.hidden ? 0 : bottomDock.offsetHeight) - 4;
+      // o painel fica na faixa enquanto o título não aparece inteiro acima dela
+      const limit = visibleBottom() - (bottomDock.hidden ? 0 : bottomDock.offsetHeight);
       for (const button of bottomDock.querySelectorAll("[data-goto]")) {
         const target = node(button.dataset.goto);
         const gone = !target || docked.has(target.id) || !target.offsetParent;
-        button.hidden = gone || target.getBoundingClientRect().top < limit;
+        button.hidden = gone || headOf(target).getBoundingClientRect().bottom <= limit + 1;
         any ||= !button.hidden;
       }
     }
@@ -167,7 +221,7 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
       lastY = y;
       renderBottom();
       if (quiet || !stacked() || modalOpen()) return;
-      updateFile();
+      updatePeek();
       if (sidebarCollapsed()) return;
 
       if (down) {
@@ -182,36 +236,49 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
         const id = [...FOLDABLE].reverse().find((item) => docked.has(item));
         keepPlace(() => docked.delete(id), after(id));
       }
+      // dobrar mexe na barra e na página: confere de novo os títulos
+      updatePeek();
     },
     { passive: true },
   );
 
-  /** Rola até `element`, logo abaixo da barra superior. */
+  /**
+   * Rola até `element`, com o título logo abaixo da barra superior. Depois,
+   * a faixa se refaz: o que ficou acima (o editor, ao ir para o terminal)
+   * entra nela, e o destino sai.
+   */
   function scrollTo(element) {
-    // os destinos são o editor ou os painéis acima dele: as abas do editor vão
-    // ficar à vista, então o arquivo sai da faixa antes de medir
-    if (showFile) {
-      showFile = false;
+    const index = HEADS.findIndex(([id]) => id === element.id);
+    // o destino e o que vem depois dele vão ficar à vista: saem da faixa antes de medir
+    const keep = new Set([...peek].filter((id) => HEADS.findIndex(([other]) => other === id) < index));
+    if (keep.size !== peek.size) {
+      peek = keep;
       render();
     }
     const top = element.getBoundingClientRect().top + window.scrollY - titlebar.offsetHeight;
     quiet = true;
     window.scrollTo({ top: Math.max(0, top) });
     lastY = window.scrollY;
-    requestAnimationFrame(() => (quiet = false));
+    requestAnimationFrame(() => {
+      quiet = false;
+      updatePeek();
+      renderBottom();
+    });
   }
 
   /** Mostra um painel dobrado (ou da barra lateral recolhida) e rola até ele. */
   function open(id) {
-    if (sidebarCollapsed()) {
-      layout.toggle("sidebar");
-      // só o painel pedido abre; o outro continua dobrado
-      docked.clear();
-      for (const other of FOLDABLE) if (other !== id) docked.add(other);
-    } else {
-      docked.delete(id);
+    if (FOLDABLE.includes(id)) {
+      if (sidebarCollapsed()) {
+        layout.toggle("sidebar");
+        // só o painel pedido abre; o outro continua dobrado
+        docked.clear();
+        for (const other of FOLDABLE) if (other !== id) docked.add(other);
+      } else {
+        docked.delete(id);
+      }
+      render();
     }
-    render();
     scrollTo(node(id));
   }
 
@@ -232,10 +299,10 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
       // Terminal e OpenCode são abas do mesmo painel: escolhe a aba antes de ir
       if (button.dataset.tab) node(button.dataset.tab)?.click();
       const target = node(button.dataset.goto);
-      if (target.id !== "editor-area" && target.id !== "terminal") docked.delete(target.id);
+      if (FOLDABLE.includes(target.id)) docked.delete(target.id);
       render();
-      scrollTo(target);
-      renderBottom();
+      // a aba pode ter aberto o terminal recolhido: mede depois do novo tamanho
+      requestAnimationFrame(() => scrollTo(target));
     });
   }
 
@@ -248,6 +315,11 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
     attributes: true,
     attributeFilter: ["class"],
   });
+  // a aba à vista e o "trabalhando" do OpenCode aparecem nos botões das faixas
+  const tabs = new MutationObserver(renderWorking);
+  for (const tab of [tabChat, node("tab-shell")]) {
+    if (tab) tabs.observe(tab, { attributes: true, attributeFilter: ["class"] });
+  }
   window.visualViewport?.addEventListener("resize", renderBottom);
   // painéis que mudam de altura (lista carregada, divisória arrastada) mudam o que está abaixo
   const page = document.querySelector(".layout");
@@ -269,5 +341,5 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
   render();
   renderBottom();
 
-  return { fold, open, render, updateFile, renderBottom };
+  return { fold, open, render, updateFile: updatePeek, renderBottom };
 }

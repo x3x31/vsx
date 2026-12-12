@@ -16,6 +16,25 @@ export class RepoPanel {
       this.render();
     });
 
+    // O filtro sempre começa vazio. O navegador (preenchimento automático ou a
+    // restauração da página) escrevia nele ao abrir e a lista aparecia vazia.
+    // Ele não digita tecla: se o aluno já começou a digitar, nada é apagado.
+    let typed = false;
+    searchNode.addEventListener("keydown", () => (typed = true));
+    const reset = () => {
+      if (typed || !searchNode.value) return;
+      searchNode.value = "";
+      this.filter = "";
+      // antes de a lista carregar, o aviso que está ali ("Conecte ao GitHub") fica
+      if (this.repos.length) this.render();
+    };
+    reset();
+    window.addEventListener("pageshow", () => {
+      typed = false;
+      reset();
+    });
+    for (const delay of [300, 1000, 2500]) setTimeout(reset, delay);
+
     reloadNode.addEventListener("click", () => this.load());
   }
 

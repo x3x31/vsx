@@ -145,6 +145,13 @@
           <button class="dock-btn dock-file" id="dock-file" title="Voltar ao editor" hidden>
             <span class="dock-file-name" id="dock-file-name"></span>
           </button>
+          <!-- o editor sem arquivo aberto e o terminal, quando o título passa por baixo da barra -->
+          <button class="dock-btn" data-open="editor-area" title="Voltar ao editor" hidden>
+            <svg class="i"><use href="#i-code" /></svg><span>Editor</span>
+          </button>
+          <button class="dock-btn dock-terminal" data-open="terminal" id="dock-terminal" title="Voltar ao terminal" hidden>
+            <svg class="i"><use href="#i-terminal" /></svg><span id="dock-terminal-name">Terminal</span>
+          </button>
         </nav>
 
         <div class="progress" id="progress" hidden></div>
@@ -183,7 +190,7 @@
               </div>
             </div>
             <div class="search">
-              <input type="search" id="repo-search" placeholder="filtrar repositórios..." autocomplete="off" />
+              <input type="search" id="repo-search" name="vsx-repo-filter" placeholder="filtrar repositórios..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore />
             </div>
             <div class="panel-body" id="repo-list"></div>
           </aside>

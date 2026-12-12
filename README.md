@@ -81,9 +81,12 @@ O vsx não é uma página de computador espremida. Cada tela foi pensada para o 
   e Enviar;
 - os painéis funcionam como uma sanfona. Repositórios, arquivos, editor e terminal
   (Terminal/OpenCode) podem ser recolhidos pelo cabeçalho; quando só um fica aberto, ele
-  ocupa todo o espaço que sobrou. Ao rolar, o painel que sai da tela vira um botão logo
-  abaixo da barra, e o nome do arquivo aberto fica sempre à vista. Os painéis que ainda
-  estão mais abaixo (editor, Terminal, OpenCode) ficam numa faixa fixa no rodapé, a um toque;
+  ocupa todo o espaço que sobrou. Ao rolar, assim que o título de um painel passa por baixo
+  da barra, ele vira um botão logo abaixo dela (o editor aparece como o arquivo aberto) e
+  só sai quando o título volta a aparecer ou com um toque. Embaixo é o espelho: os painéis
+  com o título atrás da faixa fixa do rodapé, ou mais abaixo, ficam nela, a um toque;
+- enquanto o OpenCode trabalha, a aba e os botões dele nas faixas mostram um anel girando,
+  e o botão de parar fica vermelho;
 - cada divisória entre painéis tem um botão de segurar e arrastar para mudar o tamanho,
   também com o dedo;
 - na conversa com o OpenCode, quem rola para reler o histórico não é puxado de volta pelas
