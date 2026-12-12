@@ -1386,6 +1386,7 @@ async function boot() {
     else if ($("user-menu").hidden) openUserMenu();
     else closeUserMenu();
   });
+  $("btn-manual").addEventListener("click", closeUserMenu);
   $("btn-fork-vsx").addEventListener("click", forkVsx);
   $("btn-update").addEventListener("click", runUpdate);
   $("btn-identity").addEventListener("click", toggleIdentity);

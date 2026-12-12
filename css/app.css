@@ -2780,6 +2780,10 @@ body.keys-on .shell-keys {
   cursor: pointer;
 }
 
+a.user-menu-item {
+  text-decoration: none;
+}
+
 .user-menu-item:hover,
 .user-menu-item:focus-visible {
   background: var(--bg-hover);

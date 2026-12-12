@@ -68,3 +68,12 @@ test("o app registra o service worker e ele não guarda dados da ponte", async (
   assert.match(sw, /url\.origin !== self\.location\.origin/);
   assert.match(sw, /url\.pathname\.startsWith\("\/api\/"\)/);
 });
+
+test("o menu da conta abre o manual do aluno, que existe e tem o PDF para baixar", async () => {
+  const html = await read("index.html");
+  assert.match(html, /<a class="user-menu-item" id="btn-manual"[^>]*href="\.\/docs\/manual\/manual\.html"/);
+  const manual = await read("docs/manual/manual.html");
+  assert.match(manual, /<section class="page cover">\s*<svg class="logo"/);
+  assert.match(manual, /href="\.\.\/manual-do-aluno\.pdf" download/);
+  await fsp.access(path.join(ROOT, "docs", "manual-do-aluno.pdf"));
+});

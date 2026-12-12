@@ -2,19 +2,25 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
 <title>Manual do aluno · vsx</title>
 <style>
   @page { size: A5; margin: 0; }
+  /* cores da escola: azul-marinho, amarelo e vermelho */
   :root {
-    --ink: #22202e;
-    --soft: #5b5872;
-    --faint: #8a87a0;
-    --accent: #6b3fd4;
-    --accent-soft: #efe9fc;
+    --ink: #161a3a;
+    --soft: #4a4f7a;
+    --faint: #868bb2;
+    --accent: #2e3477;
+    --accent-soft: #eceefb;
     --green: #1f9d55;
     --orange: #c46a00;
-    --line: #e4e0ee;
-    --dark: #282a36;
+    --line: #e2e4f2;
+    --dark: #161a3a;
+    --navy: #11142e;
+    --yellow: #ffe600;
+    --red: #e8202a;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -51,7 +57,7 @@
   .kicker {
     font-size: 8pt;
     font-weight: 700;
-    color: var(--accent);
+    color: var(--red);
     letter-spacing: 0.02em;
     margin: 0 0 1mm;
   }
@@ -84,7 +90,7 @@
     font-family: "Cascadia Mono", Consolas, monospace;
     font-size: 8.4pt;
     background: var(--dark);
-    color: #f8f8f2;
+    color: #f5f7ff;
     border-radius: 2mm;
     padding: 2.5mm 3mm;
     margin: 0 0 3mm;
@@ -109,9 +115,9 @@
     flex: none;
     width: 43mm;
     padding: 1.6mm;
-    background: #15151d;
+    background: #0b0d1f;
     border-radius: 6.5mm;
-    box-shadow: 0 1.5mm 4mm rgba(34, 32, 46, 0.25);
+    box-shadow: 0 1.5mm 4mm rgba(17, 20, 46, 0.25);
     position: relative;
   }
   .phone img { display: block; width: 100%; border-radius: 5mm; }
@@ -135,13 +141,13 @@
     height: 4.6mm;
     margin: -2.3mm 0 0 -2.3mm;
     border-radius: 50%;
-    background: #ff5d8f;
+    background: var(--red);
     color: #fff;
     font-size: 7pt;
     font-weight: 700;
     display: grid;
     place-items: center;
-    box-shadow: 0 0 0 0.5mm #15151d;
+    box-shadow: 0 0 0 0.5mm #0b0d1f;
   }
   .legend { list-style: none; padding: 0; margin: 0; }
   .legend li { display: flex; gap: 2mm; margin-bottom: 1.8mm; font-size: 9.2pt; }
@@ -149,7 +155,7 @@
     flex: none;
     width: 4.6mm; height: 4.6mm;
     border-radius: 50%;
-    background: #ff5d8f;
+    background: var(--red);
     color: #fff;
     font-size: 7pt;
     font-weight: 700;
@@ -198,30 +204,29 @@
     display: flex;
     flex-direction: column;
   }
-  .cover .brand { font-family: "Cascadia Mono", Consolas, monospace; font-weight: 700; color: #bd93f9; font-size: 12pt; }
-  .cover h1 { font-size: 27pt; margin: 6mm 0 3mm; letter-spacing: -0.01em; }
-  .cover h1 span { color: #50fa7b; }
-  .cover .sub { color: #bdc0d4; font-size: 11pt; max-width: 78mm; }
-  .cover .phone { position: absolute; right: 12mm; bottom: 20mm; width: 56mm; background: #0d0d12; box-shadow: 0 3mm 10mm rgba(0,0,0,0.5); }
-  .cover .who { position: absolute; left: 12mm; bottom: 14mm; font-size: 8.5pt; color: #bdc0d4; max-width: 60mm; }
-  .cover .who b { color: #f8f8f2; }
-  .cover .tag {
-    align-self: flex-start;
-    margin-top: 5mm;
-    padding: 1mm 2.4mm;
-    border: 0.3mm solid #6272a4;
-    border-radius: 10mm;
-    font-size: 8pt;
-    color: #bdc0d4;
+  .cover { background: var(--navy); color: #f5f7ff; align-items: center; text-align: center; padding-top: 30mm; }
+  .cover .logo { display: block; width: 92mm; height: auto; margin: 0 auto; }
+  .cover .brand {
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-weight: 700;
+    color: var(--yellow);
+    font-size: 30pt;
+    letter-spacing: 0.04em;
+    margin: 9mm 0 0;
   }
-  .cover .url { color: #8be9fd; font-family: "Cascadia Mono", Consolas, monospace; font-size: 9pt; }
+  .cover h1 { font-size: 22pt; margin: 2mm 0 5mm; font-weight: 650; }
+  .cover .rule { width: 18mm; height: 1.2mm; border-radius: 1mm; background: var(--red); margin: 0 auto 5mm; }
+  .cover .sub { color: #c3c8ea; font-size: 10.5pt; max-width: 100mm; margin: 0 auto; }
+  .cover .who { position: absolute; left: 12mm; right: 12mm; bottom: 14mm; font-size: 8.5pt; color: #c3c8ea; }
+  .cover .who b { color: #f5f7ff; }
+  .cover .url { color: var(--yellow); font-family: "Cascadia Mono", Consolas, monospace; font-size: 9.5pt; margin-bottom: 1.5mm; }
   /* página 5: a barra de cima ampliada, com chamadas numeradas */
   .strip-wrap { position: relative; padding: 10mm 0; margin: 1mm 0 4mm; }
   .strip {
     height: 41.3mm;
     overflow: hidden;
     border-radius: 3mm;
-    box-shadow: 0 0 0 1.2mm #15151d, 0 1.5mm 4mm rgba(34, 32, 46, 0.25);
+    box-shadow: 0 0 0 1.2mm #0b0d1f, 0 1.5mm 4mm rgba(34, 32, 46, 0.25);
   }
   .strip img { display: block; width: 100%; }
   .callout {
@@ -230,7 +235,7 @@
     height: 4.6mm;
     margin-left: -2.3mm;
     border-radius: 50%;
-    background: #ff5d8f;
+    background: var(--red);
     color: #fff;
     font-size: 7pt;
     font-weight: 700;
@@ -243,7 +248,7 @@
     left: 50%;
     width: 0.4mm;
     margin-left: -0.2mm;
-    background: #ff5d8f;
+    background: var(--red);
   }
   .callout.up { top: 0; }
   .callout.up::after { top: 4.6mm; height: calc(var(--y) + 3.4mm); }
@@ -263,17 +268,67 @@
   .dedication p { margin: 0 0 3mm; }
   .dedication b { color: var(--ink); font-style: normal; }
   .dedication cite { display: block; text-align: right; font-style: normal; font-weight: 650; color: var(--accent); }
+
+  /* leitura na tela (celular ou computador): páginas centralizadas e do tamanho da tela */
+  .screen-bar { display: none; }
+  @media screen {
+    html { background: #0b0d1f; }
+    body { padding: 60px 0 16px; }
+    .page { margin: 0 auto 12px; zoom: var(--fit, 1); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45); }
+    .page:not(.cover) { background: #fff; }
+    .screen-bar {
+      display: flex;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 10;
+      height: 48px;
+      padding: 0 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--navy);
+      border-bottom: 1px solid #232859;
+      color: #f5f7ff;
+      font-size: 15px;
+      font-weight: 650;
+    }
+    .screen-bar a {
+      padding: 7px 14px;
+      border-radius: 6px;
+      background: var(--yellow);
+      color: var(--navy);
+      font-size: 14px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+  }
 </style>
 </head>
 <body>
+<header class="screen-bar">
+  <span>Manual do aluno · vsx</span>
+  <a href="../manual-do-aluno.pdf" download>Baixar PDF</a>
+</header>
+<script>
+  // a página A5 (148 mm) encolhe para caber na largura da tela
+  function fitPages() {
+    const fit = Math.min(1, (window.innerWidth - 16) / (148 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", fit.toFixed(3));
+  }
+  fitPages();
+  window.addEventListener("resize", fitPages);
+</script>
 
 <!-- 1. capa -->
 <section class="page cover">
-  <div class="brand">vsx</div>
-  <h1>Manual<br />do aluno</h1>
+  <svg class="logo" viewBox="118 136 280 240" role="img" aria-label="Logo do vsx">
+    <path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" />
+  </svg>
+  <p class="brand">vsx</p>
+  <h1>Manual do aluno</h1>
+  <div class="rule"></div>
   <p class="sub">Programe de verdade no celular: edite seus projetos, use um terminal na nuvem, peça ajuda a uma IA e publique seu site. De graça e sem instalar nada.</p>
-  <span class="tag">Para quem está começando</span>
-  <figure class="phone"><img src="img/12-opencode.png" alt="" /></figure>
   <div class="who">
     <p class="url">x3x31.github.io/vsx</p>
     vsx · criado por <b>Michel Alves</b>
@@ -386,7 +441,7 @@
     <li><span class="n">5</span><span><b>Salvar.</b> Fica laranja quando há algo para salvar.</span></li>
     <li><span class="n">2</span><span><b>Codespace.</b> Liga e desliga o terminal na nuvem. Verde é ligado.</span></li>
     <li><span class="n">6</span><span><b>Sincronizar.</b> Traz as mudanças que estão no GitHub.</span></li>
-    <li><span class="n">3</span><span><b>Sua conta.</b> Seu nome, o seu próprio vsx e o Sair.</span></li>
+    <li><span class="n">3</span><span><b>Sua conta.</b> Este manual, o seu próprio vsx e o Sair.</span></li>
     <li><span class="n">7</span><span><b>Publicar.</b> Põe o site no ar e escolhe quem pode ver.</span></li>
     <li><span class="n">4</span><span><b>Projeto aberto</b> e o branch (a versão) em que você está.</span></li>
     <li><span class="n">8</span><span><b>Commit &amp; Push.</b> Envia as mudanças para o GitHub.</span></li>

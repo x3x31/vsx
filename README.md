@@ -12,7 +12,8 @@ também funciona no computador.
 Criado por **[Michel Alves](https://github.com/x3x31)**.
 
 **Manual do aluno (PDF, com as telas no celular):**
-<https://x3x31.github.io/vsx/docs/manual-do-aluno.pdf>. Guia em texto:
+<https://x3x31.github.io/vsx/docs/manual-do-aluno.pdf>. Dentro do vsx, ele abre pelo
+menu da conta, em **Manual do aluno**, para ler na tela ou baixar. Guia em texto:
 [docs/GUIA_ALUNO.md](docs/GUIA_ALUNO.md).
 
 ---

@@ -381,9 +381,8 @@ try {
   await page.reload();
   await page.waitForFunction(() => /ligado/i.test(document.getElementById("btn-opencode").textContent), null, { timeout: 30000 });
   await page.waitForSelector(".repo-item");
-  if (!(await page.isVisible("#file-tree >> text=index.html"))) {
-    await page.click(".repo-item >> text=meu-site");
-  }
+  // tocar no repositório dobra a lista e deixa a faixa da sanfona à vista
+  await page.click(".repo-item >> text=meu-site");
   await page.waitForSelector("#file-tree >> text=style.css");
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot("10-codespace-ligado");
