@@ -127,6 +127,7 @@ const terminal = new Terminal({
   clearButton: $("btn-clear-terminal"),
   formsNode: $("terminal-forms"),
   permissionsNode: $("terminal-permissions"),
+  endButton: $("btn-chat-end"),
   getSession: () => state.repo,
 });
 
@@ -171,6 +172,7 @@ function showPanel(name, { expand = true } = {}) {
   if (chat) {
     // o aluno pode ter acabado de instalar o OpenCode no terminal
     if (bridge.online && !terminal.session) terminal.attach();
+    requestAnimationFrame(() => terminal.updateEndButton());
   } else {
     shell.fit();
     // no celular, focar o terminal abriria o teclado sem o aluno pedir
@@ -1256,6 +1258,7 @@ async function boot() {
     layout,
     titlebar: $("titlebar"),
     dock: $("dock"),
+    bottomDock: $("dock-bottom"),
     measureTop: screenView.measureTop,
     toggleButton: $("btn-toggle-sidebar"),
     getFile: () => (editor.currentPath ? { path: editor.currentPath, dirty: editor.activeDirty } : null),

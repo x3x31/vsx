@@ -40,6 +40,10 @@
         <symbol id="i-files" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6" /></symbol>
         <symbol id="i-fork" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2" /><circle cx="18" cy="5" r="2" /><circle cx="12" cy="19" r="2" /><path d="M6 7v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7" /><path d="M12 12v5" /></symbol>
         <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18" /></symbol>
+        <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5" /><path d="m16 7 5 5-5 5" /></symbol>
+        <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5 8 4 4-4 4" /><path d="M12 17h7" /></symbol>
+        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z" /></symbol>
+        <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></symbol>
         <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="M5 12h14" /></symbol>
         <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></symbol>
       </svg>
@@ -179,8 +183,8 @@
             aria-orientation="horizontal"
             aria-label="Redimensionar a lista de repositórios"
             tabindex="0"
-            title="Arraste para redimensionar (duplo clique volta ao padrão)"
-          ></div>
+            title="Segure e arraste para redimensionar (duplo clique volta ao padrão)"
+          ><span class="grip" aria-hidden="true"></span></div>
 
           <!-- arquivos -->
           <aside class="panel panel-files" id="panel-files">
@@ -220,8 +224,8 @@
           aria-orientation="vertical"
           aria-label="Redimensionar a barra lateral"
           tabindex="0"
-          title="Arraste para redimensionar (duplo clique volta ao padrão)"
-        ></div>
+          title="Segure e arraste para redimensionar (duplo clique volta ao padrão)"
+        ><span class="grip" aria-hidden="true"></span></div>
 
         <!-- editor + terminal -->
         <section class="panel panel-main">
@@ -270,8 +274,8 @@
             aria-orientation="horizontal"
             aria-label="Redimensionar o terminal"
             tabindex="0"
-            title="Arraste para redimensionar (duplo clique volta ao padrão)"
-          ></div>
+            title="Segure e arraste para redimensionar (duplo clique volta ao padrão)"
+          ><span class="grip" aria-hidden="true"></span></div>
 
           <section class="terminal" id="terminal">
             <div class="terminal-head">
@@ -333,6 +337,10 @@
                 </div>
               </div>
 
+              <button class="chat-end" id="btn-chat-end" type="button" title="Ir para o fim da conversa" aria-label="Ir para o fim da conversa" hidden>
+                <svg class="i"><use href="#i-down" /></svg>
+              </button>
+
               <div class="terminal-forms" id="terminal-forms" hidden></div>
 
               <div class="terminal-permissions" id="terminal-permissions" hidden></div>
@@ -355,6 +363,22 @@
     </div>
 
     <!-- ---------------------------------------------------------- modais -->
+    <!-- celular: os painéis que ainda estão mais abaixo ficam numa faixa fixa no rodapé -->
+    <nav class="dock-bottom" id="dock-bottom" aria-label="Painéis mais abaixo" hidden>
+      <button class="dock-btn" data-goto="panel-files" title="Ir para os arquivos">
+        <svg class="i"><use href="#i-files" /></svg><span>Arquivos</span>
+      </button>
+      <button class="dock-btn" data-goto="editor-area" title="Ir para o editor">
+        <svg class="i"><use href="#i-code" /></svg><span>Editor</span>
+      </button>
+      <button class="dock-btn" data-goto="terminal" data-tab="tab-shell" title="Ir para o terminal">
+        <svg class="i"><use href="#i-terminal" /></svg><span>Terminal</span>
+      </button>
+      <button class="dock-btn" data-goto="terminal" data-tab="tab-chat" title="Ir para o OpenCode">
+        <svg class="i"><use href="#i-chat" /></svg><span>OpenCode</span>
+      </button>
+    </nav>
+
     <div class="modal-backdrop" id="modal-connect" hidden>
       <div class="modal">
         <h2>Conectar ao GitHub</h2>

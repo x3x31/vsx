@@ -12,6 +12,12 @@
  * o arquivo aberto (com o ponto laranja se houver alteração não salva); um
  * toque nele volta ao editor.
  *
+ * Embaixo acontece o espelho disso: os painéis que ainda estão abaixo da
+ * tela (arquivos, editor, terminal e OpenCode) ficam como botões numa faixa
+ * fixa no rodapé. Um toque leva até o painel; ao rolar até ele, o botão sai
+ * da faixa. A faixa some enquanto se digita (o teclado ocupa o rodapé), com
+ * uma janela aberta e quando as teclas do terminal estão à vista.
+ *
  * No computador nada disso acontece: os painéis ficam lado a lado.
  */
 import { fileIcon } from "./icons.js";
@@ -22,7 +28,7 @@ const stacked = () => window.matchMedia("(max-width: 860px)").matches;
 const ORDER = ["panel-repos", "panel-files", "editor-area"];
 const FOLDABLE = ORDER.slice(0, 2);
 
-export function setupDock({ layout, titlebar, dock, measureTop, toggleButton, getFile }) {
+export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, toggleButton, getFile }) {
   const node = (id) => document.getElementById(id);
   const docked = new Set();
   const fileChip = node("dock-file");
@@ -69,6 +75,7 @@ export function setupDock({ layout, titlebar, dock, measureTop, toggleButton, ge
     dock.hidden = !phone || !any;
     for (const id of FOLDABLE) node(id).classList.toggle("docked", phone && docked.has(id));
     measureTop();
+    renderBottom();
   }
 
   /**
@@ -115,12 +122,50 @@ export function setupDock({ layout, titlebar, dock, measureTop, toggleButton, ge
     requestAnimationFrame(() => (quiet = false));
   }
 
+  /* ------------------------------------------------- faixa do rodapé */
+
+  const editing = () => {
+    const active = document.activeElement;
+    if (!active || active === document.body) return false;
+    return active.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+  };
+
+  /** O fundo da área visível (sem o teclado, quando ele cobre a página). */
+  const visibleBottom = () => {
+    const vv = window.visualViewport;
+    return vv ? vv.offsetTop + vv.height : window.innerHeight;
+  };
+
+  function renderBottom() {
+    if (!bottomDock) return;
+    const off =
+      !stacked() || modalOpen() || editing() || document.body.classList.contains("keys-on");
+    let any = false;
+    if (!off) {
+      // o painel conta como "mais abaixo" enquanto não aparece nem um pouco na tela
+      const limit = visibleBottom() - (bottomDock.hidden ? 0 : bottomDock.offsetHeight) - 4;
+      for (const button of bottomDock.querySelectorAll("[data-goto]")) {
+        const target = node(button.dataset.goto);
+        const gone = !target || docked.has(target.id) || !target.offsetParent;
+        button.hidden = gone || target.getBoundingClientRect().top < limit;
+        any ||= !button.hidden;
+      }
+    }
+    bottomDock.hidden = off || !any;
+    document.body.classList.toggle("dock-bottom-on", !bottomDock.hidden);
+    document.documentElement.style.setProperty(
+      "--dock-bottom-h",
+      bottomDock.hidden ? "0px" : `${bottomDock.offsetHeight}px`,
+    );
+  }
+
   window.addEventListener(
     "scroll",
     () => {
       const y = window.scrollY;
       const down = y > lastY;
       lastY = y;
+      renderBottom();
       if (quiet || !stacked() || modalOpen()) return;
       updateFile();
       if (sidebarCollapsed()) return;
@@ -182,6 +227,32 @@ export function setupDock({ layout, titlebar, dock, measureTop, toggleButton, ge
     button.addEventListener("click", () => open(button.dataset.open));
   }
 
+  for (const button of bottomDock?.querySelectorAll("[data-goto]") || []) {
+    button.addEventListener("click", () => {
+      // Terminal e OpenCode são abas do mesmo painel: escolhe a aba antes de ir
+      if (button.dataset.tab) node(button.dataset.tab)?.click();
+      const target = node(button.dataset.goto);
+      if (target.id !== "editor-area" && target.id !== "terminal") docked.delete(target.id);
+      render();
+      scrollTo(target);
+      renderBottom();
+    });
+  }
+
+  for (const kind of ["focusin", "focusout"]) {
+    document.addEventListener(kind, () => requestAnimationFrame(renderBottom));
+  }
+  // as teclas do terminal e as janelas mudam de estado por classe
+  new MutationObserver(() => renderBottom()).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(() => renderBottom()).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  window.visualViewport?.addEventListener("resize", renderBottom);
+  // painéis que mudam de altura (lista carregada, divisória arrastada) mudam o que está abaixo
+  const page = document.querySelector(".layout");
+  if (page) new ResizeObserver(() => renderBottom()).observe(page);
+
   // o arquivo na faixa leva de volta ao editor
   fileChip.addEventListener("click", () => scrollTo(node("editor-area")));
 
@@ -191,8 +262,12 @@ export function setupDock({ layout, titlebar, dock, measureTop, toggleButton, ge
     render();
   });
 
-  window.addEventListener("resize", render);
+  window.addEventListener("resize", () => {
+    render();
+    renderBottom();
+  });
   render();
+  renderBottom();
 
-  return { fold, open, render, updateFile };
+  return { fold, open, render, updateFile, renderBottom };
 }

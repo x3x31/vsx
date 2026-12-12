@@ -54,11 +54,6 @@ test("celular: editor e terminal descem para baixo da barra lateral", async () =
     const topo = await caixa(page, ".titlebar");
     assert.ok(Math.abs(topo.top) < 2, "a barra superior fica grudada no topo");
 
-    // as divisórias não aparecem no celular
-    for (const id of ["splitter-sidebar", "splitter-repos", "splitter-terminal"]) {
-      assert.equal(await page.locator(`#${id}`).isVisible(), false, `#${id} não deve aparecer`);
-    }
-
     // os painéis rolam com a página
     const posicoes = await page.evaluate(() =>
       ["sidebar", "editor-area", "terminal"].map((id) => ({
@@ -195,6 +190,90 @@ test("celular: barra superior fixa, nada passa da largura da tela e o Salvar avi
     await page.waitForTimeout(200);
     assert.ok(await page.locator("#panel-files").isVisible(), "um toque na faixa abre os arquivos");
     assert.equal(await page.locator("#panel-repos").isVisible(), false, "os repositórios continuam dobrados");
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});
+
+test("celular: divisórias com botão de arrastar, faixa fixa no rodapé e botão para o fim da conversa", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage({
+      serviceWorkers: "block",
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const errors = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    await page.goto(site.url);
+    await page.waitForTimeout(600);
+    // fecha de verdade a janela de conexão (com ela aberta, a faixa do rodapé fica escondida)
+    await page.evaluate(() => (document.getElementById("modal-connect").hidden = true));
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(200);
+
+    // cada divisória tem um botão de segurar e arrastar
+    for (const id of ["splitter-repos", "splitter-sidebar", "splitter-terminal"]) {
+      assert.ok(await page.locator(`#${id}`).isVisible(), `#${id} aparece no celular`);
+      const grip = await caixa(page, `#${id} .grip`);
+      assert.ok(grip.width >= 40 && grip.height >= 10, `#${id} tem o botão de arrastar`);
+    }
+
+    // arrastar a divisória (com o dedo) muda a altura do painel acima dela
+    const antes = await caixa(page, "#panel-repos");
+    const divisoria = await caixa(page, "#splitter-repos");
+    const x = divisoria.left + divisoria.width / 2;
+    const y = divisoria.top + divisoria.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + 120, { steps: 6 });
+    await page.mouse.up();
+    const depois = await caixa(page, "#panel-repos");
+    assert.ok(Math.abs(depois.height - antes.height - 120) < 12, `a lista cresceu 120px (${antes.height} → ${depois.height})`);
+    const salvo = await page.evaluate(() => JSON.parse(localStorage.getItem("vsx.layout")).mobile.repos);
+    assert.ok(Math.abs(salvo - depois.height) < 2, "a altura fica guardada");
+
+    // no topo, o que está abaixo da tela aparece na faixa fixa do rodapé
+    await page.waitForSelector("#dock-bottom:not([hidden])");
+    const faixa = await caixa(page, "#dock-bottom");
+    assert.ok(Math.abs(faixa.bottom - 844) < 2, "a faixa fica presa no rodapé");
+    const visiveis = () =>
+      page.$$eval("#dock-bottom .dock-btn:not([hidden]) span", (nodes) => nodes.map((n) => n.textContent));
+    assert.deepEqual(await visiveis(), ["Editor", "Terminal", "OpenCode"]);
+
+    // um toque leva ao painel; o OpenCode abre a aba certa
+    await page.click("#dock-bottom [data-tab=tab-chat]");
+    await page.waitForTimeout(300);
+    assert.ok(await page.isVisible("#chat-view"), "a aba OpenCode ficou à vista");
+    const terminal = await caixa(page, "#terminal");
+    const topo = await caixa(page, ".titlebar");
+    assert.ok(Math.abs(terminal.top - topo.bottom) < 4, "o terminal fica logo abaixo da barra superior");
+    assert.equal(await page.isVisible("#dock-bottom"), false, "sem nada abaixo, a faixa some");
+
+    // histórico longo: rolado para cima, aparece o botão de ir ao fim
+    await page.evaluate(() => {
+      const log = document.getElementById("terminal-log");
+      for (let i = 0; i < 80; i++) {
+        const line = document.createElement("div");
+        line.className = "term-line assistant";
+        line.textContent = `mensagem ${i}`;
+        log.append(line);
+      }
+      log.scrollTop = 0;
+      log.dispatchEvent(new Event("scroll"));
+    });
+    await page.waitForSelector("#btn-chat-end:not([hidden])");
+    await page.click("#btn-chat-end");
+    await page.waitForSelector("#btn-chat-end", { state: "hidden" });
+    const noFim = await page.evaluate(() => {
+      const log = document.getElementById("terminal-log");
+      return log.scrollHeight - log.scrollTop - log.clientHeight < 24;
+    });
+    assert.ok(noFim, "o botão leva o histórico até o fim");
+    assert.deepEqual(errors, []);
   } finally {
     await browser.close();
     await site.close();

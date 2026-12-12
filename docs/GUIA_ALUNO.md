@@ -24,6 +24,17 @@ reabrir um painel, toque no botão dele na faixa. Quando as abas do editor passa
 o nome do arquivo aberto (com um ponto laranja se não estiver salvo); um toque nele volta ao
 editor.
 
+Embaixo acontece o mesmo ao contrário: o que ainda está mais abaixo da tela (editor,
+**Terminal**, **OpenCode**) aparece numa faixa fixa no rodapé, e um toque leva até lá. A faixa
+some enquanto você digita e quando o terminal está à vista.
+
+Para mudar o tamanho de um painel, segure o botão com tracinhos na divisória entre dois
+painéis e arraste. Dois toques rápidos nele voltam ao tamanho padrão.
+
+Na aba **OpenCode**, você pode rolar para cima para reler a conversa sem ser puxado de volta
+quando chega mensagem nova. Toque no botão com a seta para baixo para voltar ao fim; o ponto
+verde nele avisa que chegou algo novo.
+
 ### Instalar como aplicativo
 
 O vsx também pode ficar na tela inicial, como um aplicativo. No Android (Chrome), menu

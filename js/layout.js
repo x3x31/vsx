@@ -27,13 +27,19 @@ const DEFAULTS = {
   reposHeight: 0,
   terminalHeight: 0,
   collapsed: { sidebar: false, repos: false, files: false, editor: false, terminal: false },
+  /** No celular (painéis empilhados): a altura de cada painel acima de uma divisória. */
+  mobile: {},
 };
+
+/** No celular: o painel acima de cada divisória, que ela redimensiona. */
+const MOBILE_PANELS = { repos: "panel-repos", files: "panel-files", editor: "editor-area" };
 
 /** Limites: o que for menor que isso não dá para usar. */
 const LIMITS = {
   sidebarWidth: 200,
   reposHeight: 90,
   terminalHeight: 120,
+  mobileHeight: 120,
 };
 
 /** Altura inicial da lista de repositórios, como fração da barra lateral. */
@@ -78,9 +84,10 @@ function read() {
       ...DEFAULTS,
       ...saved,
       collapsed: { ...DEFAULTS.collapsed, ...(saved.collapsed || {}) },
+      mobile: { ...(saved.mobile || {}) },
     };
   } catch {
-    return { ...DEFAULTS, collapsed: { ...DEFAULTS.collapsed } };
+    return { ...DEFAULTS, collapsed: { ...DEFAULTS.collapsed }, mobile: {} };
   }
 }
 
@@ -107,11 +114,13 @@ function bind(handle, { cursor, onMove, onStep, onDone }) {
     if (event.button !== 0) return;
     event.preventDefault();
     handle.setPointerCapture(event.pointerId);
-    document.body.style.cursor = cursor;
+    handle.classList.add("dragging");
+    document.body.style.cursor = typeof cursor === "function" ? cursor() : cursor;
     document.body.style.userSelect = "none";
 
     const move = (ev) => onMove(ev);
     const stop = () => {
+      handle.classList.remove("dragging");
       document.body.style.cursor = "";
       document.body.style.userSelect = "";
       handle.removeEventListener("pointermove", move);
@@ -235,37 +244,102 @@ export function setupLayout({ onResize } = {}) {
   const reposNow = () => repos.getBoundingClientRect().height;
   const terminalNow = () => terminal.getBoundingClientRect().height;
 
+  /* ------------------------------------------------- celular (empilhado) */
+
+  /**
+   * No celular os painéis ficam um embaixo do outro, e cada divisória muda a
+   * altura do painel logo acima dela: a lista de repositórios, a de arquivos
+   * ou o editor. O terminal sempre ocupa a tela inteira quando se chega nele.
+   */
+  const applyMobile = (name, height) => {
+    const panel = document.getElementById(MOBILE_PANELS[name]);
+    const screen = window.visualViewport?.height || window.innerHeight;
+    const max = Math.max(screen - 120, LIMITS.mobileHeight);
+    state.mobile[name] = clamp(Math.round(height), LIMITS.mobileHeight, max);
+    panel.style.setProperty("--m-h", `${state.mobile[name]}px`);
+    notifyResize();
+  };
+
+  const resetMobile = (name) => {
+    delete state.mobile[name];
+    document.getElementById(MOBILE_PANELS[name]).style.removeProperty("--m-h");
+    notifyResize();
+  };
+
+  /** Aplica (no celular) ou tira (no computador) as alturas guardadas. */
+  const applyMobileSizes = () => {
+    for (const [name, id] of Object.entries(MOBILE_PANELS)) {
+      const height = state.mobile[name];
+      const panel = document.getElementById(id);
+      if (empilhado() && height) panel.style.setProperty("--m-h", `${height}px`);
+      else panel.style.removeProperty("--m-h");
+    }
+  };
+
+  const mobileNow = (name) => document.getElementById(MOBILE_PANELS[name]).getBoundingClientRect().height;
+  const mobileTop = (name) => document.getElementById(MOBILE_PANELS[name]).getBoundingClientRect().top;
+
   /* ------------------------------------------------------------- divisórias */
 
+  // no celular, a divisória da barra lateral fica entre os arquivos e o editor
   bind(document.getElementById("splitter-sidebar"), {
-    cursor: "col-resize",
-    onMove: (event) => applySidebar(event.clientX - sidebar.getBoundingClientRect().left),
-    onStep: (delta) => applySidebar(state.sidebarWidth + delta),
+    cursor: () => (empilhado() ? "row-resize" : "col-resize"),
+    onMove: (event) => {
+      if (empilhado()) applyMobile("files", event.clientY - mobileTop("files"));
+      else applySidebar(event.clientX - sidebar.getBoundingClientRect().left);
+    },
+    onStep: (delta) => {
+      if (empilhado()) applyMobile("files", mobileNow("files") + delta);
+      else applySidebar(state.sidebarWidth + delta);
+    },
     onDone: (restore) => {
-      if (restore) applySidebar(DEFAULTS.sidebarWidth);
+      if (restore) {
+        if (empilhado()) resetMobile("files");
+        else applySidebar(DEFAULTS.sidebarWidth);
+      }
       write(state);
     },
   });
 
   bind(document.getElementById("splitter-repos"), {
     cursor: "row-resize",
-    onMove: (event) => applyRepos(event.clientY - repos.getBoundingClientRect().top),
-    onStep: (delta) => applyRepos((state.reposHeight || reposNow()) + delta),
+    onMove: (event) => {
+      if (empilhado()) applyMobile("repos", event.clientY - mobileTop("repos"));
+      else applyRepos(event.clientY - repos.getBoundingClientRect().top);
+    },
+    onStep: (delta) => {
+      if (empilhado()) applyMobile("repos", mobileNow("repos") + delta);
+      else applyRepos((state.reposHeight || reposNow()) + delta);
+    },
     onDone: (restore) => {
-      if (restore) resetRepos();
+      if (restore) {
+        if (empilhado()) resetMobile("repos");
+        else resetRepos();
+      }
       write(state);
     },
   });
 
+  // no celular, a divisória do terminal muda a altura do editor
   bind(document.getElementById("splitter-terminal"), {
     cursor: "row-resize",
     onMove: (event) => {
+      if (empilhado()) {
+        applyMobile("editor", event.clientY - mobileTop("editor"));
+        return;
+      }
       const rect = main.getBoundingClientRect();
       applyTerminal(rect.bottom - event.clientY);
     },
-    onStep: (delta) => applyTerminal((state.terminalHeight || terminalNow()) + delta),
+    onStep: (delta) => {
+      if (empilhado()) applyMobile("editor", mobileNow("editor") + delta);
+      else applyTerminal((state.terminalHeight || terminalNow()) + delta);
+    },
     onDone: (restore) => {
-      if (restore) resetTerminal();
+      if (restore) {
+        if (empilhado()) resetMobile("editor");
+        else resetTerminal();
+      }
       write(state);
     },
   });
@@ -324,9 +398,11 @@ export function setupLayout({ onResize } = {}) {
     applyRepos(sidebar.clientHeight * REPOS_RATIO);
   }
   applyTerminalSize();
+  applyMobileSizes();
 
   // a janela encolheu: a barra lateral não pode ficar maior que a tela
   window.addEventListener("resize", () => {
+    applyMobileSizes();
     applySidebar(state.sidebarWidth);
     if (!state.collapsed.sidebar && state.reposHeight > 0) applyRepos(state.reposHeight);
     applyTerminalSize();

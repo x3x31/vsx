@@ -44,6 +44,7 @@ export class Terminal {
     clearButton,
     formsNode,
     permissionsNode,
+    endButton,
     getSession,
   }) {
     this.logNode = logNode;
@@ -57,7 +58,25 @@ export class Terminal {
     this.clearButton = clearButton;
     this.formsNode = formsNode;
     this.permissionsNode = permissionsNode;
+    this.endButton = endButton;
     this.getSession = getSession;
+
+    /**
+     * O histórico acompanha as mensagens novas só enquanto o aluno está no fim
+     * dele. Se ele rolou para cima para reler, nada o puxa de volta: aparece um
+     * botão flutuante que leva ao fim.
+     */
+    this.following = true;
+    this.logNode.addEventListener("scroll", () => {
+      this.following = this.atEnd();
+      if (this.following) this.endButton?.classList.remove("has-new");
+      this.updateEndButton();
+    }, { passive: true });
+    this.endButton?.addEventListener("click", () => this.scrollToEnd(true));
+    new ResizeObserver(() => {
+      if (this.following) this.scrollToEnd();
+      else this.updateEndButton();
+    }).observe(this.logNode);
 
     this.session = null;
     this.models = [];
@@ -260,6 +279,8 @@ export class Terminal {
           }
         }
       }
+      // ao abrir a conversa, começa pelo fim
+      this.scrollToEnd(true);
     } catch (err) {
       this.log("error", `Histórico indisponível: ${err.message}`);
     }
@@ -280,6 +301,7 @@ export class Terminal {
       this.log("system", this.openError || "Abra um repositório antes de conversar com o OpenCode.");
       return;
     }
+    this.scrollToEnd(true);
     this.log("user", text);
 
     try {
@@ -364,8 +386,37 @@ export class Terminal {
     return line;
   }
 
-  scrollToEnd() {
-    this.logNode.scrollTop = this.logNode.scrollHeight;
+  /** O histórico está rolado até o fim (com uma folga de poucos pixels)? */
+  atEnd() {
+    const node = this.logNode;
+    return node.scrollHeight - node.scrollTop - node.clientHeight < 24;
+  }
+
+  /**
+   * Leva o histórico ao fim. Sem `force`, só se o aluno já estava no fim: quem
+   * rolou para cima continua onde está, e o botão avisa que há mensagem nova.
+   */
+  scrollToEnd(force = false) {
+    if (force || this.following) {
+      this.following = true;
+      this.logNode.scrollTop = this.logNode.scrollHeight;
+      this.endButton?.classList.remove("has-new");
+    } else {
+      this.endButton?.classList.add("has-new");
+    }
+    this.updateEndButton();
+  }
+
+  /** O botão flutuante aparece quando há histórico abaixo do que está à vista. */
+  updateEndButton() {
+    const button = this.endButton;
+    if (!button) return;
+    button.hidden = this.atEnd();
+    if (button.hidden) return;
+    // fica logo acima do que vem depois do histórico (perguntas, permissões, caixa de texto)
+    const view = this.logNode.parentElement.getBoundingClientRect();
+    const log = this.logNode.getBoundingClientRect();
+    button.style.bottom = `${Math.max(8, view.bottom - log.bottom + 12)}px`;
   }
 
   /* ------------------------------------------------------------- events */

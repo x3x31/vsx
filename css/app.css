@@ -1087,9 +1087,55 @@ textarea {
 }
 
 .splitter:hover,
-.splitter:focus-visible {
+.splitter:focus-visible,
+.splitter.dragging {
   background: var(--accent);
   outline: none;
+}
+
+/* o botão de segurar e arrastar, no meio de cada divisória */
+.splitter {
+  touch-action: none;
+}
+
+.splitter .grip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-active);
+  background-repeat: no-repeat;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.splitter-row .grip {
+  width: 40px;
+  height: 12px;
+  border-radius: 6px;
+  background-image: linear-gradient(var(--text-faint), var(--text-faint)),
+    linear-gradient(var(--text-faint), var(--text-faint));
+  background-size: 16px 1.5px;
+  background-position: center 3px, center 6.5px;
+}
+
+.splitter-col .grip {
+  width: 12px;
+  height: 40px;
+  border-radius: 6px;
+  background-image: linear-gradient(var(--text-faint), var(--text-faint)),
+    linear-gradient(var(--text-faint), var(--text-faint));
+  background-size: 1.5px 16px;
+  background-position: 3px center, 6.5px center;
+}
+
+.splitter:hover .grip,
+.splitter:focus-visible .grip,
+.splitter.dragging .grip {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
 }
 
 /* ====================================================== painéis expansíveis */
@@ -1759,10 +1805,50 @@ ol.bridge-tips {
 }
 
 .chat-view {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+
+/* botão flutuante: leva o histórico da conversa até o fim */
+.chat-end {
+  position: absolute;
+  right: 14px;
+  bottom: 70px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  color: var(--text);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+
+.chat-end[hidden] {
+  display: none;
+}
+
+.chat-end:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* chegou mensagem enquanto o aluno lia mais acima */
+.chat-end.has-new::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--green);
 }
 
 .chat-view[hidden],
@@ -2725,14 +2811,15 @@ body.keys-on .shell-keys {
     border-bottom: 1px solid var(--border);
   }
 
+  /* a altura de cada painel pode ser mudada pela divisória logo abaixo dele (--m-h) */
   .panel-repos {
     flex: none;
-    height: 40vh;
+    height: var(--m-h, 40vh);
   }
 
   .panel-files {
     flex: none;
-    height: 50vh;
+    height: var(--m-h, 50vh);
   }
 
   /* cada painel recolhido vira só o título na sanfona */
@@ -2835,12 +2922,66 @@ body.keys-on .shell-keys {
     background: var(--orange);
   }
 
-  .splitter {
+  /* divisórias do celular: uma faixa com um botão de segurar e arrastar, que
+     muda a altura do painel acima dela */
+  .splitter,
+  .splitter-col {
+    display: block;
+    width: auto;
+    height: 22px;
+    border: 0;
+    border-top: 1px solid var(--border);
+    background: var(--bg-elevated);
+    cursor: row-resize;
+  }
+
+  .splitter .grip {
+    width: 56px;
+    height: 14px;
+    border-radius: 7px;
+    background-image: linear-gradient(var(--text-faint), var(--text-faint)),
+      linear-gradient(var(--text-faint), var(--text-faint));
+    background-size: 18px 2px;
+    background-position: center 4px, center 8px;
+  }
+
+  /* sem divisória ao lado de painel dobrado na faixa ou recolhido */
+  .sidebar:has(.panel.docked) #splitter-repos,
+  .layout:has(.panel-files.docked) #splitter-sidebar,
+  .layout:has(.panel-files.collapsed) #splitter-sidebar,
+  .layout:has(.editor-area.collapsed) #splitter-sidebar {
     display: none;
   }
 
   .panel-main {
     display: block;
+  }
+
+  /* faixa do rodapé: os painéis que ainda estão mais abaixo */
+  .dock-bottom:not([hidden]) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 34;
+    display: flex;
+    gap: 6px;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.25);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .dock-bottom .dock-btn {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
+
+  /* o fim da página não fica escondido atrás da faixa */
+  body.dock-bottom-on .layout {
+    padding-bottom: var(--dock-bottom-h, 0px);
   }
 
   .tabbar {
@@ -2849,7 +2990,7 @@ body.keys-on .shell-keys {
 
   .editor-area {
     flex: none;
-    height: calc((var(--vvh, 100dvh) - var(--top-h, 92px)) * 0.62);
+    height: var(--m-h, calc((var(--vvh, 100dvh) - var(--top-h, 92px)) * 0.62));
     min-height: 260px;
   }
 
