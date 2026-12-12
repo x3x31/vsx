@@ -9,8 +9,11 @@ também funciona no computador.
 
 **Abrir o vsx:** <https://x3x31.github.io/vsx/>
 
-Criado por **[Michel Alves](https://github.com/x3x31)**. Guia passo a passo para quem vai
-usar: [docs/GUIA_ALUNO.md](docs/GUIA_ALUNO.md).
+Criado por **[Michel Alves](https://github.com/x3x31)**.
+
+**Manual do aluno (PDF, com as telas no celular):**
+<https://x3x31.github.io/vsx/docs/manual-do-aluno.pdf>. Guia em texto:
+[docs/GUIA_ALUNO.md](docs/GUIA_ALUNO.md).
 
 ---
 
@@ -178,6 +181,8 @@ npm install           # só o Playwright, para os testes no navegador
 npm test              # broker, ponte e fork (GitHub simulado, repositórios locais)
 npm run test:e2e      # no navegador: login, fork, celular, OpenCode no computador
 npm start             # sobe a ponte em http://127.0.0.1:4173
+node docs/manual/capture.mjs   # refaz as telas do manual (celular simulado)
+node docs/manual/build.mjs     # gera docs/manual-do-aluno.pdf
 ```
 
 Variáveis da ponte:

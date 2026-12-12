@@ -4,6 +4,8 @@ O vsx é um mini VS Code no navegador: editor dos seus repositórios do GitHub, 
 de verdade e o **OpenCode** (um assistente de IA). Tudo roda no seu Codespace, na nuvem:
 você não precisa instalar nada no seu aparelho.
 
+Prefere com imagens? Veja o [manual do aluno em PDF](https://x3x31.github.io/vsx/docs/manual-do-aluno.pdf).
+
 ## 1. Entrar
 
 1. Abra <https://x3x31.github.io/vsx/>.
