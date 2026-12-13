@@ -3482,6 +3482,14 @@ html[data-identity="escola"] .splash:not(.done),
   transition: opacity 0.4s ease;
 }
 
+/* app instalado: o celular já mostra a própria splash (ícone do manifesto) ao abrir;
+   a do vsx ficaria repetida. Ao trocar de identidade (.playing), ela ainda aparece. */
+@media (display-mode: standalone) {
+  html[data-identity="escola"] .splash:not(.playing) {
+    display: none;
+  }
+}
+
 .splash.leaving {
   opacity: 0;
   pointer-events: none;
@@ -3558,4 +3566,85 @@ html[data-identity="escola"] .splash-logo-escola {
   color: var(--text-dim);
   font-size: 13.5px;
   line-height: 1.6;
+}
+
+/* ------------------------------------------------------------- executar */
+/* o botão do editor, em destaque: é o que o aluno procura para testar */
+.run-toggle {
+  color: var(--accent);
+}
+
+/* a página (ou o console) do aluno em tela cheia, por cima de tudo menos a splash */
+.runner {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: #fff;
+}
+
+.runner[hidden] {
+  display: none;
+}
+
+html.running,
+html.running body {
+  overflow: hidden;
+}
+
+.runner-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+/* a logo do vsx, no canto de baixo à esquerda, fecha a execução */
+.runner-close {
+  position: absolute;
+  left: calc(16px + env(safe-area-inset-left));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid #ffe600;
+  border-radius: 16px;
+  background: #11142e;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.runner-close svg {
+  width: 34px;
+  height: 30px;
+}
+
+.runner-close:active {
+  transform: scale(0.94);
+}
+
+.runner-close:focus-visible {
+  outline: 3px solid #3ec1f0;
+  outline-offset: 2px;
+}
+
+/* erro do JavaScript da página: uma faixa em cima, sem tapar a página toda */
+.runner-error {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top));
+  left: 8px;
+  right: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #e8202a;
+  color: #fff;
+  font: 13px/1.4 system-ui, sans-serif;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.runner-error[hidden] {
+  display: none;
 }

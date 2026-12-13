@@ -49,6 +49,7 @@ before(async () => {
   const work = path.join(base, "work");
   git(base, "clone", "-q", bare, work);
   await fsp.writeFile(path.join(work, "README.md"), "# Projeto da aula\n");
+  await fsp.writeFile(path.join(work, "app.js"), 'console.log("oi");\n');
   git(work, "add", "-A");
   git(work, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "inicio");
   git(work, "push", "-q", "origin", "HEAD:main");
@@ -141,7 +142,10 @@ test("vsx publicado: conecta com o GitHub e o OpenCode liga só pelo Codespace",
     await page.waitForSelector(".repo-item");
     assert.match(await page.textContent("#repo-list"), /alice\/projeto/);
 
-    // logo depois do login o vsx pergunta se pode ligar o terminal: é só confirmar
+    // a janela de ligar não abre sozinha: quem abre é o botão da barra superior
+    await page.waitForTimeout(800);
+    assert.ok(await page.isHidden("#modal-opencode"));
+    await page.click("#btn-opencode");
     await page.waitForSelector("#modal-opencode:not([hidden])");
     assert.equal((await page.textContent("#btn-opencode-codespace")).trim(), "Ligar");
     assert.ok(await page.isChecked('input[name="ai-tool"][value="opencode"]'), "o OpenCode já vem escolhido");
@@ -199,6 +203,11 @@ test("vsx aberto pelo npx: login pelo vsx publicado, OpenCode liga sozinho e o a
     await page.waitForFunction(() =>
       document.querySelector(".CodeMirror")?.CodeMirror?.getValue().includes("Projeto da aula"),
     );
+
+    // com o terminal ligado, o Executar não aparece nem em arquivo JavaScript
+    await page.click(".tree-name >> text=app.js");
+    await page.waitForFunction(() => document.querySelector(".CodeMirror").CodeMirror.getValue().includes("console.log"));
+    assert.ok(await page.isHidden("#btn-run"), "o Executar é só para quando o Codespace está desligado");
   } finally {
     await browser.close();
   }

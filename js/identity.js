@@ -61,12 +61,18 @@ function hideSplash(splash, shownAt, min) {
   }, wait);
 }
 
-/** Na abertura: com as cores da escola, a splash fica até o vsx carregar (no mínimo 1,2 s). */
+/**
+ * Na abertura: com as cores da escola, a splash fica até o vsx carregar (no
+ * mínimo 1,2 s). No app instalado ela não aparece: o celular já mostra a dele.
+ */
 export function finishSplash() {
   const splash = document.getElementById("splash");
   if (!splash) return;
-  if (currentIdentity() !== "escola") {
+  // no app instalado, a splash do próprio celular já apareceu: não repete
+  const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (currentIdentity() !== "escola" || installed) {
     splash.classList.add("done");
+    if (installed && currentIdentity() === "escola") setIdentity("escola");
     return;
   }
   setIdentity("escola"); // acerta a cor da barra do navegador

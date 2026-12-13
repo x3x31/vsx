@@ -1,0 +1,356 @@
+/**
+ * Executar: roda no próprio navegador, sem o Codespace, a página HTML ou o
+ * JavaScript aberto no editor, em tela cheia. Um botão com a logo do vsx, no
+ * canto de baixo à esquerda, fecha a execução.
+ *
+ * - .html: a página abre com o CSS, o JS e as imagens do repositório, já com
+ *   o que ainda não foi salvo. Links para outras páginas do projeto abrem
+ *   dentro da execução.
+ * - .js: o arquivo roda sozinho e a tela mostra o que o console imprime.
+ *
+ * O código do aluno roda num iframe isolado (sandbox sem allow-same-origin):
+ * ele não alcança o vsx, o token do GitHub nem o localStorage do vsx.
+ */
+
+const RUNNABLE = /\.(html?|m?js)$/i;
+const HTML = /\.html?$/i;
+const IMAGE_TYPES = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+  svg: "image/svg+xml",
+  ico: "image/x-icon",
+  bmp: "image/bmp",
+  avif: "image/avif",
+  mp3: "audio/mpeg",
+  wav: "audio/wav",
+  ogg: "audio/ogg",
+  mp4: "video/mp4",
+  webm: "video/webm",
+};
+
+export const isRunnable = (path) => RUNNABLE.test(path || "");
+
+/** Caminho de `ref` relativo a `from` dentro do repositório, ou null se for externo. */
+export function resolvePath(from, ref) {
+  if (!ref || /^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(ref.trim())) return null;
+  const url = new URL(ref.trim(), `https://repo.vsx/${from}`);
+  if (url.host !== "repo.vsx") return null;
+  return decodeURIComponent(url.pathname.replace(/^\/+/, ""));
+}
+
+/** Texto seguro dentro de <script> ou <style> (não fecha a tag antes da hora). */
+const guard = (text, tag) => text.replace(new RegExp(`</(${tag})`, "gi"), "<\\/$1");
+
+/* Roda antes do código do aluno, dentro do iframe: guarda o localStorage em
+   memória (o iframe isolado não tem um), leva os links internos de volta ao
+   vsx e avisa os erros. */
+const PRELUDE = `(() => {
+  const memory = () => {
+    const data = new Map();
+    return {
+      getItem: (k) => (data.has(String(k)) ? data.get(String(k)) : null),
+      setItem: (k, v) => data.set(String(k), String(v)),
+      removeItem: (k) => data.delete(String(k)),
+      clear: () => data.clear(),
+      key: (i) => [...data.keys()][i] ?? null,
+      get length() { return data.size; },
+    };
+  };
+  for (const name of ["localStorage", "sessionStorage"]) {
+    try { window[name].length; } catch { try { Object.defineProperty(window, name, { value: memory(), configurable: true }); } catch {} }
+  }
+  const tell = (message) => parent.postMessage({ vsxRun: true, ...message }, "*");
+  addEventListener("error", (e) => tell({ error: e.message || String(e.error), line: e.lineno }));
+  addEventListener("unhandledrejection", (e) => tell({ error: String(e.reason?.message || e.reason) }));
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest && e.target.closest("a[data-vsx-page]");
+    if (!link) return;
+    e.preventDefault();
+    tell({ open: link.getAttribute("data-vsx-page") });
+  });
+})();`;
+
+/* Para um .js sozinho: um console na tela. */
+const CONSOLE = `(() => {
+  const out = document.getElementById("out");
+  const show = (args) => args.map((a) => {
+    if (typeof a === "string") return a;
+    if (a instanceof Error) return a.name + ": " + a.message;
+    try { return JSON.stringify(a, null, 2) ?? String(a); } catch { return String(a); }
+  }).join(" ");
+  const line = (kind, text) => {
+    const el = document.createElement("div");
+    el.className = "line " + kind;
+    el.textContent = text;
+    out.append(el);
+    document.getElementById("empty").hidden = true;
+  };
+  for (const kind of ["log", "info", "warn", "error", "debug"]) {
+    const original = console[kind].bind(console);
+    console[kind] = (...args) => { line(kind, show(args)); original(...args); };
+  }
+  console.table = (data) => line("log", show([data]));
+  console.clear = () => { out.textContent = ""; };
+  addEventListener("error", (e) => line("error", "Erro: " + (e.message || e.error) + (e.lineno > VSX_FIRST_LINE - 1 ? " (linha " + (e.lineno - VSX_FIRST_LINE + 1) + ")" : "")));
+  addEventListener("unhandledrejection", (e) => line("error", "Erro: " + (e.reason?.message || e.reason)));
+})();`;
+
+const CONSOLE_PAGE = (title) => `<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${title}</title>
+<style>
+  body { margin: 0; padding: 16px 16px 96px; background: #161a3a; color: #f5f7ff; font: 14px/1.5 "Cascadia Mono", Consolas, monospace; }
+  h1 { margin: 0 0 12px; font: 600 13px system-ui, sans-serif; color: #c3c8ea; }
+  .line { padding: 6px 0; border-bottom: 1px solid #232859; white-space: pre-wrap; word-break: break-word; }
+  .warn { color: #ffe600; }
+  .error { color: #ff6b73; }
+  .info, .debug { color: #3ec1f0; }
+  #empty { color: #7a82c4; font-family: system-ui, sans-serif; }
+</style></head>
+<body><h1>Console · ${title}</h1><p id="empty">O programa rodou e não imprimiu nada. Use console.log() para ver valores aqui.</p><div id="out"></div></body></html>`;
+
+/** Linha (a partir de 1) em que o texto da posição `index` começa. */
+const lineAt = (text, index) => text.slice(0, index).split("\n").length;
+
+const escapeHtml = (text) => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+export class Runner {
+  /**
+   * @param {object} options
+   * @param {(path: string) => Promise<string>} options.readText  texto do arquivo (com o que não foi salvo)
+   * @param {(path: string) => Promise<string>} options.readBase64  conteúdo binário em base64
+   */
+  constructor({ overlay, frame, closeButton, errorBar, readText, readBase64, onError }) {
+    this.overlay = overlay;
+    this.frame = frame;
+    this.closeButton = closeButton;
+    this.errorBar = errorBar;
+    this.readText = readText;
+    this.readBase64 = readBase64;
+    this.onError = onError;
+    this.path = null;
+    this.ownHistory = false;
+    this.sources = []; // onde cada .js do projeto ficou na página montada
+    this.missing = [];
+
+    closeButton.addEventListener("click", () => this.close());
+    window.addEventListener("message", (event) => {
+      if (event.source !== this.frame.contentWindow || !event.data?.vsxRun) return;
+      if (event.data.open) this.run(event.data.open, { keepHistory: true });
+      if (event.data.error) this.showError(event.data.error, event.data.line);
+    });
+    // o voltar do celular fecha a execução, em vez de sair do vsx
+    window.addEventListener("popstate", () => {
+      if (!this.isOpen) return;
+      this.ownHistory = false;
+      this.close();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && this.isOpen) this.close();
+    });
+  }
+
+  get isOpen() {
+    return !this.overlay.hidden;
+  }
+
+  async run(path, { keepHistory = false } = {}) {
+    if (!isRunnable(path)) return;
+    let doc;
+    try {
+      doc = HTML.test(path) ? await this.buildPage(path) : await this.buildScript(path);
+    } catch (err) {
+      this.onError?.(err.message || `Não foi possível executar ${path}`);
+      return;
+    }
+    this.path = path;
+    this.errorBar.hidden = true;
+    this.setFrame(doc, `Execução de ${path}`);
+    if (this.missing.length) this.showMessage(`Não encontrei no repositório: ${this.missing.join(", ")}`);
+    if (!this.isOpen) {
+      this.overlay.hidden = false;
+      document.documentElement.classList.add("running");
+      if (!keepHistory) {
+        history.pushState({ vsxRun: true }, "");
+        this.ownHistory = true;
+      }
+      this.closeButton.focus({ preventScroll: true });
+    }
+  }
+
+  close() {
+    if (!this.isOpen) return;
+    this.overlay.hidden = true;
+    this.setFrame("", "Execução");
+    document.documentElement.classList.remove("running");
+    if (this.ownHistory) {
+      this.ownHistory = false;
+      history.back();
+    }
+  }
+
+  /**
+   * Um iframe novo a cada execução: trocar o srcdoc do mesmo iframe criaria
+   * passos no histórico, e o voltar do celular não fecharia a execução.
+   */
+  setFrame(doc, title) {
+    const next = this.frame.cloneNode(false);
+    next.srcdoc = doc;
+    next.title = title;
+    this.frame.replaceWith(next);
+    this.frame = next;
+  }
+
+  showError(message, line) {
+    const source = this.sources.find((item) => line >= item.start && line <= item.end);
+    const where = source ? ` (${source.file}, linha ${line - source.start + 1})` : "";
+    this.showMessage(`Erro no JavaScript${where}: ${message}`);
+  }
+
+  showMessage(text) {
+    // o primeiro aviso costuma ser a causa dos outros
+    if (!this.errorBar.hidden) return;
+    this.errorBar.textContent = text;
+    this.errorBar.hidden = false;
+  }
+
+  async buildScript(path) {
+    const code = await this.readText(path);
+    this.sources = [];
+    this.missing = [];
+    const module = /^\s*(import|export)\s/m.test(code) || /\.mjs$/i.test(path);
+    const page = new DOMParser().parseFromString(CONSOLE_PAGE(escapeHtml(path)), "text/html");
+    const setup = page.createElement("script");
+    setup.textContent = guard(CONSOLE, "script");
+    const script = page.createElement("script");
+    if (module) script.type = "module";
+    script.id = "vsx-code";
+    script.textContent = guard(code, "script");
+    page.body.append(setup, script);
+    const doc = "<!DOCTYPE html>\n" + page.documentElement.outerHTML;
+    const first = lineAt(doc, doc.lastIndexOf('id="vsx-code"'));
+    return doc.split("VSX_FIRST_LINE").join(String(first));
+  }
+
+  async buildPage(path) {
+    const html = await this.readText(path);
+    const page = new DOMParser().parseFromString(html, "text/html");
+    const jobs = [];
+    const missing = [];
+    const scripts = [];
+
+    // CSS do projeto, com as imagens de url() dentro dele
+    for (const link of page.querySelectorAll('link[rel~="stylesheet"][href]')) {
+      const file = resolvePath(path, link.getAttribute("href"));
+      if (!file) continue;
+      jobs.push(
+        this.inlineCss(file).then((css) => {
+          const style = page.createElement("style");
+          style.textContent = guard(css, "style");
+          style.dataset.vsxFile = file;
+          link.replaceWith(style);
+        }, () => {
+          missing.push(file);
+          link.remove();
+        }),
+      );
+    }
+    for (const style of page.querySelectorAll("style")) {
+      jobs.push(this.inlineUrls(path, style.textContent).then((css) => (style.textContent = guard(css, "style"))));
+    }
+
+    // scripts do projeto, no lugar onde estavam (a ordem importa)
+    for (const script of page.querySelectorAll("script[src]")) {
+      const file = resolvePath(path, script.getAttribute("src"));
+      if (!file) continue;
+      jobs.push(
+        this.readText(file).then(
+          (code) => {
+            script.removeAttribute("src");
+            script.dataset.vsxFile = file;
+            script.textContent = guard(code, "script");
+            scripts.push(script);
+          },
+          () => {
+            missing.push(file);
+            script.remove();
+          },
+        ),
+      );
+    }
+
+    // imagens, áudio, vídeo e ícone
+    for (const el of page.querySelectorAll("img[src], source[src], audio[src], video[src], video[poster], input[type=image][src], link[rel~=icon][href]")) {
+      for (const attr of ["src", "poster", "href"]) {
+        const file = el.hasAttribute(attr) && resolvePath(path, el.getAttribute(attr));
+        if (file) jobs.push(this.dataUrl(file).then((url) => el.setAttribute(attr, url), () => {}));
+      }
+    }
+
+    // links para outras páginas do projeto abrem dentro da execução
+    for (const link of page.querySelectorAll("a[href]")) {
+      const file = resolvePath(path, link.getAttribute("href").split("#")[0]);
+      if (file && HTML.test(file)) link.dataset.vsxPage = file;
+      else if (!link.getAttribute("href").startsWith("#") && !link.target) link.target = "_blank";
+    }
+
+    // defer só vale com src: no lugar dele, o script vai para o fim da página
+    const deferred = [...page.querySelectorAll("script[src][defer]:not([type=module])")];
+
+    await Promise.all(jobs);
+    for (const script of deferred) {
+      if (script.isConnected && !script.hasAttribute("src")) page.body.append(script);
+    }
+
+    const prelude = page.createElement("script");
+    prelude.textContent = PRELUDE;
+    page.head.prepend(prelude);
+    if (!page.querySelector("meta[charset]")) {
+      const meta = page.createElement("meta");
+      meta.setAttribute("charset", "utf-8");
+      page.head.prepend(meta);
+    }
+    const doctype = page.doctype ? `<!DOCTYPE ${page.doctype.name}>\n` : "";
+    scripts.forEach((script, i) => script.setAttribute("data-vsx-script", i));
+    const doc = doctype + page.documentElement.outerHTML;
+    this.missing = missing;
+    this.sources = scripts.map((script, i) => {
+      const start = lineAt(doc, doc.indexOf(`data-vsx-script="${i}"`));
+      return { file: script.dataset.vsxFile, start, end: start + script.textContent.split("\n").length - 1 };
+    });
+    return doc;
+  }
+
+  async inlineCss(file) {
+    return this.inlineUrls(file, await this.readText(file));
+  }
+
+  /** Troca as imagens e fontes de url() por data: URLs (relativas ao arquivo `from`). */
+  async inlineUrls(from, css) {
+    const refs = new Map();
+    for (const match of css.matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g)) {
+      const file = resolvePath(from, match[2]);
+      if (file && !refs.has(match[0])) refs.set(match[0], file);
+    }
+    for (const [text, file] of refs) {
+      try {
+        css = css.split(text).join(`url("${await this.dataUrl(file)}")`);
+      } catch {
+        // arquivo que não existe: o navegador só não mostra a imagem
+      }
+    }
+    return css;
+  }
+
+  async dataUrl(file) {
+    const ext = file.split(".").pop().toLowerCase();
+    if (ext === "svg") {
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(await this.readText(file))}`;
+    }
+    const type = IMAGE_TYPES[ext] || (ext === "woff2" ? "font/woff2" : ext === "woff" ? "font/woff" : ext === "ttf" ? "font/ttf" : "application/octet-stream");
+    return `data:${type};base64,${await this.readBase64(file)}`;
+  }
+}

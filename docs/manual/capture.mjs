@@ -319,6 +319,8 @@ try {
   await page.reload();
 
   /* 2. a oferta de ligar o terminal */
+  await page.waitForSelector(".repo-item");
+  await page.click("#btn-opencode");
   await page.waitForSelector("#modal-opencode:not([hidden])");
   await shot("02-ligar");
   await page.click("#btn-opencode-close");

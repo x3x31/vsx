@@ -57,6 +57,8 @@ computador.
 - **Criar repositórios** e escolher se são públicos ou privados.
 - **Publicar sites no GitHub Pages** com um botão, com o link para abrir, copiar e
   compartilhar.
+- **Executar HTML e JavaScript** em tela cheia, no próprio navegador, mesmo com o Codespace
+  desligado: a página com o CSS, o JS e as imagens do repositório, ou um Console para o `.js`.
 - **Ter o seu próprio vsx** com um toque: um fork na sua conta, já publicado e sem nada
   para configurar (veja abaixo).
 

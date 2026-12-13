@@ -233,6 +233,17 @@ export class GithubClient {
     };
   }
 
+  /** O arquivo em base64, sem decodificar (imagens e fontes para o Executar). */
+  async getBase64(fullName, path, branch) {
+    const query = branch ? `?ref=${encodeURIComponent(branch)}` : "";
+    const file = await this.request(
+      "GET",
+      `/repos/${fullName}/contents/${path.split("/").map(encodeURIComponent).join("/")}${query}`,
+    );
+    if (Array.isArray(file) || typeof file?.content !== "string") throw new Error(`${path} não é um arquivo`);
+    return file.content.replace(/\s/g, "");
+  }
+
   async getContent(fullName, path, branch) {
     const query = branch ? `?ref=${encodeURIComponent(branch)}` : "";
     const file = await this.request(

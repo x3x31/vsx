@@ -1,4 +1,5 @@
 import { workspace } from "./api.js";
+import { isRunnable } from "./run.js";
 import { toast } from "./dom.js";
 import { detectIndent } from "./indent.js";
 import { headingSlug, isMarkdownPath, renderMarkdown, resolveRelativePath } from "./markdown.js";
@@ -57,7 +58,9 @@ function modeFor(path) {
 }
 
 export class EditorPanel {
-  constructor({ host, emptyNode, preview, previewToggle, tabbar, tabbarEmpty, onOpen, onDirty, onSaved }) {
+  constructor({ host, emptyNode, preview, previewToggle, runButton, tabbar, tabbarEmpty, onOpen, onDirty, onSaved }) {
+    this.runButton = runButton || null;
+    this.canRun = true;
     this.host = host;
     this.emptyNode = emptyNode;
     this.preview = preview || null;
@@ -119,6 +122,13 @@ export class EditorPanel {
     this.updateVisibility();
   }
 
+  /** Liga ou desliga o botão Executar (desligado com o Codespace ligado). */
+  setCanRun(canRun) {
+    if (this.canRun === canRun) return;
+    this.canRun = canRun;
+    this.updateVisibility();
+  }
+
   /** Mostra o editor, a prévia do Markdown ou o estado vazio. */
   updateVisibility() {
     const empty = this.empty;
@@ -126,6 +136,9 @@ export class EditorPanel {
     if (this.emptyNode) this.emptyNode.hidden = !empty;
     if (this.preview) this.preview.container.hidden = !previewing;
     this.cm.getWrapperElement().style.visibility = empty || previewing ? "hidden" : "visible";
+
+    // Executar: só HTML e JavaScript, e só sem o Codespace (com ele, há o terminal)
+    if (this.runButton) this.runButton.hidden = empty || !this.canRun || !isRunnable(this.activePath);
 
     const markdown = !empty && isMarkdownPath(this.activePath);
     if (!this.previewToggle) return;

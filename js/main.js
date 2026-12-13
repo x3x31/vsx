@@ -24,6 +24,7 @@ import { VERSION, checkForUpdate, updateApp } from "./version.js";
 import { setupPullToRefresh } from "./pull.js";
 import { currentIdentity, finishSplash, playSplash, setIdentity } from "./identity.js";
 import { RepoPanel } from "./repos.js";
+import { Runner } from "./run.js";
 import { setupRepoAdmin } from "./repo-admin.js";
 import { Shell } from "./shell.js";
 import { Terminal } from "./terminal.js";
@@ -98,6 +99,7 @@ const editor = new EditorPanel({
     body: $("markdown-body"),
   },
   previewToggle: $("btn-markdown-view"),
+  runButton: $("btn-run"),
   tabbar: $("tabbar"),
   tabbarEmpty: $("tabbar-empty"),
   onOpen: (path) => {
@@ -109,6 +111,24 @@ const editor = new EditorPanel({
     updateSaveButton();
     refreshStatus();
   },
+});
+
+/* Executar: HTML e JavaScript no navegador, sem precisar do Codespace */
+const runner = new Runner({
+  overlay: $("runner"),
+  frame: $("runner-frame"),
+  closeButton: $("btn-runner-close"),
+  errorBar: $("runner-error"),
+  // o que está no editor vale mais que o salvo: o aluno testa antes de salvar
+  readText: async (path) => {
+    const tab = editor.tabs.find((item) => item.path === path);
+    if (tab) return tab.content;
+    const file = await workspace.readFile(path);
+    if (file.binary) throw new Error(`${path} não é um arquivo de texto`);
+    return file.content ?? "";
+  },
+  readBase64: (path) => github.getBase64(state.repo.fullName, path, state.repo.branch),
+  onError: (message) => toast(message, "error"),
 });
 
 const git = new GitPanel({
@@ -766,6 +786,7 @@ function renderOpenCode() {
   chip.classList.toggle("online", status === "on");
   chip.classList.toggle("stale", status === "stopped");
   $("btn-ai").disabled = status !== "on";
+  editor.setCanRun(status !== "on");
 
   const busyNow = status === "starting";
   const on = status === "on";
@@ -1387,6 +1408,8 @@ async function boot() {
     else closeUserMenu();
   });
   $("btn-manual").addEventListener("click", closeUserMenu);
+  $("btn-run").addEventListener("click", () => runner.run(editor.activePath));
+  $("runner-error").addEventListener("click", () => ($("runner-error").hidden = true));
   $("btn-fork-vsx").addEventListener("click", forkVsx);
   $("btn-update").addEventListener("click", runUpdate);
   $("btn-identity").addEventListener("click", toggleIdentity);
@@ -1510,22 +1533,12 @@ async function boot() {
   }
   if (localApp) await startLocalApp();
   else {
+    // a janela de ligar o Codespace não abre sozinha: editar, executar HTML/JS e
+    // publicar não precisam dele. O Terminal, o OpenCode e o botão do topo abrem a janela.
     resuming = resumeOpenCode();
     await resuming;
     resuming = null;
-    offerStart();
   }
-}
-
-/**
- * Primeira coisa depois do login: se o terminal não está ligado, o vsx já
- * pergunta se pode ligar (uma vez por sessão do navegador).
- */
-function offerStart() {
-  if (state.opencode.status === "on" || state.opencode.status === "starting") return;
-  if (sessionStorage.getItem("vsx.offered") || MODALS.some((id) => !$(id).hidden)) return;
-  sessionStorage.setItem("vsx.offered", "1");
-  openOpenCodeModal();
 }
 
 boot();

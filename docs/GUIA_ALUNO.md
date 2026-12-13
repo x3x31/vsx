@@ -75,6 +75,19 @@ terminal e a IA continuam precisando de internet.
    para salvar).
 3. Clique em **Commit & Push**, escreva o que mudou e clique em **Enviar**.
 
+### Executar HTML e JavaScript
+
+Com o Codespace desligado, os arquivos `.html` e `.js` têm o botão **Executar**, em cima do
+editor. Ele roda o que está na tela, mesmo sem salvar:
+
+- **HTML**: a página abre em tela cheia, com o CSS, o JavaScript e as imagens do repositório.
+- **JavaScript**: abre uma tela de **Console** com o que o `console.log` imprime e os erros.
+
+Para fechar, toque na **logo do vsx**, embaixo à esquerda, ou use o voltar do celular. O que
+o programa guarda no `localStorage` vale só durante a execução, e módulos que importam
+outros arquivos (`import ... from "./arquivo.js"`) não funcionam nela: para isso, publique o
+site. Com o Codespace ligado, o botão some: use o terminal.
+
 ### Sua conta
 
 Clique no seu nome, no canto da barra superior:
@@ -83,6 +96,7 @@ Clique no seu nome, no canto da barra superior:
   GitHub Pages, em `https://seu-usuario.github.io/vsx/`. Ele funciona sem configurar nada (o
   login passa pelo vsx original, que pede a sua confirmação) e você pode mudar o que quiser.
   Se o fork já existe, o vsx só confere a publicação.
+- **Manual do aluno**: abre o manual, para ler na tela ou baixar em PDF.
 - **Sair**: desconecta a sua conta do GitHub deste navegador.
 
 ### Criar um repositório
@@ -111,9 +125,8 @@ Com o repositório aberto, clique em **Publicar**, na barra superior, ao lado de
 
 ## 3. Ligar o terminal e a IA
 
-1. Logo depois de entrar, o vsx pergunta se pode ligar o terminal na nuvem, com o
-   **OpenCode** já escolhido. Clique em **Ligar**. (Se fechar a janela, ela volta pelo botão
-   **Ligar o Codespace**, no topo.) Quer outra IA? Abra **Escolher outra IA**: Claude Code,
+1. Clique em **Ligar o Codespace**, no topo. A janela abre com o **OpenCode** já escolhido:
+   clique em **Ligar**. Quer outra IA? Abra **Escolher outra IA**: Claude Code,
    Gemini CLI, Codex, GitHub Copilot CLI ou só o terminal.
 2. O vsx liga o seu Codespace, um computador na nuvem da sua conta do GitHub: você não
    instala nada no seu aparelho. Na primeira vez ele é criado, o que leva alguns minutos;
