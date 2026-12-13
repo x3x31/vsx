@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.10.1" />
+    <meta name="vsx-version" content="2.11.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -223,6 +223,17 @@
             </button>
           </div>
 
+          <!-- o próximo passo, só como sugestão: nada aqui é obrigatório -->
+          <section class="steps" id="steps" aria-labelledby="steps-title" hidden>
+            <p class="steps-count" id="steps-count"></p>
+            <h2 class="steps-title" id="steps-title"></h2>
+            <p class="steps-text" id="steps-text"></p>
+            <div class="steps-actions">
+              <button class="btn btn-primary" id="btn-step"></button>
+              <button class="btn btn-ghost" id="btn-step-skip">Agora não</button>
+            </div>
+          </section>
+
           <!-- repositórios -->
           <aside class="panel panel-repos" id="panel-repos">
             <div class="panel-head">
@@ -244,6 +255,10 @@
             <div class="search">
               <input type="search" id="repo-search" name="vsx-repo-filter" placeholder="filtrar repositórios..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore />
             </div>
+            <button class="draft-item" id="btn-draft">
+              <svg class="i" aria-hidden="true"><use href="#i-edit" /></svg>
+              <span><b>Meu rascunho</b><small>Guardado só neste aparelho, sem precisar de conta</small></span>
+            </button>
             <div class="panel-body" id="repo-list"></div>
           </aside>
 

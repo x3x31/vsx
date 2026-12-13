@@ -48,8 +48,8 @@ async function precache() {
   const seen = new Set();
   await cacheFile(cache, "./index.html", seen);
   await cacheFile(cache, "./manifest.webmanifest", seen);
-  await cacheFile(cache, "./icons/escola/icon-192.png", seen);
-  await cacheFile(cache, "./icons/escola/icon-512.png", seen);
+  await cacheFile(cache, "./icons/escola/logo-192.png", seen);
+  await cacheFile(cache, "./icons/escola/logo-512.png", seen);
 
   const page = await cache.match(new URL("./index.html", self.registration.scope).href);
   if (!page) return;

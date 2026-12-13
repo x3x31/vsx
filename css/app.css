@@ -3648,3 +3648,81 @@ html.running body {
 .runner-error[hidden] {
   display: none;
 }
+
+/* ------------------------------------------------- próximo passo e rascunho */
+.steps {
+  flex: 0 0 auto;
+  padding: 12px 14px 14px;
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.steps[hidden] {
+  display: none;
+}
+
+.steps p,
+.steps h2 {
+  margin: 0;
+}
+
+.steps-count {
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+.steps .steps-title {
+  margin: 2px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.steps-text {
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.steps-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.draft-item {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.draft-item:hover,
+.draft-item:focus-visible,
+.draft-item.active {
+  background: var(--bg-hover);
+  outline: none;
+}
+
+.draft-item.active {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.draft-item span {
+  display: flex;
+  flex-direction: column;
+}
+
+.draft-item small {
+  color: var(--text-faint);
+  font-size: 11.5px;
+}

@@ -131,6 +131,8 @@ test("vsx publicado: conecta com o GitHub e o OpenCode liga só pelo Codespace",
     const page = await context.newPage();
 
     await page.goto(site.url);
+    // conectar é o passo 1, sugerido na tela
+    await page.click("#btn-step");
     await page.waitForSelector("#modal-connect:not([hidden])");
     await page.click("#btn-oauth");
     await page.waitForFunction(() => document.getElementById("user-label")?.textContent === "alice");

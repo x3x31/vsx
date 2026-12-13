@@ -169,6 +169,7 @@ export class Terminal {
   async open() {
     this.openError = null;
     if (!this.getSession()) {
+      await this.detach(); // a conversa do repositório anterior não vale para o rascunho
       // sem repositório ainda dá para rodar comandos (por exemplo, instalar o OpenCode)
       if (bridge.online) {
         this.inputNode.disabled = false;

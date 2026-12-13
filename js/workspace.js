@@ -1,3 +1,5 @@
+import { DRAFT_NAME, loadDraft, saveDraft } from "./draft.js";
+
 /**
  * Camada de acesso aos arquivos do repositório, em dois modos:
  *  - "github": a API do GitHub direto pelo navegador, sem servidor. É o modo
@@ -5,13 +7,24 @@
  *  - "bridge": com o OpenCode ligado, os arquivos vêm da cópia git que a
  *    ponte mantém (no Codespace ou no computador do aluno) — é nela que o
  *    OpenCode trabalha, então o editor vê o que ele altera.
+ * E há o rascunho (js/draft.js): um projeto guardado no aparelho, sem conta.
  * A lista de repositórios e de branches vem sempre da API do GitHub.
  */
+/** Caminho limpo de um arquivo do rascunho, ou erro explicando o que houve. */
+function draftPath(path) {
+  const clean = String(path).trim().replace(/^\/+/, "");
+  if (!clean || clean.endsWith("/") || clean.split("/").some((part) => !part || part === "." || part === "..")) {
+    throw new Error("Escreva um nome de arquivo, como pagina.html.");
+  }
+  return clean;
+}
+
 export class Workspace {
   constructor({ github, bridge }) {
     this.github = github;
     this.bridge = bridge;
     this.mode = "github";
+    this.draft = null; // Map com os arquivos, enquanto o rascunho está aberto
     this.repo = null;
     this.branch = null;
     this.files = new Map();
@@ -19,7 +32,7 @@ export class Workspace {
   }
 
   get online() {
-    return this.mode === "bridge";
+    return this.mode === "bridge" && !this.draft;
   }
 
   setMode(mode) {
@@ -28,7 +41,7 @@ export class Workspace {
 
   /** Alterações feitas no modo direto e ainda não enviadas. */
   get pendingDirect() {
-    return this.mode === "github" ? this.changes.size : 0;
+    return this.mode === "github" && !this.draft ? this.changes.size : 0;
   }
 
   /* ------------------------------------------------------------- repos */
@@ -43,7 +56,19 @@ export class Workspace {
 
   /* ------------------------------------------------------------ arquivos */
 
+  /** Abre o rascunho deste aparelho. */
+  openDraft() {
+    this.draft = loadDraft();
+    this.changes.clear();
+    this.files.clear();
+    this.repo = { fullName: DRAFT_NAME, path: null, local: true };
+    this.branch = null;
+    this.empty = false;
+    return { repo: this.repo, files: this.localFiles() };
+  }
+
   async open(fullName, branch) {
+    this.draft = null;
     this.changes.clear();
     this.files.clear();
 
@@ -87,12 +112,17 @@ export class Workspace {
    * ainda não foram enviados (no modo direto, só existem aqui até o commit).
    */
   localFiles() {
+    if (this.draft) return [...this.draft.keys()].map((path) => ({ path }));
     return [...this.files.keys()]
       .filter((path) => this.changes.get(path)?.status !== "deleted")
       .map((path) => ({ path }));
   }
 
   async readFile(path) {
+    if (this.draft) {
+      if (!this.draft.has(path)) throw new Error(`${path} não existe no rascunho`);
+      return { content: this.draft.get(path), sha: null, binary: false, path };
+    }
     if (this.online) {
       return this.bridge.request(
         "GET",
@@ -113,6 +143,12 @@ export class Workspace {
   }
 
   async writeFile(path, content) {
+    if (this.draft) {
+      const files = new Map(this.draft).set(path, content);
+      saveDraft(files);
+      this.draft = files;
+      return { path, sha: null };
+    }
     if (this.online) {
       return this.bridge.request("PUT", "/api/workspace/file", { path, content });
     }
@@ -129,6 +165,11 @@ export class Workspace {
   }
 
   async createFile(path, content = "") {
+    if (this.draft) {
+      const clean = draftPath(path);
+      if (this.draft.has(clean)) throw new Error(`Já existe um arquivo chamado ${clean}.`);
+      return this.writeFile(clean, content);
+    }
     if (this.online) {
       return this.bridge.request("POST", "/api/workspace/new", { path, content });
     }
@@ -154,6 +195,7 @@ export class Workspace {
   /* -------------------------------------------------------------- git */
 
   async listChanges() {
+    if (this.draft) return []; // o rascunho não tem commit: salvar já guarda
     if (this.online) {
       const status = await this.bridge.workspaceStatus();
       return status.entries || [];

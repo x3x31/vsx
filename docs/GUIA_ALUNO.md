@@ -9,7 +9,7 @@ Prefere com imagens? Veja o [manual do aluno em PDF](https://x3x31.github.io/vsx
 ## 1. Entrar
 
 1. Abra <https://x3x31.github.io/vsx/>.
-2. Clique em **Conectar com GitHub** e depois em **Authorize** no GitHub.
+2. No passo 1 da tela, clique em **Conectar ao GitHub**, confirme, e depois em **Authorize** no GitHub.
    O vsx pede duas permissões: seus repositórios (para editar) e Codespaces (para ligar o
    OpenCode para você).
 3. Você volta para o vsx com o seu nome no topo e a lista dos seus repositórios.
@@ -75,6 +75,16 @@ terminal e a IA continuam precisando de internet.
    para salvar).
 3. Clique em **Commit & Push**, escreva o que mudou e clique em **Enviar**.
 
+### Meu rascunho: usar sem conta
+
+Nenhum passo é obrigatório. Ao abrir, o vsx já mostra o **Meu rascunho**, um projeto com um
+`index.html`, um `style.css` e um `script.js` de exemplo. Dá para criar (**＋** em Arquivos),
+editar e executar sem conta e sem o Codespace.
+
+O rascunho fica só neste aparelho e some se você limpar os dados do navegador. Para guardá-lo
+no GitHub, toque em **Commit & Push**: o vsx pede para conectar, cria um repositório e envia os
+arquivos.
+
 ### Executar HTML e JavaScript
 
 Com o Codespace desligado, os arquivos `.html` e `.js` têm o botão **Executar**, em cima do
@@ -86,7 +96,7 @@ editor. Ele roda o que está na tela, mesmo sem salvar:
 Para fechar, toque na **logo do vsx**, embaixo à esquerda, ou use o voltar do celular. O que
 o programa guarda no `localStorage` vale só durante a execução, e módulos que importam
 outros arquivos (`import ... from "./arquivo.js"`) não funcionam nela: para isso, publique o
-site. Com o Codespace ligado, o botão some: use o terminal.
+site. Com o Codespace ligado, o botão some nos repositórios (use o terminal) e continua no rascunho.
 
 ### Sua conta
 

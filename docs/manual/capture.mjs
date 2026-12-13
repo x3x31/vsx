@@ -309,6 +309,7 @@ const waitDialogTitle = (text) =>
 try {
   /* 1. entrar */
   await page.goto(PAGES);
+  await page.click("#btn-step");
   await page.waitForSelector("#modal-connect:not([hidden])");
   await shot("01-entrar");
 
@@ -340,7 +341,7 @@ try {
   /* 5. arquivos */
   await page.click(".repo-item >> text=meu-site");
   await page.waitForSelector("#file-tree .tree-name");
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(500);
   await shot("05-arquivos");
 
   /* 6. novo arquivo */

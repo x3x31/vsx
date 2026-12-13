@@ -127,7 +127,10 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
     await page.keyboard.press("Escape");
     await page.waitForSelector("#user-menu", { state: "hidden" });
 
+    // ao tocar no repositório, os arquivos do rascunho saem da lista na hora
     await page.click(".repo-item >> text=alice/site");
+    await page.waitForFunction(() => !document.querySelector("#btn-draft").classList.contains("active"));
+    assert.equal(await page.locator("#file-tree .tree-name", { hasText: "script.js" }).count(), 0);
     await page.waitForSelector("#file-tree >> text=index.html");
 
     // Markdown: sem Executar

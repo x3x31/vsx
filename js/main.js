@@ -16,6 +16,7 @@ import {
 } from "./auth.js";
 import { el, toast } from "./dom.js";
 import { CONFIG, isLoginApp } from "./config.js";
+import { DRAFT_NAME } from "./draft.js";
 import { EditorPanel } from "./editor.js";
 import { FileTree } from "./tree.js";
 import { GitPanel } from "./git.js";
@@ -128,7 +129,10 @@ const runner = new Runner({
     if (file.binary) throw new Error(`${path} não é um arquivo de texto`);
     return file.content ?? "";
   },
-  readBase64: (path) => github.getBase64(state.repo.fullName, path, state.repo.branch),
+  readBase64: async (path) => {
+    if (state.repo.local) throw new Error(`${path} não está no rascunho`);
+    return github.getBase64(state.repo.fullName, path, state.repo.branch);
+  },
   onError: (message) => toast(message, "error"),
 });
 
@@ -154,7 +158,8 @@ const terminal = new Terminal({
   questionBody: $("question-body"),
   permissionsNode: $("terminal-permissions"),
   endButton: $("btn-chat-end"),
-  getSession: () => state.repo,
+  // o rascunho fica no aparelho: o OpenCode, no Codespace, não o enxerga
+  getSession: () => (state.repo?.local ? null : state.repo),
 });
 
 const shell = new Shell({
@@ -229,11 +234,123 @@ async function renderBranches(current) {
   }
 }
 
+/** O que muda na tela quando o projeto aberto é o rascunho deste aparelho. */
+function renderDraftState() {
+  const local = Boolean(state.repo?.local);
+  $("btn-draft").classList.toggle("active", local);
+  $("repo-empty").textContent = local ? DRAFT_NAME : "Nenhum repositório aberto";
+  // o terminal do Codespace não enxerga o rascunho: nele, o Executar fica sempre
+  editor.setCanRun(local || state.opencode?.status !== "on");
+  renderSteps();
+}
+
+/** Abre o rascunho: criar, editar e executar sem conta e sem o Codespace. */
+function openDraft() {
+  clearRepo();
+  if (repos.active) repos.setActive(null);
+  const result = workspace.openDraft();
+  state.repo = { ...result.repo };
+  state.files = result.files;
+  tree.emptyNode.textContent = "Rascunho vazio. Toque em ＋, acima, para criar o primeiro arquivo.";
+  tree.setFiles(state.files);
+  $("files-count").textContent = `${state.files.length} arquivos`;
+  $("btn-commit").disabled = false;
+  $("btn-commit").title = "Guardar o rascunho num repositório do GitHub";
+  renderDraftState();
+  terminal.attach();
+}
+
+/** O rascunho não se perde ao sair da página, conectar a conta ou abrir um repositório. */
+async function keepDraft() {
+  if (!state.repo?.local) return;
+  try {
+    await editor.saveAll();
+    updateSaveButton();
+  } catch (err) {
+    toast(err.message, "error");
+  }
+}
+
+/**
+ * O Commit & Push do rascunho: cria um repositório e leva os arquivos para lá.
+ * O rascunho continua no aparelho.
+ */
+let publishingDraft = null;
+async function draftToGithub() {
+  await keepDraft();
+  if (!state.user) {
+    openConnectModal("Para guardar o rascunho no GitHub, conecte a sua conta. Ele continua aqui quando você voltar.");
+    return;
+  }
+  repoAdmin.openNew();
+  publishingDraft = new Map(workspace.draft);
+}
+
+/* ---------------------------------------------------------- próximo passo */
+
+const STEPS_KEY = "vsx.steps.skipped";
+const skippedSteps = () => (localStorage.getItem(STEPS_KEY) || "").split(",").filter(Boolean);
+
+/** O passo que faz sentido agora, ou null. São sugestões: dá para usar sem eles. */
+function nextStep() {
+  if (localApp) return null;
+  if (!state.user) {
+    return {
+      id: "1",
+      title: "Conecte ao GitHub",
+      text: "Para guardar os seus projetos e publicar o seu site. Sem conta, você já pode criar, editar e executar HTML, CSS e JavaScript.",
+      action: "Conectar ao GitHub",
+      run: () => openConnectModal(),
+    };
+  }
+  if (!state.repo || state.repo.local) {
+    return {
+      id: "2",
+      title: "Abra um repositório",
+      text: "É a pasta do seu projeto no GitHub. Escolha um da lista ou crie um novo.",
+      action: repos.repos.length ? "Ver os repositórios" : "Criar um repositório",
+      run: () => {
+        if (!repos.repos.length) return repoAdmin.openNew();
+        if (layout?.isCollapsed("sidebar")) layout.toggle("sidebar");
+        dock?.open("panel-repos");
+      },
+    };
+  }
+  if (state.opencode?.status === "on" || state.opencode?.status === "starting") return null;
+  return {
+    id: "3",
+    title: "Ligue o Codespace",
+    text: "Só se precisar do terminal ou da ajuda da IA. Para editar e executar páginas, não é preciso.",
+    action: "Ligar o Codespace",
+    run: openOpenCodeModal,
+  };
+}
+
+function renderSteps() {
+  const step = booted ? nextStep() : null;
+  const show = Boolean(step) && !skippedSteps().includes(step.id);
+  $("steps").hidden = !show;
+  if (!show) return;
+  $("steps-count").textContent = `Passo ${step.id} de 3 (opcional)`;
+  $("steps-title").textContent = step.title;
+  $("steps-text").textContent = step.text;
+  $("btn-step").textContent = step.action;
+}
+
+function skipStep() {
+  const step = nextStep();
+  if (step) localStorage.setItem(STEPS_KEY, [...new Set([...skippedSteps(), step.id])].join(","));
+  renderSteps();
+}
+
 function openRepo(fullName, branch) {
   return busy(() => loadRepo(fullName, branch));
 }
 
 async function loadRepo(fullName, branch) {
+  await keepDraft();
+  // enquanto o repositório carrega, os arquivos do rascunho não podem ser tocados
+  if (state.repo?.local) clearRepo(`Abrindo ${fullName}...`);
   repos.setActive(fullName);
   toast(`Abrindo ${fullName}...`);
 
@@ -242,6 +359,7 @@ async function loadRepo(fullName, branch) {
     state.repo = { ...result.repo, branch: result.branch };
     state.files = result.files;
 
+    renderDraftState();
     $("repo-chip").hidden = false;
     $("repo-empty").hidden = true;
     $("repo-owner").textContent = `${fullName.split("/")[0]}/`;
@@ -295,6 +413,7 @@ function clearRepo(message = "Selecione um repositório") {
   $("btn-commit").disabled = true;
   $("btn-repo-settings").disabled = true;
   $("btn-repo-settings").classList.remove("published");
+  renderDraftState();
 }
 
 function syncRepo() {
@@ -336,14 +455,11 @@ async function switchBranch(branch) {
 }
 
 async function createFile() {
-  if (!state.repo) {
-    toast("Abra um repositório primeiro", "error");
-    return;
-  }
+  if (!state.repo) openDraft();
   const path = await ask({
     title: "Novo arquivo",
-    text: `Em ${state.repo.fullName}. Use / para criar dentro de uma pasta.`,
-    input: { label: "Caminho do arquivo", placeholder: "ex.: src/novo.js" },
+    text: `Em ${state.repo.fullName}. Termine com o tipo: .html, .css ou .js. Use / para criar dentro de uma pasta.`,
+    input: { label: "Nome do arquivo", placeholder: "ex.: pagina.html" },
     confirmLabel: "Criar",
   });
   if (!path) return;
@@ -422,6 +538,7 @@ editor.save = async () => {
 /* ----------------------------------------------------------------- commit */
 
 function openCommitModal() {
+  if (state.repo?.local) return draftToGithub();
   const entries = git.entries;
   if (!entries.length) {
     toast("Não há alterações para enviar", "error");
@@ -456,6 +573,8 @@ async function sendCommit() {
 
 /** O vsx foi aberto pelo `npx` no computador do aluno (página servida pela ponte). */
 let localApp = false;
+/** A tela já está montada (os passos só aparecem depois disso). */
+let booted = false;
 
 function renderUser() {
   const login = state.user?.login || null;
@@ -489,18 +608,21 @@ function closeApp() {
   }, 300);
 }
 
+/** Sem conta, a lista de repositórios convida a conectar (um toque nela abre a janela). */
+function inviteToConnect() {
+  if ($("repo-list").querySelector(".repo-item")) return;
+  $("repo-list").replaceChildren(
+    el("div", { class: "empty-state empty-connect", text: "Toque aqui para conectar ao GitHub" }),
+  );
+}
+
 function openConnectModal(message = "") {
   const closeButton = $("btn-close-app");
   closeButton.hidden = !(loggedOut && isPhone());
   closeButton.textContent = isInstalledApp() ? "Fechar o vsx" : "Fechar";
   // numa aba comum os dois fariam o mesmo: fica só o "Fechar"
   $("btn-connect-cancel").hidden = !closeButton.hidden && !isInstalledApp();
-  // sem conta, a lista de repositórios convida a conectar (um toque nela abre esta janela)
-  if (!state.user && !$("repo-list").querySelector(".repo-item")) {
-    $("repo-list").replaceChildren(
-      el("div", { class: "empty-state empty-connect", text: "Toque aqui para conectar ao GitHub" }),
-    );
-  }
+  if (!state.user) inviteToConnect();
   const errorNode = $("connect-error");
   errorNode.textContent = message;
   errorNode.hidden = !message;
@@ -515,6 +637,7 @@ function openConnectModal(message = "") {
 
 async function login() {
   $("btn-oauth").disabled = true;
+  await keepDraft();
   try {
     // o vsx local e os forks pedem o login ao vsx original (o OAuth App só volta para lá)
     if (localApp) loginThroughApp(true);
@@ -533,6 +656,7 @@ async function connectWithToken(token) {
   renderUser();
   $("modal-connect").hidden = true;
   await busy(repos.load());
+  renderSteps();
 }
 
 async function logout() {
@@ -540,19 +664,10 @@ async function logout() {
   clearToken();
   github.setToken(null);
   state.user = null;
-  state.repo = null;
+  repos.repos = [];
   renderUser();
-  editor.closeAll();
-  tree.setFiles([]);
-  git.setStatus({ entries: [] });
-  $("repo-chip").hidden = true;
-  $("repo-empty").hidden = false;
-  $("btn-sync").disabled = true;
-  $("btn-repo-settings").disabled = true;
-  $("btn-repo-settings").classList.remove("published");
-  $("btn-commit").disabled = true;
-  $("files-count").textContent = "";
-  $("repo-list").replaceChildren(el("div", { class: "empty-state empty-connect", text: "Toque aqui para conectar ao GitHub" }));
+  openDraft(); // sem conta, o rascunho continua à mão
+  inviteToConnect();
   toast("Você saiu da sua conta do GitHub");
   openConnectModal();
 }
@@ -787,7 +902,8 @@ function renderOpenCode() {
   chip.classList.toggle("online", status === "on");
   chip.classList.toggle("stale", status === "stopped");
   $("btn-ai").disabled = status !== "on";
-  editor.setCanRun(status !== "on");
+  editor.setCanRun(status !== "on" || Boolean(state.repo?.local));
+  renderSteps();
 
   const busyNow = status === "starting";
   const on = status === "on";
@@ -973,7 +1089,7 @@ async function useBridge(info, saved, { persist = true } = {}) {
   renderOpenCode();
   startStream();
   shell.connect(bridge.url);
-  if (state.repo) await openRepo(state.repo.fullName, state.repo.branch);
+  if (state.repo && !state.repo.local) await openRepo(state.repo.fullName, state.repo.branch);
   else await terminal.attach();
   toast(saved.kind === "local" ? "Terminal pronto neste computador" : "Codespace ligado: o terminal está pronto", "success");
 }
@@ -1060,7 +1176,7 @@ async function turnOffOpenCode() {
     toast("Desconectado");
   }
   $("modal-opencode").hidden = true;
-  if (state.repo) await openRepo(state.repo.fullName, state.repo.branch);
+  if (state.repo && !state.repo.local) await openRepo(state.repo.fullName, state.repo.branch);
   else await terminal.attach();
 }
 
@@ -1270,7 +1386,7 @@ function startStream() {
     if (name === "opencode") {
       terminal.handleEvent(payload);
     } else if (name === "git.status") {
-      if (!state.repo || payload.repo !== state.repo.fullName) return;
+      if (!state.repo || state.repo.local || payload.repo !== state.repo.fullName) return;
       git.setStatus(payload);
       setDirtyMarks();
     } else if (name === "fs.changed") {
@@ -1307,13 +1423,29 @@ const repoAdmin = setupRepoAdmin({
   hasIndex: () => state.files.some((file) => /^index\.html?$/i.test(file.path)),
   busy,
   onCreated: async (repo) => {
+    const files = publishingDraft;
+    publishingDraft = null;
     await busy(repos.load());
     // o GitHub leva um instante para criar o primeiro commit (README)
     for (let attempt = 0; attempt < 5; attempt++) {
       await openRepo(repo.fullName);
-      if (state.repo?.fullName === repo.fullName) return;
+      if (state.repo?.fullName === repo.fullName) break;
       await new Promise((resolve) => setTimeout(resolve, 1500));
     }
+    if (!files || state.repo?.fullName !== repo.fullName) return;
+    // veio do rascunho: os arquivos entram como alterações e vão num commit
+    try {
+      for (const [path, content] of files) {
+        if (workspace.files.has(path)) await workspace.writeFile(path, content);
+        else await workspace.createFile(path, content);
+      }
+      await busy(workspace.commit("Primeira versão, feita no vsx"));
+      toast(`Rascunho guardado em ${repo.fullName}`, "success");
+    } catch (err) {
+      toast(`O repositório foi criado, mas o envio falhou: ${err.message} Toque em Commit & Push para tentar de novo.`, "error");
+    }
+    await refreshFileList();
+    await refreshStatus();
   },
   onChanged: (changed) => {
     const item = repos.repos.find((repo) => repo.fullName === changed.fullName);
@@ -1403,12 +1535,16 @@ async function boot() {
   $("btn-reopen").addEventListener("click", () => location.reload());
   $("btn-user").addEventListener("click", (event) => {
     event.stopPropagation();
-    // sem conta, o botão conecta; com uma versão nova, abre o menu para atualizar
-    if (!state.user && !newVersion) openConnectModal();
-    else if ($("user-menu").hidden) openUserMenu();
+    if ($("user-menu").hidden) openUserMenu();
     else closeUserMenu();
   });
   $("btn-manual").addEventListener("click", closeUserMenu);
+  $("btn-draft").addEventListener("click", () => {
+    dock?.fold(["panel-repos"], $("panel-files"));
+    if (!state.repo?.local) openDraft();
+  });
+  $("btn-step").addEventListener("click", () => nextStep()?.run());
+  $("btn-step-skip").addEventListener("click", skipStep);
   $("btn-run").addEventListener("click", () => runner.run(editor.activePath));
   $("runner-error").addEventListener("click", () => ($("runner-error").hidden = true));
   $("btn-fork-vsx").addEventListener("click", forkVsx);
@@ -1431,7 +1567,9 @@ async function boot() {
   lookForUpdate();
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") lookForUpdate();
+    else keepDraft();
   });
+  window.addEventListener("pagehide", keepDraft);
   $("btn-logout").addEventListener("click", () => {
     closeUserMenu();
     confirmLogout();
@@ -1451,6 +1589,7 @@ async function boot() {
   $("btn-new-file").addEventListener("click", createFile);
   $("btn-new-repo").addEventListener("click", () => {
     if (!state.user) return openConnectModal();
+    publishingDraft = null;
     repoAdmin.openNew();
   });
   $("btn-repo-settings").addEventListener("click", () => repoAdmin.open());
@@ -1495,6 +1634,8 @@ async function boot() {
   if (borrowsLogin) takeHandoffToken();
   // no vsx original: um vsx local ou um fork pode ter pedido a conta (?vsx_local=...)
   const handoff = borrowsLogin ? null : pendingHandoff();
+  booted = true;
+  openDraft();
   renderUser();
   renderOpenCode();
 
@@ -1508,6 +1649,10 @@ async function boot() {
 
   const token = getToken();
   if (!token) {
+    inviteToConnect();
+    // conectar é uma sugestão (o passo 1); a janela só abre sozinha quando outro
+    // vsx pediu a conta ou no vsx do computador, que não funciona sem ela
+    if (!handoff && !localApp) return;
     openConnectModal(
       !handoff
         ? ""

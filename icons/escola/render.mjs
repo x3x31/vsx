@@ -1,6 +1,7 @@
 /**
  * Gera os PNG do ícone do vsx nas cores da escola (prévia de identidade) a
- * partir dos SVG desta pasta. Rode da raiz do projeto: node icons/escola/render.mjs
+ * partir dos SVG desta pasta. O fundo é o mesmo da splash (background_color do
+ * manifesto) e sem cantos: com outra cor, a logo parecia estar num botão. Rode da raiz do projeto: node icons/escola/render.mjs
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,9 +11,9 @@ import { launchBrowser } from "../../test/helpers.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const svg = (name) => fsp.readFile(path.join(here, name), "utf8");
 const jobs = [
-  ["icon.svg", "icon-192.png", 192, true],
-  ["icon.svg", "icon-512.png", 512, true],
-  ["icon-maskable.svg", "icon-maskable-512.png", 512, false],
+  ["icon.svg", "logo-192.png", 192, true],
+  ["icon.svg", "logo-512.png", 512, true],
+  ["icon-maskable.svg", "logo-maskable-512.png", 512, false],
   ["icon-maskable.svg", "apple-touch-icon.png", 180, false],
 ];
 

@@ -531,6 +531,7 @@ test("fork no GitHub Pages: entra pelo vsx original, sem configurar nada", async
 
     // no fork, sem token: o login avisa que passa pelo vsx original
     await page.goto("https://bob.github.io/vsx/");
+    await page.click("#btn-step");
     await page.waitForSelector("#modal-connect:not([hidden])");
     assert.match(await page.textContent("#connect-text"), /x3x31[.]github[.]io/);
     await page.evaluate(() => sessionStorage.setItem("vsx.offered", "1"));
@@ -575,7 +576,7 @@ test("o vsx original não entrega o login a qualquer endereço", async () => {
       route.fulfill({ status: 200, headers: { ...CORS, "content-type": "application/json" }, body: "{}" }),
     );
     await page.goto("https://x3x31.github.io/vsx/?vsx_local=https://evil.example.com/");
-    await page.waitForSelector("#modal-connect:not([hidden])");
+    await page.waitForSelector("#steps:not([hidden])");
     const pending = await page.evaluate(() => sessionStorage.getItem("vsx.handoff"));
     assert.equal(pending, null, "endereço fora do GitHub Pages é ignorado");
     assert.equal(await page.isVisible("#modal-handoff"), false);
