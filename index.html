@@ -12,6 +12,8 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
+    <!-- a mesma do js/version.js: ver js/guard.js -->
+    <meta name="vsx-version" content="2.10.1" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -707,6 +709,37 @@
     <div class="toast" id="toast" hidden></div>
 
     <!-- vendor: editor -->
+    <script>
+      // O vsx não iniciou, ou o código guardado é de outra versão: baixa tudo de
+      // novo e recarrega uma vez. Se ainda assim não abrir, avisa na tela.
+      addEventListener("load", function () {
+        var version = document.querySelector('meta[name="vsx-version"]').content;
+        if (document.documentElement.dataset.vsxReady === version) return;
+        var refresh = function () {
+          var urls = performance.getEntriesByType("resource").map(function (entry) { return entry.name; });
+          document.querySelectorAll("script[src], link[rel=stylesheet]").forEach(function (el) { urls.push(el.src || el.href); });
+          urls = urls.filter(function (url) { return url.indexOf(location.origin) === 0 && url.indexOf("/api/") < 0; });
+          urls.push(location.href.split("#")[0]);
+          var all = Array.from(new Set(urls)).map(function (url) { return fetch(url, { cache: "reload" }).catch(function () {}); });
+          return Promise.all(all).then(function () { location.reload(); });
+        };
+        var key = "vsx.refresh.page." + version;
+        var tried = true;
+        try {
+          tried = Boolean(sessionStorage.getItem(key));
+          sessionStorage.setItem(key, "1");
+        } catch (err) {}
+        if (!tried && navigator.onLine) return refresh();
+        // já tentou (ou está sem internet): se o código iniciou, deixa usar
+        if (document.documentElement.dataset.vsxReady) return;
+        var button = document.createElement("button");
+        button.id = "btn-recover";
+        button.textContent = "O vsx não abriu direito. Toque para tentar de novo.";
+        button.style.cssText = "position:fixed;z-index:200;left:16px;right:16px;bottom:24px;padding:16px;border:0;border-radius:10px;background:#ffe600;color:#11142e;font:600 16px system-ui,sans-serif";
+        button.onclick = refresh;
+        document.body.append(button);
+      });
+    </script>
     <script src="./vendor/codemirror/lib/codemirror.js"></script>
     <script src="./vendor/codemirror/addon/simple.js"></script>
     <script src="./vendor/codemirror/mode/clike/clike.js"></script>

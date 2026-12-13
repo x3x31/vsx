@@ -7,10 +7,10 @@
  * atualizar. Atualizar remove o service worker, apaga o cache do vsx, baixa os
  * arquivos de novo e recarrega a página.
  *
- * Ao publicar uma versão, mude o número aqui, no version.json e no package.json
- * (o teste test/version.test.mjs confere que os três são iguais).
+ * Ao publicar uma versão, mude o número aqui, no index.html, no version.json e no package.json
+ * (o teste test/version.test.mjs confere que todos são iguais).
  */
-export const VERSION = "2.10.0";
+export const VERSION = "2.10.1";
 
 /** Compara "2.10.0" com "2.9.1": positivo se a é mais nova. */
 export function compareVersions(a, b) {

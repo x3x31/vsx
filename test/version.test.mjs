@@ -14,6 +14,8 @@ const readJson = async (file) => JSON.parse(await fsp.readFile(path.join(ROOT, f
 test("a versão do código, do version.json e do package.json são a mesma", async () => {
   assert.equal((await readJson("version.json")).version, VERSION);
   assert.equal((await readJson("package.json")).version, VERSION);
+  const html = await fsp.readFile(path.join(ROOT, "index.html"), "utf8");
+  assert.ok(html.includes(`<meta name="vsx-version" content="${VERSION}" />`), "o index.html diz a mesma versão");
 });
 
 test("compara versões por número, não por texto", () => {

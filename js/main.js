@@ -1,3 +1,4 @@
+import "./guard.js"; // o primeiro: confere se a página e o código são da mesma versão
 import { bridge, codespaces, github, workspace } from "./api.js";
 import { bridgeUrlFor } from "./codespaces.js";
 import {
@@ -1425,6 +1426,8 @@ async function boot() {
     openConnectModal();
   });
   renderVersion();
+  // os botões respondem: o index.html confere esta marca depois de carregar
+  document.documentElement.dataset.vsxReady = VERSION;
   lookForUpdate();
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") lookForUpdate();

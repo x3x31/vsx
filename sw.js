@@ -81,12 +81,20 @@ self.addEventListener("activate", (event) => {
 
 const isVendor = (path) => /\/(vendor|icons)\//.test(path);
 
+/**
+ * Confere com o servidor antes de usar o que o navegador guardou. O GitHub
+ * Pages deixa cada arquivo valer 10 minutos, cada um no seu tempo: sem isto, a
+ * página antiga podia abrir com o código novo, e o vsx não iniciava.
+ */
+const fetchFresh = (request) =>
+  fetch(request, { cache: ["reload", "no-store"].includes(request.cache) ? request.cache : "no-cache" });
+
 /** Página: rede primeiro (para pegar a versão publicada), cache se offline. */
 async function navigate(request) {
   const cache = await caches.open(SHELL_CACHE);
   const index = new URL("./index.html", self.registration.scope).href;
   try {
-    const response = await fetch(request);
+    const response = await fetchFresh(request);
     // outra página no mesmo site (um .md, por exemplo) não substitui a interface
     if (response.ok && /text\/html/.test(response.headers.get("content-type") || "")) {
       cache.put(index, response.clone()).catch(() => {});
@@ -106,7 +114,7 @@ async function navigate(request) {
 async function networkFirst(request) {
   const cache = await caches.open(ASSET_CACHE);
   try {
-    const response = await fetch(request);
+    const response = await fetchFresh(request);
     if (response.ok && response.type === "basic") {
       cache.put(request, response.clone()).catch(() => {});
     }
