@@ -17,9 +17,12 @@
  * Embaixo acontece o espelho disso: enquanto o título de um painel (arquivos,
  * editor, terminal e OpenCode) está atrás da faixa fixa do rodapé, ou mais
  * abaixo, o painel fica como botão nela. Um toque leva até o painel; quando o
- * título sobe acima da faixa, o botão sai. A faixa some enquanto se digita (o
- * teclado ocupa o rodapé), com uma janela aberta e quando as teclas do
+ * título sobe acima da faixa, o botão sai. A faixa some com o teclado aberto (ele
+ * ocupa o rodapé), com uma janela aberta e quando as teclas do
  * terminal estão à vista.
+ *
+ * Com o Codespace desligado, o painel do terminal sai da página e fica preso na
+ * faixa do rodapé: o toque abre a janela para ligar (quem decide é a aba).
  *
  * No computador nada disso acontece: os painéis ficam lado a lado.
  */
@@ -178,9 +181,16 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
 
   /* ------------------------------------------------- faixa do rodapé */
 
-  const editing = () => {
+  /** A maior altura visível nesta largura: a tela sem o teclado. */
+  let tallest = { width: 0, height: 0 };
+
+  /** Digitando, com o teclado aberto. Só o foco não basta: abrir um arquivo já foca o editor. */
+  const typing = () => {
+    const height = window.visualViewport?.height || window.innerHeight;
+    if (tallest.width !== window.innerWidth) tallest = { width: window.innerWidth, height };
+    tallest.height = Math.max(tallest.height, height);
     const active = document.activeElement;
-    if (!active || active === document.body) return false;
+    if (!active || active === document.body || tallest.height - height < 150) return false;
     return active.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
   };
 
@@ -193,13 +203,23 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
   function renderBottom() {
     if (!bottomDock) return;
     const off =
-      !stacked() || modalOpen() || editing() || document.body.classList.contains("keys-on");
+      !stacked() || modalOpen() || typing() || document.body.classList.contains("keys-on");
     let any = false;
     if (!off) {
       // o painel fica na faixa enquanto o título não aparece inteiro acima dela
       const limit = visibleBottom() - (bottomDock.hidden ? 0 : bottomDock.offsetHeight);
       for (const button of bottomDock.querySelectorAll("[data-goto]")) {
         const target = node(button.dataset.goto);
+        // aba escondida (OpenCode não escolhido) ou painel preso na faixa (Codespace desligado)
+        if (button.dataset.tab && node(button.dataset.tab).hidden) {
+          button.hidden = true;
+          continue;
+        }
+        if (target?.classList.contains("locked")) {
+          button.hidden = false;
+          any = true;
+          continue;
+        }
         const gone = !target || docked.has(target.id) || !target.offsetParent;
         button.hidden = gone || headOf(target).getBoundingClientRect().bottom <= limit + 1;
         any ||= !button.hidden;
@@ -299,6 +319,7 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
       // Terminal e OpenCode são abas do mesmo painel: escolhe a aba antes de ir
       if (button.dataset.tab) node(button.dataset.tab)?.click();
       const target = node(button.dataset.goto);
+      if (target.classList.contains("locked")) return;
       if (FOLDABLE.includes(target.id)) docked.delete(target.id);
       render();
       // a aba pode ter aberto o terminal recolhido: mede depois do novo tamanho

@@ -158,7 +158,7 @@ function bind(handle, { cursor, onMove, onStep, onDone }) {
  * `onResize` é chamado sempre que o espaço do editor muda (janela redimensionada
  * ou painel recolhido) — é o que o CodeMirror precisa para se reajustar.
  */
-export function setupLayout({ onResize } = {}) {
+export function setupLayout({ onResize, onLocked } = {}) {
   const layout = document.querySelector(".layout");
   const sidebar = document.getElementById("sidebar");
   const repos = document.getElementById("panel-repos");
@@ -170,6 +170,11 @@ export function setupLayout({ onResize } = {}) {
   if (!layout || !sidebar || !repos || !files || !terminal || !main || !editorArea) return null;
 
   const state = read();
+
+  /** Painéis presos no cabeçalho (o terminal, com o Codespace desligado). Não é guardado. */
+  const locked = new Set();
+  const isCollapsed = (name) => locked.has(name) || Boolean(state.collapsed[name]);
+  const collapsedNow = () => Object.fromEntries(Object.keys(PANELS).map((name) => [name, isCollapsed(name)]));
 
   /** Os nós e os botões de cada painel expansível. */
   const nodes = {
@@ -208,7 +213,7 @@ export function setupLayout({ onResize } = {}) {
   /** O tamanho do terminal só vale enquanto ele divide o espaço com o editor. */
   const applyTerminalSize = () => {
     const fill =
-      state.collapsed.editor || state.collapsed.terminal || soloPanel(state.collapsed) === "terminal";
+      isCollapsed("editor") || isCollapsed("terminal") || soloPanel(collapsedNow()) === "terminal";
     if (empilhado() || fill || state.terminalHeight <= 0) {
       terminal.style.flex = "";
       return;
@@ -218,7 +223,7 @@ export function setupLayout({ onResize } = {}) {
 
   /** Marca no layout o painel que está sozinho, para o CSS dar todo o espaço a ele. */
   const applySolo = () => {
-    const solo = soloPanel(state.collapsed);
+    const solo = soloPanel(collapsedNow());
     if (solo) layout.dataset.solo = solo;
     else delete layout.dataset.solo;
   };
@@ -350,8 +355,8 @@ export function setupLayout({ onResize } = {}) {
     requestAnimationFrame(() => onResize?.());
   };
 
-  const applyCollapsed = (name, collapsed) => {
-    state.collapsed[name] = collapsed;
+  const applyCollapsed = (name) => {
+    const collapsed = isCollapsed(name);
     nodes[name]?.classList.toggle("collapsed", collapsed);
 
     if (name === "terminal") {
@@ -378,14 +383,27 @@ export function setupLayout({ onResize } = {}) {
 
   const toggle = (name) => {
     if (!nodes[name]) return;
-    applyCollapsed(name, !state.collapsed[name]);
+    if (locked.has(name)) return onLocked?.(name);
+    state.collapsed[name] = !state.collapsed[name];
+    applyCollapsed(name);
     write(state);
+    notifyResize();
+  };
+
+  /** Prende o painel recolhido; ao soltar, ele volta como o usuário tinha deixado. */
+  const lock = (name, on) => {
+    if (locked.has(name) === on) return;
+    if (on) locked.add(name);
+    else locked.delete(name);
+    nodes[name].classList.toggle("locked", on);
+    main.classList.toggle(`${name}-locked`, on);
+    applyCollapsed(name);
     notifyResize();
   };
 
   for (const name of Object.keys(PANELS)) {
     buttons[name]?.addEventListener("click", () => toggle(name));
-    applyCollapsed(name, Boolean(state.collapsed[name]));
+    applyCollapsed(name);
   }
 
   /* ------------------------------------------------------------- aplicação */
@@ -413,6 +431,7 @@ export function setupLayout({ onResize } = {}) {
 
   return {
     toggle,
-    isCollapsed: (name) => Boolean(state.collapsed[name]),
+    lock,
+    isCollapsed,
   };
 }

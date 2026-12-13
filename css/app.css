@@ -1247,6 +1247,21 @@ textarea {
   display: none;
 }
 
+/* Codespace desligado: sobra só a aba, que abre a janela para ligar */
+.terminal.locked .terminal-target,
+.terminal.locked .panel-actions {
+  display: none;
+}
+
+.terminal.locked .panel-tabs {
+  margin-right: auto;
+}
+
+.terminal.locked .panel-tab.active {
+  color: var(--text-faint);
+  border-bottom-color: transparent;
+}
+
 /* a divisória do terminal some quando qualquer um dos dois lados está recolhido */
 .panel-main.editor-collapsed #splitter-terminal,
 .panel-main.terminal-collapsed #splitter-terminal {
@@ -1977,6 +1992,10 @@ ol.bridge-tips {
   cursor: pointer;
 }
 
+.panel-tab[hidden] {
+  display: none;
+}
+
 .panel-tab:hover {
   color: var(--text-dim);
 }
@@ -2340,11 +2359,6 @@ html.modal-open body {
 .shell-offline p {
   margin: 0;
   max-width: 340px;
-}
-
-.shell-offline .btn {
-  height: 36px;
-  padding: 0 16px;
 }
 
 /* --------------------------------------------------------- conversa: enviar */
@@ -3262,6 +3276,20 @@ a.user-menu-item {
   .terminal.collapsed {
     height: auto;
     min-height: 0;
+  }
+
+  /* Codespace desligado: o terminal fica só como botão na faixa do rodapé */
+  .terminal.locked {
+    display: none;
+  }
+
+  /* e o editor fica com o espaço dele (22px é a divisória) */
+  .panel-main.terminal-locked .editor-area:not(.collapsed) {
+    height: var(--m-h, calc(var(--vvh, 100dvh) - var(--top-h, 92px) - var(--dock-bottom-h, 0px) - 22px));
+  }
+
+  .panel-main.terminal-locked:not(.editor-collapsed) #splitter-terminal {
+    display: block;
   }
 
   /* cabeçalho do painel de baixo: as abas e o recolher na linha de cima; as

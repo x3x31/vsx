@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.13.0" />
+    <meta name="vsx-version" content="2.14.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -363,7 +363,7 @@
             <div class="terminal-head">
               <div class="panel-tabs" role="tablist">
                 <button class="panel-tab active" id="tab-shell" role="tab" aria-selected="true">Terminal</button>
-                <button class="panel-tab" id="tab-chat" role="tab" aria-selected="false">OpenCode</button>
+                <button class="panel-tab" id="tab-chat" role="tab" aria-selected="false" hidden>OpenCode</button>
               </div>
               <span class="terminal-target" id="terminal-target"></span>
               <div class="terminal-actions">
@@ -395,10 +395,7 @@
             <div class="shell-view" id="shell-view">
               <div class="shell-screen" id="shell-screen"></div>
               <div class="shell-offline" id="shell-offline">
-                <p id="shell-offline-text">O terminal roda no seu Codespace, um computador na nuvem. Nada é instalado neste aparelho.</p>
-                <button class="btn btn-primary" id="btn-shell-start">
-                  <svg class="i"><use href="#i-cloud" /></svg> Ligar o terminal
-                </button>
+                <p>Conectando ao terminal…</p>
               </div>
               <div class="shell-keys" id="shell-keys" aria-label="Teclas do terminal">
                 <button data-key="esc">Esc</button>

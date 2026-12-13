@@ -7,14 +7,13 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { launchBrowser, startStaticServer } from "../helpers.mjs";
+import { fakeCodespace, launchBrowser, skipSteps, startStaticServer } from "../helpers.mjs";
 
-/** Esconde a janela de conexão (abre sozinha, sem token) para não pegar os cliques. */
-const semModal = (page) =>
-  page.evaluate(() => {
-    const modal = document.getElementById("modal-connect");
-    if (modal) modal.style.display = "none";
-  });
+/** O Codespace ligado: o painel do terminal pode abrir. Passa pelos passos. */
+const pronto = async (page) => {
+  await page.waitForFunction(() => /: ligado/.test(document.getElementById("btn-opencode").textContent));
+  await skipSteps(page);
+};
 
 const caixa = (page, seletor) =>
   page.evaluate((sel) => {
@@ -28,9 +27,9 @@ test("celular: editor e terminal descem para baixo da barra lateral", async () =
   const browser = await launchBrowser();
   try {
     const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
+    await fakeCodespace(page);
     await page.goto(site.url);
-    await page.waitForTimeout(600);
-    await semModal(page);
+    await pronto(page);
 
     // tudo empilhado, um painel abaixo do outro
     const repos = await caixa(page, "#panel-repos");
@@ -76,9 +75,9 @@ test("painéis expansíveis: recolher, abrir e guardar o estado", async () => {
   const browser = await launchBrowser();
   try {
     const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 1440, height: 900 } });
+    await fakeCodespace(page);
     await page.goto(site.url);
-    await page.waitForTimeout(600);
-    await semModal(page);
+    await pronto(page);
 
     // no desktop a barra lateral fica ao lado do editor
     const lateral = await caixa(page, "#sidebar");
@@ -134,8 +133,7 @@ test("painéis expansíveis: recolher, abrir e guardar o estado", async () => {
     const guardado = await page.evaluate(() => localStorage.getItem("vsx.layout"));
     assert.match(guardado, /"collapsed"/, "o estado dos painéis é guardado");
     await page.reload();
-    await page.waitForTimeout(600);
-    await semModal(page);
+    await pronto(page);
     assert.ok(await page.locator("#sidebar-rail").isVisible(), "a barra lateral continua recolhida");
 
     // um toque no trilho abre a barra lateral de novo
@@ -153,9 +151,9 @@ test("celular: barra superior fixa, nada passa da largura da tela e o Salvar avi
   const browser = await launchBrowser();
   try {
     const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await fakeCodespace(page);
     await page.goto(site.url);
-    await page.waitForTimeout(600);
-    await semModal(page);
+    await pronto(page);
 
     // a aba OpenCode (seletores de modelo e agente) cabe na tela
     await page.click("#tab-chat");
@@ -208,10 +206,9 @@ test("celular: divisórias com botão de arrastar, faixa fixa no rodapé e botã
     });
     const errors = [];
     page.on("pageerror", (err) => errors.push(err.message));
+    await fakeCodespace(page);
     await page.goto(site.url);
-    await page.waitForTimeout(600);
-    // fecha de verdade a janela de conexão (com ela aberta, a faixa do rodapé fica escondida)
-    await page.evaluate(() => (document.getElementById("modal-connect").hidden = true));
+    await pronto(page);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(200);
 
@@ -248,10 +245,6 @@ test("celular: divisórias com botão de arrastar, faixa fixa no rodapé e botã
     await page.click("#dock-bottom [data-tab=tab-chat]");
     await page.waitForTimeout(300);
     assert.ok(await page.isVisible("#chat-view"), "a aba OpenCode ficou à vista");
-    // sem Codespace ligado (e sem conta), a aba OpenCode chama a janela para conectar
-    assert.equal(await page.isVisible("#modal-connect"), true, "a aba OpenCode pede para conectar");
-    await page.evaluate(() => (document.getElementById("modal-connect").hidden = true));
-    await page.waitForTimeout(200);
     const terminal = await caixa(page, "#terminal");
     const topo = await caixa(page, ".titlebar");
     assert.ok(Math.abs(terminal.top - topo.bottom) < 4, "o terminal fica logo abaixo da barra superior");
@@ -278,6 +271,85 @@ test("celular: divisórias com botão de arrastar, faixa fixa no rodapé e botã
     });
     assert.ok(noFim, "o botão leva o histórico até o fim");
     assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});
+
+test("Codespace desligado: o terminal fica recolhido e só abre a janela de ligar; OpenCode só se escolhido", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  try {
+    for (const phone of [true, false]) {
+      const context = await browser.newContext({
+        serviceWorkers: "block",
+        viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 },
+        isMobile: phone,
+        hasTouch: phone,
+      });
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (err) => errors.push(err.message));
+      await fakeCodespace(page, { on: false, ai: null });
+      await page.goto(site.url);
+      await skipSteps(page);
+
+      // só a aba Terminal, recolhida embaixo da tela
+      const aba = phone ? "#dock-bottom [data-tab=tab-shell]" : "#tab-shell";
+      const abaChat = phone ? "#dock-bottom [data-tab=tab-chat]" : "#tab-chat";
+      await page.waitForSelector(aba);
+      assert.ok(Math.abs((await caixa(page, phone ? "#dock-bottom" : "#terminal")).bottom - (phone ? 844 : 800)) < 40);
+      assert.ok(await page.isHidden(abaChat), "a aba OpenCode não aparece");
+      assert.ok(await page.isHidden("#shell-view"));
+
+      if (phone) {
+        // com um arquivo aberto (e em foco) a faixa continua; com o teclado, sai da frente
+        await page.click("#file-tree >> text=index.html");
+        await page.waitForFunction(() => document.querySelector(".CodeMirror-focused"));
+        assert.ok(await page.isVisible(aba), "a aba Terminal continua à mão com o arquivo aberto");
+        await page.setViewportSize({ width: 390, height: 480 });
+        await page.waitForSelector("#dock-bottom", { state: "hidden" });
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.waitForSelector(aba);
+      }
+
+      // tocar na aba (ou na seta de expandir) abre a janela de ligar, e o painel não expande
+      for (const alvo of phone ? [aba] : [aba, "#btn-toggle-terminal"]) {
+        await page.click(alvo);
+        await page.waitForSelector("#modal-opencode:not([hidden])");
+        await page.click("#btn-opencode-close");
+        assert.ok(await page.isHidden("#shell-view"), "o painel continua recolhido");
+      }
+
+      // liga só com o terminal: o painel abre, sem a aba OpenCode
+      const ligar = async (ia) => {
+        await page.click("#btn-opencode");
+        await page.evaluate(() => (document.getElementById("ai-more").open = true));
+        await page.check(`input[name="ai-tool"][value="${ia}"]`);
+        await page.click("#btn-opencode-codespace");
+        await page.waitForSelector("#modal-opencode", { state: "hidden", timeout: 20000 });
+      };
+      await ligar("none");
+      await page.waitForSelector("#shell-view:not([hidden])");
+      assert.ok(await page.isVisible("#tab-shell"));
+      assert.ok(await page.isHidden("#tab-chat"), "sem o OpenCode escolhido, a aba não aparece");
+
+      // escolhendo o OpenCode, a aba aparece; a escolha vale na próxima abertura
+      await ligar("opencode");
+      await page.waitForSelector("#tab-chat:not([hidden])");
+      await page.reload();
+      await pronto(page);
+      assert.ok(await page.isVisible("#tab-chat"));
+
+      // desligar recolhe de novo e esconde a aba
+      await page.click("#btn-opencode");
+      await page.click("#btn-opencode-off");
+      await page.waitForFunction(() => document.getElementById("tab-chat").hidden);
+      assert.ok(await page.isHidden("#shell-view"));
+      assert.deepEqual(errors, []);
+      await context.close();
+    }
   } finally {
     await browser.close();
     await site.close();

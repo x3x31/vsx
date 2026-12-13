@@ -111,8 +111,9 @@ O vsx não é uma página de computador espremida. Cada tela foi pensada para o 
   trás não rola enquanto uma janela está aberta.
 
 Sem conta conectada, tocar na lista de repositórios vazia abre a janela para conectar ao
-GitHub; conectado, abre o menu da conta. Tocar na aba OpenCode com o Codespace desligado
-abre a janela para ligá-lo.
+GitHub; conectado, abre o menu da conta. Com o Codespace desligado, o painel do
+terminal fica recolhido e tocar nele abre a janela para ligar. A aba OpenCode só aparece se o
+OpenCode for a IA escolhida ao ligar.
 
 Depois de **Sair**, no celular, a janela de conexão traz **Fechar o vsx**: no app instalado
 (PWA) ele fecha o aplicativo; se o navegador não deixar, fica uma tela avisando que já dá para

@@ -265,6 +265,51 @@ ${output}`));
  * Abre o Chromium dos testes. As páginas usam `serviceWorkers: "block"`:
  * com page.route simulando a rede, o cache do PWA esconderia as respostas.
  */
+/**
+ * Uma conta com o Codespace já ligado e uma ponte simulada, para os testes da
+ * tela que precisam do painel do terminal aberto. Chame antes do `goto`.
+ */
+export async function fakeCodespace(page, { ai = "opencode", on = true } = {}) {
+  const codespaces = { on };
+  const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+  const reply = (route, body) =>
+    route.fulfill({ status: 200, headers: { ...cors, "content-type": "application/json" }, body: JSON.stringify(body) });
+  const preflight = (route) => route.request().method() === "OPTIONS" && route.fulfill({ status: 204, headers: cors });
+  const machine = () => ({
+    name: "cs-teste", state: codespaces.on ? "Available" : "Shutdown", last_used_at: "2026-12-01",
+    repository: { full_name: "x3x31/vsx" },
+  });
+  await page.route("https://api.github.com/**", (route) => {
+    if (preflight(route)) return undefined;
+    const { pathname } = new URL(route.request().url());
+    if (pathname.endsWith("/start")) codespaces.on = true;
+    if (pathname === "/user") return reply(route, { login: "alice" });
+    if (pathname === "/user/repos") return reply(route, []);
+    if (pathname === "/user/codespaces") return reply(route, { total_count: 1, codespaces: [machine()] });
+    if (pathname.startsWith("/user/codespaces/")) return reply(route, machine());
+    return reply(route, { id: 1, default_branch: "main" });
+  });
+  await page.route("https://cs-teste-4173.app.github.dev/**", (route) => {
+    if (preflight(route)) return undefined;
+    const { pathname } = new URL(route.request().url());
+    if (pathname === "/api/stream") {
+      return route.fulfill({ status: 200, headers: { ...cors, "content-type": "text/event-stream" }, body: ": ok\n\n" });
+    }
+    return reply(route, pathname === "/api/bridge/whoami" ? { name: "vsx-bridge" } : {});
+  });
+  await page.routeWebSocket(/cs-teste-4173/, (ws) => {
+    ws.onMessage((message) => {
+      if (JSON.parse(String(message)).type === "auth") ws.send(JSON.stringify({ type: "ready", replay: "$ " }));
+    });
+  });
+  await page.addInitScript((choice) => {
+    if (window.top !== window) return; // o quadro isolado do Executar
+    localStorage.setItem("vsx.token", "tok");
+    if (choice && !localStorage.getItem("vsx.ai")) localStorage.setItem("vsx.ai", choice);
+  }, ai);
+  return codespaces;
+}
+
 /** Responde "Agora não" aos passos que o vsx mostra sempre que abre. */
 export async function skipSteps(page) {
   const visible = (id) => page.isVisible(`#${id}`);

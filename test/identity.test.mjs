@@ -39,9 +39,9 @@ test("o vsx abre com as cores da escola, sem a opção de alternar", async () =>
   assert.equal(dracula.id, manifest.id, "é o mesmo app");
 });
 
-test("lista vazia e aba OpenCode levam às janelas de conexão", async () => {
+test("lista vazia e abas do terminal levam às janelas de conexão", async () => {
   const main = await read("js/main.js");
   assert.match(main, /\$\("repo-list"\)\.addEventListener\("click"/);
   assert.match(main, /if \(!state\.user\) openConnectModal\(\);\s*else if \(\$\("user-menu"\)\.hidden\) openUserMenu\(\);/);
-  assert.match(main, /state\.opencode\.status !== "on" && state\.opencode\.status !== "starting"\) openOpenCodeModal\(\)/);
+  assert.match(main, /if \(state\.opencode\.status !== "on"\) return openOpenCodeModal\(\);/);
 });

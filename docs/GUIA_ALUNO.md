@@ -26,7 +26,7 @@ você toca nele. O editor aparece como o nome do arquivo aberto (com um ponto la
 estiver salvo).
 
 Embaixo acontece o mesmo ao contrário: enquanto o título de um painel (editor,
-**Terminal**, **OpenCode**) está atrás da faixa fixa do rodapé, ou mais abaixo, ele aparece
+**Terminal** e **OpenCode**, com o Codespace ligado) está atrás da faixa fixa do rodapé, ou mais abaixo, ele aparece
 nela, e um toque leva até lá. A faixa some enquanto você digita.
 
 Enquanto o OpenCode trabalha, a aba dele e o botão nas faixas mostram um anel girando, e o
@@ -49,7 +49,9 @@ topo. No meio do código, do terminal ou da conversa, puxar só mostra um brilho
 recarrega e nada do que você digitou se perde.
 
 Se você ainda não conectou, tocar na lista de repositórios abre a janela para conectar ao
-GitHub. Tocar na aba **OpenCode** com o Codespace desligado abre a janela para ligá-lo.
+GitHub. Com o Codespace desligado, o **Terminal** fica recolhido embaixo da tela: tocar nele
+abre a janela para ligar. A aba **OpenCode** aparece ao lado quando você liga o Codespace com
+o OpenCode escolhido.
 
 Para sair da sua conta, toque no seu nome → **Sair**. No celular, a janela que aparece em
 seguida tem o botão **Fechar o vsx**, que fecha o aplicativo instalado (se o celular não

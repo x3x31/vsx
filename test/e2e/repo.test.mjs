@@ -245,7 +245,11 @@ test("celular: os painéis se dobram como sanfona e a janela aberta trava a rola
 
     // rolando, as abas do editor passam por baixo da barra: o arquivo aparece na faixa
     assert.equal(await page.locator("#dock-file").isVisible(), false, "com as abas à vista, o nome não aparece");
-    await page.evaluate(() => window.scrollBy(0, 150));
+    // (com o Codespace desligado o editor é o último painel: abre espaço abaixo dele, como faz o terminal)
+    await page.evaluate(() => {
+      document.querySelector(".layout").style.marginBottom = "600px";
+      window.scrollBy(0, 150);
+    });
     await page.waitForTimeout(200);
     assert.ok(await page.locator("#dock-file").isVisible(), "o arquivo aparece na faixa");
     assert.equal((await page.textContent("#dock-file-name")).trim(), "index.html");
@@ -261,6 +265,7 @@ test("celular: os painéis se dobram como sanfona e a janela aberta trava a rola
     await page.tap("#dock-file");
     await page.waitForTimeout(300);
     assert.equal(await page.locator("#dock-file").isVisible(), false);
+    await page.evaluate(() => (document.querySelector(".layout").style.marginBottom = ""));
     assert.ok(Math.abs((await topoDe("#editor-area")) - (await barra())) < 3, "as abas do editor ficam à vista");
 
     // um toque na faixa traz os arquivos de volta
@@ -273,8 +278,8 @@ test("celular: os painéis se dobram como sanfona e a janela aberta trava a rola
     await page.evaluate(() => window.scrollBy(0, 200));
     await page.waitForTimeout(100);
     await page.evaluate(() => window.scrollBy(0, document.getElementById("panel-files").offsetHeight));
-    await page.waitForTimeout(300);
-    assert.equal(await visivel("panel-files"), false, "ao rolar, o painel que saiu da tela se dobra");
+    // ao rolar, o painel que saiu da tela se dobra
+    await page.waitForSelector("#panel-files", { state: "hidden" });
 
     // voltar ao topo desdobra o último painel acima do conteúdo
     await page.evaluate(() => window.scrollTo(0, 0));

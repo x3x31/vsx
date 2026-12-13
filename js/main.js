@@ -172,6 +172,8 @@ const shell = new Shell({
 /**
  * Painel de baixo, como no VS Code: a aba "Terminal" (shell de verdade no
  * Codespace) e a aba "OpenCode" (conversa com o OpenCode instalado lá).
+ * Com o Codespace desligado o painel fica recolhido, e tocar nele abre a janela
+ * para ligar. A aba OpenCode só existe se ele for a IA escolhida.
  */
 const PANEL_KEY = "vsx.panel";
 
@@ -189,7 +191,7 @@ function expandTerminal() {
 }
 
 function showPanel(name, { expand = true } = {}) {
-  const chat = name === "chat";
+  const chat = name === "chat" && !$("tab-chat").hidden;
   if (expand) expandTerminal();
   $("tab-shell").classList.toggle("active", !chat);
   $("tab-chat").classList.toggle("active", chat);
@@ -199,17 +201,37 @@ function showPanel(name, { expand = true } = {}) {
   $("chat-view").hidden = !chat;
   $("shell-actions").hidden = chat;
   $("chat-actions").hidden = !chat;
-  localStorage.setItem(PANEL_KEY, name);
+  if (expand) localStorage.setItem(PANEL_KEY, name);
   if (chat) {
     // o aluno pode ter acabado de instalar o OpenCode no terminal
-    if (bridge.online && !terminal.session) terminal.attach();
+    if (expand && bridge.online && !terminal.session) terminal.attach();
     requestAnimationFrame(() => terminal.updateEndButton());
   } else {
     shell.fit();
     // no celular, focar o terminal abriria o teclado sem o aluno pedir
-    if (!matchMedia("(pointer: coarse)").matches) shell.focus();
+    if (expand && !matchMedia("(pointer: coarse)").matches) shell.focus();
   }
   screenView?.refreshKeys();
+}
+
+/** Clique numa aba: sem o Codespace ligado, abre a janela para ligar. */
+function openPanel(name) {
+  if (state.opencode.status !== "on") return openOpenCodeModal();
+  showPanel(name);
+}
+
+/** Recolhe e prende o painel sem o Codespace, e mostra só as abas que valem. */
+function renderPanels() {
+  if (!layout) return;
+  const on = state.opencode.status === "on";
+  const chat = on && (localApp || savedAi() === "opencode");
+  const changed = $("tab-chat").hidden === chat;
+  $("tab-chat").hidden = !chat;
+  layout.lock("terminal", !on);
+  // a aba OpenCode apareceu (volta para a última usada) ou sumiu (fica o Terminal)
+  if (changed) showPanel(chat ? localStorage.getItem(PANEL_KEY) : "shell", { expand: false });
+  screenView?.refreshKeys();
+  dock?.render();
 }
 
 /* --------------------------------------------------------------- repo open */
@@ -948,6 +970,7 @@ function renderOpenCode() {
   chip.classList.toggle("stale", status === "stopped");
   $("btn-ai").disabled = status !== "on";
   editor.setCanRun(status !== "on" || Boolean(state.repo?.local));
+  renderPanels();
 
   const busyNow = status === "starting";
   const on = status === "on";
@@ -969,18 +992,6 @@ function renderOpenCode() {
   $("btn-opencode-off").hidden = localApp || !kind || busyNow;
   $("btn-opencode-off").textContent = kind === "codespace" ? "Desligar o Codespace" : "Desconectar";
   $("opencode-tips").hidden = on || localApp;
-
-  // o painel do terminal convida a ligar quando não há terminal
-  $("btn-shell-start").hidden = localApp || on;
-  $("btn-shell-start").disabled = busyNow;
-  $("btn-shell-start").classList.toggle("loading", busyNow);
-  $("shell-offline-text").textContent = !state.user
-    ? "Conecte-se ao GitHub para usar o terminal."
-    : busyNow
-      ? "Ligando o seu Codespace… o terminal aparece aqui assim que ele ficar pronto."
-      : localApp
-        ? "Esperando a ponte deste computador."
-        : "O terminal roda no seu Codespace, um computador na nuvem. Nada é instalado neste aparelho.";
 }
 
 function setOpenCodeStatus(text, error = false) {
@@ -998,6 +1009,8 @@ function setOpenCodeStatus(text, error = false) {
  * O OpenCode conversa na aba própria; as outras rodam no próprio terminal.
  */
 const AI_KEY = "vsx.ai";
+/** A IA escolhida da última vez (o OpenCode é a que já vem marcada). */
+const savedAi = () => localStorage.getItem(AI_KEY) || "opencode";
 const READY = "vsx-pronto-$((40+2))"; // o eco do comando não contém o resultado (42)
 const AI_TOOLS = {
   opencode: {
@@ -1026,6 +1039,7 @@ function selectAi(id) {
 async function prepareAi(id) {
   const tool = AI_TOOLS[id];
   localStorage.setItem(AI_KEY, id);
+  renderPanels();
   showPanel("shell");
   $("terminal").scrollIntoView({ block: "start" });
   if (id === "none") return;
@@ -1070,7 +1084,7 @@ function openOpenCodeModal({ step } = {}) {
   } else if (status !== "starting") {
     setOpenCodeStatus("");
   }
-  selectAi(localStorage.getItem(AI_KEY) || "opencode");
+  selectAi(savedAi());
   renderOpenCode();
   $("modal-opencode").hidden = false;
 }
@@ -1549,6 +1563,7 @@ async function boot() {
   finishSplash();
   setupPullToRefresh({ bar: $("titlebar"), indicator: $("pull-indicator"), glow: $("pull-glow") });
   layout = setupLayout({
+    onLocked: () => openOpenCodeModal(),
     // o CodeMirror e o terminal precisam se reajustar quando o espaço muda
     onResize: () => {
       editor.refresh();
@@ -1665,16 +1680,11 @@ async function boot() {
   $("btn-commit-send").addEventListener("click", sendCommit);
   $("btn-commit-cancel").addEventListener("click", () => ($("modal-commit").hidden = true));
   $("btn-opencode").addEventListener("click", openOpenCodeModal);
-  $("tab-shell").addEventListener("click", () => showPanel("shell"));
-  $("tab-chat").addEventListener("click", () => {
-    showPanel("chat");
-    // sem o Codespace ligado não há OpenCode: abre a janela para ligar
-    if (state.opencode.status !== "on" && state.opencode.status !== "starting") openOpenCodeModal();
-  });
+  $("tab-shell").addEventListener("click", () => openPanel("shell"));
+  $("tab-chat").addEventListener("click", () => openPanel("chat"));
   $("btn-shell-restart").addEventListener("click", () => shell.restart());
   $("btn-toggle-terminal").addEventListener("click", () => requestAnimationFrame(() => shell.fit()));
-  showPanel(localStorage.getItem(PANEL_KEY) === "chat" ? "chat" : "shell", { expand: false });
-  $("btn-shell-start").addEventListener("click", openOpenCodeModal);
+  renderPanels();
   // a barra lateral recolhida deixa os atalhos: um toque abre e mostra o painel
   for (const button of document.querySelectorAll(".rail-btn")) {
     button.addEventListener("click", () => {
