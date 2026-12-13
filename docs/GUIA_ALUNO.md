@@ -9,10 +9,10 @@ Prefere com imagens? Veja o [manual do aluno em PDF](https://x3x31.github.io/vsx
 ## 1. Entrar
 
 1. Abra <https://x3x31.github.io/vsx/>.
-2. No passo 1 da tela, clique em **Conectar ao GitHub**, confirme, e depois em **Authorize** no GitHub.
+2. Na janela do passo 1, clique em **Conectar com GitHub** e depois em **Authorize** no GitHub.
    O vsx pede duas permissões: seus repositórios (para editar) e Codespaces (para ligar o
    OpenCode para você).
-3. Você volta para o vsx com o seu nome no topo e a lista dos seus repositórios.
+3. De volta ao vsx, a janela do passo 2 mostra os seus repositórios: escolha um ou crie outro.
 
 ### No celular
 
@@ -77,7 +77,8 @@ terminal e a IA continuam precisando de internet.
 
 ### Meu rascunho: usar sem conta
 
-Nenhum passo é obrigatório. Ao abrir, o vsx já mostra o **Meu rascunho**, um projeto com um
+Ao abrir, o vsx mostra três janelas, uma depois da outra: conectar ao GitHub, abrir um
+repositório e ligar o Codespace. Nenhuma é obrigatória: em **Agora não**, você usa o **Meu rascunho**, um projeto com um
 `index.html`, um `style.css` e um `script.js` de exemplo. Dá para criar (**＋** em Arquivos),
 editar e executar sem conta e sem o Codespace.
 
@@ -96,7 +97,7 @@ editor. Ele roda o que está na tela, mesmo sem salvar:
 - **HTML**: a página abre em tela cheia, com o CSS, o JavaScript e as imagens do repositório.
 - **JavaScript**: abre uma tela de **Console** com o que o `console.log` imprime e os erros.
 
-Para fechar, toque na **logo do vsx**, embaixo à esquerda, ou use o voltar do celular. O que
+Para fechar, toque na **logo do vsx**, embaixo à direita, ou use o voltar do celular. O que
 o programa guarda no `localStorage` vale só durante a execução, e módulos que importam
 outros arquivos (`import ... from "./arquivo.js"`) não funcionam nela: para isso, publique o
 site. Com o Codespace ligado, o botão some nos repositórios (use o terminal) e continua no rascunho.
@@ -138,8 +139,8 @@ Com o repositório aberto, clique em **Publicar**, na barra superior, ao lado de
 
 ## 3. Ligar o terminal e a IA
 
-1. Clique em **Ligar o Codespace**, no topo. A janela abre com o **OpenCode** já escolhido:
-   clique em **Ligar**. Quer outra IA? Abra **Escolher outra IA**: Claude Code,
+1. No passo 3, ao abrir o vsx, ou no botão **Ligar o Codespace**, no topo, a janela vem com
+   o **OpenCode** já escolhido: clique em **Ligar**. Quer outra IA? Abra **Escolher outra IA**: Claude Code,
    Gemini CLI, Codex, GitHub Copilot CLI ou só o terminal.
 2. O vsx liga o seu Codespace, um computador na nuvem da sua conta do GitHub: você não
    instala nada no seu aparelho. Na primeira vez ele é criado, o que leva alguns minutos;

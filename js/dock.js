@@ -290,24 +290,6 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
     if (target) requestAnimationFrame(() => scrollTo(target));
   }
 
-  /**
-   * Muda algo acima dos painéis (o cartão do próximo passo) sem que a rolagem
-   * que isso causa conte como um gesto: encolher a página leva ao topo, e o
-   * topo reabriria o painel que o aluno acabou de dobrar.
-   */
-  function hold(change) {
-    quiet = true;
-    change();
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        quiet = false;
-        lastY = window.scrollY;
-        updatePeek();
-        renderBottom();
-      }),
-    );
-  }
-
   for (const button of dock.querySelectorAll("[data-open]")) {
     button.addEventListener("click", () => open(button.dataset.open));
   }
@@ -359,5 +341,5 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
   render();
   renderBottom();
 
-  return { fold, open, hold, render, updateFile: updatePeek, renderBottom };
+  return { fold, open, render, updateFile: updatePeek, renderBottom };
 }

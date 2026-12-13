@@ -4,7 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { launchBrowser, startStaticServer } from "../helpers.mjs";
+import { launchBrowser, skipSteps, startStaticServer } from "../helpers.mjs";
 
 const openFile = (page, name) => page.locator("#file-tree .tree-name", { hasText: name }).first().evaluate((el) => el.click());
 const write = (page, find, put) =>
@@ -22,10 +22,10 @@ test("sem conta: edita, cria e executa; nada se perde ao reabrir; conectar é s�
     const errors = [];
     page.on("pageerror", (err) => errors.push(err.message));
     await page.goto(site.url);
-    await page.waitForSelector("#steps:not([hidden])");
-    assert.ok(await page.isHidden("#modal-connect"), "a janela de conectar não abre sozinha");
-    assert.match(await page.textContent("#steps"), /Passo 1 de 3.*Conecte ao GitHub/s);
-    await page.waitForSelector("#splash", { state: "hidden" });
+    await page.waitForSelector("#modal-connect:not([hidden])");
+    assert.ok(await page.isVisible("#connect-step"), "passo 1 numa janela");
+    assert.equal(await page.textContent("#btn-connect-cancel"), "Agora não");
+    await skipSteps(page);
 
     // o menu da conta abre mesmo sem conta, com o manual
     await page.click("#btn-user");
@@ -56,21 +56,16 @@ test("sem conta: edita, cria e executa; nada se perde ao reabrir; conectar é s�
 
     // sem tocar em Salvar, o rascunho continua aqui depois de reabrir
     await page.reload();
-    await page.waitForSelector("#steps:not([hidden])");
+    await skipSteps(page); // os passos aparecem de novo a cada abertura
     await openFile(page, "conta.js");
     await active(page, "conta.js");
     assert.equal(await page.evaluate(() => document.querySelector(".CodeMirror").CodeMirror.getValue()), "console.log(6 * 7);");
 
-    // enviar pede a conta; "Agora não" guarda a escolha
-    await page.waitForSelector("#splash", { state: "hidden" });
+    // enviar pede a conta, fora dos passos
     await page.click("#btn-commit");
     await page.waitForSelector("#modal-connect:not([hidden])");
-    await page.click("#btn-connect-cancel");
-    await page.evaluate(() => document.getElementById("btn-step-skip").click());
-    await page.reload();
-    await page.waitForFunction(() => document.documentElement.dataset.vsxReady);
-    await page.waitForTimeout(500);
-    assert.ok(await page.isHidden("#steps"));
+    assert.ok(await page.isHidden("#connect-step"));
+    assert.equal(await page.textContent("#btn-connect-cancel"), "Cancelar");
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

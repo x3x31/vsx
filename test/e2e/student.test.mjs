@@ -131,8 +131,6 @@ test("vsx publicado: conecta com o GitHub e o OpenCode liga só pelo Codespace",
     const page = await context.newPage();
 
     await page.goto(site.url);
-    // conectar é o passo 1, sugerido na tela
-    await page.click("#btn-step");
     await page.waitForSelector("#modal-connect:not([hidden])");
     await page.click("#btn-oauth");
     await page.waitForFunction(() => document.getElementById("user-label")?.textContent === "alice");
@@ -144,10 +142,12 @@ test("vsx publicado: conecta com o GitHub e o OpenCode liga só pelo Codespace",
     await page.waitForSelector(".repo-item");
     assert.match(await page.textContent("#repo-list"), /alice\/projeto/);
 
-    // a janela de ligar não abre sozinha: quem abre é o botão da barra superior
-    await page.waitForTimeout(800);
-    assert.ok(await page.isHidden("#modal-opencode"));
-    await page.click("#btn-opencode");
+    // passo 2: escolhe o repositório numa janela; passo 3: ligar o Codespace
+    await page.waitForSelector("#steps-choose:not([hidden])");
+    assert.match(await page.textContent("#modal-steps"), /Passo 2 de 3.*projeto/s);
+    await page.click("#btn-step-skip");
+    await page.waitForSelector("#modal-opencode:not([hidden])");
+    assert.match(await page.textContent("#start-step"), /Passo 3 de 3/);
     await page.waitForSelector("#modal-opencode:not([hidden])");
     assert.equal((await page.textContent("#btn-opencode-codespace")).trim(), "Ligar");
     assert.ok(await page.isChecked('input[name="ai-tool"][value="opencode"]'), "o OpenCode já vem escolhido");

@@ -241,7 +241,6 @@ function renderDraftState() {
   $("repo-empty").textContent = local ? DRAFT_NAME : "Nenhum repositório aberto";
   // o terminal do Codespace não enxerga o rascunho: nele, o Executar fica sempre
   editor.setCanRun(local || state.opencode?.status !== "on");
-  renderSteps();
 }
 
 /** Abre o rascunho: criar, editar e executar sem conta e sem o Codespace. */
@@ -311,68 +310,75 @@ async function draftToGithub() {
   publishingDraft = new Map(workspace.draft);
 }
 
-/* ---------------------------------------------------------- próximo passo */
+/* ---------------------------------------------------------- passos ao abrir */
 
-const STEPS_KEY = "vsx.steps.skipped";
-const skippedSteps = () => (localStorage.getItem(STEPS_KEY) || "").split(",").filter(Boolean);
+/**
+ * Sempre que o vsx abre, três janelas em sequência: conectar ao GitHub, abrir um
+ * repositório e ligar o Codespace. Cada uma mostra o próprio carregamento e tem
+ * "Agora não": nenhum passo é obrigatório. `guiding` é o passo atual (0: fora dos passos).
+ */
+let guiding = 0;
+const STEP_TITLES = { 1: "Conectar ao GitHub", 2: "Abrir um repositório", 3: "Ligar o Codespace" };
 
-/** O passo que faz sentido agora, ou null. São sugestões: dá para usar sem eles. */
-function nextStep() {
-  if (localApp) return null;
-  if (!state.user) {
-    return {
-      id: "1",
-      title: "Conecte ao GitHub",
-      text: "Para guardar os seus projetos e publicar o seu site. Sem conta, você já pode criar, editar e executar HTML, CSS e JavaScript.",
-      action: "Conectar ao GitHub",
-      run: () => openConnectModal(),
-    };
-  }
-  if (!state.repo || state.repo.local) {
-    return {
-      id: "2",
-      title: "Abra um repositório",
-      text: "É a pasta do seu projeto no GitHub. Escolha um da lista ou crie um novo.",
-      action: repos.repos.length ? "Ver os repositórios" : "Criar um repositório",
-      run: () => {
-        if (!repos.repos.length) return repoAdmin.openNew();
-        if (layout?.isCollapsed("sidebar")) layout.toggle("sidebar");
-        dock?.open("panel-repos");
-      },
-    };
-  }
-  if (state.opencode?.status === "on" || state.opencode?.status === "starting") return null;
-  return {
-    id: "3",
-    title: "Ligue o Codespace",
-    text: "Só se precisar do terminal ou da ajuda da IA. Para editar e executar páginas, não é preciso.",
-    action: "Ligar o Codespace",
-    run: openOpenCodeModal,
-  };
+function showSteps(step, { loading = "", error = "" } = {}) {
+  guiding = step;
+  $("steps-count").textContent = `Passo ${step} de 3`;
+  $("steps-title").textContent = STEP_TITLES[step];
+  $("steps-loading").hidden = !loading;
+  $("steps-loading-text").textContent = loading;
+  $("steps-choose").hidden = Boolean(loading);
+  $("btn-step-new").hidden = Boolean(loading);
+  $("steps-error").textContent = error;
+  $("steps-error").hidden = !error;
+  $("modal-steps").hidden = false;
 }
 
-function renderSteps() {
-  const step = booted ? nextStep() : null;
-  const show = Boolean(step) && !skippedSteps().includes(step.id);
-  const change = () => {
-    $("steps").hidden = !show;
-    if (show) fillStep(step);
-  };
-  if (dock) dock.hold(change);
-  else change();
+function endSteps() {
+  guiding = 0;
+  $("modal-steps").hidden = true;
 }
 
-function fillStep(step) {
-  $("steps-count").textContent = `Passo ${step.id} de 3 (opcional)`;
-  $("steps-title").textContent = step.title;
-  $("steps-text").textContent = step.text;
-  $("btn-step").textContent = step.action;
+/** Passo 2: escolher um repositório da conta, ou criar o primeiro. */
+function stepRepo(error = "") {
+  showSteps(2, { error });
+  const list = repos.repos;
+  $("steps-text").textContent = list.length
+    ? "É a pasta do seu projeto no GitHub. Escolha uma ou crie outra. Em “Agora não”, você continua no Meu rascunho."
+    : "É a pasta do seu projeto no GitHub. Você ainda não tem nenhuma: crie a primeira. Em “Agora não”, você continua no Meu rascunho.";
+  $("steps-repos").replaceChildren(
+    ...list.map((repo) =>
+      el("button", { class: "step-repo", onclick: () => pickRepo(repo.fullName) }, [
+        el("b", { text: repo.name }),
+        el("small", { text: [repo.owner, repo.private ? "privado" : "público"].join(" · ") }),
+      ]),
+    ),
+  );
 }
 
+async function pickRepo(fullName) {
+  showSteps(2, { loading: `Abrindo ${fullName}…` });
+  // a reconexão com o Codespace muda de onde vêm os arquivos: termina antes de abrir
+  if (resuming) await resuming;
+  dock?.fold(["panel-repos"], $("panel-files"));
+  await openRepo(fullName);
+  if (!guiding) return;
+  if (state.repo?.fullName !== fullName) return stepRepo(`Não foi possível abrir ${fullName}. Tente de novo ou escolha outro.`);
+  await stepCodespace();
+}
+
+/** Passo 3: a janela de ligar o Codespace, se ele ainda não estiver ligado. */
+async function stepCodespace() {
+  showSteps(3, { loading: "Verificando o Codespace…" });
+  if (resuming) await resuming;
+  if (!guiding) return; // fechou enquanto carregava
+  endSteps();
+  if (state.opencode.status !== "on" && state.opencode.status !== "starting") openOpenCodeModal({ step: true });
+}
+
+/** "Agora não": sem conta, os outros passos não existem; no 2, segue para o 3. */
 function skipStep() {
-  const step = nextStep();
-  if (step) localStorage.setItem(STEPS_KEY, [...new Set([...skippedSteps(), step.id])].join(","));
-  renderSteps();
+  if (guiding === 2 && $("steps-loading").hidden) return stepCodespace();
+  endSteps();
 }
 
 function openRepo(fullName, branch) {
@@ -605,8 +611,6 @@ async function sendCommit() {
 
 /** O vsx foi aberto pelo `npx` no computador do aluno (página servida pela ponte). */
 let localApp = false;
-/** A tela já está montada (os passos só aparecem depois disso). */
-let booted = false;
 
 function renderUser() {
   const login = state.user?.login || null;
@@ -648,7 +652,11 @@ function inviteToConnect() {
   );
 }
 
-function openConnectModal(message = "") {
+function openConnectModal(message = "", { step = false } = {}) {
+  endSteps();
+  $("connect-step").hidden = !step;
+  $("connect-why").hidden = !step;
+  $("btn-connect-cancel").textContent = step ? "Agora não" : "Cancelar";
   const closeButton = $("btn-close-app");
   closeButton.hidden = !(loggedOut && isPhone());
   closeButton.textContent = isInstalledApp() ? "Fechar o vsx" : "Fechar";
@@ -670,6 +678,11 @@ function openConnectModal(message = "") {
 async function login() {
   $("btn-oauth").disabled = true;
   await keepDraft();
+  const step = !$("connect-step").hidden;
+  if (step) {
+    $("modal-connect").hidden = true;
+    showSteps(1, { loading: "Abrindo o GitHub…" });
+  }
   try {
     // o vsx local e os forks pedem o login ao vsx original (o OAuth App só volta para lá)
     if (localApp) loginThroughApp(true);
@@ -677,7 +690,7 @@ async function login() {
     else await startLogin();
   } catch (err) {
     $("btn-oauth").disabled = false;
-    openConnectModal(err.message);
+    openConnectModal(err.message, { step });
   }
 }
 
@@ -687,8 +700,8 @@ async function connectWithToken(token) {
   state.user = await github.getUser();
   renderUser();
   $("modal-connect").hidden = true;
+  if (guiding) showSteps(2, { loading: "Carregando os seus repositórios…" });
   await busy(repos.load());
-  renderSteps();
 }
 
 async function logout() {
@@ -935,7 +948,6 @@ function renderOpenCode() {
   chip.classList.toggle("stale", status === "stopped");
   $("btn-ai").disabled = status !== "on";
   editor.setCanRun(status !== "on" || Boolean(state.repo?.local));
-  renderSteps();
 
   const busyNow = status === "starting";
   const on = status === "on";
@@ -1039,7 +1051,8 @@ async function prepareAi(id) {
   }
 }
 
-function openOpenCodeModal() {
+function openOpenCodeModal({ step } = {}) {
+  $("start-step").hidden = step !== true; // como resposta a um toque, vem o evento, sem `step`
   if (!state.user) {
     openConnectModal("Conecte-se ao GitHub antes de ligar o terminal.");
     return;
@@ -1436,6 +1449,7 @@ function stopStream() {
 /* -------------------------------------------------------------- shortcuts */
 
 const MODALS = [
+  "modal-steps",
   "modal-connect",
   "modal-commit",
   "modal-opencode",
@@ -1457,6 +1471,8 @@ const repoAdmin = setupRepoAdmin({
   onCreated: async (repo) => {
     const files = publishingDraft;
     publishingDraft = null;
+    if (guiding) showSteps(2, { loading: `Abrindo ${repo.fullName}…` });
+    if (resuming) await resuming;
     await busy(repos.load());
     // o GitHub leva um instante para criar o primeiro commit (README)
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -1464,6 +1480,7 @@ const repoAdmin = setupRepoAdmin({
       if (state.repo?.fullName === repo.fullName) break;
       await new Promise((resolve) => setTimeout(resolve, 1500));
     }
+    if (guiding) return stepCodespace();
     if (!files || state.repo?.fullName !== repo.fullName) return;
     // veio do rascunho: os arquivos entram como alterações e vão num commit
     try {
@@ -1494,6 +1511,7 @@ function setupShortcuts() {
       const open = MODALS.filter((id) => !$(id).hidden);
       if (open.length) {
         for (const id of open) $(id).hidden = true;
+        guiding = 0;
         stopAiPoll();
         repoAdmin.stopPolling();
         return;
@@ -1577,8 +1595,23 @@ async function boot() {
     if (!state.repo) openDraft();
   });
   $("btn-close-repo").addEventListener("click", closeRepo);
-  $("btn-step").addEventListener("click", () => nextStep()?.run());
   $("btn-step-skip").addEventListener("click", skipStep);
+  $("btn-step-new").addEventListener("click", () => {
+    $("modal-steps").hidden = true;
+    publishingDraft = null;
+    repoAdmin.openNew();
+  });
+  // desistiu de criar no meio dos passos: volta para a escolha
+  $("btn-new-repo-cancel").addEventListener("click", () => guiding === 2 && stepRepo());
+  // voltou do GitHub pelo botão do celular, sem autorizar: a página volta como estava
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    $("btn-oauth").disabled = false;
+    if (guiding === 1) {
+      endSteps();
+      openConnectModal("", { step: true });
+    }
+  });
   $("btn-run").addEventListener("click", () => runner.run(editor.activePath));
   $("runner-error").addEventListener("click", () => ($("runner-error").hidden = true));
   $("btn-fork-vsx").addEventListener("click", forkVsx);
@@ -1668,12 +1701,15 @@ async function boot() {
   if (borrowsLogin) takeHandoffToken();
   // no vsx original: um vsx local ou um fork pode ter pedido a conta (?vsx_local=...)
   const handoff = borrowsLogin ? null : pendingHandoff();
-  booted = true;
   openDraft();
   renderUser();
   renderOpenCode();
 
   // a página pode estar voltando da autorização do GitHub (?code=...)
+  const guided = !localApp && !handoff;
+  if (guided && (getToken() || new URLSearchParams(location.search).has("code"))) {
+    showSteps(1, { loading: "Conectando ao GitHub…" });
+  }
   try {
     await finishLogin();
   } catch (err) {
@@ -1684,9 +1720,7 @@ async function boot() {
   const token = getToken();
   if (!token) {
     inviteToConnect();
-    // conectar é uma sugestão (o passo 1); a janela só abre sozinha quando outro
-    // vsx pediu a conta ou no vsx do computador, que não funciona sem ela
-    if (!handoff && !localApp) return;
+    if (guided) return openConnectModal("", { step: true });
     openConnectModal(
       !handoff
         ? ""
@@ -1702,8 +1736,9 @@ async function boot() {
   } catch (err) {
     if (err.status === 401) {
       clearToken();
-      openConnectModal("Sua conexão com o GitHub expirou. Conecte de novo.");
+      openConnectModal("Sua conexão com o GitHub expirou. Conecte de novo.", { step: guided });
     } else {
+      endSteps();
       toast(err.message || "Não foi possível falar com o GitHub", "error");
     }
     return;
@@ -1715,9 +1750,9 @@ async function boot() {
   }
   if (localApp) await startLocalApp();
   else {
-    // a janela de ligar o Codespace não abre sozinha: editar, executar HTML/JS e
-    // publicar não precisam dele. O Terminal, o OpenCode e o botão do topo abrem a janela.
+    // enquanto o aluno escolhe o repositório, o vsx procura um Codespace já ligado
     resuming = resumeOpenCode();
+    if (guiding) stepRepo();
     await resuming;
     resuming = null;
   }

@@ -71,30 +71,6 @@ test("celular: editor e terminal descem para baixo da barra lateral", async () =
   }
 });
 
-test("celular: o cartão do passo some sem reabrir o painel dobrado", async () => {
-  const site = await startStaticServer();
-  const browser = await launchBrowser();
-  try {
-    const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
-    await page.goto(site.url);
-    await page.waitForSelector("#steps:not([hidden])");
-    await page.waitForSelector("#splash", { state: "hidden" });
-    await page.click("#btn-draft"); // dobra os repositórios e rola até os arquivos
-    await page.waitForFunction(() => document.getElementById("panel-repos").classList.contains("docked") && window.scrollY > 50);
-    await page.waitForTimeout(200);
-    await page.evaluate(() => document.getElementById("btn-step-skip").click());
-    await page.waitForTimeout(500);
-    assert.ok(await page.isHidden("#steps"));
-    assert.ok(
-      await page.evaluate(() => document.getElementById("panel-repos").classList.contains("docked")),
-      "os repositórios continuam dobrados",
-    );
-  } finally {
-    await browser.close();
-    await site.close();
-  }
-});
-
 test("painéis expansíveis: recolher, abrir e guardar o estado", async () => {
   const site = await startStaticServer();
   const browser = await launchBrowser();

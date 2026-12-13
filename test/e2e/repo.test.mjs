@@ -7,7 +7,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { launchBrowser, startStaticServer } from "../helpers.mjs";
+import { launchBrowser, skipSteps, startStaticServer } from "../helpers.mjs";
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -126,9 +126,9 @@ test("criar repositório, publicar no GitHub Pages e tornar privado", async () =
     await page.goto(site.url);
     await page.evaluate(() => {
       localStorage.setItem("vsx.token", "tok");
-      sessionStorage.setItem("vsx.offered", "1"); // sem a pergunta de ligar o terminal
     });
     await page.reload();
+    await skipSteps(page);
     await page.waitForSelector(".repo-item");
 
     // criar: o nome é ajustado ao que o GitHub aceita e o repositório abre sozinho
@@ -221,9 +221,9 @@ test("celular: os painéis se dobram como sanfona e a janela aberta trava a rola
     await page.goto(site.url);
     await page.evaluate(() => {
       localStorage.setItem("vsx.token", "tok");
-      sessionStorage.setItem("vsx.offered", "1");
     });
     await page.reload();
+    await skipSteps(page);
     await page.waitForSelector(".repo-item");
     const visivel = (id) => page.locator(`#${id}`).isVisible();
     const topoDe = (sel) => page.evaluate((s) => document.querySelector(s).getBoundingClientRect().top, sel);
@@ -318,9 +318,9 @@ test("repositório em que a conta só colabora: explica de quem é e o que fazer
     await page.goto(site.url);
     await page.evaluate(() => {
       localStorage.setItem("vsx.token", "tok");
-      sessionStorage.setItem("vsx.offered", "1");
     });
     await page.reload();
+    await skipSteps(page);
     await page.click(".repo-item >> text=turma");
     await page.waitForFunction(() => document.getElementById("repo-name").textContent === "turma");
     await page.click("#btn-repo-settings");
@@ -383,9 +383,9 @@ test("repositório vazio: explica em português, não mostra arquivos de outro e
     await page.goto(site.url);
     await page.evaluate(() => {
       localStorage.setItem("vsx.token", "tok");
-      sessionStorage.setItem("vsx.offered", "1");
     });
     await page.reload();
+    await skipSteps(page);
 
     // primeiro um repositório com arquivos...
     await page.click(".repo-item >> text=alice/site");
@@ -437,9 +437,9 @@ test("menu da conta: fork do vsx e sair (sem botão de sair solto na barra)", as
     await page.goto(site.url);
     await page.evaluate(() => {
       localStorage.setItem("vsx.token", "tok");
-      sessionStorage.setItem("vsx.offered", "1");
     });
     await page.reload();
+    await skipSteps(page);
     await page.waitForSelector(".repo-item");
 
     // na barra só fica o botão da conta; sair está dentro do menu
@@ -526,15 +526,12 @@ test("fork no GitHub Pages: entra pelo vsx original, sem configurar nada", async
     await page.goto("https://x3x31.github.io/vsx/");
     await page.evaluate(() => {
       localStorage.setItem("vsx.token", "tok");
-      sessionStorage.setItem("vsx.offered", "1");
     });
 
     // no fork, sem token: o login avisa que passa pelo vsx original
     await page.goto("https://bob.github.io/vsx/");
-    await page.click("#btn-step");
     await page.waitForSelector("#modal-connect:not([hidden])");
     assert.match(await page.textContent("#connect-text"), /x3x31[.]github[.]io/);
-    await page.evaluate(() => sessionStorage.setItem("vsx.offered", "1"));
     await page.click("#btn-oauth");
 
     // o vsx original pede confirmação mostrando o endereço do fork
@@ -545,6 +542,7 @@ test("fork no GitHub Pages: entra pelo vsx original, sem configurar nada", async
 
     // de volta ao fork, conectado e sem o token na barra de endereço
     await page.waitForURL(/bob[.]github[.]io[/]vsx[/]/);
+    await skipSteps(page);
     await page.waitForSelector(".repo-item");
     assert.equal(await page.textContent("#user-label"), "alice");
     assert.equal(page.url(), "https://bob.github.io/vsx/");
@@ -576,7 +574,7 @@ test("o vsx original não entrega o login a qualquer endereço", async () => {
       route.fulfill({ status: 200, headers: { ...CORS, "content-type": "application/json" }, body: "{}" }),
     );
     await page.goto("https://x3x31.github.io/vsx/?vsx_local=https://evil.example.com/");
-    await page.waitForSelector("#steps:not([hidden])");
+    await page.waitForSelector("#modal-connect:not([hidden])");
     const pending = await page.evaluate(() => sessionStorage.getItem("vsx.handoff"));
     assert.equal(pending, null, "endereço fora do GitHub Pages é ignorado");
     assert.equal(await page.isVisible("#modal-handoff"), false);

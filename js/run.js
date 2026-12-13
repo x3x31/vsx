@@ -1,7 +1,7 @@
 /**
  * Executar: roda no próprio navegador, sem o Codespace, a página HTML ou o
  * JavaScript aberto no editor, em tela cheia. Um botão com a logo do vsx, no
- * canto de baixo à esquerda, fecha a execução.
+ * canto de baixo à direita, fecha a execução.
  *
  * - .html: a página abre com o CSS, o JS e as imagens do repositório, já com
  *   o que ainda não foi salvo. Links para outras páginas do projeto abrem

@@ -3631,10 +3631,10 @@ html.running body {
   background: #fff;
 }
 
-/* a logo do vsx, no canto de baixo à esquerda, fecha a execução */
+/* a logo do vsx, no canto de baixo à direita, fecha a execução */
 .runner-close {
   position: absolute;
-  left: calc(16px + env(safe-area-inset-left));
+  right: calc(16px + env(safe-area-inset-right));
   bottom: calc(16px + env(safe-area-inset-bottom));
   display: grid;
   place-items: center;
@@ -3681,45 +3681,55 @@ html.running body {
   display: none;
 }
 
-/* ------------------------------------------------- próximo passo e rascunho */
-.steps {
-  flex: 0 0 auto;
-  padding: 12px 14px 14px;
-  border-bottom: 1px solid var(--border-strong);
-  background: var(--bg-elevated);
+/* ------------------------------------------------- passos ao abrir e rascunho */
+.step-count {
+  margin: 0 0 4px;
+  color: var(--text-faint);
+  font-size: 12.5px;
 }
 
-.steps[hidden] {
+.step-count[hidden] {
   display: none;
 }
 
-.steps p,
-.steps h2 {
-  margin: 0;
-}
-
-.steps-count {
-  color: var(--text-faint);
-  font-size: 12px;
-}
-
-.steps .steps-title {
-  margin: 2px 0 4px;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.steps-text {
-  color: var(--text-dim);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.steps-actions {
+.step-repos {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 42vh;
+  margin: 10px 0 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.step-repos:empty {
+  display: none;
+}
+
+.step-repo {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-input);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.step-repo:hover,
+.step-repo:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.step-repo small {
+  color: var(--text-faint);
 }
 
 .draft-item {

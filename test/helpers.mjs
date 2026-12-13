@@ -265,6 +265,20 @@ ${output}`));
  * Abre o Chromium dos testes. As páginas usam `serviceWorkers: "block"`:
  * com page.route simulando a rede, o cache do PWA esconderia as respostas.
  */
+/** Responde "Agora não" aos passos que o vsx mostra sempre que abre. */
+export async function skipSteps(page) {
+  const visible = (id) => page.isVisible(`#${id}`);
+  await page.waitForFunction(() => {
+    const on = (id) => !document.getElementById(id)?.hidden;
+    return on("modal-connect") || (on("modal-steps") && !document.getElementById("steps-choose").hidden);
+  });
+  await page.waitForSelector("#splash", { state: "hidden" });
+  if (await visible("modal-connect")) return page.click("#btn-connect-cancel");
+  await page.click("#btn-step-skip");
+  await page.waitForFunction(() => document.getElementById("modal-steps").hidden);
+  if (await visible("modal-opencode")) await page.click("#btn-opencode-close");
+}
+
 export async function launchBrowser() {
   const { chromium } = await import("playwright");
   try {

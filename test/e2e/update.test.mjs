@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fsp from "node:fs/promises";
 import path from "node:path";
-import { launchBrowser, ROOT, startStaticServer } from "../helpers.mjs";
+import { launchBrowser, ROOT, skipSteps, startStaticServer } from "../helpers.mjs";
 
 const html = await fsp.readFile(path.join(ROOT, "index.html"), "utf8");
 // como era a 2.9.1: sem a tela do Executar, sem o botão e sem a conferência
@@ -26,7 +26,7 @@ async function open(mix) {
 
 const worksAgain = async (page) => {
   await page.waitForFunction(() => document.documentElement.dataset.vsxReady);
-  await page.waitForSelector("#splash", { state: "hidden" });
+  await skipSteps(page);
   await page.click("#btn-opencode");
   await page.waitForSelector("#modal-connect:not([hidden])");
 };

@@ -59,7 +59,7 @@ computador.
   compartilhar.
 - **Começar sem conta**: o **Meu rascunho** fica no aparelho e já permite criar, editar e
   executar HTML, CSS e JavaScript. Conectar ao GitHub, abrir um repositório e ligar o Codespace
-  são três passos sugeridos na tela, nenhum obrigatório.
+  são três passos, em janelas seguidas ao abrir o vsx, nenhum obrigatório.
 - **Executar HTML e JavaScript** em tela cheia, no próprio navegador, mesmo com o Codespace
   desligado: a página com o CSS, o JS e as imagens do repositório, ou um Console para o `.js`.
 - **Ter o seu próprio vsx** com um toque: um fork na sua conta, já publicado e sem nada

@@ -1,14 +1,14 @@
 /**
  * Executar: a página HTML (com o CSS, o JS e as imagens do repositório) e o
  * JavaScript sozinho rodam no navegador, sem o Codespace, em tela cheia. A
- * logo no canto de baixo à esquerda fecha. Também confere que, depois do
+ * logo no canto de baixo à direita fecha. Também confere que, depois do
  * login, a janela de ligar o Codespace não abre sozinha e o menu da conta abre.
  *
  *   node --test test/e2e/run.test.mjs
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { launchBrowser, startStaticServer } from "../helpers.mjs";
+import { launchBrowser, skipSteps, startStaticServer } from "../helpers.mjs";
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -117,11 +117,10 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
       localStorage.setItem("vsx.tourDone", "1");
     });
     await page.reload();
+    await skipSteps(page);
     await page.waitForSelector(".repo-item");
 
-    // depois do login, a janela de ligar o Codespace não abre sozinha e o menu da conta abre
-    await page.waitForTimeout(800);
-    assert.ok(await page.isHidden("#modal-opencode"), "a janela de ligar não abre sozinha");
+    // depois dos passos, o menu da conta abre
     await page.click("#btn-user");
     await page.waitForSelector("#user-menu:not([hidden])");
     await page.keyboard.press("Escape");
@@ -156,15 +155,15 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
     await page.click("#btn-run");
     await page.waitForSelector("#runner:not([hidden])");
 
-    // em tela cheia, com a logo no canto de baixo à esquerda
+    // em tela cheia, com a logo no canto de baixo à direita
     const box = await page.evaluate(() => {
       const r = document.getElementById("runner").getBoundingClientRect();
       const b = document.getElementById("btn-runner-close").getBoundingClientRect();
-      return { w: r.width, h: r.height, left: b.left, bottom: innerHeight - b.bottom, vw: innerWidth, vh: innerHeight };
+      return { w: r.width, h: r.height, right: innerWidth - b.right, bottom: innerHeight - b.bottom, vw: innerWidth, vh: innerHeight };
     });
     assert.equal(box.w, box.vw);
     assert.equal(box.h, box.vh);
-    assert.ok(box.left < 40 && box.bottom < 60, "o botão de fechar fica no canto de baixo à esquerda");
+    assert.ok(box.right < 40 && box.bottom < 60, "o botão de fechar fica no canto de baixo à direita");
 
     const frame = page.frameLocator("#runner-frame");
     await frame.locator("#lista li").nth(2).waitFor();

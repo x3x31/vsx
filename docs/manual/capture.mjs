@@ -309,7 +309,6 @@ const waitDialogTitle = (text) =>
 try {
   /* 1. entrar */
   await page.goto(PAGES);
-  await page.click("#btn-step");
   await page.waitForSelector("#modal-connect:not([hidden])");
   await shot("01-entrar");
 
@@ -320,8 +319,9 @@ try {
   await page.reload();
 
   /* 2. a oferta de ligar o terminal */
-  await page.waitForSelector(".repo-item");
-  await page.click("#btn-opencode");
+  await page.waitForSelector("#steps-choose:not([hidden])");
+  await page.waitForSelector("#splash", { state: "hidden" });
+  await page.click("#btn-step-skip");
   await page.waitForSelector("#modal-opencode:not([hidden])");
   await shot("02-ligar");
   await page.click("#btn-opencode-close");
@@ -383,9 +383,9 @@ try {
   await page.evaluate(() => localStorage.setItem("vsx.lastRepo", "alice/meu-site"));
   await page.reload();
   await page.waitForFunction(() => /ligado/i.test(document.getElementById("btn-opencode").textContent), null, { timeout: 30000 });
-  await page.waitForSelector(".repo-item");
-  // tocar no repositório dobra a lista e deixa a faixa da sanfona à vista
-  await page.click(".repo-item >> text=meu-site");
+  // passo 2: escolher o repositório dobra a lista e deixa a faixa da sanfona à vista
+  await page.click(".step-repo >> text=meu-site");
+  await page.waitForSelector("#modal-steps", { state: "hidden" });
   await page.waitForSelector("#file-tree >> text=style.css");
   await page.waitForFunction(() => document.querySelector("#panel-repos").classList.contains("docked"));
   await page.waitForTimeout(600);

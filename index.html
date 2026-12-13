@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.12.0" />
+    <meta name="vsx-version" content="2.13.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -225,17 +225,6 @@
               <svg class="i"><use href="#i-files" /></svg><span>Arquivos</span>
             </button>
           </div>
-
-          <!-- o próximo passo, só como sugestão: nada aqui é obrigatório -->
-          <section class="steps" id="steps" aria-labelledby="steps-title" hidden>
-            <p class="steps-count" id="steps-count"></p>
-            <h2 class="steps-title" id="steps-title"></h2>
-            <p class="steps-text" id="steps-text"></p>
-            <div class="steps-actions">
-              <button class="btn btn-primary" id="btn-step"></button>
-              <button class="btn btn-ghost" id="btn-step-skip">Agora não</button>
-            </div>
-          </section>
 
           <!-- repositórios -->
           <aside class="panel panel-repos" id="panel-repos">
@@ -490,7 +479,12 @@
 
     <div class="modal-backdrop" id="modal-connect" hidden>
       <div class="modal">
+        <p class="step-count" id="connect-step" hidden>Passo 1 de 3</p>
         <h2>Conectar ao GitHub</h2>
+        <p class="modal-text" id="connect-why" hidden>
+          Para guardar os seus projetos e publicar o seu site. Sem conta, toque em <b>Agora não</b>:
+          você já pode criar, editar e executar HTML, CSS e JavaScript.
+        </p>
 
         <div class="oauth-start">
           <button class="btn btn-primary btn-block" id="btn-oauth">Conectar com GitHub</button>
@@ -512,6 +506,27 @@
       </div>
     </div>
 
+    <!-- os passos ao abrir: o carregamento de cada um e a escolha do repositório.
+         O passo 1 é a janela de conectar e o 3, a de ligar o Codespace -->
+    <div class="modal-backdrop" id="modal-steps" role="dialog" aria-modal="true" aria-labelledby="steps-title" hidden>
+      <div class="modal">
+        <p class="step-count" id="steps-count"></p>
+        <h2 id="steps-title"></h2>
+        <div class="start-progress" id="steps-loading" role="status" hidden>
+          <span class="spinner" aria-hidden="true"></span><span id="steps-loading-text"></span>
+        </div>
+        <div id="steps-choose" hidden>
+          <p class="modal-text" id="steps-text"></p>
+          <p class="modal-error" id="steps-error" hidden></p>
+          <div class="step-repos" id="steps-repos"></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="btn-step-skip">Agora não</button>
+          <button class="btn btn-primary" id="btn-step-new" hidden>Criar um repositório</button>
+        </div>
+      </div>
+    </div>
+
     <div class="modal-backdrop" id="modal-commit" hidden>
       <div class="modal">
         <h2>Enviar alterações</h2>
@@ -527,6 +542,7 @@
 
     <div class="modal-backdrop" id="modal-opencode" hidden>
       <div class="modal modal-start">
+        <p class="step-count" id="start-step" hidden>Passo 3 de 3</p>
         <h2 id="start-title">Ligar o terminal na nuvem</h2>
         <p class="modal-text" id="start-text">
           O vsx liga o seu Codespace (um computador na nuvem da sua conta do GitHub) e já deixa
