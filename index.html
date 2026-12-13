@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.14.0" />
+    <meta name="vsx-version" content="2.15.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -229,7 +229,7 @@
           <!-- repositórios -->
           <aside class="panel panel-repos" id="panel-repos">
             <div class="panel-head">
-              <span class="panel-title">Repositórios</span>
+              <button class="panel-title panel-name" data-fill="panel-repos" title="Ampliar os repositórios">Repositórios</button>
               <div class="panel-head-actions">
                 <button class="icon-btn" id="btn-new-repo" title="Criar repositório" aria-label="Criar repositório">＋</button>
                 <button class="icon-btn" id="btn-reload-repos" title="Atualizar lista">⟳</button>
@@ -267,7 +267,7 @@
           <!-- arquivos -->
           <aside class="panel panel-files" id="panel-files">
             <div class="panel-head">
-              <span class="panel-title">Arquivos</span>
+              <button class="panel-title panel-name" data-fill="panel-files" title="Ampliar os arquivos">Arquivos</button>
               <div class="panel-head-actions">
                 <span class="panel-badge" id="files-count"></span>
                 <button class="icon-btn" id="btn-new-file" title="Criar arquivo">＋</button>
@@ -309,6 +309,7 @@
         <section class="panel panel-main">
           <div class="editor-area" id="editor-area">
             <div class="tabbar">
+              <button class="panel-title panel-name" data-fill="editor-area" title="Ampliar o editor">Editor</button>
               <div class="tabbar-tabs" id="tabbar">
                 <div class="tabbar-empty" id="tabbar-empty">Selecione um arquivo para editar</div>
               </div>

@@ -91,6 +91,8 @@ O vsx não é uma página de computador espremida. Cada tela foi pensada para o 
   da barra, ele vira um botão logo abaixo dela (o editor aparece como o arquivo aberto) e
   só sai quando o título volta a aparecer ou com um toque. Embaixo é o espelho: os painéis
   com o título atrás da faixa fixa do rodapé, ou mais abaixo, ficam nela, a um toque;
+- tocar no nome de um painel amplia o painel: ele ocupa toda a área entre a barra de cima e
+  a de baixo, e outro toque no título devolve o tamanho de antes;
 - enquanto o OpenCode trabalha, a aba e os botões dele nas faixas mostram um anel girando,
   e o botão de parar fica vermelho;
 - cada divisória entre painéis tem um botão de segurar e arrastar para mudar o tamanho,

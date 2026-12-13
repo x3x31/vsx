@@ -355,3 +355,79 @@ test("Codespace desligado: o terminal fica recolhido e só abre a janela de liga
     await site.close();
   }
 });
+
+test("celular: tocar no nome de um painel amplia o painel entre as barras de cima e de baixo", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  try {
+    for (const on of [false, true]) {
+      const context = await browser.newContext({
+        serviceWorkers: "block",
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+      });
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (err) => errors.push(err.message));
+      await fakeCodespace(page, { on });
+      await page.goto(site.url);
+      if (on) await pronto(page);
+      else await skipSteps(page);
+
+      const ampliado = (id) =>
+        page.waitForFunction(
+          (panel) => {
+            const box = document.getElementById(panel).getBoundingClientRect();
+            const top = document.getElementById("titlebar").getBoundingClientRect().bottom;
+            const dock = document.getElementById("dock-bottom");
+            const keys = document.body.classList.contains("keys-on") ? document.getElementById("shell-keys").offsetHeight : 0;
+            const bottom = dock.hidden ? innerHeight - keys : dock.getBoundingClientRect().top;
+            return Math.abs(box.top - top) < 3 && Math.abs(box.bottom - bottom) < 3;
+          },
+          id,
+          { timeout: 5000 },
+        );
+
+      // da lista de repositórios para os arquivos, pela faixa de baixo
+      await page.tap('[data-fill="panel-repos"]');
+      await ampliado("panel-repos");
+      await page.tap('#dock-bottom [data-goto="panel-files"]');
+      await ampliado("panel-files");
+
+      // pelo título de cada painel
+      assert.equal((await page.textContent("#editor-area .panel-name")).trim(), "Editor", "o editor tem nome, como os outros");
+      for (const id of ["panel-repos", "panel-files", "editor-area"]) {
+        await page.evaluate((panel) => {
+          document.querySelector('#dock [data-open="panel-repos"]:not([hidden])') && window.scrollTo(0, 0);
+          document.getElementById(panel).scrollIntoView({ block: "center" });
+        }, id);
+        await page.waitForTimeout(200);
+        const alvo = page.locator(`[data-fill="${id}"]`);
+        if (await alvo.isVisible()) await alvo.tap();
+        else await page.tap(`#dock [data-open="${id}"]`);
+        await ampliado(id);
+      }
+
+      // outro toque no título devolve o tamanho de antes
+      await page.waitForTimeout(200);
+      await page.tap('[data-fill="editor-area"]');
+      assert.equal(await page.locator(".full").count(), 0, "o segundo toque desfaz");
+
+      // pelos nomes nas faixas
+      await page.tap('#dock [data-open="panel-files"]');
+      await ampliado("panel-files");
+      await page.tap('#dock-bottom [data-goto="editor-area"]');
+      await ampliado("editor-area");
+      if (on) {
+        await page.tap('#dock-bottom [data-tab="tab-shell"]');
+        await ampliado("terminal");
+      }
+      assert.deepEqual(errors, []);
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});

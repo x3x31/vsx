@@ -471,6 +471,27 @@ textarea {
   color: var(--text-dim);
 }
 
+/* o nome do painel é um botão: no celular, o painel ocupa a tela entre as barras */
+.panel-name {
+  align-self: stretch;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panel-name:hover {
+  color: var(--text);
+}
+
+.tabbar .panel-name {
+  padding: 0 14px;
+  border-right: 1px solid var(--border);
+}
+
 .panel-badge {
   font-size: 11px;
   color: var(--text-faint);
@@ -3286,6 +3307,18 @@ a.user-menu-item {
   /* e o editor fica com o espaço dele (22px é a divisória) */
   .panel-main.terminal-locked .editor-area:not(.collapsed) {
     height: var(--m-h, calc(var(--vvh, 100dvh) - var(--top-h, 92px) - var(--dock-bottom-h, 0px) - 22px));
+  }
+
+  /* painel ampliado pelo toque no nome: tudo entre a barra de cima e a de baixo.
+     Vale mais que a altura arrastada e que a do painel sozinho */
+  .layout .full {
+    height: calc(var(--vvh, 100dvh) - var(--top-h, 92px) - var(--dock-bottom-h, 0px) - var(--keys-h, 0px)) !important;
+    min-height: 160px;
+  }
+
+  /* o nome ocupa o título quase todo: alvo grande para o dedo */
+  .panel-head .panel-name {
+    flex: 1 1 auto;
   }
 
   .panel-main.terminal-locked:not(.editor-collapsed) #splitter-terminal {

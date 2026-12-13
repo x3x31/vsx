@@ -24,6 +24,10 @@
  * Com o Codespace desligado, o painel do terminal sai da página e fica preso na
  * faixa do rodapé: o toque abre a janela para ligar (quem decide é a aba).
  *
+ * Tocar no nome de um painel (no título dele ou nas faixas) amplia o painel: ele
+ * ocupa toda a área entre a barra de cima e a de baixo. Tocar de novo no título
+ * devolve o tamanho anterior, e arrastar uma divisória também.
+ *
  * No computador nada disso acontece: os painéis ficam lado a lado.
  */
 import { fileIcon } from "./icons.js";
@@ -55,6 +59,10 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
   const terminalChip = node("dock-terminal");
   const tabChat = node("tab-chat");
   let quiet = false;
+  /** O painel ampliado (um de cada vez). */
+  let full = null;
+  /** O nome de cada painel no layout, para abrir o que estiver recolhido. */
+  const LAYOUT_NAMES = { "panel-repos": "repos", "panel-files": "files", "editor-area": "editor", terminal: "terminal" };
   let lastY = window.scrollY;
 
   const sidebarCollapsed = () => Boolean(layout?.isCollapsed("sidebar"));
@@ -98,8 +106,15 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
     }
   }
 
+  function setFull(id) {
+    if (full) node(full).classList.remove("full");
+    full = id;
+    if (full) node(full).classList.add("full");
+  }
+
   function render() {
     const phone = stacked();
+    if (full && docked.has(full)) setFull(null); // dobrou: volta no tamanho normal
     const collapsed = sidebarCollapsed();
     const file = phone && renderFile();
     let any = file;
@@ -280,9 +295,17 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
     window.scrollTo({ top: Math.max(0, top) });
     lastY = window.scrollY;
     requestAnimationFrame(() => {
-      quiet = false;
       updatePeek();
       renderBottom();
+      // a barra superior pode ter ganhado um botão e crescido por cima do título
+      const off = element.getBoundingClientRect().top - titlebar.offsetHeight;
+      if (Math.abs(off) >= 1) window.scrollBy(0, off);
+      lastY = window.scrollY;
+      requestAnimationFrame(() => {
+        quiet = false;
+        updatePeek();
+        renderBottom();
+      });
     });
   }
 
@@ -302,6 +325,15 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
     scrollTo(node(id));
   }
 
+  /** Amplia o painel: abre, se preciso, e ocupa a área entre as barras. */
+  function fill(id) {
+    const name = LAYOUT_NAMES[id];
+    if (layout?.isCollapsed(name)) layout.toggle(name);
+    if (!stacked()) return;
+    setFull(id);
+    open(id);
+  }
+
   /** Dobra os painéis `ids` e rola até `target` (no celular). */
   function fold(ids, target) {
     if (!stacked()) return;
@@ -311,7 +343,29 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
   }
 
   for (const button of dock.querySelectorAll("[data-open]")) {
-    button.addEventListener("click", () => open(button.dataset.open));
+    button.addEventListener("click", () => fill(button.dataset.open));
+  }
+
+  for (const button of document.querySelectorAll("[data-fill]")) {
+    button.addEventListener("click", () => {
+      const id = button.dataset.fill;
+      // já ampliado e no lugar: devolve o tamanho de antes
+      const placed = Math.abs(node(id).getBoundingClientRect().top - titlebar.offsetHeight) < 4;
+      if (full === id && placed) keepPlace(() => setFull(null), node(id));
+      else fill(id);
+    });
+  }
+
+  // Terminal e OpenCode: a aba é o nome (com o Codespace desligado, ela abre a janela de ligar)
+  for (const tab of [node("tab-shell"), tabChat]) {
+    tab?.addEventListener("click", () => {
+      if (!node("terminal").classList.contains("locked")) requestAnimationFrame(() => fill("terminal"));
+    });
+  }
+
+  // arrastar uma divisória: vale o tamanho escolhido com o dedo
+  for (const splitter of document.querySelectorAll(".splitter")) {
+    splitter.addEventListener("pointerdown", () => full && keepPlace(() => setFull(null), splitter));
   }
 
   for (const button of bottomDock?.querySelectorAll("[data-goto]") || []) {
@@ -320,10 +374,8 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
       if (button.dataset.tab) node(button.dataset.tab)?.click();
       const target = node(button.dataset.goto);
       if (target.classList.contains("locked")) return;
-      if (FOLDABLE.includes(target.id)) docked.delete(target.id);
-      render();
       // a aba pode ter aberto o terminal recolhido: mede depois do novo tamanho
-      requestAnimationFrame(() => scrollTo(target));
+      requestAnimationFrame(() => fill(target.id));
     });
   }
 
@@ -347,7 +399,7 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
   if (page) new ResizeObserver(() => renderBottom()).observe(page);
 
   // o arquivo na faixa leva de volta ao editor
-  fileChip.addEventListener("click", () => scrollTo(node("editor-area")));
+  fileChip.addEventListener("click", () => fill("editor-area"));
 
   // o botão de recolher a barra lateral: ao mostrar, os dois painéis voltam
   toggleButton?.addEventListener("click", () => {

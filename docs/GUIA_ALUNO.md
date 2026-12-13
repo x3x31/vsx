@@ -29,6 +29,10 @@ Embaixo acontece o mesmo ao contrário: enquanto o título de um painel (editor,
 **Terminal** e **OpenCode**, com o Codespace ligado) está atrás da faixa fixa do rodapé, ou mais abaixo, ele aparece
 nela, e um toque leva até lá. A faixa some enquanto você digita.
 
+Para ampliar um painel, toque no **nome** dele, no título (**Repositórios**, **Arquivos**,
+**Editor**, **Terminal**) ou nas faixas: ele ocupa toda a tela entre a barra de cima e a de
+baixo. Outro toque no título devolve o tamanho de antes.
+
 Enquanto o OpenCode trabalha, a aba dele e o botão nas faixas mostram um anel girando, e o
 botão de parar (■) fica vermelho: toque nele para interromper.
 
