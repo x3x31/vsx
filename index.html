@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.11.0" />
+    <meta name="vsx-version" content="2.12.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -120,6 +120,9 @@
             <span class="repo-owner" id="repo-owner"></span>
             <span class="repo-name" id="repo-name"></span>
             <select class="repo-branch" id="branch-select" title="Trocar de branch"></select>
+            <button class="repo-close" id="btn-close-repo" title="Fechar o repositório e voltar ao rascunho" aria-label="Fechar o repositório e voltar ao rascunho">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
           </div>
           <div class="repo-empty" id="repo-empty">Nenhum repositório aberto</div>
         </div>

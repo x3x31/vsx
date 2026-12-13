@@ -387,7 +387,8 @@ try {
   // tocar no repositório dobra a lista e deixa a faixa da sanfona à vista
   await page.click(".repo-item >> text=meu-site");
   await page.waitForSelector("#file-tree >> text=style.css");
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForFunction(() => document.querySelector("#panel-repos").classList.contains("docked"));
+  await page.waitForTimeout(600);
   await shot("10-codespace-ligado");
 
   /* 11. terminal */

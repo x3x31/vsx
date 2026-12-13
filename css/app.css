@@ -153,6 +153,38 @@ textarea {
   overflow: hidden;
 }
 
+/* fecha o repositório: voltam os arquivos do rascunho */
+.repo-close {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: -4px -8px -4px -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.repo-close:hover,
+.repo-close:focus-visible {
+  background: var(--bg-hover);
+  color: var(--text);
+  outline: none;
+}
+
+.repo-close svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
 .repo-owner {
   color: var(--text-dim);
 }

@@ -81,6 +81,9 @@ Nenhum passo é obrigatório. Ao abrir, o vsx já mostra o **Meu rascunho**, um 
 `index.html`, um `style.css` e um `script.js` de exemplo. Dá para criar (**＋** em Arquivos),
 editar e executar sem conta e sem o Codespace.
 
+Ao abrir um repositório, aparecem os arquivos dele, e o rascunho fica guardado. Toque no **✕** ao
+lado do nome do repositório (ou em **Meu rascunho**) para fechá-lo e ter os seus arquivos de volta.
+
 O rascunho fica só neste aparelho e some se você limpar os dados do navegador. Para guardá-lo
 no GitHub, toque em **Commit & Push**: o vsx pede para conectar, cria um repositório e envia os
 arquivos.

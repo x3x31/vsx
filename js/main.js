@@ -260,6 +260,31 @@ function openDraft() {
   terminal.attach();
 }
 
+/**
+ * Fecha o repositório e volta ao rascunho, com os arquivos como estavam. O que
+ * não foi enviado do repositório se perderia: pergunta antes.
+ */
+async function closeRepo() {
+  if (!state.repo || state.repo.local) return;
+  const name = state.repo.fullName;
+  const unsaved = new Set(editor.tabs.filter((tab) => tab.dirty).map((tab) => tab.path));
+  if (workspace.pendingDirect) for (const path of workspace.changes.keys()) unsaved.add(path);
+  if (unsaved.size) {
+    const ok = await ask({
+      title: "Alterações não enviadas",
+      text:
+        `${unsaved.size} arquivo(s) de ${name} têm alterações que não foram para o GitHub e serão perdidas. ` +
+        "Para guardar, cancele, salve e faça Commit & Push antes.",
+      confirmLabel: "Fechar sem enviar",
+      danger: true,
+    });
+    if (!ok) return;
+  }
+  dock?.fold(["panel-repos"], $("panel-files"));
+  openDraft();
+  toast(`${name} fechado. Os arquivos do rascunho voltaram.`, "success");
+}
+
 /** O rascunho não se perde ao sair da página, conectar a conta ou abrir um repositório. */
 async function keepDraft() {
   if (!state.repo?.local) return;
@@ -329,8 +354,15 @@ function nextStep() {
 function renderSteps() {
   const step = booted ? nextStep() : null;
   const show = Boolean(step) && !skippedSteps().includes(step.id);
-  $("steps").hidden = !show;
-  if (!show) return;
+  const change = () => {
+    $("steps").hidden = !show;
+    if (show) fillStep(step);
+  };
+  if (dock) dock.hold(change);
+  else change();
+}
+
+function fillStep(step) {
   $("steps-count").textContent = `Passo ${step.id} de 3 (opcional)`;
   $("steps-title").textContent = step.title;
   $("steps-text").textContent = step.text;
@@ -1540,9 +1572,11 @@ async function boot() {
   });
   $("btn-manual").addEventListener("click", closeUserMenu);
   $("btn-draft").addEventListener("click", () => {
+    if (state.repo && !state.repo.local) return closeRepo();
     dock?.fold(["panel-repos"], $("panel-files"));
-    if (!state.repo?.local) openDraft();
+    if (!state.repo) openDraft();
   });
+  $("btn-close-repo").addEventListener("click", closeRepo);
   $("btn-step").addEventListener("click", () => nextStep()?.run());
   $("btn-step-skip").addEventListener("click", skipStep);
   $("btn-run").addEventListener("click", () => runner.run(editor.activePath));

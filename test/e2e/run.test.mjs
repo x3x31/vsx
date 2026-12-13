@@ -127,10 +127,18 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
     await page.keyboard.press("Escape");
     await page.waitForSelector("#user-menu", { state: "hidden" });
 
+    // um arquivo criado sem repositório aberto, ainda sem salvar
+    await page.evaluate(() => document.getElementById("btn-new-file").click());
+    await page.fill("#dialog-input", "local.js");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelector(".tab.active")?.textContent.includes("local.js"));
+    await page.evaluate(() => document.querySelector(".CodeMirror").CodeMirror.setValue("// só no aparelho"));
+    await page.evaluate(() => document.querySelector('#dock [data-open="panel-repos"]').click());
+
     // ao tocar no repositório, os arquivos do rascunho saem da lista na hora
     await page.click(".repo-item >> text=alice/site");
     await page.waitForFunction(() => !document.querySelector("#btn-draft").classList.contains("active"));
-    assert.equal(await page.locator("#file-tree .tree-name", { hasText: "script.js" }).count(), 0);
+    assert.equal(await page.locator("#file-tree .tree-name", { hasText: /script[.]js|local[.]js/ }).count(), 0);
     await page.waitForSelector("#file-tree >> text=index.html");
 
     // Markdown: sem Executar
@@ -214,6 +222,18 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
     await page.goBack();
     await page.waitForSelector("#runner", { state: "hidden" });
     assert.ok(page.url().startsWith(site.url), "o voltar fecha a execução sem sair do vsx");
+
+    // fechar o repositório pergunta pelo que não foi enviado e traz o rascunho de volta
+    await page.click("#btn-close-repo");
+    await page.waitForFunction(() => document.getElementById("dialog-title").textContent === "Alterações não enviadas");
+    await page.click("#btn-dialog-cancel");
+    assert.equal(await page.textContent("#repo-name"), "site", "cancelar mantém o repositório");
+    await page.click("#btn-close-repo");
+    await page.click("#btn-dialog-ok");
+    await page.waitForSelector("#repo-chip", { state: "hidden" });
+    assert.deepEqual((await page.locator("#file-tree .tree-name").allTextContents()).sort(), ["index.html", "local.js", "script.js", "style.css"]);
+    await openFile(page, "local.js");
+    await page.waitForFunction(() => document.querySelector(".CodeMirror").CodeMirror.getValue() === "// só no aparelho");
 
     // só os erros de propósito dos arquivos do aluno; nenhum do vsx
     assert.deepEqual(errors, ["naoExiste is not defined", "falhou is not defined"]);
