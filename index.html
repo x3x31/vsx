@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.19.1" />
+    <meta name="vsx-version" content="2.20.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -180,6 +180,10 @@
             <button class="user-menu-item" id="btn-languages" role="menuitem">
               <svg class="i"><use href="#i-code" /></svg>
               <span><b>Linguagens</b><small>O que dá para editar e executar, e o que instalar</small></span>
+            </button>
+            <button class="user-menu-item" id="btn-examples" role="menuitem">
+              <svg class="i"><use href="#i-files" /></svg>
+              <span><b>Exemplos</b><small>Projetos prontos para baixar, em cada linguagem</small></span>
             </button>
             <button class="user-menu-item" id="btn-identity" role="menuitem" hidden>
               <svg class="i"><use href="#i-palette" /></svg>
@@ -575,6 +579,19 @@
       </div>
     </div>
 
+    <!-- Exemplos: projetos para baixar, por linguagem (js/examples-screen.js) -->
+    <div class="modal-backdrop" id="modal-examples" role="dialog" aria-modal="true" aria-labelledby="examples-title" hidden>
+      <div class="modal languages-modal">
+        <div class="languages-head">
+          <button class="icon-btn" id="btn-examples-back" title="Voltar" aria-label="Voltar para as linguagens" hidden>‹</button>
+          <h2 id="examples-title">Exemplos</h2>
+          <button class="icon-btn" id="btn-examples-close" title="Fechar" aria-label="Fechar">×</button>
+        </div>
+        <p class="modal-text" id="examples-text"></p>
+        <div class="languages-list" id="examples-list"></div>
+      </div>
+    </div>
+
     <div class="modal-backdrop" id="modal-commit" hidden>
       <div class="modal">
         <h2>Enviar alterações</h2>
@@ -593,14 +610,18 @@
         <p class="step-count" id="start-step" hidden>Passo 3 de 3</p>
         <h2 id="start-title">Ligar o terminal na nuvem</h2>
         <p class="modal-text" id="start-text">
-          O vsx liga o seu Codespace (um computador na nuvem da sua conta do GitHub) e já deixa
-          a IA pronta no terminal. Você não instala nada neste aparelho.
+          O vsx liga o seu Codespace (um computador na nuvem da sua conta do GitHub).
+          Escolha se quer uma IA junto com o terminal; dá para mudar depois.
         </p>
 
         <div class="ai-choices" id="opencode-choices" role="radiogroup" aria-label="IA do terminal">
           <label class="ai-choice">
             <input type="radio" name="ai-tool" value="opencode" checked />
             <span class="ai-choice-text"><b>OpenCode</b><small>Recomendado. Gratuito, conversa na aba OpenCode.</small></span>
+          </label>
+          <label class="ai-choice">
+            <input type="radio" name="ai-tool" value="none" />
+            <span class="ai-choice-text"><b>Sem IA</b><small>Só o terminal: você digita os comandos.</small></span>
           </label>
           <details class="ai-more" id="ai-more">
             <summary>Escolher outra IA</summary>
@@ -619,10 +640,6 @@
             <label class="ai-choice">
               <input type="radio" name="ai-tool" value="copilot" />
               <span class="ai-choice-text"><b>GitHub Copilot CLI</b><small>Precisa do Copilot na sua conta do GitHub.</small></span>
-            </label>
-            <label class="ai-choice">
-              <input type="radio" name="ai-tool" value="none" />
-              <span class="ai-choice-text"><b>Só o terminal</b><small>Sem IA: você digita os comandos.</small></span>
             </label>
           </details>
         </div>

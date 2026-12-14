@@ -40,25 +40,39 @@ class Input extends Fd {
 /** { "a/b.rb": "texto" } vira a árvore de pastas do WASI. */
 function tree(files) {
   const root = new Map();
-  for (const [path, text] of Object.entries(files)) {
+  for (const [path, data] of Object.entries(files)) {
     const parts = path.split("/");
     let dir = root;
     for (const part of parts.slice(0, -1)) {
       if (!dir.has(part)) dir.set(part, new Directory(new Map()));
       dir = dir.get(part).contents;
     }
-    dir.set(parts.at(-1), new File(new TextEncoder().encode(text)));
+    dir.set(parts.at(-1), new File(typeof data === "string" ? new TextEncoder().encode(data) : data.slice()));
   }
   return root;
 }
 
-globalThis.vsxRuby = async ({ module, files, boot, write, read }) => {
+/** O contrário de `tree`: Map de caminho para bytes. */
+function list(root, base = "", found = new Map()) {
+  for (const [name, node] of root) {
+    if (node.contents) list(node.contents, `${base}${name}/`, found);
+    else found.set(base + name, node.data.slice());
+  }
+  return found;
+}
+
+globalThis.vsxRuby = async ({ module, files, boot, write, read, keep }) => {
+  const project = tree(files);
   const wasi = new WASI([], [], [
     new Input(read),
     new Output((text) => write(text, "log")),
     new Output((text) => write(text, "error")),
-    new PreopenDirectory("/", new Map([["projeto", new Directory(tree(files))]])),
+    new PreopenDirectory("/", new Map([["projeto", new Directory(project)]])),
   ], { debug: false });
   const { vm } = await RubyVM.instantiateModule({ module, wasip1: wasi });
-  return vm.eval(boot).toString();
+  try {
+    return vm.eval(boot).toString();
+  } finally {
+    keep(list(project));
+  }
 };

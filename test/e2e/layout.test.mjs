@@ -376,6 +376,7 @@ test("Codespace desligado: o terminal fica recolhido e só abre a janela de liga
       // liga só com o terminal: o painel abre, sem a aba OpenCode
       const ligar = async (ia) => {
         await page.click("#btn-opencode");
+        assert.ok(await page.isVisible('input[value="none"]'), "Sem IA fica à vista, sem abrir a lista");
         await page.evaluate(() => (document.getElementById("ai-more").open = true));
         await page.check(`input[name="ai-tool"][value="${ia}"]`);
         await page.click("#btn-opencode-codespace");

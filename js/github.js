@@ -1,3 +1,6 @@
+import { isPacked, packedBase64 } from "./binary.js";
+import { netFetch } from "./net.js";
+
 const API = "https://api.github.com";
 const VERSION = "2022-11-28";
 
@@ -64,7 +67,7 @@ export class GithubClient {
   async request(method, endpoint, { body, headers = {} } = {}) {
     if (!this.token) throw new Error("Sem token do GitHub");
 
-    const res = await fetch(`${API}${endpoint}`, {
+    const res = await netFetch(`${API}${endpoint}`, {
       method,
       headers: {
         accept: "application/vnd.github+json",
@@ -355,6 +358,7 @@ export class GithubClient {
 }
 
 function encodeBase64(text) {
+  if (isPacked(text)) return packedBase64(text);
   const bytes = new TextEncoder().encode(text);
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);

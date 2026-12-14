@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inscrição</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Inscrição</h1>
+    <nav><a href="index.html">Voltar</a></nav>
+  </header>
+  <main>
+    <!-- o navegador confere os campos: required, type e min já bastam -->
+    <form id="inscricao">
+      <label for="nome">Nome</label>
+      <input id="nome" name="nome" required />
+
+      <label for="email">E-mail</label>
+      <input id="email" name="email" type="email" required />
+
+      <label for="idade">Idade</label>
+      <input id="idade" name="idade" type="number" min="10" max="120" required />
+
+      <label for="turma">Turma</label>
+      <select id="turma" name="turma">
+        <option>1º ano</option>
+        <option>2º ano</option>
+        <option>3º ano</option>
+      </select>
+
+      <fieldset>
+        <legend>Período</legend>
+        <label><input type="radio" name="periodo" value="manhã" checked /> Manhã</label>
+        <label><input type="radio" name="periodo" value="tarde" /> Tarde</label>
+      </fieldset>
+
+      <label for="projeto">Conte sobre o projeto</label>
+      <textarea id="projeto" name="projeto" rows="4"></textarea>
+
+      <label><input type="checkbox" name="aceite" required /> Li o regulamento</label>
+      <button>Enviar</button>
+    </form>
+    <p id="aviso" role="status"></p>
+  </main>
+  <script>
+    // Só mostra o que foi digitado: guardar exige um banco (veja o exemplo Banco de dados)
+    document.getElementById("inscricao").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const dados = new FormData(evento.target);
+      document.getElementById("aviso").textContent =
+        `Inscrição de ${dados.get("nome")}, ${dados.get("turma")}, no período da ${dados.get("periodo")}.`;
+    });
+  </script>
+</body>
+</html>

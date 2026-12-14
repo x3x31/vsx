@@ -1,0 +1,80 @@
+body {
+  margin: 0;
+  color: #1c2333;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+header {
+  padding: 20px;
+  background: #1d2b64;
+  color: white;
+}
+
+header a {
+  margin-right: 16px;
+  color: #ffd166;
+}
+
+h1 {
+  margin: 0 0 8px;
+}
+
+main,
+footer {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 20px;
+}
+
+svg {
+  width: 160px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 8px;
+  border-bottom: 1px solid #cfd6e4;
+  text-align: left;
+}
+
+form > label,
+fieldset {
+  display: block;
+  margin-top: 14px;
+}
+
+input:not([type="radio"], [type="checkbox"]),
+select,
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #8b95ab;
+  border-radius: 6px;
+  font: inherit;
+}
+
+button {
+  margin-top: 16px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 6px;
+  background: #2f5bea;
+  color: white;
+  font: inherit;
+}
+
+/* no computador, o título e o menu lado a lado */
+@media (min-width: 700px) {
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

@@ -1,5 +1,6 @@
 import { workspace } from "./api.js";
 import { clear, el, relativeTime } from "./dom.js";
+import { stopOffline } from "./net.js";
 
 export class RepoPanel {
   constructor({ listNode, searchNode, reloadNode, onSelect }) {
@@ -35,7 +36,7 @@ export class RepoPanel {
     });
     for (const delay of [300, 1000, 2500]) setTimeout(reset, delay);
 
-    reloadNode.addEventListener("click", () => this.load());
+    reloadNode.addEventListener("click", () => stopOffline() || this.load());
   }
 
   async load() {

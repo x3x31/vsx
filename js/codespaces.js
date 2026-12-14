@@ -1,4 +1,5 @@
 import { CONFIG } from "./config.js";
+import { netFetch } from "./net.js";
 
 const API = "https://api.github.com";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -19,7 +20,7 @@ export class CodespacesClient {
   }
 
   async request(method, endpoint, body) {
-    const res = await fetch(`${API}${endpoint}`, {
+    const res = await netFetch(`${API}${endpoint}`, {
       method,
       headers: {
         accept: "application/vnd.github+json",

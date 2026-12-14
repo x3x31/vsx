@@ -1,0 +1,46 @@
+body {
+  margin: 0;
+  padding: 24px;
+  background: #f4f6fb;
+  color: #1c2333;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 22px;
+}
+
+button {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 14px;
+  border: 1px solid #b9c2d6;
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+  font-size: 16px;
+  text-align: left;
+}
+
+button.certa {
+  border-color: #1a7f4b;
+  background: #dff5e8;
+}
+
+button.errada {
+  border-color: #c0392b;
+  background: #fbe3e0;
+}
+
+#proxima {
+  border: 0;
+  background: #2f5bea;
+  color: white;
+  text-align: center;
+}

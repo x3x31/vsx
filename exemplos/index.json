@@ -1,0 +1,482 @@
+{
+  "languages": [
+    {
+      "id": "html",
+      "name": "HTML",
+      "ext": "html",
+      "items": [
+        {
+          "name": "Projeto completo",
+          "about": "Site de duas páginas: textos, tabela, listas, formulário e CSS",
+          "path": "html/projeto",
+          "folder": "ProjetoExemploHTMLCompleto",
+          "open": "index.html",
+          "files": [
+            "index.html",
+            "inscricao.html",
+            "style.css"
+          ]
+        },
+        {
+          "name": "Condicionais",
+          "about": "A página muda conforme o que foi digitado: if, else if, switch e ternário",
+          "path": "html/condicionais",
+          "folder": "ProjetoExemploHTMLCondicionais",
+          "open": "index.html",
+          "files": [
+            "index.html"
+          ]
+        },
+        {
+          "name": "Laços de repetição",
+          "about": "Listas, tabuada e tabuleiro criados por for, while e do...while",
+          "path": "html/lacos",
+          "folder": "ProjetoExemploHTMLLacos",
+          "open": "index.html",
+          "files": [
+            "index.html"
+          ]
+        },
+        {
+          "name": "Banco de dados",
+          "about": "Agenda num banco SQLite, em banco/contatos.db. Precisa de internet",
+          "path": "html/banco",
+          "folder": "ProjetoExemploHTMLBanco",
+          "open": "index.html",
+          "files": [
+            "banco.js",
+            "index.html",
+            "style.css"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "ext": "js",
+      "items": [
+        {
+          "name": "Condicionais",
+          "about": "if, else if, switch, ternário, ?? e ?.",
+          "path": "javascript/condicionais",
+          "folder": "ProjetoExemploJavaScriptCondicionais",
+          "open": "condicionais.js",
+          "files": [
+            "condicionais.js"
+          ]
+        },
+        {
+          "name": "Laços de repetição",
+          "about": "for, for...of, for...in, while, do...while, break e continue",
+          "path": "javascript/lacos",
+          "folder": "ProjetoExemploJavaScriptLacos",
+          "open": "lacos.js",
+          "files": [
+            "lacos.js"
+          ]
+        },
+        {
+          "name": "Projeto completo",
+          "about": "Um quiz com pontuação, em HTML, CSS e JavaScript",
+          "path": "javascript/projeto",
+          "folder": "ProjetoExemploJavaScriptCompleto",
+          "open": "index.html",
+          "files": [
+            "index.html",
+            "perguntas.js",
+            "quiz.js",
+            "style.css"
+          ]
+        },
+        {
+          "name": "Banco de dados",
+          "about": "Lista de tarefas num banco SQLite, em banco/tarefas.db. Precisa de internet",
+          "path": "javascript/banco",
+          "folder": "ProjetoExemploJavaScriptBanco",
+          "open": "index.html",
+          "files": [
+            "banco.js",
+            "index.html",
+            "style.css",
+            "tarefas.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portugol",
+      "name": "Portugol Studio",
+      "ext": "por",
+      "items": [
+        {
+          "name": "Condicionais",
+          "about": "se, senao se, se dentro de se e escolha",
+          "path": "portugol/condicionais",
+          "folder": "ProjetoExemploPortugolCondicionais",
+          "open": "condicionais.por",
+          "files": [
+            "condicionais.por"
+          ]
+        },
+        {
+          "name": "Laços de repetição",
+          "about": "para, enquanto, faca enquanto e pare",
+          "path": "portugol/lacos",
+          "folder": "ProjetoExemploPortugolLacos",
+          "open": "lacos.por",
+          "files": [
+            "lacos.por"
+          ]
+        },
+        {
+          "name": "Projeto completo",
+          "about": "Jogo de adivinhar o número, com funções e sorteio",
+          "path": "portugol/projeto",
+          "folder": "ProjetoExemploPortugolCompleto",
+          "open": "adivinha.por",
+          "files": [
+            "adivinha.por"
+          ]
+        },
+        {
+          "name": "Banco de dados",
+          "about": "Agenda no arquivo banco/contatos.txt: o Portugol não tem banco SQL",
+          "path": "portugol/banco",
+          "folder": "ProjetoExemploPortugolBanco",
+          "open": "agenda.por",
+          "files": [
+            "agenda.por"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "visualg",
+      "name": "Portugol VisuAlg",
+      "ext": "alg",
+      "items": [
+        {
+          "name": "Condicionais",
+          "about": "se, senao, se dentro de se e escolha com faixas",
+          "path": "visualg/condicionais",
+          "folder": "ProjetoExemploVisuAlgCondicionais",
+          "open": "condicionais.alg",
+          "files": [
+            "condicionais.alg"
+          ]
+        },
+        {
+          "name": "Laços de repetição",
+          "about": "para, passo, enquanto, repita e interrompa",
+          "path": "visualg/lacos",
+          "folder": "ProjetoExemploVisuAlgLacos",
+          "open": "lacos.alg",
+          "files": [
+            "lacos.alg"
+          ]
+        },
+        {
+          "name": "Projeto completo",
+          "about": "Boletim com vetor, matriz, função e procedimento",
+          "path": "visualg/projeto",
+          "folder": "ProjetoExemploVisuAlgCompleto",
+          "open": "boletim.alg",
+          "files": [
+            "boletim.alg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "ext": "py",
+      "items": [
+        {
+          "name": "Condicionais",
+          "about": "if, elif, else, ternário, in e match",
+          "path": "python/condicionais",
+          "folder": "ProjetoExemploPythonCondicionais",
+          "open": "condicionais.py",
+          "files": [
+            "condicionais.py"
+          ]
+        },
+        {
+          "name": "Laços de repetição",
+          "about": "for, range, enumerate, while, break, continue e else",
+          "path": "python/lacos",
+          "folder": "ProjetoExemploPythonLacos",
+          "open": "lacos.py",
+          "files": [
+            "lacos.py"
+          ]
+        },
+        {
+          "name": "Projeto completo",
+          "about": "Boletim da turma, com funções em outro arquivo",
+          "path": "python/projeto",
+          "folder": "ProjetoExemploPythonCompleto",
+          "open": "boletim.py",
+          "files": [
+            "boletim.py",
+            "calculos.py"
+          ]
+        },
+        {
+          "name": "Banco de dados",
+          "about": "Agenda num banco SQLite, em banco/agenda.db",
+          "path": "python/banco",
+          "folder": "ProjetoExemploPythonBanco",
+          "open": "agenda.py",
+          "files": [
+            "agenda.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sql",
+      "name": "SQL",
+      "ext": "sql",
+      "items": [
+        {
+          "name": "Condicionais",
+          "about": "WHERE, IN, BETWEEN, CASE WHEN, COALESCE e HAVING",
+          "path": "sql/condicionais",
+          "folder": "ProjetoExemploSQLCondicionais",
+          "open": "condicionais.sql",
+          "files": [
+            "condicionais.sql"
+          ]
+        },
+        {
+          "name": "Laços de repetição",
+          "about": "WITH RECURSIVE e as contas que dispensam um laço",
+          "path": "sql/lacos",
+          "folder": "ProjetoExemploSQLLacos",
+          "open": "lacos.sql",
+          "files": [
+            "lacos.sql"
+          ]
+        },
+        {
+          "name": "Projeto completo",
+          "about": "Biblioteca com três tabelas ligadas, JOIN e VIEW",
+          "path": "sql/projeto",
+          "folder": "ProjetoExemploSQLCompleto",
+          "open": "biblioteca.sql",
+          "files": [
+            "biblioteca.sql"
+          ]
+        },
+        {
+          "name": "Banco de dados",
+          "about": "Um banco que continua de uma execução para outra, em banco/escola.db",
+          "path": "sql/banco",
+          "folder": "ProjetoExemploSQLBanco",
+          "open": "escola.sql",
+          "files": [
+            "escola.sql"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "typescript",
+      "name": "TypeScript e React",
+      "ext": "ts",
+      "items": [
+        {
+          "name": "Condicionais",
+          "about": "if, switch, ternário, ?? e typeof",
+          "path": "typescript/condicionais",
+          "folder": "ProjetoExemploTypeScriptCondicionais",
+          "open": "condicionais.ts",
+          "files": [
+            "condicionais.ts"
+          ]
+        },
+        {
+          "name": "Laços de repetição",
+          "about": "for, for...of, for...in, while, do...while, break e continue",
+          "path": "typescript/lacos",
+          "folder": "ProjetoExemploTypeScriptLacos",
+          "open": "lacos.ts",
+          "files": [
+            "lacos.ts"
+          ]
+        },
+        {
+          "name": "Projeto completo",
+          "about": "Uma cantina com carrinho de compras, em React",
+          "path": "typescript/projeto",
+          "folder": "ProjetoExemploTypeScriptCompleto",
+          "open": "app.tsx",
+          "files": [
+            "app.tsx",
+            "produtos.ts",
+            "style.css"
+          ]
+        },
+        {
+          "name": "Banco de dados",
+          "about": "Controle de gastos num banco SQLite, em banco/gastos.db. Precisa de internet",
+          "path": "typescript/banco",
+          "folder": "ProjetoExemploTypeScriptBanco",
+          "open": "gastos.ts",
+          "files": [
+            "banco.ts",
+            "gastos.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "php",
+      "name": "PHP",
+      "ext": "php",
+      "items": [
+        {
+          "name": "Condicionais",
+          "about": "if, elseif, switch, match, ternário e ??",
+          "path": "php/condicionais",
+          "folder": "ProjetoExemploPHPCondicionais",
+          "open": "condicionais.php",
+          "files": [
+            "condicionais.php"
+          ]
+        },
+        {
+          "name": "Laços de repetição",
+          "about": "for, foreach, while, do...while, break e continue",
+          "path": "php/lacos",
+          "folder": "ProjetoExemploPHPLacos",
+          "open": "lacos.php",
+          "files": [
+            "lacos.php"
+          ]
+        },
+        {
+          "name": "Projeto completo",
+          "about": "Boletim numa página montada pelo PHP, com CSS",
+          "path": "php/projeto",
+          "folder": "ProjetoExemploPHPCompleto",
+          "open": "index.php",
+          "files": [
+            "funcoes.php",
+            "index.php",
+            "style.css"
+          ]
+        },
+        {
+          "name": "Banco de dados",
+          "about": "Agenda num banco SQLite com PDO, em banco/agenda.db",
+          "path": "php/banco",
+          "folder": "ProjetoExemploPHPBanco",
+          "open": "agenda.php",
+          "files": [
+            "agenda.php"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "ext": "rb",
+      "items": [
+        {
+          "name": "Condicionais",
+          "about": "if, elsif, unless, ternário, case/when e case/in",
+          "path": "ruby/condicionais",
+          "folder": "ProjetoExemploRubyCondicionais",
+          "open": "condicionais.rb",
+          "files": [
+            "condicionais.rb"
+          ]
+        },
+        {
+          "name": "Laços de repetição",
+          "about": "times, for, each, while, until, loop, next e break",
+          "path": "ruby/lacos",
+          "folder": "ProjetoExemploRubyLacos",
+          "open": "lacos.rb",
+          "files": [
+            "lacos.rb"
+          ]
+        },
+        {
+          "name": "Projeto completo",
+          "about": "Caixa eletrônico, com uma classe em outro arquivo",
+          "path": "ruby/projeto",
+          "folder": "ProjetoExemploRubyCompleto",
+          "open": "caixa.rb",
+          "files": [
+            "caixa.rb",
+            "conta.rb"
+          ]
+        },
+        {
+          "name": "Banco de dados",
+          "about": "Agenda com YAML::Store, em banco/agenda.yml",
+          "path": "ruby/banco",
+          "folder": "ProjetoExemploRubyBanco",
+          "open": "agenda.rb",
+          "files": [
+            "agenda.rb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lua",
+      "name": "Lua",
+      "ext": "lua",
+      "items": [
+        {
+          "name": "Condicionais",
+          "about": "if, elseif, and/or e a tabela no lugar do switch",
+          "path": "lua/condicionais",
+          "folder": "ProjetoExemploLuaCondicionais",
+          "open": "condicionais.lua",
+          "files": [
+            "condicionais.lua"
+          ]
+        },
+        {
+          "name": "Laços de repetição",
+          "about": "for, ipairs, pairs, while, repeat, break e goto",
+          "path": "lua/lacos",
+          "folder": "ProjetoExemploLuaLacos",
+          "open": "lacos.lua",
+          "files": [
+            "lacos.lua"
+          ]
+        },
+        {
+          "name": "Projeto completo",
+          "about": "Jogo da velha para duas pessoas, com um módulo",
+          "path": "lua/projeto",
+          "folder": "ProjetoExemploLuaCompleto",
+          "open": "velha.lua",
+          "files": [
+            "tabuleiro.lua",
+            "velha.lua"
+          ]
+        },
+        {
+          "name": "Banco de dados",
+          "about": "Agenda no arquivo banco/contatos.csv: a Lua não vem com banco SQL",
+          "path": "lua/banco",
+          "folder": "ProjetoExemploLuaBanco",
+          "open": "agenda.lua",
+          "files": [
+            "agenda.lua"
+          ]
+        }
+      ]
+    }
+  ]
+}

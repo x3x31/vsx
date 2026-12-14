@@ -137,6 +137,15 @@ export class EditorPanel {
 
     setupTouchDelete(this.cm);
 
+    // a largura da coluna dos números, para o CSS que a mantém parada
+    const measure = () => {
+      const { style } = this.cm.getWrapperElement();
+      style.setProperty("--gutter", `${this.cm.getGutterElement().offsetWidth}px`);
+      style.setProperty("--line", `${Math.ceil(this.cm.defaultTextHeight())}px`);
+    };
+    this.cm.on("update", measure);
+    this.cm.on("refresh", measure);
+
     this.cm.on("change", () => {
       if (this.suppressChange) return;
       const tab = this.activeTab;

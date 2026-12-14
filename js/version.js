@@ -10,7 +10,7 @@
  * Ao publicar uma versão, mude o número aqui, no index.html, no version.json e no package.json
  * (o teste test/version.test.mjs confere que todos são iguais).
  */
-export const VERSION = "2.19.1";
+export const VERSION = "2.20.0";
 
 /** Compara "2.10.0" com "2.9.1": positivo se a é mais nova. */
 export function compareVersions(a, b) {

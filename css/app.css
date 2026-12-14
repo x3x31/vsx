@@ -844,7 +844,37 @@ textarea {
   background: var(--bg-editor);
 }
 
+/*
+ * A coluna dos números fica parada na rolagem lateral. O CodeMirror a reposiciona
+ * por JavaScript depois de cada rolagem, e no celular ela ia junto com o texto e
+ * voltava. Aqui quem segura é o navegador: o fundo e a borda são da área que
+ * rola (não se movem com o conteúdo) e cada número é sticky. --gutter e --line
+ * vêm de js/editor.js.
+ */
 .editor-host .CodeMirror-gutters {
+  background: none;
+  border-right: 1px solid transparent;
+}
+
+.editor-host .CodeMirror-scroll {
+  background: linear-gradient(var(--border), var(--border)) calc(var(--gutter, 0px) - 1px) 0 / 1px 100% no-repeat;
+}
+
+.editor-host .CodeMirror-code .CodeMirror-gutter-wrapper {
+  position: sticky;
+  left: 0 !important;
+  width: var(--gutter, 0px);
+  height: 0;
+  margin-left: calc(var(--gutter, 0px) * -1);
+}
+
+.editor-host .CodeMirror-code .CodeMirror-gutter-wrapper::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--gutter, 0px);
+  height: var(--line, 1.6em);
   background: var(--bg-editor);
   border-right: 1px solid var(--border);
 }
@@ -1940,7 +1970,8 @@ a.btn {
   font-size: 12.5px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
   z-index: 60;
-  max-width: 70vw;
+  width: max-content;
+  max-width: min(560px, 86vw);
 }
 
 .toast.error {
@@ -2663,6 +2694,19 @@ body.keys-on .shell-keys {
   align-items: center;
   justify-content: space-between;
 }
+.languages-head h2 {
+  flex: 1;
+}
+#btn-examples-back {
+  margin-left: -8px;
+  font-size: 24px;
+}
+.examples-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-dim);
+}
 .languages-list {
   min-height: 0;
   margin: 0 -8px;
@@ -2689,6 +2733,24 @@ body.keys-on .shell-keys {
   gap: 12px;
   padding: 12px 0;
   border-bottom: 1px solid var(--border);
+}
+button.lang-choice {
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.lang-choice:hover {
+  background: var(--bg-hover);
+}
+.lang-next {
+  font-size: 22px;
+  color: var(--text-faint);
 }
 .lang-icon {
   flex: 0 0 24px;
@@ -3714,8 +3776,7 @@ html[data-identity="escola"] .btn-primary:hover:not(:disabled) {
 }
 
 /* editor: fundo e seleção no azul-marinho; as cores do código continuam */
-html[data-identity="escola"] .cm-s-dracula.CodeMirror,
-html[data-identity="escola"] .cm-s-dracula .CodeMirror-gutters {
+html[data-identity="escola"] .cm-s-dracula.CodeMirror {
   background: var(--bg-editor);
 }
 

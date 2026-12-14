@@ -1,3 +1,4 @@
+import { isPacked } from "./binary.js";
 import { DRAFT_NAME, intoProject, loadDraft, loadDraftFolders, nextProject, saveDraft } from "./draft.js";
 
 /**
@@ -170,6 +171,12 @@ export class Workspace {
     return true;
   }
 
+  /** Já existe este projeto em Local? Vale também com um repositório aberto. */
+  inLocal(folder) {
+    const names = this.draft ? [...this.draft.keys(), ...this.draftFolders] : [...loadDraft().keys(), ...loadDraftFolders()];
+    return names.some((path) => under(path, folder));
+  }
+
   /** Recusa um nome já usado, e arquivo no lugar de pasta. */
   checkFree(path) {
     const files = new Set(this.localFiles().map((file) => file.path));
@@ -195,7 +202,8 @@ export class Workspace {
   async readFile(path) {
     if (this.draft) {
       if (!this.draft.has(path)) throw new Error(`${path} não existe em Local`);
-      return { content: this.draft.get(path), sha: null, binary: false, path };
+      const content = this.draft.get(path);
+      return { content, sha: null, binary: isPacked(content), path };
     }
     if (this.online) {
       return this.bridge.request(
@@ -214,7 +222,7 @@ export class Workspace {
       return { content: file.content, sha: file.sha, binary: file.binary, path };
     }
     if (pending?.status === "modified" || pending?.status === "added") {
-      return { content: pending.content, sha: pending.sha, binary: false, path };
+      return { content: pending.content, sha: pending.sha, binary: isPacked(pending.content), path };
     }
 
     const file = await this.github.getContent(this.repo.fullName, path, this.branch);
@@ -241,6 +249,28 @@ export class Workspace {
       mode: known?.mode || "100644",
     });
     return { path, sha: null };
+  }
+
+  /**
+   * O que um programa criou, mudou ou apagou (`null`) ao executar, tudo de uma
+   * vez. No repositório, entra em Alterações e vai no próximo commit.
+   */
+  storeFiles(files) {
+    for (const path of Object.keys(files)) cleanPath(path);
+    if (this.draft) {
+      const next = new Map(this.draft);
+      for (const [path, content] of Object.entries(files)) {
+        if (content === null) next.delete(path);
+        else next.set(path, content);
+      }
+      saveDraft(next, this.draftFolders);
+      this.draft = next;
+      return;
+    }
+    for (const [path, content] of Object.entries(files)) {
+      if (content === null) this.drop(path);
+      else this.place(path, { content, mode: this.changes.get(path)?.mode || this.files.get(path)?.mode || "100644" });
+    }
   }
 
   async createFile(path, content = "") {

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Condicionais na página</title>
+  <style>
+    body { max-width: 520px; margin: 0 auto; padding: 20px; font-family: system-ui, sans-serif; }
+    label { display: block; margin-top: 14px; }
+    input, select { box-sizing: border-box; width: 100%; padding: 10px; font: inherit; }
+    button { margin-top: 16px; padding: 12px 20px; font: inherit; }
+    .bom { color: #1a7f4b; }
+    .ruim { color: #b3261e; }
+    /* o CSS também decide: em telas largas, o fundo muda */
+    @media (min-width: 700px) { body { background: #eef3ff; } }
+  </style>
+</head>
+<body>
+  <h1>Posso passar de ano?</h1>
+  <p>O HTML não tem condicionais: quem decide é o JavaScript, no fim deste arquivo.</p>
+
+  <form id="dados">
+    <label for="nota">Nota final</label>
+    <input id="nota" type="number" min="0" max="10" step="0.1" value="7" required />
+    <label for="faltas">Faltas</label>
+    <input id="faltas" type="number" min="0" value="3" required />
+    <label for="turno">Turno</label>
+    <select id="turno">
+      <option value="manha">Manhã</option>
+      <option value="tarde">Tarde</option>
+      <option value="noite">Noite</option>
+    </select>
+    <button>Conferir</button>
+  </form>
+
+  <h2 id="situacao" role="status"></h2>
+  <p id="conceito"></p>
+  <p id="aviso" hidden>Faltas demais: procure a secretaria.</p>
+  <p id="saudacao"></p>
+
+  <script>
+    const campo = (id) => document.getElementById(id);
+
+    campo("dados").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const nota = Number(campo("nota").value);
+      const faltas = Number(campo("faltas").value);
+      const titulo = campo("situacao");
+
+      // if / else, com && (e)
+      if (nota >= 6 && faltas <= 10) {
+        titulo.textContent = "Aprovado";
+        titulo.className = "bom";
+      } else {
+        titulo.textContent = "Ainda não";
+        titulo.className = "ruim";
+      }
+
+      // if / else if / else: vários caminhos
+      let conceito;
+      if (nota >= 9) {
+        conceito = "A";
+      } else if (nota >= 7) {
+        conceito = "B";
+      } else if (nota >= 6) {
+        conceito = "C";
+      } else {
+        conceito = "D";
+      }
+      campo("conceito").textContent = `Conceito ${conceito}`;
+
+      // um elemento aparece ou some conforme a condição
+      campo("aviso").hidden = faltas <= 10;
+
+      // switch: escolhe pelo valor
+      let saudacao;
+      switch (campo("turno").value) {
+        case "manha":
+          saudacao = "Bom dia!";
+          break;
+        case "tarde":
+          saudacao = "Boa tarde!";
+          break;
+        default:
+          saudacao = "Boa noite!";
+      }
+
+      // ternário: um if numa linha só
+      campo("saudacao").textContent = saudacao + (nota === 10 ? " Parabéns pela nota máxima." : "");
+    });
+  </script>
+</body>
+</html>

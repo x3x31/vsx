@@ -104,15 +104,17 @@ async function fetchFresh(request) {
 async function navigate(request) {
   const cache = await caches.open(SHELL_CACHE);
   const index = new URL("./index.html", self.registration.scope).href;
+  const isApp = [index, self.registration.scope].includes(request.url.split(/[?#]/)[0]);
   try {
     const response = await fetchFresh(request);
-    // outra página no mesmo site (um .md, por exemplo) não substitui a interface
+    // outra página do mesmo site (o manual) não substitui a interface: fica no endereço dela
     if (response.ok && /text\/html/.test(response.headers.get("content-type") || "")) {
-      cache.put(index, response.clone()).catch(() => {});
+      cache.put(isApp ? index : request.url, response.clone()).catch(() => {});
     }
     return response;
   } catch {
-    const cached = await caches.match(index) || await caches.match(request, { ignoreSearch: true });
+    const own = await caches.match(request, { ignoreSearch: true });
+    const cached = isApp ? (await caches.match(index)) || own : own || (await caches.match(index));
     if (cached) return cached;
     return new Response("O vsx precisa de internet para abrir pela primeira vez.", {
       status: 503,

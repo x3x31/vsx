@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lista de tarefas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <h1>Lista de tarefas</h1>
+    <form id="nova">
+      <label for="texto">Nova tarefa</label>
+      <input id="texto" autocomplete="off" required />
+      <button>Incluir</button>
+    </form>
+    <ul id="tarefas"></ul>
+    <p id="total" role="status">Abrindo o banco…</p>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/sql.js@1.17.0/dist/sql-wasm.js"></script>
+  <script src="banco.js"></script>
+  <script src="tarefas.js"></script>
+</body>
+</html>

@@ -159,6 +159,20 @@ export function portugol(source, io) {
       obter_caracter: [[C, I], "caracter", (a, b) => `$.char(${a},${b})`],
       preencher_a_esquerda: [["caracter", I, C], C, (a, b, c) => `(${c}).padStart(${b},${a})`],
     },
+    // os arquivos do projeto: ficam guardados quando o programa termina
+    Arquivos: {
+      MODO_LEITURA: [null, I, () => "0"],
+      MODO_ESCRITA: [null, I, () => "1"],
+      MODO_ACRESCENTAR: [null, I, () => "2"],
+      abrir_arquivo: [[C, I], I, (a, b) => `$.open(${a},${b})`],
+      fechar_arquivo: [[I], "vazio", (a) => `$.close(${a})`],
+      fim_arquivo: [[I], B, (a) => `$.ended(${a})`],
+      ler_linha: [[I], C, (a) => `$.readLine(${a})`],
+      escrever_linha: [[C, I], "vazio", (a, b) => `$.writeLine(${a},${b})`],
+      arquivo_existe: [[C], B, (a) => `(io.files.read(${a})!==null)`],
+      apagar_arquivo: [[C], "vazio", (a) => `io.files.remove(${a})`],
+      criar_pasta: [[C], "vazio", () => "0"], // a pasta nasce com o primeiro arquivo dela
+    },
     Tipos: {
       cadeia_para_inteiro: [[C, I], I, (a, b) => `$.parse(${a},${b})`],
       cadeia_para_real: [[C], R, (a) => `$.number(${a})`],
@@ -818,7 +832,36 @@ export function portugol(source, io) {
   /* ------------------------------------------------------------- execução */
 
   let depth = 0;
+  const opened = [];
   const $ = {
+    open(name, mode) {
+      const text = io.files.read(name);
+      if (mode === 0 && text === null) throw new Falha(`O arquivo "${name}" não existe.`);
+      const lines = (text ?? "").split(/\r?\n/);
+      if (lines[lines.length - 1] === "") lines.pop();
+      if (mode === 1) io.files.write(name, "");
+      return opened.push({ name, mode, lines, next: 0, text: mode === 2 && text ? text.replace(/([^\n])$/, "$1\n") : "" });
+    },
+    file(id, reading) {
+      const file = opened[id - 1];
+      if (!file) throw new Falha("Este arquivo não está aberto.");
+      if (reading !== (file.mode === 0)) throw new Falha(`O arquivo "${file.name}" foi aberto para ${file.mode === 0 ? "leitura" : "escrita"}.`);
+      return file;
+    },
+    close: (id) => void (opened[id - 1] = null),
+    ended(id) {
+      const file = $.file(id, true);
+      return file.next >= file.lines.length;
+    },
+    readLine(id) {
+      const file = $.file(id, true);
+      return file.lines[file.next++] ?? "";
+    },
+    writeLine(text, id) {
+      const file = $.file(id, false);
+      file.text += `${text}\n`;
+      io.files.write(file.name, file.text);
+    },
     line: 1,
     enter() {
       if (++depth > 2000) throw new Falha("A função chama a si mesma sem parar.");
@@ -899,7 +942,7 @@ export function portugol(source, io) {
 
   const js = visualg ? alg.program() : studio.program();
   const AsyncFunction = (async () => {}).constructor;
-  return new AsyncFunction("$", `"use strict";${js}`)($).catch((error) => {
+  return new AsyncFunction("$", "io", `"use strict";${js}`)($, io).catch((error) => {
     const known = error instanceof RangeError ? new Falha("A função chama a si mesma sem parar.") : error;
     known.line ??= $.line;
     throw known;

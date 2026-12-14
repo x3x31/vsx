@@ -1,0 +1,51 @@
+body {
+  margin: 0;
+  padding: 24px;
+  color: #1c2333;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  border-bottom: 1px solid #dde2ec;
+}
+
+small {
+  display: block;
+  color: #5b6680;
+}
+
+button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #2f5bea;
+  color: white;
+  font-size: 16px;
+}
+
+.quantidade {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.total {
+  font-size: 20px;
+  font-weight: 600;
+}

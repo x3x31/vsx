@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agenda de contatos</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <h1>Agenda de contatos</h1>
+    <p>Os contatos ficam no arquivo banco/contatos.db. Feche e execute de novo: eles continuam lá.</p>
+
+    <form id="novo">
+      <label for="nome">Nome</label>
+      <input id="nome" autocomplete="off" required />
+      <span></span>
+      <label for="telefone">Telefone</label>
+      <input id="telefone" type="tel" autocomplete="off" required />
+      <button>Guardar</button>
+    </form>
+
+    <table>
+      <thead><tr><th>Nome</th><th>Telefone</th></tr></thead>
+      <tbody id="contatos"></tbody>
+    </table>
+    <p id="aviso" role="status">Abrindo o banco…</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/sql.js@1.17.0/dist/sql-wasm.js"></script>
+  <script src="banco.js"></script>
+  <script>
+    const campo = (id) => document.getElementById(id);
+
+    async function iniciar() {
+      const banco = await abrirBanco("banco/contatos.db");
+      banco.run("CREATE TABLE IF NOT EXISTS contato (id INTEGER PRIMARY KEY, nome TEXT, telefone TEXT)");
+
+      function mostrar() {
+        const contatos = banco.consultar("SELECT nome, telefone FROM contato ORDER BY nome");
+        campo("contatos").replaceChildren();
+        for (const contato of contatos) {
+          const linha = document.createElement("tr");
+          for (const texto of [contato.nome, contato.telefone]) {
+            const celula = document.createElement("td");
+            celula.textContent = texto;
+            linha.append(celula);
+          }
+          campo("contatos").append(linha);
+        }
+        campo("aviso").textContent = `${contatos.length} contato(s) no banco`;
+      }
+
+      campo("novo").addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        banco.run("INSERT INTO contato (nome, telefone) VALUES (?, ?)", [campo("nome").value, campo("telefone").value]);
+        await banco.salvar();
+        evento.target.reset();
+        mostrar();
+      });
+      mostrar();
+    }
+
+    iniciar().catch((erro) => {
+      campo("aviso").textContent = `Não foi possível abrir o banco: ${erro.message}`;
+    });
+  </script>
+</body>
+</html>

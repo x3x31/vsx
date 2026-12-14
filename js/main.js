@@ -16,9 +16,12 @@ import {
 } from "./auth.js";
 import { el, toast } from "./dom.js";
 import { CONFIG, isLoginApp } from "./config.js";
+import { fromBase64, isPacked, pack, packedBase64, unpack } from "./binary.js";
+import { NO_INTERNET, isOffline, stopOffline } from "./net.js";
 import { DRAFT_NAME } from "./draft.js";
 import { EXAMPLES } from "./examples.js";
-import { install, languageOf, uninstall } from "./languages.js";
+import { downloadExample, setupExamples } from "./examples-screen.js";
+import { install, isMissing, languageOf, uninstall } from "./languages.js";
 import { setupLanguages } from "./languages-screen.js";
 import { EditorPanel } from "./editor.js";
 import { FileTree } from "./tree.js";
@@ -81,6 +84,7 @@ const repos = new RepoPanel({
   searchNode: $("repo-search"),
   reloadNode: $("btn-reload-repos"),
   onSelect: (repo) => {
+    if (stopOffline()) return;
     // celular: a lista se dobra e os arquivos do repositório aparecem
     dock?.fold(["panel-repos"], $("panel-files"));
     openRepo(repo.fullName);
@@ -139,26 +143,49 @@ const runner = new Runner({
   // em Local, cada pasta da raiz é um projeto: "/style.css" é o dele
   rootOf: (path) => (state.repo?.local ? path.split("/")[0] : ""),
   readBase64: async (path) => {
-    if (state.repo.local) throw new Error(`${path} não está em Local`);
+    if (state.repo.local) {
+      const content = workspace.draft.get(path);
+      if (!isPacked(content)) throw new Error(`${path} não está em Local`);
+      return packedBase64(content);
+    }
     return github.getBase64(state.repo.fullName, workspace.sourceOf(path), state.repo.branch);
   },
   // os outros arquivos que o programa pode importar ou abrir
   readProject: async (path, ext) => {
     const folder = state.repo?.local ? path.split("/")[0] : path.split("/").slice(0, -1).join("/");
-    const wanted = new RegExp(`\\.(${[...ext, "js", "html", "css", "json", "txt", "csv"].join("|")})$`, "i");
+    const data = ["js", "html", "css", "json", "txt", "csv", "dat", "xml", "yml", "yaml", "db", "sqlite", "sqlite3"];
+    const wanted = new RegExp(`\\.(${[...ext, ...data].join("|")})$`, "i");
     const paths = workspace
       .localFiles()
       .map((file) => file.path)
-      .filter((item) => (!folder || item.startsWith(`${folder}/`)) && wanted.test(item) && !/(^|\/)node_modules\//.test(item))
+      .filter((item) => (!folder || item.startsWith(`${folder}/`)) && (state.repo?.local || wanted.test(item)) && !/(^|\/)node_modules\//.test(item))
       .slice(0, state.repo?.local ? 500 : 40); // no GitHub, cada arquivo é um pedido
     const read = async (item) => {
       try {
-        return [item, await runner.readText(item)];
+        return [item, await runner.readData(item)];
       } catch {
         return null;
       }
     };
-    return Object.fromEntries((await Promise.all(paths.map(read))).filter(Boolean));
+    return Object.fromEntries((await Promise.all(paths.map(read))).filter((entry) => entry && entry[1] !== null));
+  },
+  readData: async (path) => {
+    const tab = editor.tabs.find((item) => item.path === path);
+    if (tab) return tab.content;
+    if (!workspace.localFiles().some((file) => file.path === path)) return null;
+    const file = await workspace.readFile(path);
+    if (!file.binary) return file.content ?? "";
+    return isPacked(file.content) ? unpack(file.content) : fromBase64(await runner.readBase64(path));
+  },
+  saveFiles: async (files) => {
+    const kept = Object.entries(files).filter(([path]) => !editor.isDirty(path)); // o que o aluno está escrevendo vale mais
+    workspace.storeFiles(Object.fromEntries(kept.map(([path, data]) => [path, data === null ? null : pack(data)])));
+    await refreshFileList();
+    for (const [path, data] of kept) {
+      if (data === null) editor.close(path);
+      else editor.refreshFromDisk(path);
+    }
+    await refreshStatus();
   },
   onError: (message) => toast(message, "error"),
 });
@@ -198,6 +225,37 @@ const languages = setupLanguages({
     } catch {
       toast(`Não foi possível remover ${lang.name}`, "error");
     }
+  },
+});
+
+/* Exemplos: os projetos do menu da conta, baixados para Local */
+const examples = setupExamples({
+  inLocal: (folder) => workspace.inLocal(folder),
+  onDownload: async (item) => {
+    let folder = item.folder;
+    try {
+      const files = await busy(downloadExample(item));
+      // já existe: pode ter o que o aluno mudou, então o novo ganha um número
+      for (let n = 2; workspace.inLocal(folder); n++) folder = `${item.folder}${n}`;
+      workspace.addExample({ folder, files });
+    } catch (err) {
+      toast(err.message || "Não foi possível baixar o exemplo", "error");
+      return false;
+    }
+    if (!state.repo?.local) {
+      toast(`Exemplo guardado em Local, na pasta ${folder}. Feche o repositório para abrir.`, "success");
+      return true;
+    }
+    await refreshFileList();
+    tree.openFolder(folder);
+    dock?.fold(["panel-repos", "panel-files"], $("editor-area"));
+    await editor.open(`${folder}/${item.open}`);
+    const lang = languageOf(item.open);
+    toast(
+      isMissing(lang) ? `${folder} está em Local. Para executar, toque em Instalar ${lang.name}.` : `${folder} está em Local. Toque em Executar.`,
+      "success",
+    );
+    return true;
   },
 });
 
@@ -402,6 +460,7 @@ async function keepDraft() {
  */
 let publishingDraft = null;
 async function draftToGithub() {
+  if (stopOffline()) return;
   await keepDraft();
   if (!state.user) {
     openConnectModal("Para guardar os arquivos de Local no GitHub, conecte a sua conta. Eles continuam aqui quando você voltar.");
@@ -470,6 +529,7 @@ function stepRepo(error = "") {
 }
 
 async function pickRepo(fullName) {
+  if (isOffline()) return stepRepo(NO_INTERNET);
   showSteps(2, { loading: `Abrindo ${fullName}…` });
   // a reconexão com o Codespace muda de onde vêm os arquivos: termina antes de abrir
   if (resuming) await resuming;
@@ -572,6 +632,7 @@ function clearRepo(message = "Selecione um repositório") {
 }
 
 function syncRepo() {
+  if (stopOffline()) return;
   return busy(pullRepo, $("btn-sync"));
 }
 
@@ -593,6 +654,10 @@ async function pullRepo() {
 
 async function switchBranch(branch) {
   if (!state.repo || !branch || branch === state.repo.branch) return;
+  if (stopOffline()) {
+    $("branch-select").value = state.repo.branch;
+    return;
+  }
   toast(`Trocando para ${branch}...`);
   try {
     const result = await busy(workspace.open(state.repo.fullName, branch));
@@ -733,7 +798,7 @@ async function removePath(path, kind) {
 /** Pressionar e segurar um repositório. Só quem administra pode renomear e apagar. */
 async function repoMenu(fullName) {
   const repo = repos.repos.find((item) => item.fullName === fullName);
-  if (!repo) return;
+  if (!repo || stopOffline()) return;
   const { admin } = repo.permissions;
   const action = await choose({
     title: fullName,
@@ -792,7 +857,7 @@ async function authorizeDelete(repo) {
       : "Apague este repositório na página dele no GitHub: Settings, no fim da página, em Danger Zone.",
     confirmLabel: here ? "Autorizar no GitHub" : "Abrir o GitHub",
   });
-  if (!ok) return;
+  if (!ok || stopOffline()) return;
   if (!here) {
     window.open(`${repo.htmlUrl}/settings`, "_blank", "noopener");
     return;
@@ -871,6 +936,7 @@ function openCommitModal() {
     toast("Não há alterações para enviar", "error");
     return;
   }
+  if (stopOffline()) return;
   $("commit-summary").textContent = `${entries.length} arquivo(s) alterado(s) serão enviados para ${
     state.repo?.fullName || "o repositório"
   } (branch ${state.repo?.branch || "?"}).`;
@@ -998,6 +1064,12 @@ function openConnectModal(message = "", { step = false } = {}) {
 }
 
 async function login() {
+  // sair para o GitHub sem rede deixaria o aluno na página de erro do navegador
+  if (isOffline()) {
+    $("connect-error").textContent = NO_INTERNET;
+    $("connect-error").hidden = false;
+    return;
+  }
   $("btn-oauth").disabled = true;
   await keepDraft();
   const step = !$("connect-step").hidden;
@@ -1114,6 +1186,8 @@ async function lookForUpdate() {
 }
 
 async function runUpdate() {
+  // atualizar apaga a cópia deste aparelho: sem internet, o vsx não abriria mais
+  if (stopOffline()) return;
   const button = $("btn-update");
   button.classList.add("loading");
   $("update-title").textContent = "Atualizando…";
@@ -1128,6 +1202,7 @@ async function runUpdate() {
  */
 async function forkVsx() {
   closeUserMenu();
+  if (stopOffline()) return;
   const source = CONFIG.codespaceRepo;
   const [owner, name] = source.split("/");
   const login = state.user?.login || "";
@@ -1273,7 +1348,7 @@ function renderOpenCode() {
   const labels = {
     off: [`Ligar o ${machine}`, "Ligar o terminal na nuvem (e a IA)"],
     starting: [`${machine}: ligando…`, `${machine}: ligando`],
-    on: [`${machine}: ligado`, `${machine} ligado: terminal e IA prontos`],
+    on: [`${machine}: ligado`, `${machine} ligado: terminal pronto`],
     stopped: [`${machine}: parado`, `O ${machine.toLowerCase()} não está respondendo. Clique para ligar.`],
   };
   [$("opencode-label").textContent, chip.title] = labels[status];
@@ -1292,9 +1367,9 @@ function renderOpenCode() {
   $("start-text").textContent = localApp
     ? "O terminal roda neste computador, pela ponte que você abriu com o npx."
     : on
-    ? "O seu Codespace está ligado. Escolha a IA para abrir no terminal."
-    : "O vsx liga o seu Codespace (um computador na nuvem da sua conta do GitHub) e já deixa " +
-      "a IA pronta no terminal. Você não instala nada neste aparelho.";
+    ? "O seu Codespace está ligado. Escolha a IA para abrir no terminal, ou continue sem IA."
+    : "O vsx liga o seu Codespace (um computador na nuvem da sua conta do GitHub). " +
+      "Escolha se quer uma IA junto com o terminal; dá para mudar depois.";
   const start = $("btn-opencode-codespace");
   start.hidden = localApp;
   start.disabled = busyNow;
@@ -1344,13 +1419,12 @@ function selectAi(id) {
   const tool = AI_TOOLS[id] ? id : "opencode";
   const input = document.querySelector(`input[name="ai-tool"][value="${tool}"]`);
   if (input) input.checked = true;
-  $("ai-more").open = tool !== "opencode";
+  $("ai-more").open = !["opencode", "none"].includes(tool);
 }
 
 /** Digita no terminal o que for preciso para usar a IA escolhida. */
 async function prepareAi(id) {
   const tool = AI_TOOLS[id];
-  localStorage.setItem(AI_KEY, id);
   renderPanels();
   showPanel("shell");
   $("terminal").scrollIntoView({ block: "start" });
@@ -1384,6 +1458,7 @@ function openOpenCodeModal({ step } = {}) {
     return;
   }
   const { status, kind } = state.opencode;
+  if (!localApp && status !== "on" && stopOffline()) return;
   if (localApp) {
     setOpenCodeStatus(
       status === "on"
@@ -1403,7 +1478,10 @@ function openOpenCodeModal({ step } = {}) {
 
 /** Botão principal da janela: liga o Codespace (se preciso) e prepara a IA. */
 async function startOrPrepare() {
+  if (stopOffline()) return;
   const id = chosenAi();
+  // já: se a página recarregar enquanto o Codespace liga, a escolha (e a aba OpenCode) continua
+  localStorage.setItem(AI_KEY, id);
   // a reconexão automática pode estar em andamento: espera por ela antes de ligar
   if (resuming) {
     const button = $("btn-opencode-codespace");
@@ -1812,6 +1890,8 @@ const repoAdmin = setupRepoAdmin({
     // veio do rascunho: os arquivos entram como alterações e vão num commit
     try {
       for (const [path, content] of files) {
+        // a ponte do Codespace só recebe textos; o programa cria o banco de novo lá
+        if (workspace.online && isPacked(content)) continue;
         if (workspace.files.has(path)) await workspace.writeFile(path, content);
         else await workspace.createFile(path, content);
       }
@@ -1919,7 +1999,15 @@ async function boot() {
     if ($("user-menu").hidden) openUserMenu();
     else closeUserMenu();
   });
-  $("btn-manual").addEventListener("click", closeUserMenu);
+  $("btn-manual").addEventListener("click", (event) => {
+    closeUserMenu();
+    if (stopOffline()) event.preventDefault();
+  });
+  // páginas de fora do vsx: sem internet, avisa em vez de abrir uma aba com erro
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.('a[target="_blank"]');
+    if (link && new URL(link.href).origin !== location.origin && stopOffline()) event.preventDefault();
+  });
   $("btn-draft").addEventListener("click", () => {
     if (state.repo && !state.repo.local) return closeRepo();
     dock?.fold(["panel-repos"], $("panel-files"));
@@ -1949,6 +2037,10 @@ async function boot() {
     closeUserMenu();
     languages.open();
   });
+  $("btn-examples").addEventListener("click", () => {
+    closeUserMenu();
+    if (!stopOffline()) examples.open();
+  });
   $("runner-error").addEventListener("click", () => ($("runner-error").hidden = true));
   $("btn-fork-vsx").addEventListener("click", forkVsx);
   $("btn-update").addEventListener("click", runUpdate);
@@ -1957,13 +2049,14 @@ async function boot() {
   $("repo-list").addEventListener("click", (event) => {
     if ($("repo-list").querySelector(".repo-item")) return;
     event.stopPropagation();
+    if (!state.user && stopOffline()) return;
     if (!state.user) openConnectModal();
     else if ($("user-menu").hidden) openUserMenu();
   });
   $("btn-menu-connect").addEventListener("click", () => {
     closeUserMenu();
     if (state.user) confirmDisconnect();
-    else openConnectModal();
+    else if (!stopOffline()) openConnectModal();
   });
   $("btn-menu-codespace").addEventListener("click", () => {
     closeUserMenu();
@@ -1997,11 +2090,12 @@ async function boot() {
   $("btn-sync").addEventListener("click", syncRepo);
   $("btn-new-folder").addEventListener("click", createFolder);
   $("btn-new-repo").addEventListener("click", () => {
+    if (stopOffline()) return;
     if (!state.user) return openConnectModal();
     publishingDraft = null;
     repoAdmin.openNew();
   });
-  $("btn-repo-settings").addEventListener("click", () => repoAdmin.open());
+  $("btn-repo-settings").addEventListener("click", () => stopOffline() || repoAdmin.open());
   $("branch-select").addEventListener("change", (event) => switchBranch(event.target.value));
   $("btn-commit").addEventListener("click", openCommitModal);
   $("btn-commit-send").addEventListener("click", sendCommit);

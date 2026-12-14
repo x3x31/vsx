@@ -15,7 +15,8 @@
  * ele não alcança o vsx, o token do GitHub nem o localStorage do vsx.
  */
 
-import { languagePage } from "./lang-runtime.js";
+import { languagePage, PROJECT_FILES } from "./lang-runtime.js";
+import { isOffline } from "./net.js";
 import { isInstalled, languageOf, loadFiles } from "./languages.js";
 
 const HTML = /\.html?$/i;
@@ -36,6 +37,9 @@ const IMAGE_TYPES = {
   mp4: "video/mp4",
   webm: "video/webm",
 };
+
+/** O armazenamento do navegador tem uns 5 MB para tudo. */
+const MAX_SAVED = 2_000_000;
 
 export const isRunnable = (path) => isInstalled(languageOf(path));
 
@@ -132,10 +136,12 @@ export class Runner {
    * @param {object} options
    * @param {(path: string) => Promise<string>} options.readText  texto do arquivo (com o que não foi salvo)
    * @param {(path: string) => Promise<string>} options.readBase64  conteúdo binário em base64
-   * @param {(path: string, ext: string[]) => Promise<object>} options.readProject  os textos do projeto: { caminho: texto }
+   * @param {(path: string, ext: string[]) => Promise<object>} options.readProject  o projeto: { caminho: texto ou bytes }
+   * @param {(path: string) => Promise<string | Uint8Array | null>} options.readData  o arquivo como está, ou null
+   * @param {(files: object) => Promise<void>} options.saveFiles  guarda o que o programa criou: { caminho: texto, bytes ou null (apagado) }
    * @param {(path: string) => string} [options.rootOf]  a pasta do projeto do arquivo ("": a raiz)
    */
-  constructor({ overlay, frame, closeButton, errorBar, readText, readBase64, readProject, rootOf = () => "", onError }) {
+  constructor({ overlay, frame, closeButton, errorBar, readText, readBase64, readProject, readData, saveFiles, rootOf = () => "", onError }) {
     this.overlay = overlay;
     this.frame = frame;
     this.closeButton = closeButton;
@@ -143,11 +149,14 @@ export class Runner {
     this.readText = readText;
     this.readBase64 = readBase64;
     this.readProject = readProject;
-    this.job = null; // o programa que o iframe espera
+    this.readData = readData;
+    this.saveFiles = saveFiles;
+    this.job = null; // a promessa do programa que o iframe espera
     this.rootOf = rootOf;
     this.onError = onError;
     this.path = null;
     this.ownHistory = false;
+    this.remote = ""; // o site de onde a página busca arquivos, se houver
     this.sources = []; // onde cada .js do projeto ficou na página montada
     this.missing = [];
 
@@ -157,10 +166,11 @@ export class Runner {
       if (event.data.open) this.run(event.data.open, { keepHistory: true });
       if (event.data.error) this.showError(event.data.error, event.data.line, event.data.where);
       if (event.data.ready && this.job) {
-        const { job } = this;
+        this.deliver(this.job, this.frame);
         this.job = null;
-        event.source.postMessage({ vsxLang: job }, "*", Object.values(job.files));
       }
+      if (event.data.save) this.store(event.data.save).catch(() => {}); // o aviso já está na tela
+      if (event.data.id) this.answerFile(event.data, event.source);
       if (event.data.html) this.showPage(event.data.html);
     });
     // o voltar do celular fecha a execução, em vez de sair do vsx
@@ -183,6 +193,7 @@ export class Runner {
     const lang = languageOf(path);
     let doc;
     let job = null;
+    this.remote = "";
     try {
       if (lang.id === "html") doc = await this.buildPage(path);
       else if (lang.id === "javascript") doc = await this.buildScript(path);
@@ -190,12 +201,9 @@ export class Runner {
       else {
         this.missing = [];
         this.sources = [];
-        const [files, code, project] = await Promise.all([
-          loadFiles(lang),
-          this.readText(path),
-          lang.files && lang.id !== "sql" ? this.readProject(path, lang.ext) : {},
-        ]);
-        job = { files, code, path, project: { ...project, [path]: code } };
+        // a tela abre já, com o carregando; o programa chega quando estiver pronto
+        job = this.prepare(lang, path);
+        job.catch(() => {}); // quem mostra o erro é o `deliver`
         doc = languagePage(lang, path);
       }
     } catch (err) {
@@ -206,7 +214,15 @@ export class Runner {
     this.job = job;
     this.errorBar.hidden = true;
     this.setFrame(doc, `Execução de ${path}`);
-    if (this.missing.length) this.showMessage(`Não encontrei no repositório: ${this.missing.join(", ")}`);
+    if (this.missing.length) {
+      this.showMessage(
+        isOffline()
+          ? `Sem internet para abrir ${this.missing.join(", ")}`
+          : `Não encontrei no repositório: ${this.missing.join(", ")}`,
+      );
+    } else if (isOffline() && this.remote) {
+      this.showMessage(`Sem conexão com a internet: esta página usa arquivos de ${this.remote}`);
+    }
     if (!this.isOpen) {
       this.overlay.hidden = false;
       document.documentElement.classList.add("running");
@@ -215,6 +231,54 @@ export class Runner {
         this.ownHistory = true;
       }
       this.closeButton.focus({ preventScroll: true });
+    }
+  }
+
+  async prepare(lang, path) {
+    const [files, code, project] = await Promise.all([loadFiles(lang), this.readText(path), this.readProject(path, lang.ext)]);
+    return { files, code, path, own: lang.ext, project: { ...project, [path]: code } };
+  }
+
+  async deliver(promise, frame) {
+    try {
+      const job = await promise;
+      if (this.frame === frame) frame.contentWindow.postMessage({ vsxLang: job }, "*", Object.values(job.files));
+    } catch (err) {
+      if (this.frame !== frame) return; // já fechou
+      const { path } = this;
+      this.close();
+      this.onError?.(err.message || `Não foi possível executar ${path}`);
+    }
+  }
+
+  /** O que o programa criou ou mudou fica no projeto. */
+  async store(files) {
+    try {
+      const root = this.rootOf(this.path);
+      const outside = Object.keys(files).find((name) => /(^|\/)\.\.?(\/|$)/.test(name) || (root && !name.startsWith(`${root}/`)));
+      if (outside) throw new Error(`${outside} fica fora do projeto.`);
+      const size = Object.values(files).reduce((sum, data) => sum + (data?.length || 0), 0);
+      if (size > MAX_SAVED) throw new Error("são grandes demais para este aparelho.");
+      await this.saveFiles(files);
+    } catch (err) {
+      this.showMessage(`Os arquivos do programa não foram guardados: ${err.message}`);
+      throw err;
+    }
+  }
+
+  /** window.vsx.lerArquivo e salvarArquivo, da página do aluno. */
+  async answerFile({ id, read, write, content }, source) {
+    const reply = (message) => source.postMessage({ vsxFile: id, ...message }, "*");
+    try {
+      const file = this.resolve(this.path, read ?? write);
+      const root = this.rootOf(this.path);
+      if (!file || (root && !file.startsWith(`${root}/`))) throw new Error(`${read ?? write} fica fora do projeto.`);
+      if (read !== undefined) return reply({ content: await this.readData(file) });
+      if (typeof content !== "string" && !(content instanceof Uint8Array)) throw new Error("salvarArquivo guarda um texto ou um Uint8Array.");
+      await this.store({ [file]: content });
+      reply({});
+    } catch (err) {
+      reply({ error: err.message });
     }
   }
 
@@ -284,7 +348,7 @@ export class Runner {
     const module = /^\s*(import|export)\s/m.test(code) || /\.mjs$/i.test(path);
     const page = new DOMParser().parseFromString(CONSOLE_PAGE(escapeHtml(path)), "text/html");
     const setup = page.createElement("script");
-    setup.textContent = guard(CONSOLE, "script");
+    setup.textContent = guard(PROJECT_FILES + CONSOLE, "script");
     const script = page.createElement("script");
     if (module) script.type = "module";
     script.id = "vsx-code";
@@ -366,13 +430,17 @@ export class Runner {
     }
 
     const prelude = page.createElement("script");
-    prelude.textContent = PRELUDE;
+    prelude.textContent = guard(PROJECT_FILES, "script") + PRELUDE;
     page.head.prepend(prelude);
     if (!page.querySelector("meta[charset]")) {
       const meta = page.createElement("meta");
       meta.setAttribute("charset", "utf-8");
       page.head.prepend(meta);
     }
+    const address = [...page.querySelectorAll("script[src], link[rel~=stylesheet][href], img[src]")]
+      .map((node) => node.getAttribute("src") || node.getAttribute("href"))
+      .find((ref) => /^(https?:)?\/\//i.test(ref));
+    this.remote = address ? new URL(address, "https://repo.vsx").host : "";
     const doctype = page.doctype ? `<!DOCTYPE ${page.doctype.name}>\n` : "";
     scripts.forEach((script, i) => script.setAttribute("data-vsx-script", i));
     const doc = doctype + page.documentElement.outerHTML;

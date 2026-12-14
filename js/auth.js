@@ -1,4 +1,5 @@
 import { CONFIG } from "./config.js";
+import { isOffline, NO_INTERNET } from "./net.js";
 
 /**
  * Login com o GitHub: web flow com PKCE, por redirecionamento da própria
@@ -97,7 +98,7 @@ export async function finishLogin() {
     body: JSON.stringify({ code, redirectUri: callbackUrl(), verifier: pending.verifier }),
   }).catch(() => null);
 
-  if (!res) throw new Error("Não foi possível falar com o serviço de login. Tente de novo.");
+  if (!res) throw new Error(isOffline() ? NO_INTERNET : "Não foi possível falar com o serviço de login. Tente de novo.");
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.token) {
     throw new Error(data.error || `O serviço de login respondeu ${res.status}.`);

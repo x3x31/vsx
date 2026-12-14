@@ -5,6 +5,9 @@
  * As funções daqui não usam nada de fora delas: `languagePage` leva o texto de
  * cada uma (Function.prototype.toString) para dentro do iframe. O programa do
  * aluno roda num worker: um laço sem fim não trava o vsx, e o Parar funciona.
+ *
+ * O programa enxerga os arquivos do projeto em /projeto. O que ele cria ou muda
+ * (um banco de dados, um .txt) volta para o projeto pela mensagem `save`.
  */
 import { portugol } from "./portugol.js";
 
@@ -71,10 +74,49 @@ function workerCore(adapter) {
       answers.push(await ask());
     }
   };
+  const toBytes = (data) => (typeof data === "string" ? new TextEncoder().encode(data) : data);
+  const same = (a, b) => Boolean(a) && a.length === b.length && a.every((byte, i) => byte === b[i]);
+  /**
+   * Recebe os arquivos como estão agora (Map de caminho para bytes) e manda para
+   * o vsx os que mudaram. O código do aluno nunca é apagado por aqui.
+   */
+  const keeper = (project, own) => {
+    const known = new Map(Object.entries(project).map(([name, data]) => [name, toBytes(data)]));
+    const source = new RegExp(`\\.(${own.join("|")})$`, "i");
+    return (now) => {
+      const save = {};
+      for (const [name, data] of now) {
+        if (/(^|\/)(__pycache__\/|\.)|-(journal|wal|shm)$/.test(name) || same(known.get(name), data)) continue;
+        known.set(name, data);
+        save[name] = data;
+      }
+      for (const name of [...known.keys()]) {
+        if (now.has(name) || source.test(name)) continue;
+        known.delete(name);
+        save[name] = null;
+      }
+      if (Object.keys(save).length) postMessage({ save });
+    };
+  };
+  /** Os arquivos de /projeto num sistema de arquivos do Emscripten (Python e PHP). */
+  const walk = (FS) => {
+    const found = new Map();
+    const visit = (folder) => {
+      for (const name of FS.readdir(folder)) {
+        if (name === "." || name === "..") continue;
+        const full = `${folder}/${name}`;
+        if (FS.isDir(FS.stat(full).mode)) visit(full);
+        else found.set(full.slice("/projeto/".length), FS.readFile(full));
+      }
+    };
+    visit("/projeto");
+    return found;
+  };
   onmessage = async ({ data }) => {
     if ("answer" in data) return answer(data.answer);
     try {
-      await adapter({ ...data, write, ask, flush, replay, post: (message) => (flush(), postMessage(message)) });
+      const keep = keeper(data.project, data.own);
+      await adapter({ ...data, write, ask, flush, replay, keep, walk, toBytes, post: (message) => (flush(), postMessage(message)) });
       flush();
       postMessage({ done: true });
     } catch (error) {
@@ -85,13 +127,29 @@ function workerCore(adapter) {
 }
 
 const ADAPTERS = {
-  async portugol({ code, write, ask, post }) {
-    // `portugol` vem junto no worker
-    // eslint-disable-next-line no-undef
-    await portugol(code, { write, ask, clear: () => post({ clear: true }) });
+  async portugol({ code, path, project, write, ask, post, keep, toBytes }) {
+    const now = new Map(Object.entries(project));
+    const full = (name) => decodeURIComponent(new URL(name.replace(/\\/g, "/"), `https://vsx.invalid/${path}`).pathname.slice(1));
+    const save = () => keep(new Map([...now].map(([name, data]) => [name, toBytes(data)])));
+    const files = {
+      read(name) {
+        const data = now.get(full(name));
+        return data === undefined ? null : typeof data === "string" ? data : new TextDecoder().decode(data);
+      },
+      write: (name, text) => now.set(full(name), text),
+      remove: (name) => now.delete(full(name)),
+    };
+    const wait = () => (save(), ask());
+    try {
+      // `portugol` vem junto no worker
+      // eslint-disable-next-line no-undef
+      await portugol(code, { write, ask: wait, clear: () => post({ clear: true }), files });
+    } finally {
+      save();
+    }
   },
 
-  async python({ files, code, path, project, write, ask, flush, replay }) {
+  async python({ files, code, path, project, write, ask, flush, replay, keep, walk, toBytes }) {
     // sem isto, o Pyodide recusa um worker clássico, mesmo funcionando nele
     globalThis.importScripts = undefined;
     const module = (name) =>
@@ -123,23 +181,27 @@ const ADAPTERS = {
     });
     py.setStdout(stream("log"));
     py.setStderr(stream("error"));
-    py.registerJsModule("_vsx", { ask, flush, read: () => read() });
-    py.globals.set("_vsx_files", py.toPy(project));
+    const save = () => keep(walk(py.FS));
+    py.registerJsModule("_vsx", { ask: () => (save(), ask()), flush, read: () => read() });
+    // a cada repetição, o programa encontra os arquivos como estavam no começo
+    const reset = () => {
+      py.runPython('import os, shutil; os.chdir("/"); shutil.rmtree("/projeto", ignore_errors=True)');
+      for (const [name, data] of Object.entries(project)) {
+        const full = `/projeto/${name}`;
+        py.FS.mkdirTree(full.split("/").slice(0, -1).join("/"));
+        py.FS.writeFile(full, toBytes(data));
+      }
+    };
+    reset();
     py.globals.set("_vsx_path", path);
     py.globals.set("_vsx_code", code);
     await py.runPythonAsync(`
-import builtins, os, sys, time, random, traceback, _vsx
+import builtins, gc, os, sys, time, random, traceback, _vsx
 from pyodide.ffi import can_run_sync, run_sync
-
-for _name, _text in _vsx_files.items():
-    _full = "/projeto/" + _name
-    os.makedirs(os.path.dirname(_full), exist_ok=True)
-    with open(_full, "w", encoding="utf-8") as _f:
-        _f.write(_text)
 
 _vsx_main = "/projeto/" + _vsx_path
 _vsx_dir = os.path.dirname(_vsx_main)
-os.chdir(_vsx_dir)
+sys.dont_write_bytecode = True
 sys.path.insert(0, _vsx_dir)
 sys.argv = [_vsx_main]
 _vsx_modules = set(sys.modules)
@@ -177,11 +239,15 @@ _VSX_HINTS = {
     "KeyError": "essa chave não existe no dicionário",
     "ModuleNotFoundError": "este módulo não está no projeto nem na biblioteca padrão",
     "RecursionError": "a função chama a si mesma sem parar",
+    "FileNotFoundError": "este arquivo não está no projeto; confira o nome e a pasta",
+    "OperationalError": "o banco de dados recusou o comando; confira o SQL e os nomes das tabelas",
+    "IntegrityError": "o banco recusou o valor: está repetido, vazio ou fora da regra da tabela",
 }
 
 def _vsx_run(seed):
     global _vsx_waits
     _vsx_waits = can_run_sync()
+    os.chdir(_vsx_dir)
     random.seed(seed)
     for name in set(sys.modules) - _vsx_modules:
         file = getattr(sys.modules[name], "__file__", None) or ""
@@ -201,19 +267,25 @@ def _vsx_run(seed):
         text = "".join(traceback.format_exception(type(error), error, trace, chain=False))
         hint = _VSX_HINTS.get(type(error).__name__)
         sys.stderr.write(text.replace("/projeto/", "").rstrip() + ("\\n→ " + hint if hint else "") + "\\n")
+    # fecha o que o programa deixou aberto: os arquivos ficam completos
+    space.clear()
+    gc.collect()
     sys.stdout.flush()
     sys.stderr.flush()
 `);
     // a mesma sorte nas repetições: o programa precisa seguir o mesmo caminho
     const seed = Math.floor(Math.random() * 2 ** 31);
+    let runs = 0;
     await replay(async (write2, answers) => {
+      if (runs++) reset();
       out = write2;
       read = answers;
       await py.runPythonAsync(`_vsx_run(${seed})`);
+      save();
     });
   },
 
-  async ruby({ files, path, project, replay }) {
+  async ruby({ files, path, project, replay, keep }) {
     (0, eval)(new TextDecoder().decode(files["ruby.js"]));
     const module = await WebAssembly.compile(files["ruby.wasm"]);
     postMessage({ ready: true });
@@ -223,6 +295,12 @@ def _vsx_run(seed):
 $stdout.sync = true
 $stderr.sync = true
 Random.srand(${seed})
+# o sistema de arquivos do navegador não tem travas nem permissões
+class File
+  def flock(*) = 0
+  def self.readable?(path) = exist?(path)
+  def self.writable?(path) = exist?(path)
+end
 Dir.chdir(File.dirname(${main})) rescue nil
 $0 = ${main}
 $LOAD_PATH.unshift(File.dirname(${main}))
@@ -236,24 +314,43 @@ end
 nil`;
     await replay(async (write, read) => {
       const clean = (text, kind) => write(text.split("/projeto/").join(""), kind);
-      await globalThis.vsxRuby({ module, files: project, boot, write: clean, read });
+      await globalThis.vsxRuby({ module, files: project, boot, write: clean, read, keep });
     });
   },
 
-  async lua({ files, code, path, project, write, ask }) {
+  async lua({ files, code, path, project, write, ask, keep, toBytes }) {
     (0, eval)(new TextDecoder().decode(files["lua.js"]));
     const folder = path.split("/").slice(0, -1);
     const source = (name) => {
       const file = [...folder, ...name.split(".")].join("/") + ".lua";
       return file in project ? [file, project[file]] : null;
     };
-    await globalThis.vsxLua({ code, name: path.split("/").pop(), write, ask, source });
+    const now = new Map(Object.entries(project).map(([name, data]) => [name, toBytes(data)]));
+    const full = (name) => decodeURIComponent(new URL(name, `https://vsx.invalid/${path}`).pathname.slice(1));
+    const disk = {
+      read: (name) => now.get(full(name)) ?? null,
+      write: (name, data) => now.set(full(name), data),
+      remove: (name) => now.delete(full(name)),
+    };
+    const wait = () => (keep(now), ask());
+    try {
+      await globalThis.vsxLua({ code, name: path.split("/").pop(), write, ask: wait, source, disk });
+    } finally {
+      keep(now);
+    }
   },
 
-  async sql({ files, code, post, write }) {
+  async sql({ files, code, path, project, post, write, keep, toBytes }) {
     (0, eval)(new TextDecoder().decode(files["sql-wasm.js"]) + ";globalThis.initSqlJs = initSqlJs;");
     const SQL = await globalThis.initSqlJs({ wasmBinary: files["sql-wasm.wasm"] });
-    const db = new SQL.Database();
+    // ".open pasta/nome.db": o banco é um arquivo do projeto, em vez de começar vazio
+    let name = null;
+    code = code.replace(/^[ \t]*\.open[ \t]+(['"]?)([^'"\n\r]+)\1.*$/m, (line, _, file) => {
+      name = decodeURIComponent(new URL(file.trim(), `https://vsx.invalid/${path}`).pathname.slice(1));
+      return `--${line.slice(2)}`;
+    });
+    const db = new SQL.Database(name && project[name] ? toBytes(project[name]) : undefined);
+    const save = () => name && keep(new Map([...Object.entries(project).map(([file, data]) => [file, toBytes(data)]), [name, db.export()]]));
     let from = 0;
     const line = () => {
       const skipped = /^(?:\s+|--[^\n]*|\/\*[\s\S]*?\*\/)*/.exec(code.slice(from))[0].length;
@@ -281,25 +378,30 @@ nil`;
         }
       } catch (error) {
         error.line = line();
+        save();
         throw error;
       }
       from = code.length - statements.getRemainingSQL().length;
     }
+    save();
   },
 
-  async php({ files, path, project, post, replay }) {
+  async php({ files, path, project, post, replay, keep, walk, toBytes }) {
     // o PHP foi compilado para uma página: no worker, falta só o endereço dela
     globalThis.window ??= globalThis;
     globalThis.document ??= { currentScript: null, baseURI: "https://vsx.invalid/", addEventListener() {}, querySelector: () => null };
     const url = URL.createObjectURL(new Blob([files["php.mjs"]], { type: "text/javascript" }));
     const { default: PHP } = await import(url);
     const wasmModule = await WebAssembly.compile(files["php.wasm"]);
+    const SQLITE = ["php8.4-sqlite.so", "php8.4-pdo-sqlite.so"];
+    const sqlite = URL.createObjectURL(new Blob([files["libsqlite3.so"]], { type: "application/wasm" }));
     postMessage({ ready: true });
     let html = "";
     await replay(async (write, read) => {
       const bytes = { log: [], error: [] };
       let page = "";
       let rest = [];
+      let stopped = null;
       const send = (kind) => {
         const text = new TextDecoder().decode(new Uint8Array(bytes[kind])).split("/projeto/").join("");
         bytes[kind] = [];
@@ -315,35 +417,63 @@ nil`;
       const php = await PHP({
         stdin() {
           if (!rest.length) send("log");
-          if (!rest.length) rest = [...new TextEncoder().encode(read() + "\n"), null];
+          if (!rest.length) {
+            let answer;
+            try {
+              answer = read();
+            } catch (error) {
+              stopped = error;
+              throw error;
+            }
+            rest = [...new TextEncoder().encode(answer + "\n"), null];
+          }
           return rest.shift();
         },
         stdout: byte("log"),
         stderr: byte("error"),
         instantiateWasm(imports, done) {
+          // sem a resposta, o programa para na leitura: para o PHP, um erro do stdin
+          // seria só um fgets vazio, e um menu ficaria repetindo sem fim
+          const system = imports.wasi_snapshot_preview1;
+          const { fd_read: original } = system;
+          system.fd_read = Object.assign((...args) => {
+            const result = original(...args);
+            if (stopped) throw stopped;
+            return result;
+          }, { sig: original.sig });
           WebAssembly.instantiate(wasmModule, imports).then((instance) => done(instance, wasmModule));
           return {};
         },
-        locateFile: (name) => (name.endsWith(".so") ? "data:," : `https://vsx.invalid/${name}`),
+        // as extensões pedem a libsqlite3.so pelo endereço; as outras .so não existem aqui
+        locateFile: (name) => (name === "libsqlite3.so" ? sqlite : name.endsWith(".so") ? "data:," : `https://vsx.invalid/${name}`),
       });
-      for (const [name, text] of Object.entries(project)) {
+      for (const [name, data] of Object.entries(project)) {
         const full = `/projeto/${name}`;
         php.FS.mkdirTree(full.split("/").slice(0, -1).join("/"));
-        php.FS.writeFile(full, text);
+        php.FS.writeFile(full, toBytes(data));
       }
       const main = `/projeto/${path}`;
       const folder = main.split("/").slice(0, -1).join("/");
       await php.ccall("pib_storage_init", "number", [], [], { async: true });
-      php.FS.writeFile("/php.ini", "display_errors=1\nhtml_errors=0\n");
+      // o SQLite do PHP são arquivos à parte
+      php.FS.mkdirTree("/usr/lib");
+      const preload = (name) => new Promise((done, fail) => php.FS.createPreloadedFile("/usr/lib", name, new Uint8Array(files[name]), true, false, done, () => fail(new Error(`não foi possível abrir ${name}`))));
+      for (const name of SQLITE) await preload(name);
+      php.FS.writeFile("/php.ini", "display_errors=1\nhtml_errors=0\nextension_dir=/usr/lib\nextension=php8.4-sqlite.so\nextension=php8.4-pdo-sqlite.so\n");
       await php.ccall("pib_init", "number", ["string"], ["embed"], { async: true });
       const quote = (text) => `'${text.replace(/[\\']/g, "\\$&")}'`;
-      await php.ccall(
+      const start = () => php.ccall(
         "pib_run",
         "number",
         ["string"],
         [`defined('STDIN')||define('STDIN',fopen('php://stdin','r'));chdir(${quote(folder)});$_SERVER['SCRIPT_NAME']=${quote(`/${path}`)};include ${quote(main)};while(ob_get_level())ob_end_flush();`],
         { async: true },
       );
+      try {
+        await start();
+      } finally {
+        keep(walk(php.FS));
+      }
       send("log");
       send("error");
       html = page;
@@ -354,6 +484,31 @@ nil`;
 };
 
 /* ------------------------------------------------------------ dentro do iframe */
+
+/** window.vsx: a página do aluno lê e guarda arquivos do próprio projeto. */
+function projectFiles() {
+  let count = 0;
+  const waiting = new Map();
+  const request = (message) =>
+    new Promise((resolve, reject) => {
+      waiting.set(++count, { resolve, reject });
+      parent.postMessage({ vsxRun: true, id: count, ...message }, "*");
+    });
+  addEventListener("message", ({ data, source }) => {
+    const wait = source === parent && data?.vsxFile && waiting.get(data.vsxFile);
+    if (!wait) return;
+    waiting.delete(data.vsxFile);
+    if (data.error) wait.reject(new Error(data.error));
+    else wait.resolve(data.content);
+  });
+  window.vsx = {
+    /** Os bytes do arquivo (Uint8Array), ou null se ele não existe. */
+    lerArquivo: (nome) => request({ read: String(nome) }),
+    /** Cria ou troca o arquivo; `conteudo` é um texto ou um Uint8Array. */
+    salvarArquivo: (nome, conteudo) => request({ write: String(nome), content: conteudo }),
+  };
+}
+export const PROJECT_FILES = `(${projectFiles})();`;
 
 /** A tela de texto: a saída, o campo para responder e o Parar. */
 function consoleHost({ worker: source, limit }) {
@@ -391,6 +546,7 @@ function consoleHost({ worker: source, limit }) {
     worker = null;
     form.hidden = true;
     $("stop").hidden = true;
+    $("loading").hidden = true;
     $("state").textContent = "";
     draw();
     if (out.lastChild && !/\n$/.test(out.lastChild.textContent)) out.append("\n");
@@ -426,6 +582,7 @@ function consoleHost({ worker: source, limit }) {
     $("answer").value = "";
     form.hidden = true;
     print(`${value}\n`, "typed");
+    $("state").textContent = "Executando…";
     worker?.postMessage({ answer: value });
   };
   addEventListener("message", ({ data, source: from }) => {
@@ -436,7 +593,12 @@ function consoleHost({ worker: source, limit }) {
     worker.onerror = (event) => finish(`Não foi possível executar: ${event.message || "erro no navegador"}`, "error");
     worker.onmessage = ({ data: message }) => {
       if (!worker) return; // já foi interrompido
-      if (message.ready) $("state").textContent = "Executando…";
+      if (message.save) parent.postMessage({ vsxRun: true, save: message.save }, "*");
+      // a primeira notícia do programa: já abriu
+      if (!$("loading").hidden) {
+        $("loading").hidden = true;
+        $("state").textContent = "Executando…";
+      }
       if (message.clear) {
         waiting = [];
         out.textContent = "";
@@ -450,6 +612,7 @@ function consoleHost({ worker: source, limit }) {
       if (message.html) parent.postMessage({ vsxRun: true, html: message.html }, "*");
       if (message.ask) {
         draw();
+        $("state").textContent = "";
         form.hidden = false;
         $("answer").focus();
         bottom();
@@ -459,7 +622,6 @@ function consoleHost({ worker: source, limit }) {
         else finish("Fim do programa.");
       }
     };
-    if (!job.files || !Object.keys(job.files).length) $("state").textContent = "Executando…";
     worker.postMessage(job, Object.values(job.files || {}));
   });
   parent.postMessage({ vsxRun: true, ready: true }, "*");
@@ -575,6 +737,7 @@ const STYLE = `
   body { margin: 0; padding: 16px 16px 110px; background: #161a3a; color: #f5f7ff; font: 14px/1.5 "Cascadia Mono", Consolas, "Roboto Mono", monospace; }
   header { position: sticky; top: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; margin: -16px -16px 12px; padding: 4px 16px; background: #11142e; border-bottom: 1px solid #2b316b; font: 600 13px system-ui, sans-serif; color: #c3c8ea; }
   header span { font-weight: 400; color: #8f97d8; }
+  #state:not(:empty)::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -2px; border: 2px solid #2b316b; border-top-color: #ffe600; border-radius: 50%; animation: turn .9s linear infinite; }
   header button { margin-left: auto; height: 34px; padding: 0 14px; border: 1px solid #ff6b73; border-radius: 6px; background: none; color: #ff8a90; font: 600 13px system-ui, sans-serif; }
   #out { white-space: pre-wrap; overflow-wrap: anywhere; }
   .warn { color: #ffe600; }
@@ -582,6 +745,11 @@ const STYLE = `
   .info, .debug { color: #3ec1f0; }
   .typed { color: #ffe600; }
   .end { color: #8f97d8; font-family: system-ui, sans-serif; font-size: 13px; }
+  #loading { position: fixed; inset: 48px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding-bottom: 72px; font: 600 15px system-ui, sans-serif; color: #c3c8ea; animation: show .2s .15s both; }
+  #loading i { width: 44px; height: 44px; border: 4px solid #2b316b; border-top-color: #ffe600; border-radius: 50%; animation: turn .9s linear infinite; }
+  @keyframes turn { to { transform: rotate(1turn); } }
+  @keyframes show { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #loading i { animation-duration: 3s; } }
   .table { margin: 8px 0 14px; white-space: normal; overflow-x: auto; }
   table { border-collapse: collapse; }
   th, td { padding: 5px 12px; border: 1px solid #2b316b; text-align: left; overflow-wrap: normal; }
@@ -603,14 +771,15 @@ export function languagePage(lang, path) {
   if (lang.id === "typescript") {
     const page = /x$/i.test(path);
     const body = page ? '<div id="root"></div>' : `<header>${title}</header><div id="out"></div>`;
-    return `${head}${page ? "" : `<style>${STYLE}</style>`}</head><body>${body}<script>${inScript(`(${typescriptHost})()`)}</script></body></html>`;
+    return `${head}${page ? "" : `<style>${STYLE}</style>`}</head><body>${body}<script>${inScript(`${PROJECT_FILES}(${typescriptHost})()`)}</script></body></html>`;
   }
   const adapter = `({${ADAPTERS[lang.id]}})[${JSON.stringify(lang.id)}]`;
   const worker = `${lang.id === "portugol" ? `${portugol}\n` : ""}(${workerCore})(${adapter});`;
   const config = JSON.stringify({ worker, limit: MAX_OUTPUT });
   return (
     `${head}<style>${STYLE}</style></head><body>` +
-    `<header>${title}<span id="state" role="status">Abrindo ${escapeHtml(lang.name)}…</span><button id="stop" type="button">Parar</button></header>` +
+    `<header>${title}<span id="state" role="status"></span><button id="stop" type="button">Parar</button></header>` +
+    `<div id="loading" role="status"><i></i>Abrindo ${escapeHtml(lang.name)}…</div>` +
     '<div id="out" aria-live="polite"></div>' +
     '<form id="ask" hidden><input id="answer" aria-label="Resposta para o programa" placeholder="Digite e toque em Enviar" autocomplete="off" autocapitalize="off" /><button>Enviar</button></form>' +
     `<script>${inScript(`(${consoleHost})(${config})`)}</script></body></html>`

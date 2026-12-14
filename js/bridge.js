@@ -1,3 +1,5 @@
+import { isOffline, NO_INTERNET } from "./net.js";
+
 /**
  * Cliente da ponte: o servidor Node do vsx que roda o OpenCode e mantém a
  * cópia git do repositório. Ela roda no Codespace do aluno ou no computador
@@ -57,7 +59,7 @@ export class BridgeClient {
       });
     } catch (cause) {
       this.online = false;
-      const error = new Error("A conexão com o OpenCode caiu. O Codespace pode ter parado.");
+      const error = new Error(isOffline() ? NO_INTERNET : "A conexão com o OpenCode caiu. O Codespace pode ter parado.");
       error.status = 0;
       error.cause = cause;
       throw error;

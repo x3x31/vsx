@@ -1,0 +1,27 @@
+body {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 24px;
+  color: #1c2333;
+  font-family: system-ui, sans-serif;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #cfd6e4;
+  text-align: left;
+}
+
+.bom {
+  color: #1a7f4b;
+}
+
+.ruim {
+  color: #b3261e;
+}
