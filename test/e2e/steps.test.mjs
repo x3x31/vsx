@@ -43,8 +43,23 @@ test("com conta: carrega, escolhe o repositório e chega ao Codespace, sempre ao
         }).observe(document.getElementById("modal-steps"), { subtree: true, childList: true, attributes: true, characterData: true }),
       );
     });
+    // na volta da autorização do GitHub, o passo 1 continua: a splash não aparece de novo
+    await page.route("**/oauth/exchange", async (route) => {
+      if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      return route.fulfill({ status: 200, headers: { ...CORS, "content-type": "application/json" }, body: '{"token":"tok"}' });
+    });
     await page.goto(site.url);
-    await page.evaluate(() => localStorage.setItem("vsx.token", "tok"));
+    assert.equal(await page.evaluate(() => document.getElementById("splash").classList.contains("done")), false, "na abertura, a splash aparece");
+    await page.evaluate(() => sessionStorage.setItem("vsx.oauth.pending", JSON.stringify({ state: "s1", verifier: "v" })));
+    await page.goto(`${site.url}/?code=abc&state=s1`, { waitUntil: "commit" });
+    await page.waitForSelector("#steps-loading:not([hidden])");
+    assert.equal(await page.textContent("#steps-count"), "Passo 1 de 3");
+    assert.ok(await page.isHidden("#splash"));
+    await page.waitForSelector("#steps-choose:not([hidden])");
+    assert.equal(await page.textContent("#steps-count"), "Passo 2 de 3");
+    assert.ok(await page.isHidden("#splash"));
+    assert.equal(await page.evaluate(() => localStorage.getItem("vsx.token")), "tok");
 
     for (const visit of [1, 2]) {
       await page.reload();

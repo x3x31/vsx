@@ -57,6 +57,24 @@ test("o rascunho começa com um exemplo, cria, salva e continua depois de reabri
   delete globalThis.localStorage;
 });
 
+test("o exemplo de uma linguagem entra em Local uma vez, mesmo com um repositório aberto", async () => {
+  const data = new Map();
+  globalThis.localStorage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+  const example = { folder: "ProjetoExemploLua", files: { "a.lua": "print(1)" } };
+  const closed = new Workspace({ github: null, bridge: null });
+  assert.equal(closed.addExample(example), true);
+  assert.equal(closed.draft, null, "o repositório aberto continua aberto");
+
+  const workspace = new Workspace({ github: null, bridge: null });
+  workspace.openDraft();
+  assert.deepEqual(workspace.projects(), ["Projeto1", "ProjetoExemploLua"]);
+  assert.equal(workspace.nextProject(), "Projeto2");
+  await workspace.writeFile("ProjetoExemploLua/a.lua", "print(2)");
+  assert.equal(workspace.addExample(example), false, "instalar de novo não apaga o que o aluno mudou");
+  assert.equal(loadDraft().get("ProjetoExemploLua/a.lua"), "print(2)");
+  delete globalThis.localStorage;
+});
+
 test("o próximo projeto é um a mais que o maior", () => {
   assert.equal(nextProject([]), "Projeto1");
   assert.equal(nextProject(["Projeto1/a.js", "jogo", "projeto7", "Projeto3"]), "Projeto8");

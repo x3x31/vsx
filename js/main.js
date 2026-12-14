@@ -17,6 +17,7 @@ import {
 import { el, toast } from "./dom.js";
 import { CONFIG, isLoginApp } from "./config.js";
 import { DRAFT_NAME } from "./draft.js";
+import { EXAMPLES } from "./examples.js";
 import { install, languageOf, uninstall } from "./languages.js";
 import { setupLanguages } from "./languages-screen.js";
 import { EditorPanel } from "./editor.js";
@@ -165,10 +166,28 @@ const runner = new Runner({
 /* Linguagens: a tela do menu da conta e o botão Instalar sobre o código */
 async function installLanguage(lang) {
   try {
-    if (await install(lang)) toast(`${lang.name} instalado. Abra um arquivo .${lang.ext[0]} e toque em Executar.`, "success");
+    if (!(await install(lang))) return; // cancelou
   } catch (err) {
     toast(err.message, "error");
+    return;
   }
+  const example = EXAMPLES[lang.id];
+  let added = false;
+  try {
+    added = workspace.addExample(example);
+  } catch {
+    /* sem espaço para o exemplo: a linguagem foi instalada do mesmo jeito */
+  }
+  if (added && state.repo?.local) {
+    await refreshFileList();
+    tree.openFolder(example.folder);
+  }
+  toast(
+    added
+      ? `${lang.name} instalado. Há um exemplo em Local, na pasta ${example.folder}.`
+      : `${lang.name} instalado. Abra um arquivo .${lang.ext[0]} e toque em Executar.`,
+    "success",
+  );
 }
 const languages = setupLanguages({
   onInstall: installLanguage,
@@ -2027,7 +2046,7 @@ async function boot() {
   const guided = !localApp && !handoff;
   if (guided && (getToken() || new URLSearchParams(location.search).has("code"))) {
     showSteps(1, { loading: "Conectando ao GitHub…" });
-  }
+  } else endSteps(); // o index.html pode ter mostrado o passo 1
   try {
     await finishLogin();
   } catch (err) {

@@ -153,6 +153,23 @@ export class Workspace {
     return nextProject(this.projects());
   }
 
+  /**
+   * Põe um projeto de exemplo em Local, mesmo com um repositório aberto. Se a
+   * pasta já existe, fica como está: pode ter o que o aluno mudou.
+   */
+  addExample({ folder, files }) {
+    let current = this.draft || loadDraft();
+    let folders = this.draft ? this.draftFolders : loadDraftFolders();
+    const moved = intoProject(current, folders);
+    if (moved) ({ files: current, folders } = moved);
+    if ([...current.keys(), ...folders].some((path) => under(path, folder))) return false;
+    const next = new Map(current);
+    for (const [name, content] of Object.entries(files)) next.set(`${folder}/${name}`, content);
+    saveDraft(next, folders);
+    if (this.draft) this.draft = next;
+    return true;
+  }
+
   /** Recusa um nome já usado, e arquivo no lugar de pasta. */
   checkFree(path) {
     const files = new Set(this.localFiles().map((file) => file.path));

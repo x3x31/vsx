@@ -109,6 +109,10 @@ test("linguagens: lista, instala, executa sem internet e remove", async () => {
     await page.click("#btn-install");
     await page.waitForSelector("#btn-run:not([hidden])");
     assert.ok(await page.isHidden("#btn-install"));
+    // a instalação deixa um exemplo em Local, e o arquivo aberto continua aberto
+    await page.waitForSelector('.tree-file[data-path="ProjetoExemploLua/adivinha.lua"]', { state: "attached" });
+    assert.match(await page.textContent("#toast"), /ProjetoExemploLua/);
+    assert.match(await page.textContent(".tab.active"), /oi\.lua/);
     await run("oi.lua");
     await answer("Bia");
     assert.match(await finished(), /Nome: Bia\nOi, Bia\n42\n/);
@@ -152,6 +156,11 @@ test("linguagens: lista, instala, executa sem internet e remove", async () => {
     await frame.locator(".error", { hasText: "erro.ts, linha 3" }).waitFor();
     await close();
     await context.setOffline(false);
+
+    assert.deepEqual(
+      await page.locator(".tree-folder").evaluateAll((rows) => rows.map((row) => row.dataset.path)),
+      ["Projeto1", "ProjetoExemploLua", "ProjetoExemploSQLite", "ProjetoExemploTypeScript"],
+    );
 
     // remover devolve o botão Instalar
     await page.evaluate(() => window.scrollTo(0, 0));

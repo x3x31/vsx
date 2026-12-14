@@ -68,6 +68,11 @@ function hideSplash(splash, shownAt, min) {
 export function finishSplash() {
   const splash = document.getElementById("splash");
   if (!splash) return;
+  // na volta da autorização do GitHub, o index.html já a tirou
+  if (splash.classList.contains("done")) {
+    if (currentIdentity() === "escola") setIdentity("escola");
+    return;
+  }
   // no app instalado, a splash do próprio celular já apareceu: não repete
   const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   if (currentIdentity() !== "escola" || installed) {
