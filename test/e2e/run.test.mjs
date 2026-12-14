@@ -144,6 +144,13 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
     await openFile(page, "README.md");
     await page.waitForSelector("#btn-markdown-view:not([hidden])");
     assert.ok(await page.isHidden("#btn-run"), "README.md não tem Executar");
+    // o Editar/Visualizar flutua no mesmo lugar
+    assert.equal(await page.locator(".editor-float #btn-markdown-view").textContent().then((t) => t.trim()), "Editar");
+    await page.click("#btn-markdown-view");
+    await page.waitForSelector("#markdown-view", { state: "hidden" });
+    assert.equal((await page.textContent("#btn-markdown-view")).trim(), "Visualizar");
+    await page.click("#btn-markdown-view");
+    await page.waitForSelector("#markdown-view:not([hidden])");
 
     // HTML: o que ainda não foi salvo já aparece na execução
     await openFile(page, "index.html");

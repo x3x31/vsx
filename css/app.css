@@ -769,30 +769,6 @@ textarea {
 }
 
 /* no Markdown: alterna entre o texto e a prévia formatada */
-.markdown-toggle {
-  flex: 0 0 auto;
-  align-self: center;
-  height: 26px;
-  margin: 0 4px;
-  padding: 0 9px;
-  font-size: 12px;
-}
-
-.markdown-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.markdown-toggle[hidden] {
-  display: none;
-}
-
-.markdown-toggle .i {
-  width: 15px;
-  height: 15px;
-}
-
 .tabbar-empty {
   display: flex;
   align-items: center;
@@ -3404,14 +3380,6 @@ a.user-menu-item {
     height: 40px;
   }
 
-  .run-float {
-    top: 40px;
-  }
-
-  .run-button {
-    bottom: calc(var(--dock-bottom-h, 0px) + var(--kb, 0px) + 16px);
-  }
-
   .editor-area {
     flex: none;
     height: var(--m-h, calc((var(--vvh, 100dvh) - var(--top-h, 92px)) * 0.62));
@@ -3532,17 +3500,6 @@ a.user-menu-item {
   .modal {
     max-height: calc(var(--vvh, 100dvh) - 24px);
     overflow-y: auto;
-  }
-}
-
-/* celular: o botão Visualizar/Editar fica com ícone e texto, com borda, para ser
-   encontrado (é a única forma de editar um Markdown, que abre formatado) */
-@media (max-width: 860px) {
-  .markdown-toggle {
-    height: 30px;
-    gap: 6px;
-    border: 1px solid var(--border-strong);
-    color: var(--text);
   }
 }
 
@@ -3791,16 +3748,16 @@ html[data-identity="escola"] .splash-logo-escola {
 }
 
 /* ------------------------------------------------------------- executar */
-/* o botão flutua no canto de baixo do código, sem tapar a última linha: o
-   código ganha uma folga no fim. A caixa cobre só o corpo do editor, e o botão
+/* Executar e Editar/Visualizar flutuam no canto de baixo do editor, sem tapar a
+   última linha: o texto ganha uma folga no fim. A caixa cobre só o corpo do editor, e o botão
    (sticky) fica na parte dela que está na tela */
 .editor-area {
   position: relative;
 }
 
-.run-float {
+.editor-float {
   position: absolute;
-  inset: 35px 0 0;
+  inset: 40px 0 0;
   z-index: 8;
   display: flex;
   align-items: flex-end;
@@ -3809,13 +3766,14 @@ html[data-identity="escola"] .splash-logo-escola {
   pointer-events: none;
 }
 
-.editor-area.collapsed .run-float {
+.editor-area.collapsed .editor-float {
   display: none;
 }
 
-.run-button {
+.float-button {
   position: sticky;
-  bottom: 16px;
+  /* no celular, acima da faixa do rodapé e do teclado */
+  bottom: calc(var(--dock-bottom-h, 0px) + var(--kb, 0px) + 16px);
   height: 44px;
   padding: 0 18px;
   border-radius: 22px;
@@ -3824,7 +3782,8 @@ html[data-identity="escola"] .splash-logo-escola {
   pointer-events: auto;
 }
 
-.editor-area:has(#btn-run:not([hidden])) .CodeMirror-lines {
+.editor-area:has(.float-button:not([hidden])) .CodeMirror-lines,
+.editor-area .markdown-view {
   padding-bottom: 76px;
 }
 

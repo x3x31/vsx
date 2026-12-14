@@ -310,12 +310,22 @@ test("Codespace desligado: o terminal fica recolhido e só abre a janela de liga
         assert.ok(await page.isVisible(aba), "a aba Terminal continua à mão com o arquivo aberto");
 
         // o Executar flutua no corpo do editor, na parte que está na tela
-        await page.evaluate(() => window.scrollTo(0, document.getElementById("editor-area").offsetTop - 350));
-        await page.waitForFunction(() => {
-          const box = document.getElementById("btn-run").getBoundingClientRect();
-          const gap = document.getElementById("dock-bottom").getBoundingClientRect().top - box.bottom;
-          return gap > 4 && gap < 30 && innerWidth - box.right < 30;
-        });
+        for (const top of [650, 500, 300, 160]) {
+          await page.evaluate((y) => window.scrollBy(0, document.getElementById("editor-area").getBoundingClientRect().top - y), top);
+          await page.waitForTimeout(250);
+          const vao = await page.evaluate(() => {
+            const box = document.getElementById("btn-run").getBoundingClientRect();
+            // o que se toca naquele ponto é o botão mesmo, e não a faixa por cima dele
+            const alvo = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+            return {
+              editor: document.getElementById("editor-area").getBoundingClientRect().top,
+              baixo: document.getElementById("dock-bottom").getBoundingClientRect().top - box.bottom,
+              direita: innerWidth - box.right,
+              tocavel: Boolean(alvo?.closest("#btn-run")),
+            };
+          });
+          assert.ok(vao.baixo > 4 && vao.baixo < 30 && vao.direita < 30 && vao.tocavel, JSON.stringify({ top, ...vao }));
+        }
 
         // arrastar a divisória com o cursor de texto no editor: ela acompanha o
         // dedo, e a página não rola

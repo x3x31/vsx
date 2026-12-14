@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.17.0" />
+    <meta name="vsx-version" content="2.17.1" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -323,17 +323,6 @@
                 <div class="tabbar-empty" id="tabbar-empty">Selecione um arquivo para editar</div>
               </div>
               <button
-                class="btn btn-ghost markdown-toggle"
-                id="btn-markdown-view"
-                title="Visualizar o Markdown formatado"
-                aria-label="Visualizar o Markdown formatado"
-                aria-pressed="false"
-                hidden
-              >
-                <svg class="i markdown-toggle-icon" aria-hidden="true"><use href="#i-eye" /></svg>
-                <span class="markdown-toggle-label">Visualizar</span>
-              </button>
-              <button
                 class="icon-btn tabbar-toggle"
                 id="btn-toggle-editor"
                 title="Recolher o editor"
@@ -354,10 +343,22 @@
               </div>
             </div>
             <!-- flutua no canto de baixo do código; no celular acompanha a parte visível -->
-            <div class="run-float">
-              <button class="btn btn-primary run-button" id="btn-run" title="Executar em tela cheia" aria-label="Executar em tela cheia" hidden>
+            <div class="editor-float">
+              <button class="btn btn-primary float-button" id="btn-run" title="Executar em tela cheia" aria-label="Executar em tela cheia" hidden>
                 <svg class="i" aria-hidden="true"><use href="#i-play" /></svg>
                 <span>Executar</span>
+              </button>
+              <!-- só nos arquivos .md, que não têm o Executar -->
+              <button
+                class="btn btn-primary float-button"
+                id="btn-markdown-view"
+                title="Visualizar o Markdown formatado"
+                aria-label="Visualizar o Markdown formatado"
+                aria-pressed="false"
+                hidden
+              >
+                <svg class="i markdown-toggle-icon" aria-hidden="true"><use href="#i-eye" /></svg>
+                <span class="markdown-toggle-label">Visualizar</span>
               </button>
             </div>
           </div>
