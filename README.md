@@ -11,7 +11,7 @@ também funciona no computador.
 
 Criado por **[Michel Alves](https://github.com/x3x31)**.
 
-**Vídeo de demonstração (1min20, sem som):**
+**Vídeo de demonstração (2min30, narrado):**
 <https://x3x31.github.io/vsx/docs/vsx-demonstracao.mp4>
 
 **Manual do aluno (PDF, com as telas no celular):**
@@ -259,6 +259,7 @@ node docs/manual/capture.mjs   # refaz as telas do manual (celular simulado)
 node docs/manual/qr.mjs        # refaz e confere o QR Code do passo 1
 node docs/manual/build.mjs     # gera docs/manual-do-aluno.pdf
 npm install --no-save mp4-muxer
+node docs/video/narrar.mjs <modelo>  # a voz da narração (como baixar: no próprio arquivo)
 node docs/video/gravar.mjs     # grava o vídeo de demonstração, quadro a quadro
 node docs/video/montar.mjs     # gera docs/vsx-demonstracao.mp4
 ```
