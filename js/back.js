@@ -1,0 +1,43 @@
+/**
+ * O voltar do celular (o botão ou o gesto).
+ *
+ * Ele fecha o que está por cima: a janela, o menu da conta ou a tela aberta
+ * (execução, banco de dados). Sem nada aberto, pergunta se é para sair do vsx.
+ * Só depois de sair é que volta para a página anterior.
+ *
+ * Para isso o vsx fica um passo à frente no histórico. O voltar cai no passo de
+ * baixo, e na hora a página retorna ao da frente. É sempre o mesmo passo: o
+ * Chrome pula, no voltar, os passos criados sem um toque na página, e criar um
+ * novo a cada vez deixaria o segundo voltar seguido sair do vsx.
+ *
+ * Cada janela e cada tela já sabe se fechar com o Esc; o voltar usa o mesmo caminho.
+ */
+const GUARD = "vsxGuard";
+const onGuard = () => Boolean(history.state?.[GUARD]);
+
+const visible = (selector) => [...document.querySelectorAll(selector)].filter((node) => !node.hidden);
+
+/** O que está por cima de tudo, ou null. */
+function topmost() {
+  const modals = visible(".modal-backdrop");
+  // o diálogo e o menu de opções abrem por cima das outras janelas
+  return modals.filter((node) => node.classList.contains("modal-dialog")).at(-1) || modals.at(-1) || visible("#runner, #user-menu, #database")[0] || null;
+}
+
+export function setupBack({ onExit }) {
+  const arm = () => {
+    if (!onGuard()) history.pushState({ [GUARD]: true }, "");
+  };
+  window.addEventListener("popstate", () => {
+    if (onGuard()) return; // é o retorno ao passo da frente
+    // já saiu: agora sim, a página anterior
+    if (visible("#closed-screen").length) return history.back();
+    history.forward();
+    setTimeout(arm, 600); // o passo da frente não existe mais: cria outro
+
+    const open = topmost();
+    if (open) open.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    else onExit();
+  });
+  arm();
+}

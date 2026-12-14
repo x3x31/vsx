@@ -75,7 +75,7 @@ export async function finishLogin() {
   if (!code && !error) return null;
 
   // limpa a URL: o código só vale uma vez e não deve ficar no histórico
-  history.replaceState(null, "", callbackUrl());
+  history.replaceState(history.state, "", callbackUrl());
 
   let pending = null;
   try {
@@ -165,7 +165,7 @@ export function takeHandoffToken() {
   const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
   const token = hash.get("vsx_token");
   if (!token) return null;
-  history.replaceState(null, "", `${location.pathname}${location.search}`);
+  history.replaceState(history.state, "", `${location.pathname}${location.search}`);
   setToken(token);
   return token;
 }
@@ -177,7 +177,7 @@ export function pendingHandoff() {
   if (asked !== null) {
     params.delete("vsx_local");
     const query = params.toString();
-    history.replaceState(null, "", `${location.pathname}${query ? `?${query}` : ""}`);
+    history.replaceState(history.state, "", `${location.pathname}${query ? `?${query}` : ""}`);
     if (handoffAllowed(asked)) sessionStorage.setItem(HANDOFF_KEY, asked);
   }
   const target = sessionStorage.getItem(HANDOFF_KEY);

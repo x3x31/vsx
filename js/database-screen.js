@@ -240,7 +240,6 @@ export function setupDatabase({ read, save, idOf }) {
   let ready = false;
   let running = false;
   let pending = false; // transação aberta com mudanças
-  let ownHistory = false;
   let tables = [];
   const expanded = new Set();
   /** { text, unrun, runs: [{ sql, ok, at }] } deste banco. */
@@ -576,8 +575,6 @@ export function setupDatabase({ read, save, idOf }) {
     scripts = { text: "", unrun: "", runs: [], ...load(SCRIPTS_KEY)[idOf(target)] };
     root.hidden = false;
     document.documentElement.classList.add("running");
-    window.history.pushState({ vsxDatabase: true }, "");
-    ownHistory = true;
     fit();
     cm.setValue(scripts.text);
     cm.clearHistory();
@@ -598,7 +595,7 @@ export function setupDatabase({ read, save, idOf }) {
       panels.show("result");
       show(
         summary("error", "Não foi possível abrir o banco", why || err.message),
-        el("button", { class: "btn db-retry", type: "button", onclick: () => shut().then(() => open(target)) }, "Tentar de novo"),
+        el("button", { class: "btn db-retry", type: "button", onclick: () => (shut(), open(target)) }, "Tentar de novo"),
       );
       return;
     }
@@ -608,7 +605,6 @@ export function setupDatabase({ read, save, idOf }) {
     );
   }
 
-  /** Fecha e tira do histórico o passo que a tela criou. */
   function shut() {
     clearTimeout(keepTimer);
     keepScripts();
@@ -624,18 +620,12 @@ export function setupDatabase({ read, save, idOf }) {
     clear(output);
     clear(tree);
     document.documentElement.classList.remove("running");
-    if (!ownHistory) return Promise.resolve();
-    ownHistory = false;
-    return new Promise((resolve) => {
-      window.addEventListener("popstate", () => resolve(), { once: true });
-      window.history.back();
-    });
   }
 
   async function close() {
     if (!path) return;
     if (pending && !(await ask({ title: "Fechar o banco?", text: "Há uma transação aberta. Sem executar COMMIT, as mudanças dela se perdem.", confirmLabel: "Fechar mesmo assim", danger: true }))) return;
-    await shut();
+    shut();
   }
 
   /** Acompanha a área visível: com o teclado do celular aberto, fica só o editor. */
@@ -666,15 +656,7 @@ export function setupDatabase({ read, save, idOf }) {
     $("btn-db-history").classList.add("active");
     $("btn-db-history").setAttribute("aria-expanded", "true");
   });
-  window.addEventListener("popstate", () => {
-    if (!path || !ownHistory) return;
-    ownHistory = false;
-    if (!pending) return shut();
-    // a transação aberta pede confirmação: a tela continua, com o passo de volta
-    window.history.pushState({ vsxDatabase: true }, "");
-    ownHistory = true;
-    close();
-  });
+  // o voltar do celular chega como Esc (js/back.js)
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !path || event.defaultPrevented || document.documentElement.classList.contains("modal-open")) return;
     if (!history.hidden) closeHistory();

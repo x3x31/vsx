@@ -155,7 +155,6 @@ export class Runner {
     this.rootOf = rootOf;
     this.onError = onError;
     this.path = null;
-    this.ownHistory = false;
     this.remote = ""; // o site de onde a página busca arquivos, se houver
     this.sources = []; // onde cada .js do projeto ficou na página montada
     this.missing = [];
@@ -163,7 +162,7 @@ export class Runner {
     closeButton.addEventListener("click", () => this.close());
     window.addEventListener("message", (event) => {
       if (event.source !== this.frame.contentWindow || !event.data?.vsxRun) return;
-      if (event.data.open) this.run(event.data.open, { keepHistory: true });
+      if (event.data.open) this.run(event.data.open);
       if (event.data.error) this.showError(event.data.error, event.data.line, event.data.where);
       if (event.data.ready && this.job) {
         this.deliver(this.job, this.frame);
@@ -173,12 +172,7 @@ export class Runner {
       if (event.data.id) this.answerFile(event.data, event.source);
       if (event.data.html) this.showPage(event.data.html);
     });
-    // o voltar do celular fecha a execução, em vez de sair do vsx
-    window.addEventListener("popstate", () => {
-      if (!this.isOpen) return;
-      this.ownHistory = false;
-      this.close();
-    });
+    // o voltar do celular chega como Esc (js/back.js)
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && this.isOpen) this.close();
     });
@@ -188,7 +182,7 @@ export class Runner {
     return !this.overlay.hidden;
   }
 
-  async run(path, { keepHistory = false } = {}) {
+  async run(path) {
     if (!isRunnable(path)) return;
     const lang = languageOf(path);
     let doc;
@@ -226,10 +220,6 @@ export class Runner {
     if (!this.isOpen) {
       this.overlay.hidden = false;
       document.documentElement.classList.add("running");
-      if (!keepHistory) {
-        history.pushState({ vsxRun: true }, "");
-        this.ownHistory = true;
-      }
       this.closeButton.focus({ preventScroll: true });
     }
   }
@@ -288,10 +278,6 @@ export class Runner {
     this.job = null;
     this.setFrame("", "Execução");
     document.documentElement.classList.remove("running");
-    if (this.ownHistory) {
-      this.ownHistory = false;
-      history.back();
-    }
   }
 
   /**

@@ -32,6 +32,7 @@ import { VERSION, checkForUpdate, updateApp } from "./version.js";
 import { setupPullToRefresh } from "./pull.js";
 import { currentIdentity, finishSplash, playSplash, setIdentity } from "./identity.js";
 import { RepoPanel } from "./repos.js";
+import { setupBack } from "./back.js";
 import { Runner } from "./run.js";
 import { isDatabasePath, setupDatabase } from "./database-screen.js";
 import { setupRepoAdmin } from "./repo-admin.js";
@@ -1009,11 +1010,17 @@ async function closeApp(done = "") {
   }, 300);
 }
 
-/** Sair: fecha direto ou, se algo ficou ligado, pergunta o que desfazer antes. */
-async function exitApp() {
+/**
+ * Sair: fecha direto ou, se algo ficou ligado, pergunta o que desfazer antes.
+ * Pelo voltar do celular (`confirm`), pergunta sempre: pode ter sido sem querer.
+ */
+async function exitApp({ confirm = false } = {}) {
   const on = !localApp && state.opencode.status === "on";
   const unsaved = unsentFiles().size;
-  if (!state.user && !on) return closeApp();
+  if (!state.user && !on) {
+    if (confirm && !(await ask({ title: "Sair do vsx?", text: "O que está em Local continua guardado neste aparelho.", confirmLabel: "Sair" }))) return;
+    return closeApp();
+  }
   $("exit-codespace").hidden = !on;
   $("exit-codespace-check").checked = on;
   $("exit-github").hidden = !state.user;
@@ -1999,6 +2006,7 @@ async function boot() {
   lockScrollBehindModals();
   setupShortcuts();
   setupDialog();
+  setupBack({ onExit: () => exitApp({ confirm: true }) });
 
   $("btn-oauth").addEventListener("click", login);
   $("btn-connect-cancel").addEventListener("click", () => ($("modal-connect").hidden = true));
