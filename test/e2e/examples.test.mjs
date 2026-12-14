@@ -76,7 +76,10 @@ test("exemplos: escolhe a linguagem e o tipo, baixa, executa e guarda o banco", 
     assert.ok((await saved(db)).startsWith("\u0000vsx-base64,"));
     assert.match(await run(), /INSERT: 0 linha\(s\)/);
     await page.locator(`.tree-file[data-path="${db}"]`).evaluate((node) => node.click());
-    await page.waitForFunction(() => /Arquivo binário/.test(document.getElementById("toast").textContent));
+    await page.waitForSelector("#btn-db-run:not([disabled])"); // o .db abre na tela do banco
+    assert.ok(await page.locator("#db-tree [data-table]").count());
+    await page.click("#btn-db-close");
+    await page.waitForSelector("#database", { state: "hidden" });
 
     // sem internet: avisa, e não abre a tela
     await context.setOffline(true);

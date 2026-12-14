@@ -20,9 +20,13 @@ export function pack(bytes) {
       /* não é texto */
     }
   }
+  return MARK + toBase64(bytes);
+}
+
+export function toBase64(bytes) {
   let binary = "";
   for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-  return MARK + btoa(binary);
+  return btoa(binary);
 }
 
 export const fromBase64 = (text) => Uint8Array.from(atob(text), (char) => char.charCodeAt(0));

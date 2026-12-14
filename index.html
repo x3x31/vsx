@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.20.0" />
+    <meta name="vsx-version" content="2.21.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -875,6 +875,82 @@
         document.body.append(button);
       });
     </script>
+    <!-- Banco de dados: abre ao tocar num arquivo .db; a logo volta ao vsx -->
+    <div class="database" id="database" role="dialog" aria-label="Banco de dados" hidden>
+      <header class="db-bar">
+        <span class="codicon codicon-database" aria-hidden="true"></span>
+        <b id="db-name"></b>
+        <span class="db-path" id="db-path"></span>
+      </header>
+      <div class="db-layout">
+        <aside class="panel db-panel" id="db-tables">
+            <div class="panel-head">
+              <button class="panel-title panel-name" title="Ampliar as tabelas">Tabelas</button>
+              <div class="panel-head-actions">
+                <span class="panel-badge" id="db-count"></span>
+                <button class="icon-btn panel-toggle" id="btn-toggle-db-tables" title="Recolher as tabelas" aria-label="Recolher as tabelas" aria-pressed="false">▾</button>
+              </div>
+            </div>
+            <div class="panel-body" id="db-tree" role="tree" aria-label="Tabelas do banco"></div>
+        </aside>
+        <div
+          class="splitter splitter-col"
+          id="db-splitter-tables"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Redimensionar as tabelas"
+          tabindex="0"
+          title="Segure e arraste para redimensionar (duplo clique volta ao padrão)"
+        ><span class="grip" aria-hidden="true"></span></div>
+        <div class="db-main">
+          <section class="panel db-panel" id="db-sql">
+            <div class="panel-head">
+              <button class="panel-title panel-name" title="Ampliar o editor de SQL">SQL</button>
+              <div class="panel-head-actions">
+                <button class="icon-btn" id="btn-db-history" title="Últimos scripts executados" aria-label="Últimos scripts executados" aria-expanded="false">
+                  <span class="codicon codicon-history" aria-hidden="true"></span>
+                </button>
+                <button class="icon-btn panel-toggle" id="btn-toggle-db-sql" title="Recolher o editor de SQL" aria-label="Recolher o editor de SQL" aria-pressed="false">▾</button>
+              </div>
+            </div>
+            <div class="db-sql-body">
+              <div class="editor-host" id="db-editor"></div>
+              <div class="editor-float">
+                <button class="btn btn-primary float-button" id="btn-db-run" title="Executar o script (Ctrl+Enter)" disabled>
+                  <svg class="i" aria-hidden="true"><use href="#i-play" /></svg>
+                  <span>Executar</span>
+                </button>
+                <button class="btn btn-danger float-button" id="btn-db-stop" title="Interromper a execução" hidden><span>Parar</span></button>
+              </div>
+              <div class="db-history" id="db-history" hidden></div>
+            </div>
+          </section>
+          <div
+          class="splitter splitter-row"
+          id="db-splitter-result"
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="Redimensionar o resultado"
+          tabindex="0"
+          title="Segure e arraste para redimensionar (duplo clique volta ao padrão)"
+        ><span class="grip" aria-hidden="true"></span></div>
+          <section class="panel db-panel" id="db-result">
+            <div class="panel-head">
+              <button class="panel-title panel-name" title="Ampliar o resultado">Resultado</button>
+              <div class="panel-head-actions">
+                
+                <button class="icon-btn panel-toggle" id="btn-toggle-db-result" title="Recolher o resultado" aria-label="Recolher o resultado" aria-pressed="false">▾</button>
+              </div>
+            </div>
+            <div class="panel-body" id="db-output" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+      <button class="runner-close" id="btn-db-close" title="Voltar ao vsx" aria-label="Fechar o banco de dados e voltar ao vsx">
+        <svg viewBox="0 0 280 240" aria-hidden="true"><use href="#logo-escola" /></svg>
+      </button>
+    </div>
+
     <script src="./vendor/codemirror/lib/codemirror.js"></script>
     <script src="./vendor/codemirror/addon/simple.js"></script>
     <script src="./vendor/codemirror/mode/clike/clike.js"></script>

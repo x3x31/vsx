@@ -258,7 +258,9 @@ export class GithubClient {
       `/repos/${fullName}/contents/${path.split("/").map(encodeURIComponent).join("/")}${query}`,
     );
     if (Array.isArray(file) || typeof file?.content !== "string") throw new Error(`${path} não é um arquivo`);
-    return file.content.replace(/\s/g, "");
+    // acima de 1 MB o conteúdo vem vazio: quem tem é o blob
+    const full = !file.content && file.size > 0 ? await this.request("GET", `/repos/${fullName}/git/blobs/${file.sha}`) : file;
+    return full.content.replace(/\s/g, "");
   }
 
   async getContent(fullName, path, branch) {
@@ -282,7 +284,8 @@ export class GithubClient {
       content,
       sha: file.sha,
       size: file.size,
-      binary: isBinary(content),
+      // acima de 1 MB o GitHub não manda o conteúdo: não pode parecer um arquivo vazio
+      binary: isBinary(content) || (!content && file.size > 0),
     };
   }
 

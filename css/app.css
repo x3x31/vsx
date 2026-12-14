@@ -4026,6 +4026,426 @@ html.running body {
   display: none;
 }
 
+/* -------------------------------------------------------- banco de dados */
+/* a tela de um arquivo .db: abaixo dos avisos e das janelas, acima do resto.
+   A altura e o topo acompanham a área visível (js/database-screen.js) */
+.database {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 45;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.db-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: env(safe-area-inset-top) 14px 0;
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.db-bar .codicon {
+  color: var(--accent);
+}
+
+.db-path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.db-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.db-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.db-panel {
+  border-right: 0;
+  overflow: hidden;
+}
+
+.db-main .db-panel {
+  flex: var(--weight, 1) 1 0;
+  background: var(--bg-editor);
+}
+
+#db-tables:not(.collapsed) {
+  flex: 0 0 var(--db-width, 300px);
+}
+
+.db-panel.collapsed,
+.db-main .db-panel.collapsed {
+  flex: 0 0 auto;
+}
+
+.db-panel.collapsed > :not(.panel-head) {
+  display: none;
+}
+
+/* no computador, a árvore recolhida deixa só uma coluna com o botão */
+.tables-collapsed #db-tables .panel-title,
+.tables-collapsed #db-tables .panel-badge,
+.tables-collapsed #db-splitter-tables {
+  display: none;
+}
+
+.tables-collapsed #db-tables {
+  border-right: 1px solid var(--border);
+}
+
+.db-panel .panel-head {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+
+.db-sql-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.db-sql-body .CodeMirror-lines {
+  padding-bottom: 76px;
+}
+
+.db-sql-body .editor-float {
+  inset: 0;
+}
+
+.db-sql-body .float-button {
+  bottom: 16px;
+}
+
+/* o editor é o último painel aberto: Executar fica ao lado da logo */
+.sql-last .db-sql-body .editor-float {
+  padding-right: calc(84px + env(safe-area-inset-right));
+}
+
+#btn-db-close {
+  border: 1px solid var(--border-strong);
+  bottom: calc(16px + var(--db-floor, 0px) + env(safe-area-inset-bottom));
+}
+
+.typing #btn-db-close {
+  display: none;
+}
+
+.typing .db-sql-body .editor-float {
+  padding-right: 16px;
+}
+
+.db-error-line {
+  background: rgba(255, 85, 85, 0.22);
+}
+
+/* árvore */
+#db-tree {
+  padding: 4px 0 84px;
+}
+
+.db-leaf {
+  cursor: default;
+}
+
+.db-type {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  margin-left: 4px;
+}
+
+#db-tree .tree-name {
+  flex: 0 0 auto;
+  max-width: 60%;
+}
+
+.db-marks {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+  margin-left: auto;
+  padding-left: 8px;
+}
+
+.db-i-database,
+.db-i-table,
+.db-i-eye {
+  color: var(--accent);
+}
+
+/* dourada e roxa nas duas identidades (na da escola, --purple é amarelo) */
+.db-i-key {
+  color: #ffc53d;
+}
+
+.db-i-key-foreign {
+  color: #bd93f9;
+}
+
+.db-i-verified,
+.db-i-pass {
+  color: var(--green);
+}
+
+.db-i-circle-slash,
+.db-i-question {
+  color: var(--text-dim);
+}
+
+.db-i-symbol-numeric,
+.db-i-symbol-ruler,
+.db-i-symbol-operator,
+.db-i-symbol-constant {
+  color: var(--orange);
+}
+
+.db-i-symbol-string,
+.db-i-json {
+  color: var(--pink);
+}
+
+.db-i-calendar,
+.db-i-symbol-boolean,
+.db-i-file-binary,
+.db-i-list-ordered,
+.db-i-zap {
+  color: var(--cyan);
+}
+
+.db-note {
+  margin: 0;
+  padding: 10px 14px;
+  color: var(--text-dim);
+  font-size: 12.5px;
+}
+
+.db-note code {
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+
+/* últimos scripts: por cima do editor */
+.db-history {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg-elevated);
+}
+
+.db-history-title {
+  margin: 0;
+  padding: 10px 14px 6px;
+  font-weight: 600;
+}
+
+.db-script {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.db-script:hover,
+.db-script:focus-visible {
+  background: var(--bg-hover);
+}
+
+.db-script code {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.db-script small {
+  color: var(--text-dim);
+}
+
+.db-script small.ok {
+  color: var(--green);
+}
+
+.db-script small.error {
+  color: var(--red);
+}
+
+/* resultado */
+#db-output {
+  padding: 10px 12px 84px;
+}
+
+.db-wait {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 6px 2px;
+  color: var(--text-dim);
+}
+
+.db-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  overflow-wrap: anywhere;
+}
+
+.db-summary span {
+  color: var(--text-dim);
+  font-size: 12.5px;
+}
+
+.db-summary.ok strong {
+  color: var(--green);
+}
+
+.db-summary.warn strong {
+  color: var(--yellow);
+}
+
+.db-summary.error {
+  border-color: var(--red);
+}
+
+.db-summary.error strong {
+  color: #ff8a90;
+}
+
+.db-result {
+  margin-bottom: 14px;
+}
+
+.db-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0 0 4px;
+  padding: 0 2px;
+}
+
+.db-result-head b {
+  font-family: var(--font-mono);
+  color: var(--cyan);
+}
+
+.db-result-head small {
+  color: var(--text-dim);
+}
+
+.db-result .db-note {
+  padding: 4px 2px;
+}
+
+.db-records {
+  overflow-x: auto;
+}
+
+.db-records table {
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.db-records th,
+.db-records td {
+  max-width: 420px;
+  padding: 5px 10px;
+  border: 1px solid var(--border-strong);
+  text-align: left;
+  vertical-align: top;
+  white-space: pre-wrap;
+}
+
+.db-records th {
+  background: var(--bg-active);
+  white-space: nowrap;
+}
+
+.db-records td.number {
+  text-align: right;
+}
+
+.db-records td.null {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+/* celular: os três painéis numa coluna, sempre com os títulos à vista */
+@media (max-width: 860px) {
+  .db-layout {
+    flex-direction: column;
+  }
+
+  .db-main {
+    display: contents;
+  }
+
+  #db-tables:not(.collapsed) {
+    flex: var(--weight, 1) 1 0;
+  }
+
+  .db-panel .panel-head {
+    height: 40px;
+    padding-right: 4px;
+  }
+
+  .db-leaf,
+  #db-tree .tree-row {
+    min-height: 34px;
+  }
+
+  /* o teclado aberto deixa pouco espaço: só o editor */
+  .typing .db-bar,
+  .typing #db-tables,
+  .typing #db-result {
+    display: none;
+  }
+}
+
 /* ------------------------------------------------- passos ao abrir e rascunho */
 .step-count {
   margin: 0 0 4px;

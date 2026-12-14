@@ -107,7 +107,7 @@ function write(state) {
  * de cada interação — com `restore` verdadeiro quando foi um duplo clique
  * (aí o tamanho volta ao padrão).
  */
-function bind(handle, { cursor, onStart, onMove, onStep, onDone }) {
+export function bindSplitter(handle, { cursor, onStart, onMove, onStep, onDone }) {
   if (!handle) return;
 
   handle.addEventListener("pointerdown", (event) => {
@@ -298,7 +298,7 @@ export function setupLayout({ onResize, onLocked } = {}) {
   /* ------------------------------------------------------------- divisórias */
 
   // no celular, a divisória da barra lateral fica entre os arquivos e o editor
-  bind(document.getElementById("splitter-sidebar"), {
+  bindSplitter(document.getElementById("splitter-sidebar"), {
     cursor: () => (empilhado() ? "row-resize" : "col-resize"),
     onStart: (event) => grabMobile("files", event),
     onMove: (event) => {
@@ -318,7 +318,7 @@ export function setupLayout({ onResize, onLocked } = {}) {
     },
   });
 
-  bind(document.getElementById("splitter-repos"), {
+  bindSplitter(document.getElementById("splitter-repos"), {
     cursor: "row-resize",
     onStart: (event) => grabMobile("repos", event),
     onMove: (event) => {
@@ -339,7 +339,7 @@ export function setupLayout({ onResize, onLocked } = {}) {
   });
 
   // no celular, a divisória do terminal muda a altura do editor
-  bind(document.getElementById("splitter-terminal"), {
+  bindSplitter(document.getElementById("splitter-terminal"), {
     cursor: "row-resize",
     onStart: (event) => grabMobile("editor", event),
     onMove: (event) => {

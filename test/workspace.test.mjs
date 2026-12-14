@@ -48,6 +48,30 @@ test("renomear uma pasta reaproveita o conteúdo e aparece no commit", async () 
   assert.equal(workspace.pendingDirect, 0);
 });
 
+test("banco de dados: lê os bytes do GitHub, guarda nas alterações e pelo Codespace", async () => {
+  const { github, workspace } = await open();
+  const asked = [];
+  github.getBase64 = async (_repo, path) => (asked.push(path), btoa("S\0\xff"));
+  await workspace.rename("img/a.png", "a.db");
+  assert.deepEqual([...(await workspace.readBytes("img/a.db"))], [83, 0, 255]);
+  assert.deepEqual(asked, ["img/a.png"]); // só mudou de nome: o conteúdo está no endereço antigo
+  await workspace.writeBytes("img/a.db", Uint8Array.of(1, 0, 200));
+  assert.deepEqual([...(await workspace.readBytes("img/a.db"))], [1, 0, 200]);
+  assert.equal(asked.length, 1);
+  await workspace.createFile("novo.db");
+  assert.equal((await workspace.readBytes("novo.db")).length, 0);
+
+  let answer = { content: "", binary: true };
+  const sent = [];
+  const online = new Workspace({ github, bridge: { request: async (...args) => (sent.push(args), answer) } });
+  Object.defineProperty(online, "online", { value: true });
+  await assert.rejects(online.readBytes("x.db"), /versão antiga do vsx/);
+  answer = { content: btoa("ab"), encoding: "base64" };
+  assert.deepEqual([...(await online.readBytes("x.db"))], [97, 98]);
+  await online.writeBytes("x.db", Uint8Array.of(97));
+  assert.deepEqual(sent.at(-1), ["PUT", "/api/workspace/file", { path: "x.db", encoding: "base64", content: "YQ==" }]);
+});
+
 test("voltar ao nome de antes, criar no lugar do removido e remover o que nunca foi enviado", async () => {
   const { workspace, paths } = await open();
   await workspace.rename("index.html", "pagina.html");

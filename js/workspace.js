@@ -1,4 +1,4 @@
-import { isPacked } from "./binary.js";
+import { fromBase64, isPacked, pack, toBase64, unpack } from "./binary.js";
 import { DRAFT_NAME, intoProject, loadDraft, loadDraftFolders, nextProject, saveDraft } from "./draft.js";
 
 /**
@@ -227,6 +227,25 @@ export class Workspace {
 
     const file = await this.github.getContent(this.repo.fullName, path, this.branch);
     return { content: file.content, sha: file.sha, binary: file.binary, path };
+  }
+
+  /** O arquivo inteiro, byte por byte (banco de dados). */
+  async readBytes(path) {
+    if (this.online) {
+      const file = await this.bridge.request("GET", `/api/workspace/file?encoding=base64&path=${encodeURIComponent(path)}`);
+      if (file.encoding === "base64") return fromBase64(file.content);
+      throw new Error("O seu Codespace está com uma versão antiga do vsx. Desligue e ligue de novo para abrir o banco de dados.");
+    }
+    const pending = this.draft ? { content: this.draft.get(path) } : this.changes.get(path);
+    const content = pending?.content;
+    if (typeof content === "string") return isPacked(content) ? unpack(content) : new TextEncoder().encode(content);
+    if (this.draft || pending?.status === "deleted") throw new Error(`${path} não existe mais`);
+    return fromBase64(await this.github.getBase64(this.repo.fullName, this.sourceOf(path), this.branch));
+  }
+
+  async writeBytes(path, bytes) {
+    if (!this.online) return this.storeFiles({ [path]: pack(bytes) });
+    return this.bridge.request("PUT", "/api/workspace/file", { path, encoding: "base64", content: toBase64(bytes) });
   }
 
   async writeFile(path, content) {

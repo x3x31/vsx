@@ -206,6 +206,14 @@ test("abre, edita, faz commit e push do repositório", async () => {
     assert.ok(moved.entries.some((entry) => entry.path === "b/meu texto.txt"));
     await call(bridge, "/api/workspace/file", { token: ALICE, method: "DELETE", body: { path: "b/meu texto.txt" } });
 
+    // banco de dados: os bytes vão e voltam como estão
+    const raw = Buffer.from([83, 0, 255, 254, 1]).toString("base64");
+    await call(bridge, "/api/workspace/file", { token: ALICE, method: "PUT", body: { path: "x.db", content: raw, encoding: "base64" } });
+    const back = await (await call(bridge, "/api/workspace/file?encoding=base64&path=x.db", { token: ALICE })).json();
+    assert.deepEqual([back.encoding, back.content, back.size], ["base64", raw, 5]);
+    assert.equal((await (await call(bridge, "/api/workspace/file?path=x.db", { token: ALICE })).json()).binary, true);
+    await call(bridge, "/api/workspace/file", { token: ALICE, method: "DELETE", body: { path: "x.db" } });
+
     const outside = await call(bridge, `/api/workspace/file?path=${encodeURIComponent("../../segredo")}`, {
       token: ALICE,
     });

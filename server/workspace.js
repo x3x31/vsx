@@ -188,16 +188,19 @@ export async function listFiles(root) {
   return files.map((file) => ({ path: file, tracked: tracked.has(file) }));
 }
 
-export async function readFile(root, relative) {
+/** `encoding: "base64"` devolve os bytes como estão (banco de dados). */
+export async function readFile(root, relative, encoding) {
   const target = safeJoin(root, relative);
   const stat = await fs.stat(target).catch(() => null);
   if (!stat || !stat.isFile()) throw new WorkspaceError("Arquivo nao encontrado", 404);
 
-  if (stat.size > 5 * 1024 * 1024) {
+  const raw = encoding === "base64";
+  if (stat.size > (raw ? 50 : 5) * 1024 * 1024) {
     throw new WorkspaceError("Arquivo muito grande para o editor", 413);
   }
 
   const buffer = await fs.readFile(target);
+  if (raw) return { encoding, content: buffer.toString("base64"), size: stat.size, mtime: stat.mtimeMs, path: relative };
   const isBinary = buffer.subarray(0, 8000).includes(0);
   if (isBinary) {
     return { binary: true, content: "", size: stat.size, mtime: stat.mtimeMs, path: relative };
@@ -211,13 +214,13 @@ export async function readFile(root, relative) {
   };
 }
 
-export async function writeFile(root, relative, content) {
+export async function writeFile(root, relative, content, encoding) {
   const target = safeJoin(root, relative);
   if (!target.endsWith(".git") && target.includes(`${path.sep}.git${path.sep}`)) {
     throw new WorkspaceError("Nao e possivel escrever dentro de .git", 403);
   }
   await fs.mkdir(path.dirname(target), { recursive: true });
-  await fs.writeFile(target, content ?? "", "utf8");
+  await fs.writeFile(target, content ?? "", encoding === "base64" ? "base64" : "utf8");
   const stat = await fs.stat(target);
   return { path: relative, size: stat.size, mtime: stat.mtimeMs };
 }

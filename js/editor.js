@@ -3,6 +3,7 @@ import { isRunnable } from "./run.js";
 import { installProgress, isMissing, languageOf, onLanguagesChange } from "./languages.js";
 import { downloadSize } from "./languages-screen.js";
 import { toast } from "./dom.js";
+import { isDatabasePath } from "./sqlite.js";
 import { setupTouchDelete } from "./touch-delete.js";
 import { detectIndent } from "./indent.js";
 import { headingSlug, isMarkdownPath, renderMarkdown, resolveRelativePath } from "./markdown.js";
@@ -89,8 +90,19 @@ function modeFor(path) {
   return MODES[ext] ?? null;
 }
 
+/** Publica a largura da coluna dos números, para o CSS que a mantém parada na rolagem lateral. */
+export function holdGutter(cm) {
+  const measure = () => {
+    const { style } = cm.getWrapperElement();
+    style.setProperty("--gutter", `${cm.getGutterElement().offsetWidth}px`);
+    style.setProperty("--line", `${Math.ceil(cm.defaultTextHeight())}px`);
+  };
+  cm.on("update", measure);
+  cm.on("refresh", measure);
+}
+
 export class EditorPanel {
-  constructor({ host, emptyNode, preview, previewToggle, runButton, installButton, tabbar, tabbarEmpty, onOpen, onDirty, onSaved }) {
+  constructor({ onDatabase, host, emptyNode, preview, previewToggle, runButton, installButton, tabbar, tabbarEmpty, onOpen, onDirty, onSaved }) {
     this.runButton = runButton || null;
     this.installButton = installButton || null;
     onLanguagesChange(() => this.updateVisibility());
@@ -104,6 +116,7 @@ export class EditorPanel {
     this.tabbar = tabbar;
     this.tabbarEmpty = tabbarEmpty;
     this.onOpen = onOpen;
+    this.onDatabase = onDatabase;
     this.onDirty = onDirty;
     this.onSaved = onSaved;
 
@@ -137,14 +150,7 @@ export class EditorPanel {
 
     setupTouchDelete(this.cm);
 
-    // a largura da coluna dos números, para o CSS que a mantém parada
-    const measure = () => {
-      const { style } = this.cm.getWrapperElement();
-      style.setProperty("--gutter", `${this.cm.getGutterElement().offsetWidth}px`);
-      style.setProperty("--line", `${Math.ceil(this.cm.defaultTextHeight())}px`);
-    };
-    this.cm.on("update", measure);
-    this.cm.on("refresh", measure);
+    holdGutter(this.cm);
 
     this.cm.on("change", () => {
       if (this.suppressChange) return;
@@ -242,6 +248,8 @@ export class EditorPanel {
   }
 
   async open(path) {
+    // o banco de dados tem a tela dele
+    if (isDatabasePath(path)) return this.onDatabase?.(path);
     const existing = this.tabs.find((tab) => tab.path === path);
     if (existing) {
       this.activate(path);

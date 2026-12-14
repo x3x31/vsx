@@ -33,6 +33,7 @@ import { setupPullToRefresh } from "./pull.js";
 import { currentIdentity, finishSplash, playSplash, setIdentity } from "./identity.js";
 import { RepoPanel } from "./repos.js";
 import { Runner } from "./run.js";
+import { isDatabasePath, setupDatabase } from "./database-screen.js";
 import { setupRepoAdmin } from "./repo-admin.js";
 import { Shell } from "./shell.js";
 import { Terminal } from "./terminal.js";
@@ -96,6 +97,7 @@ const tree = new FileTree({
   emptyNode: $("tree-empty"),
   onOpen: (path) => {
     editor.open(path);
+    if (isDatabasePath(path)) return; // abre por cima: ao voltar, a árvore continua no lugar
     // celular: Repositórios e Arquivos se dobram e a tela vai para o editor
     dock?.fold(["panel-repos", "panel-files"], $("editor-area"));
   },
@@ -104,6 +106,7 @@ const tree = new FileTree({
 });
 
 const editor = new EditorPanel({
+  onDatabase: (path) => database.open(path),
   host: $("editor-host"),
   emptyNode: $("editor-empty"),
   preview: {
@@ -188,6 +191,16 @@ const runner = new Runner({
     await refreshStatus();
   },
   onError: (message) => toast(message, "error"),
+});
+
+/* Banco de dados: os arquivos .db, .sqlite e .sqlite3 abrem nesta tela */
+const database = setupDatabase({
+  read: (path) => workspace.readBytes(path),
+  save: async (path, bytes) => {
+    await workspace.writeBytes(path, bytes);
+    await refreshStatus();
+  },
+  idOf: (path) => `${state.repo?.local ? "Local" : state.repo?.fullName}:${path}`,
 });
 
 /* Linguagens: a tela do menu da conta e o botão Instalar sobre o código */

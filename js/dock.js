@@ -373,7 +373,7 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
 
   // arrastar uma divisória: vale o tamanho escolhido com o dedo
   const ABOVE = { "splitter-repos": "panel-repos", "splitter-sidebar": "panel-files", "splitter-terminal": "editor-area" };
-  for (const splitter of document.querySelectorAll(".splitter")) {
+  for (const splitter of document.querySelectorAll(".layout .splitter")) {
     splitter.addEventListener("pointermove", () => {
       if (!full || !splitter.classList.contains("dragging")) return;
       // o painel que está sendo arrastado parte da altura ampliada (js/layout.js)

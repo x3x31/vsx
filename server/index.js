@@ -431,11 +431,11 @@ const routes = {
   "GET /api/workspace/files": async () => ({ files: await ws.listFiles(requireRepo().path) }),
 
   "GET /api/workspace/file": async (req, url) =>
-    ws.readFile(requireRepo().path, requireParam(url.searchParams.get("path"), "Informe o arquivo")),
+    ws.readFile(requireRepo().path, requireParam(url.searchParams.get("path"), "Informe o arquivo"), url.searchParams.get("encoding")),
 
   "PUT /api/workspace/file": async (req) => {
-    const { path: file, content } = await readBody(req);
-    const result = await ws.writeFile(requireRepo().path, requireParam(file, "Informe o arquivo"), content);
+    const { path: file, content, encoding } = await readBody(req);
+    const result = await ws.writeFile(requireRepo().path, requireParam(file, "Informe o arquivo"), content, encoding);
     scheduleStatus(state.repo.path);
     return result;
   },

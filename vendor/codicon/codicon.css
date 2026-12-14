@@ -3,8 +3,8 @@
  * (repositório microsoft/vscode-codicons, licença MIT para o código e
  * CC BY 4.0 para os ícones).
  *
- * Aqui ficam apenas os glifos usados pela árvore de arquivos: os chevrons de
- * expandir/recolher e as pastas fechada/aberta.
+ * Aqui ficam apenas os glifos usados: os da árvore de arquivos (chevrons e
+ * pastas) e os da árvore do banco de dados.
  */
 
 @font-face {
@@ -30,3 +30,26 @@
 .codicon-chevron-down:before { content: "\eab4"; }
 .codicon-folder:before { content: "\ea83"; }
 .codicon-folder-opened:before { content: "\eaf7"; }
+.codicon-database:before { content: "\eace"; }
+.codicon-table:before { content: "\ebb7"; }
+.codicon-eye:before { content: "\ea70"; }
+.codicon-key:before { content: "\eb11"; }
+/* a mesma chave, em outra cor: chave estrangeira */
+.codicon-key-foreign:before { content: "\eb11"; }
+.codicon-verified:before { content: "\eb77"; }
+.codicon-circle-slash:before { content: "\eabd"; }
+.codicon-pass:before { content: "\eba4"; }
+.codicon-symbol-constant:before { content: "\eb5d"; }
+.codicon-symbol-numeric:before { content: "\ea90"; }
+.codicon-symbol-ruler:before { content: "\ea96"; }
+.codicon-symbol-operator:before { content: "\eb64"; }
+.codicon-symbol-string:before { content: "\eb8d"; }
+.codicon-symbol-boolean:before { content: "\ea8f"; }
+.codicon-calendar:before { content: "\eab0"; }
+.codicon-json:before { content: "\ea8b"; }
+.codicon-file-binary:before { content: "\eae8"; }
+.codicon-question:before { content: "\eb32"; }
+.codicon-list-ordered:before { content: "\eb16"; }
+.codicon-zap:before { content: "\ea86"; }
+.codicon-play:before { content: "\eb2c"; }
+.codicon-history:before { content: "\ea82"; }
