@@ -1,8 +1,8 @@
 # Guia do aluno: vsx
 
-O vsx é um mini VS Code no navegador: editor dos seus repositórios do GitHub, um terminal
-de verdade e o **OpenCode** (um assistente de IA). Tudo roda no seu Codespace, na nuvem:
-você não precisa instalar nada no seu aparelho.
+O vsx é um mini VS Code no navegador. Você escreve e executa código no próprio aparelho, cria
+bancos de dados e guarda tudo no GitHub. Se quiser, liga também um terminal de verdade e o
+**OpenCode** (um assistente de IA), que rodam no seu Codespace, na nuvem.
 
 Prefere com imagens? Veja o [manual do aluno em PDF](https://x3x31.github.io/vsx/docs/manual-do-aluno.pdf).
 
@@ -57,9 +57,12 @@ GitHub. Com o Codespace desligado, o **Terminal** fica recolhido embaixo da tela
 abre a janela para ligar. A aba **OpenCode** aparece ao lado quando você liga o Codespace com
 o OpenCode escolhido.
 
-Para sair da sua conta, toque no seu nome → **Sair**. No celular, a janela que aparece em
-seguida tem o botão **Fechar o vsx**, que fecha o aplicativo instalado (se o celular não
-deixar, aparece um aviso de que você já pode fechá-lo).
+O botão **voltar** do celular fecha uma coisa de cada vez: primeiro a janela ou o menu aberto,
+depois a tela de execução ou do banco de dados. Sem nada aberto, ele pergunta se você quer sair
+do vsx. Só depois de sair é que volta para a página anterior.
+
+Sem internet, editar, executar e usar o banco de dados continuam funcionando em **Local**. O que
+precisa dela, como enviar, publicar e usar a IA, mostra um aviso.
 
 ### Versão nova
 
@@ -76,7 +79,8 @@ terminal e a IA continuam precisando de internet.
 
 ## 2. Editar sem o OpenCode
 
-1. Clique num repositório e depois num arquivo.
+1. Clique num repositório e depois num arquivo. Para renomear ou remover um arquivo ou uma
+   pasta, segure o dedo sobre ele (no computador, clique com o botão direito).
 2. Edite e salve com **Ctrl+S** (ou o botão **Salvar**, que fica laranja quando há algo
    para salvar).
 3. Clique em **Commit & Push**, escreva o que mudou e clique em **Enviar**.
@@ -84,43 +88,84 @@ terminal e a IA continuam precisando de internet.
 ### Local: usar sem conta
 
 Ao abrir, o vsx mostra três janelas, uma depois da outra: conectar ao GitHub, abrir um
-repositório e ligar o Codespace. Nenhuma é obrigatória: em **Agora não**, você usa o **Local**, um projeto com um
-`index.html`, um `style.css` e um `script.js` de exemplo. Dá para criar (**＋** em Arquivos),
-editar e executar sem conta e sem o Codespace.
+repositório e ligar o Codespace. Nenhuma é obrigatória: em **Agora não**, você usa o **Local**, que funciona
+sem conta e sem o Codespace. Dentro dele, cada pasta é um **projeto**: o `Projeto1` já vem com um
+`index.html`, um `style.css` e um `script.js` de exemplo.
 
-Para organizar, toque no botão de **pasta**, ao lado do **＋**, e escreva o nome dela. O **＋** que
-aparece na linha da pasta cria um arquivo ali dentro.
+- **Criar um projeto**: o **＋** na linha **Local**.
+- **Criar um arquivo**: o **＋** na linha do projeto (ou de uma pasta dele).
+- **Criar uma pasta**: o ícone de pasta, no título de **Arquivos**; escolha onde ela fica.
+- **Renomear ou remover**: segure o dedo sobre o arquivo ou a pasta.
 
 Ao abrir um repositório, aparecem os arquivos dele, e os de **Local** ficam guardados. Toque no **✕** ao
 lado do nome do repositório (ou em **Local**) para fechá-lo e ter os seus arquivos de volta.
 
 Os arquivos de **Local** ficam só neste aparelho e somem se você limpar os dados do navegador.
-Para guardá-los no GitHub, toque em **Commit & Push**: o vsx pede para conectar, cria um repositório e envia os
-arquivos. Pastas vazias não vão: o GitHub só guarda pastas que têm algum arquivo.
+Para guardá-los no GitHub, toque em **Commit & Push**: o vsx pede para conectar e envia
+cada projeto para um repositório. Pastas vazias não vão: o GitHub só guarda pastas que têm algum arquivo.
 
-### Executar HTML e JavaScript
+### Executar
 
-Com o Codespace desligado, os arquivos `.html` e `.js` têm o botão **Executar**, em cima do
-editor. Ele roda o que está na tela, mesmo sem salvar:
+Com o Codespace desligado, o botão **Executar** aparece sobre o código. Ele roda o que está na
+tela, mesmo sem salvar:
 
-- **HTML**: a página abre em tela cheia, com o CSS, o JavaScript e as imagens do repositório.
-- **JavaScript**: abre uma tela de **Console** com o que o `console.log` imprime e os erros.
+- **Páginas** (`.html`) abrem em tela cheia, com o CSS, o JavaScript e as imagens do projeto.
+- **Programas** mostram o que imprimem e os erros. Se o programa pedir um valor, escreva e toque
+  em **Enviar**. Se ele não terminar, toque em **Parar**.
 
-Para fechar, toque na **logo do vsx**, embaixo à direita, ou use o voltar do celular. O que
-o programa guarda no `localStorage` vale só durante a execução, e módulos que importam
-outros arquivos (`import ... from "./arquivo.js"`) não funcionam nela: para isso, publique o
-site. Com o Codespace ligado, o botão some nos repositórios (use o terminal) e continua em **Local**.
+Para fechar, toque na **logo do vsx**, embaixo à direita, ou use o voltar do celular. O que o
+programa grava em arquivos fica guardado no projeto; o que uma página guarda no `localStorage`
+vale só durante a execução. Com o Codespace ligado, o botão some nos repositórios (use o
+terminal) e continua em **Local**.
+
+### Linguagens
+
+No menu da sua conta, **Linguagens** mostra o que dá para executar no próprio aparelho:
+
+| | |
+| --- | --- |
+| Já vêm prontas | HTML, JavaScript, Portugol (Portugol Studio e VisuAlg) e SVG |
+| Para instalar | Python, SQL, TypeScript e React, Lua, PHP e Ruby |
+| No terminal do Codespace | Java, C, C++, C#, Go e Rust |
+
+Você instala uma vez, e depois a linguagem funciona até sem internet. Se abrir um arquivo de uma
+linguagem que falta, aparece **Instalar** no lugar do **Executar**.
+
+### Exemplos
+
+No mesmo menu, **Exemplos** tem projetos comentados em cada linguagem: condicionais, laços de
+repetição, um projeto completo e banco de dados. Toque em **Baixar**: o projeto vai para
+**Local**, já aberto. Baixar de novo cria outra pasta e não mexe no que você mudou.
+
+### Banco de dados
+
+Crie um arquivo com final `.db` (ou `.sqlite`), como `banco/escola.db`, e toque nele. A tela do
+banco tem três painéis:
+
+- **Tabelas**: toque numa tabela para ver os campos, e num campo para ver os detalhes. A chave
+  dourada é a primária, e a roxa é a estrangeira. O **▷** mostra os registros.
+- **SQL**: escreva os comandos e toque em **Executar** (ou **Ctrl+Enter**). O relógio traz de
+  volta os 10 últimos scripts executados naquele banco.
+- **Resultado**: diz se deu certo, quantas linhas mudaram, os registros do `SELECT` e, se houver
+  erro, a linha e o motivo.
+
+O banco é guardado no projeto a cada execução. Se você usar `BEGIN`, só depois do `COMMIT`. Para
+voltar ao vsx, toque na logo, embaixo à direita. Na primeira vez, a tela baixa o SQLite (400 KB).
 
 ### Sua conta
 
-Clique no seu nome, no canto da barra superior:
+Clique no ícone da sua conta, no canto da barra superior. Além de **Linguagens** e **Exemplos**,
+o menu tem:
 
+- **Conectar no GitHub** ou **Desconectar do GitHub**: entra ou tira a sua conta deste aparelho.
+- **Ligar o Codespace** ou **Desligar o Codespace**.
 - **Ter o meu próprio vsx**: faz um fork do vsx na sua conta do GitHub e o publica no
   GitHub Pages, em `https://seu-usuario.github.io/vsx/`. Ele funciona sem configurar nada (o
   login passa pelo vsx original, que pede a sua confirmação) e você pode mudar o que quiser.
   Se o fork já existe, o vsx só confere a publicação.
 - **Manual do aluno**: abre o manual, para ler na tela ou baixar em PDF.
-- **Sair**: desconecta a sua conta do GitHub deste navegador.
+- **Sair**: fecha o vsx. Se o Codespace estiver ligado, sugere desligá-lo; se o aparelho não é
+  seu, marque também para desconectar a conta.
 
 ### Criar um repositório
 
@@ -150,7 +195,7 @@ Com o repositório aberto, clique em **Publicar**, na barra superior, ao lado de
 
 1. No passo 3, ao abrir o vsx, ou no botão **Ligar o Codespace**, no topo, a janela vem com
    o **OpenCode** já escolhido: clique em **Ligar**. Quer outra IA? Abra **Escolher outra IA**: Claude Code,
-   Gemini CLI, Codex, GitHub Copilot CLI ou só o terminal.
+   Gemini CLI, Codex ou GitHub Copilot CLI. Para ter só o terminal, marque **Sem IA**.
 2. O vsx liga o seu Codespace, um computador na nuvem da sua conta do GitHub: você não
    instala nada no seu aparelho. Na primeira vez ele é criado, o que leva alguns minutos;
    depois liga em menos de um minuto. Enquanto isso o botão do topo mostra **Codespace:
@@ -196,9 +241,11 @@ continua lá na próxima vez.
 
 | O que aconteceu | O que fazer |
 | --- | --- |
-| “ainda não tem permissão para Codespaces” | Clique no seu nome → **Sair**, conecte de novo e aceite a permissão Codespaces |
+| “ainda não tem permissão para Codespaces” | Clique no ícone da sua conta → **Desconectar do GitHub**, conecte de novo e aceite a permissão Codespaces |
 | “a ponte não respondeu” | Abra o Codespace, confira na aba **Ports** se a 4173 está **Public** e rode `bash .devcontainer/start.sh restart` |
 | “O OpenCode ainda não está instalado” | Na aba **Terminal**, digite `curl -fsSL https://opencode.ai/v2/install \| bash` |
 | “O OpenCode parou antes de terminar” | Ele parou sozinho (o motivo aparece depois dos dois-pontos, quando ele diz). Mande a mensagem de novo; se repetir, troque o modelo ou toque em **＋** para uma sessão nova |
 | A lista de modelos da aba OpenCode está vazia | Clique em **IA**, na aba OpenCode, e conecte uma conta |
-| “Esta ponte pertence a outra conta” | Você entrou no vsx com outra conta do GitHub. Saia e entre com a sua |
+| “Esta ponte pertence a outra conta” | Você entrou no vsx com outra conta do GitHub. Desconecte e entre com a sua |
+| “Codespace com uma versão antiga do vsx” | Desligue o Codespace e ligue de novo: ele se atualiza ao ligar |
+| O botão Executar não aparece | Num repositório, ele só aparece com o Codespace desligado. Com ele ligado, use o terminal |

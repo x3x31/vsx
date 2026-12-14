@@ -325,11 +325,11 @@ export async function skipSteps(page) {
   if (await visible("modal-opencode")) await page.click("#btn-opencode-close");
 }
 
-export async function launchBrowser() {
+export async function launchBrowser(options = {}) {
   const { chromium } = await import("playwright");
   try {
-    return await chromium.launch();
+    return await chromium.launch(options);
   } catch {
-    return chromium.launch({ channel: "chrome" });
+    return chromium.launch({ ...options, channel: "chrome" });
   }
 }

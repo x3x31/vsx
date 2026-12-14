@@ -12,7 +12,7 @@ import fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { launchBrowser, ROOT, startBridge, startMockGithub } from "../../test/helpers.mjs";
+import { launchBrowser, ROOT, skipSteps, startBridge, startMockGithub } from "../../test/helpers.mjs";
 
 const OUT = process.argv[2] || fileURLToPath(new URL("./img/", import.meta.url));
 const ONLY = process.argv[3] ? process.argv[3].split(",") : null;
@@ -209,6 +209,26 @@ const MESSAGES = [
 /* ------------------------------------------------------------ terminal falso */
 
 const G = "\x1b[32m", B = "\x1b[1;34m", C = "\x1b[36m", Y = "\x1b[33m", D = "\x1b[2m", R = "\x1b[0m";
+/** Banco de dados da página "Banco de dados". */
+const SQL = `CREATE TABLE turmas (
+  id INTEGER PRIMARY KEY,
+  nome TEXT NOT NULL UNIQUE
+);
+CREATE TABLE alunos (
+  id INTEGER PRIMARY KEY,
+  nome TEXT NOT NULL,
+  nota REAL,
+  nascimento DATE,
+  turma_id INTEGER REFERENCES turmas(id)
+);
+INSERT INTO turmas (nome) VALUES ('1A'), ('2B');
+INSERT INTO alunos (nome, nota, turma_id) VALUES
+  ('Ana', 9.5, 1), ('Bruno', 7, 2), ('Carla', 8, 1);`;
+const QUERY = `SELECT nome, nota
+FROM alunos
+WHERE nota >= 7
+ORDER BY nota DESC;`;
+
 const prompt = `${G}alice${R} ➜ ${B}meu-site${R} ${C}(main)${R} $ `;
 const REPLAY = [
   `${prompt}ls`,
@@ -227,7 +247,8 @@ const REPLAY = [
 
 /* ------------------------------------------------------------ navegador */
 
-const browser = await launchBrowser();
+// o iframe isolado do Executar sai pela metade na simulação de tela com densidade 2
+const browser = await launchBrowser({ args: ["--disable-features=IsolateSandboxedIframes", "--disable-site-isolation-trials"] });
 const context = await browser.newContext({
   viewport: { width: 390, height: 844 },
   deviceScaleFactor: 2,
@@ -312,7 +333,84 @@ try {
   await page.waitForSelector("#modal-connect:not([hidden])");
   await shot("01-entrar");
 
+  /* sem conta: o Local */
+  await page.waitForSelector("#splash", { state: "hidden" });
+  await skipSteps(page);
+  const project = page.locator('.tree-folder[data-path="Projeto1"]');
+  if ((await project.getAttribute("aria-expanded")) === "false") await project.click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await shot("15-local");
+
+  /* segurar um arquivo: renomear e remover */
+  await page.locator('.tree-file[data-path="Projeto1/script.js"]').dispatchEvent("contextmenu");
+  await page.waitForSelector("#modal-menu:not([hidden])");
+  await shot("16-segurar");
+  await page.click("#btn-menu-cancel");
+
+  /* linguagens */
+  const menu = async (id) => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.click("#btn-user");
+    await page.click(id);
+  };
+  await menu("#btn-languages");
+  await page.waitForSelector("#modal-languages:not([hidden])");
+  await shot("17-linguagens");
+  await page.click("#btn-languages-close");
+
+  /* exemplos: um de Portugol, aberto e executado */
+  await menu("#btn-examples");
+  await page.click('#examples-list [data-lang="portugol"]');
+  await page.waitForSelector("[data-example]");
+  await shot("18-exemplos");
+  await page.click('[data-example="ProjetoExemploPortugolCondicionais"] .btn');
+  await page.waitForSelector("#modal-examples", { state: "hidden" });
+  await page.waitForTimeout(600);
+  await shot("19-exemplo-aberto");
+  await page.click("#btn-run");
+  const frame = page.frameLocator("#runner-frame");
+  for (const answer of ["8", "7", "3"]) {
+    await frame.locator("#ask:not([hidden])").waitFor({ timeout: 8000 }).catch(() => {});
+    if (!(await frame.locator("#ask:not([hidden])").count())) break;
+    await frame.locator("#answer").fill(answer);
+    await frame.locator("#ask button").click();
+    await page.waitForTimeout(300);
+  }
+  await shot("20-executar");
+  await page.click("#btn-runner-close");
+
+  /* banco de dados */
+  await page.evaluate(() => {
+    localStorage.setItem("vsx.draft", JSON.stringify({ files: { "Escola/banco/escola.db": "" }, folders: [] }));
+  });
+  await page.reload();
+  await page.waitForSelector("#splash", { state: "hidden" });
+  await skipSteps(page);
+  for (const path of ["Escola", "Escola/banco"]) {
+    const row = page.locator(`.tree-folder[data-path="${path}"]`);
+    if ((await row.getAttribute("aria-expanded")) === "false") await row.evaluate((node) => node.click());
+  }
+  await page.locator('.tree-file[data-path="Escola/banco/escola.db"]').evaluate((node) => node.click());
+  const runSql = async (sql) => {
+    await page.waitForSelector("#btn-db-run:not([disabled])");
+    await page.evaluate((text) => document.querySelector("#db-editor .CodeMirror").CodeMirror.setValue(text), sql);
+    await page.click("#btn-db-run");
+    await page.waitForSelector("#db-output .db-summary.ok");
+    await page.waitForTimeout(300);
+  };
+  await runSql(SQL);
+  await page.click("#db-output"); // tira o foco do botão
+  await runSql(QUERY);
+  await shot("22-banco-resultado");
+  await page.click("#db-tables .panel-name");
+  await page.click('[data-table="alunos"]');
+  await page.click('[data-column="alunos.turma_id"]');
+  await shot("21-banco-tabelas");
+  await page.click("#btn-db-close");
+
+  /* daqui em diante, com a conta */
   await page.evaluate((token) => {
+    localStorage.clear();
     localStorage.setItem("vsx.token", token);
     localStorage.setItem("vsx.tourDone", "1");
   }, TOKEN);
@@ -426,6 +524,13 @@ try {
   await page.waitForSelector("#modal-commit:not([hidden])");
   await page.fill("#commit-message", "Tema claro e mensagem de boas-vindas");
   await shot("14-enviar");
+  await page.click("#btn-commit-cancel");
+
+  /* sair, com o Codespace ligado */
+  await page.click("#btn-user");
+  await page.click("#btn-logout");
+  await page.waitForSelector("#modal-exit:not([hidden])");
+  await shot("23-sair");
 } catch (err) {
   console.error(err);
   await page.screenshot({ path: path.join(OUT, "erro.png") });

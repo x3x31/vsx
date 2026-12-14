@@ -57,11 +57,15 @@ computador.
 - **Criar repositórios** e escolher se são públicos ou privados.
 - **Publicar sites no GitHub Pages** com um botão, com o link para abrir, copiar e
   compartilhar.
-- **Começar sem conta**: o projeto **Local** fica no aparelho e já permite criar, editar e
-  executar HTML, CSS e JavaScript. Conectar ao GitHub, abrir um repositório e ligar o Codespace
+- **Começar sem conta**: o **Local** fica no aparelho, guarda um projeto por pasta e já permite
+  criar, editar e executar. Conectar ao GitHub, abrir um repositório e ligar o Codespace
   são três passos, em janelas seguidas ao abrir o vsx, nenhum obrigatório.
-- **Executar HTML e JavaScript** em tela cheia, no próprio navegador, mesmo com o Codespace
-  desligado: a página com o CSS, o JS e as imagens do repositório, ou um Console para o `.js`.
+- **Executar no próprio navegador**, com o Codespace desligado: HTML, JavaScript, Portugol e SVG
+  já vêm prontos; Python, SQL, TypeScript e React, Lua, PHP e Ruby são instalados com um toque.
+- **Estudar com exemplos prontos** em cada linguagem: condicionais, laços, um projeto completo e
+  banco de dados.
+- **Criar e consultar bancos SQLite**: um arquivo `.db` abre numa tela com a árvore das tabelas,
+  o editor de SQL e o resultado.
 - **Ter o seu próprio vsx** com um toque: um fork na sua conta, já publicado e sem nada
   para configurar (veja abaixo).
 

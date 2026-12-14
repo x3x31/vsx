@@ -137,6 +137,16 @@
   .qr { margin: 0; width: 34mm; text-align: center; }
   .qr img { display: block; width: 100%; border-radius: 2mm; box-shadow: 0 0 0 0.3mm var(--line); }
   .qr figcaption { margin-top: 1.5mm; font-size: 7.5pt; font-weight: 650; color: var(--soft); }
+  .split .phone, .pair .phone { margin: 0; }
+  .pair.three { gap: 4mm; }
+  .pair.three .phone { width: 38mm; }
+  .pair.tight .phone { width: 38mm; }
+  .after-pair { margin-top: 9mm; }
+  /* os mesmos ícones da árvore do banco */
+  @font-face { font-family: codicon; src: url("../../vendor/codicon/codicon.ttf"); }
+  .icons { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 4mm; font-size: 8.8pt; }
+  .icons li { display: flex; gap: 1.6mm; align-items: center; margin: 0; }
+  .icons i { font: normal 11pt/1 codicon; color: var(--soft); }
   .pair { display: flex; gap: 6mm; justify-content: center; margin-top: 4mm; }
 
   /* marcadores numerados sobre a tela */
@@ -333,7 +343,7 @@
   <p class="brand">vsx</p>
   <h1>Manual do aluno</h1>
   <div class="rule"></div>
-  <p class="sub">Programe de verdade no celular: edite seus projetos, use um terminal na nuvem, peça ajuda a uma IA e publique seu site. De graça e sem instalar nada.</p>
+  <p class="sub">Programe de verdade no celular: escreva e execute código, crie bancos de dados, use um terminal na nuvem, peça ajuda a uma IA e publique seu site. De graça e sem instalar nada.</p>
   <div class="who">
     <p class="url">x3x31.github.io/vsx</p>
     vsx · criado por <b>Michel Alves</b>
@@ -356,19 +366,20 @@
   <p class="lead">O vsx é um lugar para programar que abre no navegador do seu celular. Ele foi feito para quem não tem computador, mas quer aprender a programar e criar projetos de verdade.</p>
   <p>Com ele você:</p>
   <ul>
-    <li><b>escreve código</b> com cores, números de linha e abas, como nos editores profissionais;</li>
-    <li><b>roda comandos</b> num terminal Linux de verdade, que fica na nuvem, não no seu celular;</li>
+    <li><b>escreve código</b> num editor com cores, linhas numeradas e abas;</li>
+    <li><b>executa na hora</b> HTML, JavaScript, Portugol, Python, SQL e mais;</li>
+    <li><b>cria bancos de dados</b> e vê as tabelas e os registros;</li>
+    <li><b>roda comandos</b> num terminal Linux de verdade, na nuvem;</li>
     <li><b>pede ajuda a uma IA</b>, que lê o seu projeto, explica e corrige o código;</li>
-    <li><b>guarda tudo no GitHub</b>, o lugar onde programadores do mundo todo guardam seus projetos;</li>
+    <li><b>guarda tudo no GitHub</b>, como programadores do mundo todo;</li>
     <li><b>publica seu site</b> na internet com um toque, para mostrar a quem quiser.</li>
   </ul>
 
   <h3>Do que você precisa</h3>
   <ul>
-    <li>Um celular com internet e um navegador (Chrome, por exemplo).</li>
+    <li>Um celular com internet e um navegador, como o Chrome. Depois de abrir a primeira vez, editar e executar funcionam até sem internet.</li>
     <li>Para guardar e publicar, uma conta grátis no GitHub: <span class="mono">github.com/signup</span>. Para começar, não precisa.</li>
   </ul>
-  <p>Só isso. Você não instala nenhum aplicativo e não paga nada.</p>
 
   <h3>Palavras que você vai ver</h3>
   <div class="glossary">
@@ -394,10 +405,10 @@
         <li>O GitHub abre e pergunta se você autoriza o vsx. Toque em <b>Authorize</b>.</li>
         <li>De volta ao vsx, a janela do passo 2 mostra os seus projetos: escolha um.</li>
       </ol>
-      <p><b>Ainda sem conta?</b> Toque em <b>Agora não</b> e use o projeto <b>Local</b>, que fica só neste aparelho.</p>
+      <p><b>Ainda sem conta?</b> Toque em <b>Agora não</b> e comece pelo <b>Local</b>, na próxima página.</p>
       <p>O vsx pede acesso aos seus repositórios, para editar, e ao Codespaces, para o terminal.</p>
       <div class="tip"><b>Instale como aplicativo.</b> No Android, menu ⋮ e <b>Instalar app</b>. No iPhone, <b>Compartilhar</b> e <b>Adicionar à Tela de Início</b>.</div>
-      <div class="tip"><b>Seu acesso fica só no seu celular.</b> Se for emprestado, toque no seu nome e em <b>Sair</b> ao terminar.</div>
+      <div class="tip"><b>Seu acesso fica só no seu celular.</b> Se for emprestado, toque no ícone da sua conta e em <b>Desconectar do GitHub</b> ao terminar.</div>
     </div>
     <div class="side">
       <figure class="phone"><img src="img/01-entrar.png" alt="Tela de entrada do vsx" /></figure>
@@ -405,6 +416,28 @@
     </div>
   </div>
   <div class="folio"><span>Manual do aluno · vsx</span><span>4</span></div>
+</section>
+
+<!-- local -->
+<section class="page">
+  <p class="kicker">SEM CONTA</p>
+  <h2>Comece pelo Local</h2>
+  <p>O <b>Local</b> é o seu espaço neste aparelho. Dá para criar, editar e executar sem conta e sem Codespace. Dentro dele, cada pasta é um <b>projeto</b>, e o <span class="mono">Projeto1</span> já vem com um site de exemplo.</p>
+  <div class="split">
+    <div class="text">
+      <ul>
+        <li><b>Criar um projeto:</b> toque no <span class="btn">＋</span> da linha <b>Local</b>.</li>
+        <li><b>Criar um arquivo:</b> toque no <span class="btn">＋</span> da pasta do projeto e escreva o nome com a extensão, como <span class="mono">notas.py</span>.</li>
+        <li><b>Criar uma pasta:</b> toque no ícone de pasta, no título de <b>Arquivos</b>, e escolha onde ela fica.</li>
+        <li><b>Renomear ou remover:</b> <b>segure o dedo</b> sobre o arquivo ou a pasta.</li>
+        <li><b>Voltar ao Local</b> com um repositório aberto: toque no ✕ ao lado do nome dele. Os arquivos do Local continuam lá.</li>
+      </ul>
+      <p><b>Para guardar no GitHub</b>, toque no botão <span class="btn" style="background:var(--yellow);color:var(--navy)">Commit &amp; Push</span>. O vsx pede para conectar e envia cada projeto para um repositório.</p>
+    </div>
+    <figure class="phone big"><img src="img/15-local.png" alt="Os projetos do Local" /></figure>
+  </div>
+  <div class="tip warn"><b>Só neste aparelho.</b> Os arquivos do Local somem se você limpar os dados do navegador ou trocar de celular. Guarde no GitHub o que não quer perder.</div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>5</span></div>
 </section>
 
 <!-- 4. ligar -->
@@ -415,17 +448,17 @@
     <div class="text">
       <p>O <b>Codespace</b> é o computador na nuvem onde ficam o terminal e a IA. Ligue quando precisar deles:</p>
       <ol>
-        <li>A janela abre ao entrar, depois do projeto, ou no botão <span class="btn">Ligar o Codespace</span>, no topo. O <b>OpenCode</b> já vem escolhido. Confirme em <span class="btn">Ligar</span>.</li>
+        <li>A janela abre ao entrar, depois do projeto, ou no botão <span class="btn">Ligar o Codespace</span>, no topo. O <b>OpenCode</b>, a IA, já vem escolhido. Para ter só o terminal, marque <b>Sem IA</b>. Confirme em <span class="btn">Ligar</span>.</li>
         <li>Na primeira vez, o Codespace é criado e isso leva alguns minutos. Nas próximas, ele liga em menos de um minuto.</li>
         <li>Enquanto liga, o botão do topo mostra <b>Codespace: ligando…</b> Você pode continuar usando o vsx.</li>
         <li>Quando aparecer <b>Codespace: ligado</b>, com a bolinha verde, o terminal e a IA estão prontos.</li>
       </ol>
       <p>Com ele desligado, tocar em <b>Terminal</b>, embaixo da tela, também abre essa janela.</p>
-      <div class="tip"><b>Não precisa do terminal para tudo.</b> Editar, executar HTML e JavaScript, enviar e publicar funcionam com o Codespace desligado.</div>
+      <div class="tip"><b>Não precisa do terminal para tudo.</b> Editar, executar, enviar e publicar funcionam com o Codespace desligado.</div>
     </div>
     <figure class="phone big"><img src="img/02-ligar.png" alt="Janela para ligar o terminal na nuvem" /></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>5</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>6</span></div>
 </section>
 
 <!-- 5. conhecendo a tela -->
@@ -450,14 +483,14 @@
     <li><span class="n">5</span><span><b>Salvar.</b> Fica laranja quando há algo para salvar.</span></li>
     <li><span class="n">2</span><span><b>Codespace.</b> Liga e desliga o terminal na nuvem. Verde é ligado.</span></li>
     <li><span class="n">6</span><span><b>Sincronizar.</b> Traz as mudanças que estão no GitHub.</span></li>
-    <li><span class="n">3</span><span><b>Sua conta.</b> Este manual, o seu próprio vsx e o Sair.</span></li>
+    <li><span class="n">3</span><span><b>Menu da conta.</b> Conectar, Linguagens, Exemplos, este manual e Sair.</span></li>
     <li><span class="n">7</span><span><b>Publicar.</b> Põe o site no ar e escolhe quem pode ver.</span></li>
     <li><span class="n">4</span><span><b>Projeto aberto</b> e o branch (a versão). O ✕ fecha e volta ao Local.</span></li>
     <li><span class="n">8</span><span><b>Commit &amp; Push.</b> Envia as mudanças para o GitHub.</span></li>
     <li><span class="n">9</span><span><b>Painéis dobrados.</b> Toque para abrir de novo a lista de repositórios ou de arquivos.</span></li>
   </ul>
   <div class="tip"><b>No celular, a tela é uma coluna:</b> repositórios, arquivos, editor e, embaixo, o terminal. Role para cima e para baixo para passar de um para o outro.</div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>6</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>7</span></div>
 </section>
 
 <!-- 6. criar repositório -->
@@ -483,7 +516,7 @@
     </div>
     <figure class="phone big"><img src="img/04-novo-repositorio.png" alt="Janela de novo repositório" /></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>7</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>8</span></div>
 </section>
 
 <!-- 7. arquivos -->
@@ -493,13 +526,15 @@
   <p>Toque num repositório da lista. O vsx dobra a lista e mostra os <b>arquivos</b> do projeto, cada um com um ícone do seu tipo: HTML, CSS, JavaScript, Python…</p>
   <ul>
     <li><b>Abrir:</b> toque no nome do arquivo. Ele abre no editor, logo abaixo.</li>
-    <li><b>Criar:</b> toque no <span class="btn">＋</span> do painel <b>Arquivos</b>, escreva o nome com a extensão, como <span class="mono">sobre.html</span>, e toque em <span class="btn">Criar</span>. Para criar dentro de uma pasta, use a barra: <span class="mono">img/fotos.txt</span>. No <b>Local</b>, o botão de pasta, ao lado do <span class="btn">＋</span>, cria uma pasta.</li>
+    <li><b>Criar:</b> toque no <span class="btn">＋</span> ao lado do nome do projeto, escreva o nome com a extensão, como <span class="mono">sobre.html</span>, e toque em <span class="btn">Criar</span>. Para criar dentro de uma pasta, use a barra: <span class="mono">img/fotos.txt</span>.</li>
+    <li><b>Renomear ou remover:</b> segure o dedo sobre o arquivo ou a pasta. No GitHub, a mudança só acontece no próximo <b>Commit &amp; Push</b>.</li>
   </ul>
-  <div class="pair">
+  <div class="pair three">
     <figure class="phone small"><img src="img/05-arquivos.png" alt="Lista de arquivos" /><figcaption>Os arquivos do projeto</figcaption></figure>
     <figure class="phone small"><img src="img/06-novo-arquivo.png" alt="Criar um arquivo" /><figcaption>Criando um arquivo novo</figcaption></figure>
+    <figure class="phone small"><img src="img/16-segurar.png" alt="Opções ao segurar um arquivo" /><figcaption>Segurando um arquivo</figcaption></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>8</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>9</span></div>
 </section>
 
 <!-- 8. editar e salvar -->
@@ -518,9 +553,134 @@
     </div>
     <figure class="phone big"><img src="img/07-editor.png" alt="Editor com o index.html aberto" /></figure>
   </div>
-  <div class="tip"><b>Teste na hora.</b> Com o Codespace desligado, arquivos HTML e JavaScript têm o botão <b>Executar</b>. A página abre em tela cheia; um <span class="mono">.js</span> abre o Console. Toque na <b>logo do vsx</b>, embaixo à direita, para fechar.</div>
+  <div class="tip"><b>Arquivo .md?</b> Ele abre já formatado, como no GitHub. O botão <b>Editar</b>, embaixo à direita, mostra o texto, e <b>Visualizar</b> volta.</div>
   <div class="tip warn"><b>Atenção.</b> Salvar guarda o arquivo no vsx. Para guardar no GitHub, você ainda precisa do <b>Commit &amp; Push</b> (passo 6).</div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>9</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>10</span></div>
+</section>
+
+<!-- executar e linguagens -->
+<section class="page">
+  <p class="kicker">TESTE NA HORA</p>
+  <h2>Executar o seu código</h2>
+  <p>Com o Codespace desligado, o botão amarelo <b>Executar</b> aparece sobre o código. Ele roda o que está na tela, mesmo sem salvar.</p>
+  <div class="split">
+    <div class="text">
+      <ul>
+        <li><b>Páginas</b> (<span class="mono">.html</span>) abrem em tela cheia, com o CSS, o JavaScript e as imagens do projeto.</li>
+        <li><b>Programas</b> mostram o que imprimem e os erros. Se o programa pedir um valor, escreva e toque em <b>Enviar</b>.</li>
+        <li><b>Não para?</b> Toque em <b>Parar</b>, no alto da tela.</li>
+        <li><b>Para fechar,</b> toque na <b>logo do vsx</b>, embaixo à direita, ou use o voltar do celular.</li>
+      </ul>
+      <p>O que o programa grava em arquivos fica guardado no projeto.</p>
+    </div>
+    <figure class="phone big"><img src="img/20-executar.png" alt="Um programa em Portugol executado" /></figure>
+  </div>
+  <div class="tip"><b>O botão não aparece?</b> Com o Codespace ligado, ele some nos repositórios, porque o terminal executa por você. No Local, aparece sempre. Arquivos de dados, como <span class="mono">.json</span>, não executam.</div>
+  <div class="tip warn"><b>Ainda não salvou?</b> Executar não salva o código. Quando gostar do resultado, toque em <b>Salvar</b>.</div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>11</span></div>
+</section>
+
+<!-- linguagens -->
+<section class="page">
+  <p class="kicker">TESTE NA HORA</p>
+  <h2>Linguagens</h2>
+  <div class="split">
+    <div class="text">
+      <p>O vsx executa dez linguagens no próprio celular. Algumas já vêm prontas. As outras você instala uma vez, e depois elas funcionam até sem internet.</p>
+      <ol>
+        <li>Toque no ícone da sua conta, no topo, e em <b>Linguagens</b>.</li>
+        <li>Toque em <span class="btn">Instalar</span> na que você quer.</li>
+        <li>Pronto: um exemplo dela aparece no <b>Local</b>.</li>
+      </ol>
+      <p>Também dá para instalar na hora: ao abrir um arquivo de uma linguagem que falta, o botão <b>Instalar</b> aparece no lugar do Executar.</p>
+      <div class="tip"><b>Pouco espaço ou pouca internet?</b> O tamanho aparece antes de instalar. Na mesma tela, dá para remover.</div>
+    </div>
+    <figure class="phone big"><img src="img/17-linguagens.png" alt="A tela Linguagens" /></figure>
+  </div>
+  <table>
+    <tr><th>Já vêm prontas</th><td>HTML, JavaScript, Portugol (Portugol Studio e VisuAlg) e SVG</td></tr>
+    <tr><th>Para instalar</th><td>Python (6 MB), SQL (400 KB), TypeScript e React (100 KB), Lua (100 KB), PHP (3 MB) e Ruby (7 MB)</td></tr>
+    <tr><th>No terminal do Codespace</th><td>Java, C, C++, C#, Go e Rust</td></tr>
+  </table>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>12</span></div>
+</section>
+
+<!-- exemplos -->
+<section class="page">
+  <p class="kicker">APRENDA COM EXEMPLOS</p>
+  <h2>Projetos prontos para estudar</h2>
+  <p>Não sabe por onde começar? O vsx tem exemplos comentados em cada linguagem, para você executar, ler e mudar.</p>
+  <ol>
+    <li>Toque no ícone da sua conta, no topo, e depois em <b>Exemplos</b>.</li>
+    <li>Escolha a linguagem e toque em <span class="btn">Baixar</span> no exemplo.</li>
+    <li>O projeto aparece no <b>Local</b>, já aberto. Toque em <b>Executar</b>.</li>
+  </ol>
+  <div class="pair tight">
+    <figure class="phone "><img src="img/18-exemplos.png" alt="Lista de exemplos de Portugol" /><figcaption>Os exemplos de uma linguagem</figcaption></figure>
+    <figure class="phone "><img src="img/19-exemplo-aberto.png" alt="Exemplo aberto no editor" /><figcaption>O exemplo aberto no editor</figcaption></figure>
+  </div>
+  <h3 class="after-pair">O que tem em cada linguagem</h3>
+  <ul>
+    <li><b>Condicionais:</b> as formas de o programa escolher um caminho.</li>
+    <li><b>Laços de repetição:</b> as formas de repetir um trecho.</li>
+    <li><b>Projeto completo:</b> um programa inteiro, para ver tudo funcionando junto.</li>
+    <li><b>Banco de dados:</b> guardar e buscar informações. Só o VisuAlg não tem este.</li>
+  </ul>
+  <div class="tip"><b>Estrague sem medo.</b> Mude um número, apague uma linha, veja o que acontece. Se quiser o original, baixe de novo: ele vem numa pasta nova, sem mexer na sua.</div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>13</span></div>
+</section>
+
+<!-- banco de dados -->
+<section class="page">
+  <p class="kicker">BANCO DE DADOS</p>
+  <h2>Criar e consultar um banco</h2>
+  <p>Crie um arquivo com final <span class="mono">.db</span>, como <span class="mono">banco/escola.db</span>, e toque nele: abre a tela do banco, com três painéis. Na primeira vez, ela baixa o SQLite (400 KB).</p>
+  <div class="split">
+    <div class="text">
+      <ul>
+        <li><b>Tabelas:</b> toque numa tabela para ver os campos, e num campo para ver os detalhes. O ▷ mostra os registros.</li>
+        <li><b>SQL:</b> escreva os comandos e toque em <b>Executar</b>. O relógio traz de volta os <b>10 últimos</b> scripts executados.</li>
+        <li><b>Resultado:</b> diz se deu certo, quantas linhas mudaram, os registros do <span class="mono">SELECT</span> e, se houver erro, a linha e o motivo.</li>
+      </ul>
+      <p>O banco é guardado no projeto a cada execução. Para voltar ao vsx, toque na <b>logo</b> ou use o voltar do celular.</p>
+    </div>
+    <figure class="phone big"><img src="img/22-banco-resultado.png" alt="Consulta e resultado" /></figure>
+  </div>
+  <h3>Para testar</h3>
+  <pre>CREATE TABLE alunos (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, nota REAL);
+INSERT INTO alunos (nome, nota) VALUES ('Ana', 9.5), ('Bruno', 7);
+SELECT * FROM alunos WHERE nota &gt;= 8;</pre>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>14</span></div>
+</section>
+
+<!-- tabelas do banco -->
+<section class="page">
+  <p class="kicker">BANCO DE DADOS</p>
+  <h2>Entender as tabelas</h2>
+  <div class="split">
+    <div class="text">
+      <p>O painel <b>Tabelas</b> mostra como o banco foi montado, em forma de árvore.</p>
+      <ul>
+        <li>Toque na <b>tabela</b> para ver os campos. Ao lado do nome aparece quantas linhas ela tem.</li>
+        <li>Toque no <b>campo</b> para ver o que cada ícone quer dizer.</li>
+        <li>Toque no <b>▷</b> para ver os registros da tabela. Isso não muda o que está escrito no SQL.</li>
+        <li>Toque no <b>nome do painel</b> para ele ocupar a tela, e de novo para voltar.</li>
+      </ul>
+      <p>Na foto, <span class="mono">turma_id</span> é uma <b>chave estrangeira</b>: ela guarda o <span class="mono">id</span> da turma de cada aluno. É assim que uma tabela se liga à outra.</p>
+    </div>
+    <figure class="phone big"><img src="img/21-banco-tabelas.png" alt="Tabelas e campos do banco" /></figure>
+  </div>
+  <h3>O que dizem os ícones de cada campo</h3>
+  <ul class="icons">
+    <li><i style="color:#b98300">&#xeb11;</i><span><b>Chave primária:</b> identifica cada registro</span></li>
+    <li><i style="color:#7a4fd0">&#xeb11;</i><span><b>Chave estrangeira:</b> aponta para outra tabela</span></li>
+    <li><i style="color:var(--green)">&#xeba4;</i><span><b>Obrigatório:</b> não aceita NULL</span></li>
+    <li><i>&#xeabd;</i><span><b>Aceita NULL:</b> pode ficar sem valor</span></li>
+    <li><i style="color:var(--green)">&#xeb77;</i><span><b>Único:</b> não aceita valor repetido</span></li>
+    <li><i style="color:var(--orange)">&#xea90;</i><span><b>O tipo do campo:</b> número, texto, data…</span></li>
+  </ul>
+  <div class="tip"><b>Usou BEGIN?</b> As mudanças só são guardadas no projeto depois do <span class="mono">COMMIT</span>. Para desistir delas, execute <span class="mono">ROLLBACK</span>.</div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>15</span></div>
 </section>
 
 <!-- 9. commit -->
@@ -532,7 +692,7 @@
       <p>Enviar as mudanças com um <b>commit</b> é como tirar uma foto do projeto: o GitHub guarda como tudo estava e o que você fez. Se algo der errado depois, dá para voltar.</p>
       <ol>
         <li>Salve os arquivos.</li>
-        <li>Toque em <span class="btn" style="background:var(--accent);color:#fff">Commit &amp; Push</span>, o botão amarelo do topo. O número nele mostra quantos arquivos mudaram.</li>
+        <li>Toque em <span class="btn" style="background:var(--yellow);color:var(--navy)">Commit &amp; Push</span>, o botão amarelo do topo. O número nele mostra quantos arquivos mudaram.</li>
         <li>Escreva o que você fez, em poucas palavras. Por exemplo: <i>"Tema claro e mensagem de boas-vindas"</i>.</li>
         <li>Toque em <span class="btn">Enviar</span>.</li>
       </ol>
@@ -541,7 +701,7 @@
     </div>
     <figure class="phone big"><img src="img/14-enviar.png" alt="Janela de enviar alterações" /></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>10</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>16</span></div>
 </section>
 
 <!-- 10. publicar -->
@@ -563,7 +723,7 @@
     </div>
     <figure class="phone big"><img src="img/08-publicar.png" alt="Janela de publicar no GitHub Pages" /></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>11</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>17</span></div>
 </section>
 
 <!-- 11. terminal -->
@@ -572,7 +732,7 @@
   <h2>O terminal</h2>
   <div class="split">
     <div class="text">
-      <p>Com o Codespace ligado, desça até a aba <b>TERMINAL</b>. É um terminal Linux de verdade: o que você digita roda no Codespace, na nuvem, e não gasta a bateria nem o espaço do seu celular.</p>
+      <p>Com o Codespace ligado, toque em <b>Terminal</b>, embaixo da tela. É um terminal Linux de verdade: o que você digita roda no Codespace, na nuvem, e não gasta a bateria nem o espaço do seu celular.</p>
       <p>No celular, uma barra com as teclas que faltam no teclado fica presa embaixo da tela: <span class="mono">Esc</span>, <span class="mono">Tab</span>, <span class="mono">Ctrl+C</span> e as setas.</p>
       <ul>
         <li><span class="mono">Tab</span> completa nomes de arquivos e comandos.</li>
@@ -592,7 +752,7 @@
     <tr><td><code>node script.js</code></td><td>Roda um programa em JavaScript</td></tr>
     <tr><td><code>npm install</code></td><td>Instala o que um projeto JavaScript precisa</td></tr>
   </table>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>12</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>18</span></div>
 </section>
 
 <!-- 12. opencode -->
@@ -619,7 +779,7 @@
     <li><b>Peça para explicar:</b> "Explique linha por linha o que o script.js faz."</li>
     <li><b>Aprenda junto:</b> "Me dê uma dica para eu mesmo corrigir, sem me dar a resposta."</li>
   </ul>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>13</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>19</span></div>
 </section>
 
 <!-- vibe coding -->
@@ -647,7 +807,7 @@
     <li><b>Confira o que a IA pede para executar.</b> Se não entender um comando, recuse e pergunte.</li>
   </ul>
   <div class="tip warn"><b>Em atividades da escola,</b> siga o combinado com o professor sobre o uso de IA.</div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>14</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>20</span></div>
 </section>
 
 <!-- 13. sanfona -->
@@ -658,17 +818,21 @@
     <div class="text">
       <p>O vsx foi desenhado para a tela pequena. Os painéis funcionam como uma <b>sanfona</b>:</p>
       <ul>
-        <li>Ao rolar para baixo, o painel que sai da tela se dobra e vira um botão na faixa logo abaixo da barra de cima.</li>
+        <li>Ao rolar, o painel que sai da tela vira um botão: na faixa de cima, se ficou para trás, ou na de baixo, se ainda vem.</li>
         <li>Tocar num repositório dobra a lista e mostra os arquivos. Tocar num arquivo dobra os dois e leva você ao editor.</li>
         <li>Toque no <b>nome</b> de um painel, no título ou na faixa: ele ocupa a tela toda, entre as barras. Outro toque no título desfaz.</li>
-        <li>Quando o editor passa por baixo da barra, a faixa mostra o <b>nome do arquivo aberto</b>. Uma bolinha laranja avisa que ele não foi salvo. Toque no nome para voltar ao editor.</li>
+        <li>Segure os <b>tracinhos</b> entre dois painéis e arraste para mudar o tamanho.</li>
+        <li>Com o editor fora da tela, a faixa mostra o <b>arquivo aberto</b>. A bolinha laranja avisa que ele não foi salvo.</li>
       </ul>
       <div class="tip"><b>Celular deitado ou tablet?</b> O vsx se ajusta à tela. No computador, ele vira um editor completo, com tudo lado a lado.</div>
-      <div class="tip"><b>Janela aberta?</b> Enquanto uma janela do vsx está aberta, a tela de trás não rola. Feche a janela para voltar.</div>
     </div>
     <figure class="phone"><img src="img/13-sanfona.png" alt="Faixa com o nome do arquivo aberto" /></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>15</span></div>
+  <h3>O botão voltar do celular</h3>
+  <p>O voltar fecha uma coisa de cada vez: primeiro a janela ou o menu aberto, depois a tela de execução ou do banco. Sem nada aberto, ele pergunta se você quer sair do vsx.</p>
+  <h3>Sem internet</h3>
+  <p>Editar, executar e usar o banco continuam funcionando no Local. O que precisa de internet, como enviar, publicar e usar a IA, mostra um aviso.</p>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>21</span></div>
 </section>
 
 <!-- 14. projeto guiado -->
@@ -681,7 +845,7 @@
     <li>Crie um repositório <b>público</b> chamado <span class="mono">meu-site</span>.</li>
     <li>Crie o arquivo <span class="mono">index.html</span>.</li>
     <li>Escreva o básico: um título com o seu nome e um parágrafo sobre você.</li>
-    <li>Salve e faça o <b>Commit &amp; Push</b> com o recado "Primeira versão".</li>
+    <li>Toque em <b>Executar</b> para ver a página. Depois salve e faça o <b>Commit &amp; Push</b> com o recado "Primeira versão".</li>
     <li>Toque em <b>Publicar</b> e depois em <b>Publicar no GitHub Pages</b>.</li>
     <li>Abra o link e veja o seu site no ar.</li>
     <li>Ligue o Codespace e peça ao OpenCode: "Crie um style.css com cores bonitas e ligue no index.html".</li>
@@ -696,32 +860,50 @@
     &lt;p&gt;Estou aprendendo a programar.&lt;/p&gt;
   &lt;/body&gt;
 &lt;/html&gt;</pre>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>16</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>22</span></div>
 </section>
 
 <!-- 15. ao terminar e problemas -->
 <section class="page">
   <p class="kicker">BONS HÁBITOS</p>
   <h2>Ao terminar</h2>
-  <p>O GitHub dá a cada conta cerca de <b>60 horas por mês</b> de Codespace grátis. Para não gastar à toa:</p>
-  <ol>
-    <li>Envie as suas mudanças com <b>Commit &amp; Push</b>.</li>
-    <li>Toque em <b>Codespace: ligado</b>, no topo, e depois em <b>Desligar o Codespace</b>.</li>
-  </ol>
-  <p>Se você esquecer, ele desliga sozinho depois de 30 minutos parado. O que você instalou continua lá na próxima vez.</p>
-  <div class="tip"><b>É estudante?</b> Peça o GitHub Education em <span class="mono">education.github.com</span>. Ele aumenta a sua cota e libera o GitHub Copilot.</div>
+  <div class="split">
+    <div class="text">
+      <p>O GitHub dá a cada conta cerca de <b>60 horas por mês</b> de Codespace grátis. Para não gastar à toa:</p>
+      <ol>
+        <li>Envie as suas mudanças com <b>Commit &amp; Push</b>.</li>
+        <li>Toque no ícone da sua conta, no topo, e em <b>Sair</b>.</li>
+        <li>Deixe marcado <b>Desligar o Codespace</b>. Se o aparelho não é seu, marque também para desconectar a conta.</li>
+        <li>Toque em <span class="btn">Fechar o vsx</span>.</li>
+      </ol>
+      <p>Para desligar sem sair, use <b>Desligar o Codespace</b>, no mesmo menu. Se você esquecer, ele desliga sozinho depois de 30 minutos parado. O que você instalou continua lá na próxima vez.</p>
+      <div class="tip"><b>É estudante?</b> Peça o GitHub Education em <span class="mono">education.github.com</span>. Ele aumenta a sua cota e libera o GitHub Copilot.</div>
+    </div>
+    <figure class="phone big"><img src="img/23-sair.png" alt="Janela de sair do vsx" /></figure>
+  </div>
+  <h3>Versão nova</h3>
+  <p>Um <b>ponto verde</b> no botão da sua conta avisa que saiu uma versão nova do vsx. Toque no ícone da sua conta e em <b>Atualizar para a versão…</b> Os seus arquivos continuam no lugar.</p>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>23</span></div>
+</section>
 
-  <h3>Problemas comuns</h3>
+<!-- problemas -->
+<section class="page">
+  <p class="kicker">SE ALGO DER ERRADO</p>
+  <h2>Problemas comuns</h2>
   <table>
-    <tr><th>O que aconteceu</th><th>O que fazer</th></tr>
-    <tr><td>"Ainda não tem permissão para Codespaces"</td><td>Toque no seu nome, depois em <b>Sair</b>. Entre de novo e aceite a permissão de Codespaces.</td></tr>
-    <tr><td>"Esta ponte pertence a outra conta"</td><td>Você entrou com outra conta do GitHub. Saia e entre com a sua.</td></tr>
+    <tr><th style="width:38%">O que aconteceu</th><th>O que fazer</th></tr>
+    <tr><td>"Ainda não tem permissão para Codespaces"</td><td>Toque no ícone da sua conta e em <b>Desconectar do GitHub</b>. Conecte de novo e aceite a permissão de Codespaces.</td></tr>
+    <tr><td>"Esta ponte pertence a outra conta"</td><td>Você entrou com outra conta do GitHub. Desconecte e entre com a sua.</td></tr>
+    <tr><td>"Codespace com uma versão antiga do vsx"</td><td>Desligue o Codespace e ligue de novo: ele se atualiza ao ligar.</td></tr>
+    <tr><td>O botão Executar não aparece</td><td>Num repositório, ele só aparece com o Codespace desligado. Com ele ligado, use o terminal.</td></tr>
+    <tr><td>"Sem conexão com a internet"</td><td>Confira o Wi-Fi ou os dados móveis. Enquanto isso, continue editando e executando.</td></tr>
+    <tr><td>"Este arquivo não é um banco SQLite"</td><td>O arquivo tem final <code>.db</code>, mas não é um banco. Crie outro, com outro nome.</td></tr>
     <tr><td>"O OpenCode ainda não está instalado"</td><td>No terminal, digite:<br /><code>curl -fsSL https://opencode.ai/v2/install | bash</code></td></tr>
     <tr><td>A lista de modelos da aba OpenCode está vazia</td><td>Toque em <b>IA</b>, na aba OpenCode, e conecte uma conta.</td></tr>
     <tr><td>Não consigo publicar o site</td><td>O repositório precisa ser público e ter um <code>index.html</code> na pasta principal.</td></tr>
     <tr><td>O site não mudou</td><td>Confira se você fez o Commit &amp; Push. Depois, espere um minuto e recarregue.</td></tr>
   </table>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>17</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>24</span></div>
 </section>
 
 <!-- 16. seu próprio vsx e crédito -->
@@ -732,7 +914,7 @@
     <div class="text">
       <p>O vsx é um projeto aberto. Você pode ter uma cópia dele na sua conta, publicada e funcionando, para estudar o código e mudar o que quiser:</p>
       <ol>
-        <li>Toque no seu nome, no topo.</li>
+        <li>Toque no ícone da sua conta, no topo.</li>
         <li>Toque em <b>Ter o meu próprio vsx</b> e confirme.</li>
         <li>Em um ou dois minutos, o seu vsx está no ar, em <span class="mono">seu-usuario.github.io/vsx</span>.</li>
       </ol>
@@ -744,7 +926,7 @@
   <h3>Sobre o vsx</h3>
   <p>O vsx foi criado por <b>Michel Alves</b> em 2026 para a turma do 3º ano INFV3A do Curso Técnico em Informática da Escola Estadual Professor Abel Freire Coelho. A ideia é que qualquer pessoa, mesmo sem computador, possa aprender a programar e criar projetos de verdade usando só o celular, de graça.</p>
   <p style="color: var(--soft); font-size: 8.6pt">Código e licença: <span class="mono">github.com/x3x31/vsx</span>. Você pode copiar e melhorar o vsx, desde que mantenha o crédito ao autor.</p>
-  <div class="folio"><span>vsx · criado por Michel Alves</span><span>18</span></div>
+  <div class="folio"><span>vsx · criado por Michel Alves</span><span>25</span></div>
 </section>
 
 </body>
