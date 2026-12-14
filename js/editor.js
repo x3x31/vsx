@@ -1,5 +1,7 @@
 import { workspace } from "./api.js";
 import { isRunnable } from "./run.js";
+import { installProgress, isMissing, languageOf, onLanguagesChange } from "./languages.js";
+import { downloadSize } from "./languages-screen.js";
 import { toast } from "./dom.js";
 import { setupTouchDelete } from "./touch-delete.js";
 import { detectIndent } from "./indent.js";
@@ -10,8 +12,11 @@ const MODES = {
   mjs: "javascript",
   cjs: "javascript",
   jsx: "jsx",
-  ts: "javascript",
-  tsx: "jsx",
+  ts: "text/typescript",
+  tsx: "text/typescript-jsx",
+  lua: "lua",
+  por: "portugol",
+  alg: "portugol",
   json: { name: "javascript", json: true },
   css: "css",
   scss: "css",
@@ -51,6 +56,32 @@ const MODES = {
   lock: null,
 };
 
+/** As cores do Portugol (o CodeMirror não tem este modo). */
+CodeMirror.defineSimpleMode("portugol", {
+  start: [
+    { regex: /\/\/.*/, token: "comment" },
+    { regex: /\/\*/, token: "comment", next: "comment" },
+    { regex: /"(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)'?/, token: "string" },
+    { regex: /\d+(?:\.\d+)?/, token: "number" },
+    {
+      regex: /(?:programa|funcao|função|inicio|início|inclua|biblioteca|const|algoritmo|fimalgoritmo|var|vetor|de|procedimento|fimprocedimento|fimfuncao|se|entao|então|senao|senão|fimse|enquanto|faca|faça|fimenquanto|para|ate|até|passo|fimpara|repita|fimrepita|escolha|caso|contrario|outrocaso|fimescolha|pare|interrompa|retorne|e|ou|nao|não|div|mod)(?![\wÀ-ú])/i,
+      token: "keyword",
+    },
+    { regex: /(?:inteiro|real|cadeia|caracter|caractere|literal|logico|vazio)(?![\wÀ-ú])/i, token: "variable-3" },
+    { regex: /(?:verdadeiro|falso)(?![\wÀ-ú])/i, token: "atom" },
+    { regex: /(?:escreva|escreval|leia|limpa|limpatela)(?![\wÀ-ú])/i, token: "builtin" },
+    { regex: /[\wÀ-ú]+/, token: "variable" },
+    { regex: /[{([]/, indent: true },
+    { regex: /[})\]]/, dedent: true },
+    { regex: /[-+*/%=<>!&|^]+/, token: "operator" },
+  ],
+  comment: [
+    { regex: /.*?\*\//, token: "comment", next: "start" },
+    { regex: /.*/, token: "comment" },
+  ],
+  meta: { lineComment: "//", electricInput: /^\s*\}$/ },
+});
+
 function modeFor(path) {
   const name = path.split("/").pop().toLowerCase();
   if (name === "dockerfile" || name.endsWith(".dockerfile")) return "dockerfile";
@@ -59,8 +90,10 @@ function modeFor(path) {
 }
 
 export class EditorPanel {
-  constructor({ host, emptyNode, preview, previewToggle, runButton, tabbar, tabbarEmpty, onOpen, onDirty, onSaved }) {
+  constructor({ host, emptyNode, preview, previewToggle, runButton, installButton, tabbar, tabbarEmpty, onOpen, onDirty, onSaved }) {
     this.runButton = runButton || null;
+    this.installButton = installButton || null;
+    onLanguagesChange(() => this.updateVisibility());
     this.canRun = true;
     this.host = host;
     this.emptyNode = emptyNode;
@@ -140,8 +173,9 @@ export class EditorPanel {
     if (this.preview) this.preview.container.hidden = !previewing;
     this.cm.getWrapperElement().style.visibility = empty || previewing ? "hidden" : "visible";
 
-    // Executar: só HTML e JavaScript, e só sem o Codespace (com ele, há o terminal)
+    // Executar: só sem o Codespace (com ele, há o terminal)
     if (this.runButton) this.runButton.hidden = empty || !this.canRun || !isRunnable(this.activePath);
+    this.updateInstall(empty);
 
     const markdown = !empty && isMarkdownPath(this.activePath);
     if (!this.previewToggle) return;
@@ -155,6 +189,20 @@ export class EditorPanel {
     this.previewToggle.title = title;
     this.previewToggle.setAttribute("aria-label", title);
     this.previewToggle.setAttribute("aria-pressed", String(previewing));
+  }
+
+  /** Instalar: no lugar do Executar, quando falta a linguagem do arquivo. */
+  updateInstall(empty) {
+    const button = this.installButton;
+    if (!button) return;
+    const lang = empty ? null : languageOf(this.activePath);
+    button.hidden = !this.canRun || !isMissing(lang);
+    if (button.hidden) return;
+    const progress = installProgress(lang);
+    button.disabled = progress !== null;
+    button.querySelector("span").textContent =
+      progress === null ? `Instalar ${lang.name} · ${downloadSize(lang)}` : `Instalando… ${Math.round(progress * 100)}%`;
+    button.title = `Baixar ${lang.name} para executar este arquivo`;
   }
 
   get activeTab() {

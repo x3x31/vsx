@@ -2652,6 +2652,102 @@ body.keys-on .shell-keys {
 }
 
 /* as opções de quem foi pressionado */
+/* Linguagens: no celular, a tela inteira */
+.modal.languages-modal {
+  width: min(640px, 94vw);
+  max-height: min(760px, calc(var(--vvh, 100dvh) - 32px));
+  overflow: hidden;
+}
+.languages-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.languages-list {
+  min-height: 0;
+  margin: 0 -8px;
+  padding: 0 8px;
+  overflow-y: auto;
+}
+.languages-list h3 {
+  margin: 14px 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+.languages-list h3:first-child {
+  margin-top: 0;
+}
+.languages-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lang-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.lang-icon {
+  flex: 0 0 24px;
+  min-width: 0;
+  width: 24px;
+  font-size: 26px;
+  line-height: 1;
+  text-align: center;
+}
+.lang-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lang-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  font-size: 14px;
+}
+.lang-ext {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-faint);
+}
+.lang-text small {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+.lang-text .lang-state {
+  color: var(--text-faint);
+}
+.lang-text .lang-state.on {
+  color: var(--green);
+}
+.lang-row .btn {
+  flex: 0 0 auto;
+  min-height: 38px;
+}
+.lang-progress {
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--done), var(--bg-active) var(--done));
+}
+@media (max-width: 860px) {
+  .modal.languages-modal {
+    width: 100vw;
+    height: var(--vvh, 100dvh);
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
 .menu-options {
   display: flex;
   flex-direction: column;

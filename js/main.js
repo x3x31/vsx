@@ -17,6 +17,8 @@ import {
 import { el, toast } from "./dom.js";
 import { CONFIG, isLoginApp } from "./config.js";
 import { DRAFT_NAME } from "./draft.js";
+import { install, languageOf, uninstall } from "./languages.js";
+import { setupLanguages } from "./languages-screen.js";
 import { EditorPanel } from "./editor.js";
 import { FileTree } from "./tree.js";
 import { GitPanel } from "./git.js";
@@ -105,6 +107,7 @@ const editor = new EditorPanel({
   },
   previewToggle: $("btn-markdown-view"),
   runButton: $("btn-run"),
+  installButton: $("btn-install"),
   tabbar: $("tabbar"),
   tabbarEmpty: $("tabbar-empty"),
   onOpen: (path) => {
@@ -118,7 +121,7 @@ const editor = new EditorPanel({
   },
 });
 
-/* Executar: HTML e JavaScript no navegador, sem precisar do Codespace */
+/* Executar: no navegador, sem precisar do Codespace */
 const runner = new Runner({
   overlay: $("runner"),
   frame: $("runner-frame"),
@@ -138,7 +141,45 @@ const runner = new Runner({
     if (state.repo.local) throw new Error(`${path} não está em Local`);
     return github.getBase64(state.repo.fullName, workspace.sourceOf(path), state.repo.branch);
   },
+  // os outros arquivos que o programa pode importar ou abrir
+  readProject: async (path, ext) => {
+    const folder = state.repo?.local ? path.split("/")[0] : path.split("/").slice(0, -1).join("/");
+    const wanted = new RegExp(`\\.(${[...ext, "js", "html", "css", "json", "txt", "csv"].join("|")})$`, "i");
+    const paths = workspace
+      .localFiles()
+      .map((file) => file.path)
+      .filter((item) => (!folder || item.startsWith(`${folder}/`)) && wanted.test(item) && !/(^|\/)node_modules\//.test(item))
+      .slice(0, state.repo?.local ? 500 : 40); // no GitHub, cada arquivo é um pedido
+    const read = async (item) => {
+      try {
+        return [item, await runner.readText(item)];
+      } catch {
+        return null;
+      }
+    };
+    return Object.fromEntries((await Promise.all(paths.map(read))).filter(Boolean));
+  },
   onError: (message) => toast(message, "error"),
+});
+
+/* Linguagens: a tela do menu da conta e o botão Instalar sobre o código */
+async function installLanguage(lang) {
+  try {
+    if (await install(lang)) toast(`${lang.name} instalado. Abra um arquivo .${lang.ext[0]} e toque em Executar.`, "success");
+  } catch (err) {
+    toast(err.message, "error");
+  }
+}
+const languages = setupLanguages({
+  onInstall: installLanguage,
+  onRemove: async (lang) => {
+    try {
+      await uninstall(lang);
+      toast(`${lang.name} removido deste aparelho`, "success");
+    } catch {
+      toast(`Não foi possível remover ${lang.name}`, "error");
+    }
+  },
 });
 
 const git = new GitPanel({
@@ -554,7 +595,7 @@ async function createFile(folder = "") {
   const where = folder ? `Na pasta ${folder}.` : `Em ${state.repo.fullName}.`;
   const name = await ask({
     title: "Novo arquivo",
-    text: `${where} Termine com o tipo: .html, .css ou .js.${folder ? "" : " Use / para criar dentro de uma pasta."}`,
+    text: `${where} Termine com o tipo, como .html, .js ou .py (veja todos em Linguagens, no menu da conta).${folder ? "" : " Use / para criar dentro de uma pasta."}`,
     input: { label: "Nome do arquivo", placeholder: "ex.: pagina.html" },
     confirmLabel: "Criar",
   });
@@ -1884,6 +1925,11 @@ async function boot() {
     }
   });
   $("btn-run").addEventListener("click", () => runner.run(editor.activePath));
+  $("btn-install").addEventListener("click", () => installLanguage(languageOf(editor.activePath)));
+  $("btn-languages").addEventListener("click", () => {
+    closeUserMenu();
+    languages.open();
+  });
   $("runner-error").addEventListener("click", () => ($("runner-error").hidden = true));
   $("btn-fork-vsx").addEventListener("click", forkVsx);
   $("btn-update").addEventListener("click", runUpdate);

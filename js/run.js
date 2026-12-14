@@ -7,13 +7,19 @@
  *   o que ainda não foi salvo. Links para outras páginas do projeto abrem
  *   dentro da execução.
  * - .js: o arquivo roda sozinho e a tela mostra o que o console imprime.
+ * - .svg: o desenho.
+ * - Python, SQL, Portugol e outras: js/languages.js diz quais e guarda os
+ *   arquivos delas; js/lang-runtime.js executa.
  *
  * O código do aluno roda num iframe isolado (sandbox sem allow-same-origin):
  * ele não alcança o vsx, o token do GitHub nem o localStorage do vsx.
  */
 
-const RUNNABLE = /\.(html?|m?js)$/i;
+import { languagePage } from "./lang-runtime.js";
+import { isInstalled, languageOf, loadFiles } from "./languages.js";
+
 const HTML = /\.html?$/i;
+const PAGE = /\.(html?|php)$/i;
 const IMAGE_TYPES = {
   png: "image/png",
   jpg: "image/jpeg",
@@ -31,7 +37,7 @@ const IMAGE_TYPES = {
   webm: "video/webm",
 };
 
-export const isRunnable = (path) => RUNNABLE.test(path || "");
+export const isRunnable = (path) => isInstalled(languageOf(path));
 
 /**
  * Caminho de `ref` relativo a `from` dentro do repositório, ou null se for externo.
@@ -126,15 +132,18 @@ export class Runner {
    * @param {object} options
    * @param {(path: string) => Promise<string>} options.readText  texto do arquivo (com o que não foi salvo)
    * @param {(path: string) => Promise<string>} options.readBase64  conteúdo binário em base64
+   * @param {(path: string, ext: string[]) => Promise<object>} options.readProject  os textos do projeto: { caminho: texto }
    * @param {(path: string) => string} [options.rootOf]  a pasta do projeto do arquivo ("": a raiz)
    */
-  constructor({ overlay, frame, closeButton, errorBar, readText, readBase64, rootOf = () => "", onError }) {
+  constructor({ overlay, frame, closeButton, errorBar, readText, readBase64, readProject, rootOf = () => "", onError }) {
     this.overlay = overlay;
     this.frame = frame;
     this.closeButton = closeButton;
     this.errorBar = errorBar;
     this.readText = readText;
     this.readBase64 = readBase64;
+    this.readProject = readProject;
+    this.job = null; // o programa que o iframe espera
     this.rootOf = rootOf;
     this.onError = onError;
     this.path = null;
@@ -146,7 +155,13 @@ export class Runner {
     window.addEventListener("message", (event) => {
       if (event.source !== this.frame.contentWindow || !event.data?.vsxRun) return;
       if (event.data.open) this.run(event.data.open, { keepHistory: true });
-      if (event.data.error) this.showError(event.data.error, event.data.line);
+      if (event.data.error) this.showError(event.data.error, event.data.line, event.data.where);
+      if (event.data.ready && this.job) {
+        const { job } = this;
+        this.job = null;
+        event.source.postMessage({ vsxLang: job }, "*", Object.values(job.files));
+      }
+      if (event.data.html) this.showPage(event.data.html);
     });
     // o voltar do celular fecha a execução, em vez de sair do vsx
     window.addEventListener("popstate", () => {
@@ -165,14 +180,30 @@ export class Runner {
 
   async run(path, { keepHistory = false } = {}) {
     if (!isRunnable(path)) return;
+    const lang = languageOf(path);
     let doc;
+    let job = null;
     try {
-      doc = HTML.test(path) ? await this.buildPage(path) : await this.buildScript(path);
+      if (lang.id === "html") doc = await this.buildPage(path);
+      else if (lang.id === "javascript") doc = await this.buildScript(path);
+      else if (lang.id === "svg") doc = await this.buildDrawing(path);
+      else {
+        this.missing = [];
+        this.sources = [];
+        const [files, code, project] = await Promise.all([
+          loadFiles(lang),
+          this.readText(path),
+          lang.files && lang.id !== "sql" ? this.readProject(path, lang.ext) : {},
+        ]);
+        job = { files, code, path, project: { ...project, [path]: code } };
+        doc = languagePage(lang, path);
+      }
     } catch (err) {
       this.onError?.(err.message || `Não foi possível executar ${path}`);
       return;
     }
     this.path = path;
+    this.job = job;
     this.errorBar.hidden = true;
     this.setFrame(doc, `Execução de ${path}`);
     if (this.missing.length) this.showMessage(`Não encontrei no repositório: ${this.missing.join(", ")}`);
@@ -190,6 +221,7 @@ export class Runner {
   close() {
     if (!this.isOpen) return;
     this.overlay.hidden = true;
+    this.job = null;
     this.setFrame("", "Execução");
     document.documentElement.classList.remove("running");
     if (this.ownHistory) {
@@ -210,10 +242,28 @@ export class Runner {
     this.frame = next;
   }
 
-  showError(message, line) {
+  showError(message, line, place = "") {
     const source = this.sources.find((item) => line >= item.start && line <= item.end);
-    const where = source ? ` (${source.file}, linha ${line - source.start + 1})` : "";
-    this.showMessage(`Erro no JavaScript${where}: ${message}`);
+    const where = place || (source ? `${source.file}, linha ${line - source.start + 1}` : "");
+    this.showMessage(`Erro no JavaScript${where ? ` (${where})` : ""}: ${message}`);
+  }
+
+  /** O HTML que um programa (PHP) gerou, com o CSS e as imagens do projeto. */
+  async showPage(html) {
+    const { path, frame } = this;
+    const doc = await this.buildPage(path, html);
+    if (this.isOpen && this.frame === frame) this.setFrame(doc, `Execução de ${path}`);
+  }
+
+  async buildDrawing(path) {
+    this.sources = [];
+    this.missing = [];
+    const svg = (await this.readText(path)).replace(/^\s*<\?xml[^>]*\?>/, "");
+    return (
+      '<!DOCTYPE html><html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />' +
+      "<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff}svg{max-width:100vw;max-height:100vh}</style>" +
+      `</head><body>${svg}</body></html>`
+    );
   }
 
   showMessage(text) {
@@ -245,8 +295,8 @@ export class Runner {
     return doc.split("VSX_FIRST_LINE").join(String(first));
   }
 
-  async buildPage(path) {
-    const html = await this.readText(path);
+  async buildPage(path, generated = null) {
+    const html = generated ?? (await this.readText(path));
     const page = new DOMParser().parseFromString(html, "text/html");
     const jobs = [];
     const missing = [];
@@ -303,7 +353,7 @@ export class Runner {
     // links para outras páginas do projeto abrem dentro da execução
     for (const link of page.querySelectorAll("a[href]")) {
       const file = this.resolve(path, link.getAttribute("href").split("#")[0]);
-      if (file && HTML.test(file)) link.dataset.vsxPage = file;
+      if (file && PAGE.test(file)) link.dataset.vsxPage = file;
       else if (!link.getAttribute("href").startsWith("#") && !link.target) link.target = "_blank";
     }
 

@@ -163,6 +163,8 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   // a ponte local responde em /api/: nada de cache para dados
   if (url.pathname.startsWith("/api/")) return;
+  // as linguagens têm um cache próprio, só de quem instala (js/languages.js)
+  if (url.pathname.includes("/vendor/langs/")) return;
   // o próprio service worker é atualizado pelo navegador
   if (url.pathname.endsWith("/sw.js")) return;
   const scope = new URL(self.registration.scope).pathname;

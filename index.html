@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.18.0" />
+    <meta name="vsx-version" content="2.19.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -90,6 +90,7 @@
         <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></symbol>
         <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></symbol>
         <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11" /><path d="M7.5 11 12 15.5 16.5 11" /><path d="M5 19.5h14" /></symbol>
         <symbol id="i-new-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z" /><path d="M12 10.5v6" /><path d="M9 13.5h6" /></symbol>
         <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /><path d="M10 11v5" /><path d="M14 11v5" /></symbol>
         <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="M5 12h14" /></symbol>
@@ -170,6 +171,10 @@
             <button class="user-menu-item" id="btn-menu-codespace" role="menuitem">
               <svg class="i"><use href="#i-cloud" /></svg>
               <span><b id="menu-codespace-title">Ligar o Codespace</b><small id="menu-codespace-text">O terminal na nuvem, com a IA</small></span>
+            </button>
+            <button class="user-menu-item" id="btn-languages" role="menuitem">
+              <svg class="i"><use href="#i-code" /></svg>
+              <span><b>Linguagens</b><small>O que dá para editar e executar, e o que instalar</small></span>
             </button>
             <button class="user-menu-item" id="btn-identity" role="menuitem" hidden>
               <svg class="i"><use href="#i-palette" /></svg>
@@ -347,6 +352,11 @@
               <button class="btn btn-primary float-button" id="btn-run" title="Executar em tela cheia" aria-label="Executar em tela cheia" hidden>
                 <svg class="i" aria-hidden="true"><use href="#i-play" /></svg>
                 <span>Executar</span>
+              </button>
+              <!-- no lugar do Executar, quando a linguagem do arquivo ainda não foi instalada -->
+              <button class="btn btn-primary float-button" id="btn-install" hidden>
+                <svg class="i" aria-hidden="true"><use href="#i-download" /></svg>
+                <span></span>
               </button>
               <!-- só nos arquivos .md, que não têm o Executar -->
               <button
@@ -533,6 +543,20 @@
           <button class="btn btn-ghost" id="btn-step-skip">Agora não</button>
           <button class="btn btn-primary" id="btn-step-new" hidden>Criar um repositório</button>
         </div>
+      </div>
+    </div>
+
+    <!-- Linguagens: o que dá para editar e executar (js/languages-screen.js) -->
+    <div class="modal-backdrop" id="modal-languages" role="dialog" aria-modal="true" aria-labelledby="languages-title" hidden>
+      <div class="modal languages-modal">
+        <div class="languages-head">
+          <h2 id="languages-title">Linguagens</h2>
+          <button class="icon-btn" id="btn-languages-close" title="Fechar" aria-label="Fechar">×</button>
+        </div>
+        <p class="modal-text">
+          O que você instalar fica neste aparelho, funciona sem internet e não precisa do Codespace.
+        </p>
+        <div class="languages-list" id="languages-list"></div>
       </div>
     </div>
 
@@ -835,6 +859,10 @@
     <script src="./vendor/codemirror/mode/rust/rust.js"></script>
     <script src="./vendor/codemirror/mode/go/go.js"></script>
     <script src="./vendor/codemirror/mode/toml/toml.js"></script>
+    <script src="./vendor/codemirror/mode/jsx/jsx.js"></script>
+    <script src="./vendor/codemirror/mode/php/php.js"></script>
+    <script src="./vendor/codemirror/mode/ruby/ruby.js"></script>
+    <script src="./vendor/codemirror/mode/lua/lua.js"></script>
     <script src="./vendor/codemirror/addon/search/searchcursor.js"></script>
     <script src="./vendor/codemirror/addon/search/search.js"></script>
     <script src="./vendor/codemirror/addon/dialog/dialog.js"></script>

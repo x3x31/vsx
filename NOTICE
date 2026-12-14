@@ -22,3 +22,9 @@ Third-party components / Componentes de terceiros:
 - DOMPurify (vendor/dompurify) - Apache-2.0 / MPL-2.0
 - Codicons (vendor/codicon) - see vendor/codicon/LICENSE and LICENSE-CODE
 - Seti UI icons (vendor/seti) - see vendor/seti/LICENSE
+- Linguagens instaláveis / installable languages (vendor/langs, montado por tools/langs):
+  sql.js, fengari (Lua), sucrase, React, @ruby/wasm-wasi - MIT License;
+  @bjorn3/browser_wasi_shim - MIT or Apache-2.0
+- Baixados do jsDelivr quando o aluno instala / downloaded on demand from jsDelivr:
+  Pyodide (Python) - MPL-2.0; php-wasm (PHP) - Apache-2.0 or GPL-2.0;
+  ruby.wasm (Ruby) - MIT, with Ruby under its own license

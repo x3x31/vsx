@@ -1,3 +1,5 @@
 * text=auto eol=lf
+# o SHA-256 destes arquivos é conferido ao instalar (js/languages.js)
+vendor/langs/** -text
 *.ttf binary
 *.woff binary
