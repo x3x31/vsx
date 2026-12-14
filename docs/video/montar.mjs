@@ -63,7 +63,7 @@ await page.evaluate(async ([list, speech]) => {
     if (image.width !== 1080 || image.height !== 1920) throw new Error(`${file}: ${image.width}x${image.height}`);
     for (let i = 0; i < repeat; i++, k++) {
       const frame = new VideoFrame(image, { timestamp: Math.round((k * 1e6) / FPS), duration: 33333 });
-      video.encode(frame, { keyFrame: k % 300 === 0, avc: { quantizer: 25 } });
+      video.encode(frame, { keyFrame: k % 300 === 0, avc: { quantizer: 27 } });
       frame.close();
       while (video.encodeQueueSize > 4) await breathe();
     }

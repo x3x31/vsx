@@ -61,6 +61,17 @@ for (const [name, content] of Object.entries(FILES)) await fsp.writeFile(path.jo
 git(work, "add", "-A");
 git(work, "-c", "user.name=Alice", "-c", "user.email=a@a", "commit", "-q", "-m", "Primeira versão");
 git(work, "push", "-q", "origin", "HEAD:main");
+/** O GitHub cria o repositório já com um README. */
+function newRepo(name) {
+  const target = path.join(base, "alice", `${name}.git`);
+  git(base, "init", "--bare", "-q", "-b", "main", target);
+  const copy = path.join(base, name);
+  git(base, "clone", "-q", target, copy);
+  fs.writeFileSync(path.join(copy, "README.md"), `# ${name}\n`);
+  git(copy, "add", "-A");
+  git(copy, "-c", "user.name=Alice", "-c", "user.email=a@a", "commit", "-q", "-m", "Primeiro commit");
+  git(copy, "push", "-q", "origin", "HEAD:main");
+}
 const mock = await startMockGithub({ users: { [TOKEN]: "alice" } });
 const bridge = await startBridge({ github: mock, env: { VSX_GIT_BASE: base.split(path.sep).join("/") } });
 
@@ -72,9 +83,14 @@ let codespaceOn = false;
 let releaseCodespace = () => {};
 const machine = () => ({ name: CS, state: "Available", repository: { full_name: "x3x31/vsx" }, last_used_at: new Date().toISOString(), web_url: `https://${CS}.github.dev` });
 
-async function github(method, p) {
+async function github(method, p, body) {
   const missing = [404, { message: "Not Found" }];
   if (p === "/user") return [200, { login: "alice", name: "Alice" }];
+  if (p === "/user/repos" && method === "POST") {
+    newRepo(body.name);
+    REPOS.unshift(repo(body.name, { private: body.private }));
+    return [201, REPOS[0]];
+  }
   if (p === "/user/repos") return [200, REPOS];
   if (p === "/repos/x3x31/vsx") return [200, { id: 999, full_name: "x3x31/vsx", default_branch: "main" }];
   if (p === "/user/codespaces" && method === "POST") {
@@ -97,7 +113,7 @@ async function github(method, p) {
   }
   if (rest === "/pages" && method === "GET") return site ? [200, site] : missing;
   if (rest === "/pages" && method === "POST") {
-    site = { html_url: "https://alice.github.io/meu-site/", status: "built", source: { branch: "main", path: "/" } };
+    site = { html_url: `https://alice.github.io/${found.name}/`, status: "built", source: { branch: "main", path: "/" } };
     found.has_pages = true;
     return [201, site];
   }
@@ -121,7 +137,7 @@ await context.route(`${PAGES}**`, async (route) => {
 const json = (route, status, body) => route.fulfill({ status, headers: { ...CORS, "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => {});
 await context.route("https://api.github.com/**", async (route) => {
   if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
-  return json(route, ...(await github(route.request().method(), new URL(route.request().url()).pathname)));
+  return json(route, ...(await github(route.request().method(), new URL(route.request().url()).pathname, route.request().postDataJSON())));
 });
 // a autorização: uma ilustração, sem nenhum campo para preencher
 await context.route("https://github.com/login/oauth/authorize**", (route) => {
@@ -163,10 +179,10 @@ await context.route(`https://${CS}-4173.app.github.dev/**`, async (route) => {
   if (url.pathname === "/api/workspace/open" && response.ok()) clone = (await response.json()).repo.path;
   return route.fulfill({ response });
 });
-const PROMPT = "\x1b[32malice\x1b[0m ➜ \x1b[1;34mmeu-site\x1b[0m \x1b[36m(main)\x1b[0m $ ";
+const PROMPT = "\x1b[32malice\x1b[0m ➜ \x1b[1;34mmeu-portfolio\x1b[0m \x1b[36m(main)\x1b[0m $ ";
 const COMMANDS = {
-  ls: "README.md  index.html  script.js  style.css",
-  "git status": "No ramo main\r\nAlterações não enviadas:\r\n        \x1b[31mmodificado:   style.css\x1b[0m",
+  ls: "README.md  index.html  style.css",
+  "git status": "No ramo main\r\nArquivos novos:\r\n        \x1b[31mindex.html\r\n        style.css\x1b[0m",
 };
 await context.routeWebSocket(/app\.github\.dev\/api\/terminal/, (ws) => {
   let line = "";
@@ -384,6 +400,38 @@ async function talkCard(html, id, options) {
   until = total() + 9 + Math.ceil(VOICE[id] * FPS);
   await card(html, VOICE[id] + 0.75, options);
 }
+/** Contorna um botão e leva a mão até ele, sem tocar. */
+async function point(target, dx = 0.5, dy = 0.8) {
+  const loc = typeof target === "string" ? app.locator(target).first() : target;
+  const box = await loc.boundingBox();
+  await move(box.x + box.width * dx, box.y + box.height * dy);
+  await page.evaluate((b) => window.box(b), box);
+  await snap();
+}
+/** Segura o dedo até abrir o menu de renomear e remover. */
+async function press(target) {
+  const [x, y] = await spot(target, 0.4);
+  await move(x, y);
+  await hold(0.2);
+  hand.down = true;
+  ripple = 0;
+  const touch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+  await touch("touchStart", [{ x, y }]);
+  for (let i = 0; i < 20; i++) await snap();
+  await app.locator("#modal-menu:not([hidden])").waitFor();
+  await wait(250);
+  await touch("touchEnd", []);
+  hand.down = false;
+  await hold(0.5);
+}
+const unpoint = () => page.evaluate(() => window.box(null));
+/** Escreve num campo, letra por letra. */
+async function fill(sel, text) {
+  for (let i = 1; i <= text.length; i++) {
+    await app.locator(sel).fill(text.slice(0, i));
+    await snap(2);
+  }
+}
 const EDITOR = "#editor-host .CodeMirror";
 /** Abre uma linha nova depois do <h1> e devolve o número dela. */
 const lineAfterTitle = () => frame().evaluate((s) => {
@@ -443,13 +491,87 @@ try {
     followBridge().catch((e) => console.log("ponte:", e.message));
     mark("passos");
 
-    /* -------------------------------------------------- 2. a IA e o terminal */
+    /* ------------------------------------------ 2. os botões da tela principal */
+    await noToast();
+    await cap("A tela principal", "Conheça cada botão");
+    await say("t0");
+    await spoken(0.2);
+    for (const [id, target, title, text] of [
+      ["t1", "#btn-toggle-sidebar", "Mostrar e esconder", "A lista de projetos e arquivos"],
+      ["t2", "#btn-opencode", "Codespace", "O terminal na nuvem: ligar e desligar"],
+      ["t3", "#btn-user", "Sua conta", "Linguagens, exemplos, manual e sair"],
+      ["t4", "#repo-chip", "Projeto aberto", "O × fecha o projeto"],
+      ["t5", "#btn-save", "Salvar", "Fica laranja quando falta salvar"],
+      ["t6", "#btn-sync", "Sincronizar", "Busca as novidades do GitHub"],
+      ["t7", "#btn-repo-settings", "Publicar", "Coloca o seu site na internet"],
+      ["t8", "#btn-commit", "Enviar", "É o Commit & Push para o GitHub"],
+      ["t9", "#dock", "Painéis", "Reabre o que saiu da tela"],
+    ]) {
+      await spoken(0.25);
+      await cap(title, text);
+      await say(id);
+      await point(target, id === "t4" ? 0.6 : id === "t9" ? 0.25 : 0.5);
+    }
+    await lead(0.7);
+    await unpoint();
+    await tap("#dock [data-open=panel-repos]", { after: 800 });
+    await cap("Repositórios", "São os seus projetos no GitHub");
+    await say("t10");
+    await point("#btn-new-repo");
+    await lead(1.7);
+    await point("#btn-reload-repos");
+    await spoken();
+    await unpoint();
+    mark("botoes");
+
+    /* ---------------------------------------------- 3. criar projeto e arquivo */
+    await cap("Crie um projeto", "Toque no ＋ de Repositórios");
+    await say("n1");
+    await tap("#btn-new-repo", { after: 500 });
+    await tap("#new-repo-name", { dx: 0.4, after: 200 });
+    await fill("#new-repo-name", "meu-portfolio");
+    await spoken();
+    await cap("Crie um projeto", "Público: dá para publicar o site");
+    await say("n2");
+    await move(...(await spot("#new-repo-form .segmented", 0.25, 0.8)));
+    await lead(2.4);
+    await tap("#btn-new-repo-create", { after: 500 });
+    await app.locator("#modal-new-repo").waitFor({ state: "hidden", timeout: 20000 });
+    await frame().waitForFunction(() => document.getElementById("repo-name").textContent === "meu-portfolio");
+    await wait(900);
+    await spoken();
+    await noToast();
+    await cap("Crie um arquivo", "Arquivos, e depois o ＋ ao lado do projeto");
+    await say("n3");
+    await tap("#dock [data-open=panel-files]", { after: 800 });
+    await app.locator('.tree-file[data-path="README.md"]').waitFor({ timeout: 20000 });
+    await point(".tree-root .tree-add");
+    await spoken(0.2);
+    await unpoint();
+    await tap(".tree-root .tree-add", { after: 500 });
+    await cap("Crie um arquivo", "O nome termina com o tipo: .html, .css, .js");
+    await say("n4");
+    await hold(0.5);
+    await fill("#dialog-input", "index.html");
+    await spoken(0.2);
+    await tap("#btn-dialog-ok", { after: 1200 });
+    await noToast();
+    await cap("Escreva e salve", "O disquete fica laranja até você salvar");
+    await say("n5");
+    await move(330, 600);
+    await type(EDITOR, "<h1>Alice</h1>\n<p>Meus trabalhos do curso.</p>", null, null, 1);
+    await lead(0.4);
+    await tap("#btn-save", { after: 900 });
+    await noToast();
+    await spoken();
+    mark("criar");
+
+    /* -------------------------------------------------- 4. a IA e o terminal */
     await cap("Peça ajuda para a IA", "Na aba OpenCode");
     await say("ia");
-    await hold(0.8);
-    await noToast();
+    await tap("#dock-bottom [data-tab=tab-chat]", { after: 900 });
     await tap("#terminal-input", { dx: 0.4, after: 300 });
-    const ask = "O botão Mudar o tema não funciona. Pode arrumar?";
+    const ask = "Deixe a minha página mais bonita";
     for (let i = 2; i <= ask.length + 1; i += 2) {
       await app.locator("#terminal-input").evaluate((el, t) => {
         el.value = t;
@@ -463,15 +585,16 @@ try {
     await say("ia2");
     await ai("session.execution.started");
     await live(0.5);
-    for (const [id, name, file] of [["t1", "read", "script.js"], ["t2", "edit", "style.css"]]) {
+    for (const [id, name, file] of [["t1", "read", "index.html"], ["t2", "write", "style.css"], ["t3", "edit", "index.html"]]) {
       await ai("session.tool.input.started", { id, name });
       await ai("session.tool.input.ended", { id, text: JSON.stringify({ path: file }) });
       await live(0.5);
-      if (name === "edit") await fsp.appendFile(path.join(clone, file), "\n.claro {\n  background: #f8f8f2;\n  color: #282a36;\n}\n");
+      if (name === "write") await fsp.writeFile(path.join(clone, file), "body {\n  background: #161a3a;\n  color: white;\n  text-align: center;\n}\nh1 {\n  color: #ffe600;\n}\n");
+      if (name === "edit") await fsp.writeFile(path.join(clone, file), `<link rel="stylesheet" href="style.css">\n${await fsp.readFile(path.join(clone, file), "utf8")}`);
       await ai("session.tool.success", { id });
       await live(0.3);
     }
-    for (const word of "Pronto! Faltava a classe .claro no style.css. Criei com fundo claro e texto escuro: agora o botão muda o tema.".split(" ")) {
+    for (const word of "Pronto! Criei o style.css, com fundo azul e o título em amarelo, e liguei na sua página.".split(" ")) {
       await ai("session.text.delta", { assistantMessageID: "m1", delta: `${word} ` });
       await wait(25);
       await snap(3);
@@ -500,28 +623,13 @@ try {
     await spoken();
     mark("ia");
 
-    /* -------------------------------------------- 3. editar, enviar, publicar */
-    await cap("Mude você mesmo", "Abra o arquivo e escreva");
-    await say("edit");
-    await tap("#dock [data-open=panel-files]", { after: 700 });
-    await tap('.tree-file[data-path="index.html"]', { dx: 0.35, after: 1000 });
-    const line = await lineAfterTitle();
-    await move(330, 640);
-    await type(EDITOR, "  <p>Bem-vindo ao meu site!</p>", line, 0, 2);
-    await spoken();
-
-    await cap("Salve e envie", "É o Commit & Push");
+    /* ---------------------------------------------------- 5. enviar e publicar */
+    await cap("Envie para o GitHub", "É o Commit & Push");
     await say("commit");
-    await tap("#btn-save", { after: 900 });
     await noToast();
-    await hold(0.4);
     await tap("#btn-commit", { after: 500 });
     await app.locator("#modal-commit:not([hidden])").waitFor();
-    const note = "Tema claro e boas-vindas";
-    for (let i = 2; i <= note.length; i += 2) {
-      await app.locator("#commit-message").fill(note.slice(0, i));
-      await snap(2);
-    }
+    await fill("#commit-message", "Minha primeira página");
     await tap("#btn-commit-send", { after: 300 });
     await app.locator("#modal-commit").waitFor({ state: "hidden", timeout: 20000 });
     await wait(500);
@@ -561,6 +669,62 @@ try {
     await say("s1");
     await hold(0.4);
     await tap("#btn-connect-cancel", { after: 500 });
+    await spoken();
+
+    await noToast();
+    await cap("Crie projetos no Local", "O ＋ da linha Local");
+    await say("l1");
+    await tap(".tree-root .tree-add", { after: 500 });
+    await fill("#dialog-input", "Loja");
+    await tap("#btn-dialog-ok", { after: 700 });
+    await noToast();
+    await cap("Crie arquivos e pastas", "O ＋ do projeto e o ícone de pasta");
+    await spoken(0.3);
+    await say("l2");
+    await tap('.tree-folder[data-path="Loja"] .tree-add', { after: 500 });
+    await fill("#dialog-input", "contato.html");
+    await tap("#btn-dialog-ok", { after: 1000 });
+    await noToast();
+    await spoken();
+    await say("l3");
+    await tap("#dock [data-open=panel-files]", { after: 800 });
+    await point("#btn-new-folder");
+    await spoken();
+    await unpoint();
+
+    /* ------------------------------------------------- renomear e remover */
+    await cap("Renomeie um arquivo", "Segure o dedo, e toque em Renomear");
+    await say("r1");
+    await lead(4.2);
+    await press('.tree-file[data-path="Loja/contato.html"]');
+    await tap("#menu-options [data-id=rename]", { dx: 0.4, after: 500 });
+    await fill("#dialog-input", "fale-conosco.html");
+    await tap("#btn-dialog-ok", { after: 700 });
+    await noToast();
+    await spoken(0.6);
+    await cap("Remova um arquivo", "Segure o dedo, toque em Remover e confirme");
+    await say("r2");
+    await press('.tree-file[data-path="Loja/fale-conosco.html"]');
+    await tap("#menu-options [data-id=remove]", { dx: 0.4, after: 500 });
+    await hold(0.6);
+    await tap("#btn-dialog-ok", { after: 700 });
+    await noToast();
+    await spoken(0.6);
+    await cap("Com as pastas é igual", "Segure o dedo na pasta");
+    await say("r3");
+    await press('.tree-folder[data-path="Loja"]');
+    await tap("#menu-options [data-id=rename]", { dx: 0.4, after: 500 });
+    await fill("#dialog-input", "Mercado");
+    await tap("#btn-dialog-ok", { after: 700 });
+    await noToast();
+    await spoken(0.6);
+    await cap("Remover uma pasta", "Apaga tudo o que está dentro dela");
+    await say("r4");
+    await press('.tree-folder[data-path="Mercado"]');
+    await tap("#menu-options [data-id=remove]", { dx: 0.4, after: 500 });
+    await lead(1.2);
+    await tap("#btn-dialog-ok", { after: 700 });
+    await noToast();
     await spoken();
 
     await cap("Abra, escreva e execute", "O vsx colore o código enquanto você digita");
@@ -608,20 +772,6 @@ try {
     const [, sy2] = await spot(grip);
     await drag(sx, sy2, sx, sy2 + 150, 1.2);
     await spoken();
-    await cap("Segure o dedo num arquivo", "Para renomear ou remover");
-    await say("d3");
-    const [fx, fy] = await spot('.tree-file[data-path="Projeto1/style.css"]', 0.4);
-    await move(fx, fy);
-    await hold(0.3);
-    hand.down = true;
-    ripple = 0;
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: fx, y: fy }] });
-    for (let i = 0; i < 20; i++) await snap();
-    await wait(500);
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    hand.down = false;
-    await spoken(0.5);
-    await tap("#btn-menu-cancel", { after: 400 });
     mark("paineis");
   }
 
@@ -705,6 +855,8 @@ try {
   }
 
   await fade(0);
+  await talkCard(`${LOGO}<h2>O que é o vsx?</h2><ul><li>Um ambiente de programação no celular</li><li>Escreve e executa HTML, Python, Portugol, SQL e mais</li><li>Terminal e IA na nuvem</li><li>Guarda e publica os seus projetos</li></ul>`, "v1", { out: false });
+  await talkCard(`${LOGO}<h2>Feito para aprender</h2><p>Mesmo sem ter um computador.<br>Sem instalar nada, e de graça.</p><p class="by">Criado por <b>Michel Alves</b></p>`, "v2", { out: false });
   const qr = `data:image/svg+xml;base64,${fs.readFileSync(path.join(ROOT, "docs/manual/img/qr-vsx.svg")).toString("base64")}`;
   await talkCard(`<p><b>Comece agora, de graça</b></p><img class="qr" src="${qr}"><span class="url">x3x31.github.io/vsx</span><small>vsx · criado por Michel Alves</small>`, "fim", { out: false });
   await hold(1.5);

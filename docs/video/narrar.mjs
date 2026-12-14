@@ -1,12 +1,14 @@
 /**
- * Gera a narração (narracao.json) em docs/video/voz/*.wav, com a voz brasileira
- * "faber" do Piper (domínio público, CC0). Roda neste computador, sem internet.
- * "vsx", "GitHub" e "SQL" estão escritos como se fala, para a voz acertar.
+ * Gera a narração (narracao.json) em docs/video/voz/*.wav, com uma voz
+ * masculina do Supertonic 3 em português. Roda neste computador, sem internet.
  *
  *   npm install --no-save sherpa-onnx-node@1.13.8
- *   baixe e extraia vits-piper-pt_BR-faber-medium.tar.bz2, de
+ *   baixe e extraia sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2, de
  *   https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
- *   node docs/video/narrar.mjs <pasta do modelo>
+ *   node docs/video/narrar.mjs <pasta do modelo> [voz]
+ *
+ * "vsx" e "GitHub" estão escritos como se fala, para a voz acertar.
+ * Vozes masculinas: 5 a 9 (as femininas são de 0 a 4).
  */
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -14,19 +16,21 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const model = process.argv[2];
+const model = path.resolve(process.argv[2]);
+const sid = Number(process.argv[3] ?? 5);
 // o sherpa pode estar instalado ao lado do modelo, fora do projeto
-const require = createRequire(pathToFileURL(path.join(path.resolve(model), "x.js")));
-const sherpa = require("sherpa-onnx-node");
+const sherpa = createRequire(pathToFileURL(path.join(model, "x.js")))("sherpa-onnx-node");
+const file = (name) => path.join(model, name);
 const tts = new sherpa.OfflineTts({
   model: {
-    vits: {
-      model: path.join(model, "pt_BR-faber-medium.onnx"),
-      tokens: path.join(model, "tokens.txt"),
-      dataDir: path.join(model, "espeak-ng-data"),
-      noiseScale: 0.6,
-      noiseScaleW: 0.7,
-      lengthScale: 1.17,
+    supertonic: {
+      durationPredictor: file("duration_predictor.int8.onnx"),
+      textEncoder: file("text_encoder.int8.onnx"),
+      vectorEstimator: file("vector_estimator.int8.onnx"),
+      vocoder: file("vocoder.int8.onnx"),
+      ttsJson: file("tts.json"),
+      unicodeIndexer: file("unicode_indexer.bin"),
+      voiceStyle: file("voice.bin"),
     },
     numThreads: 2,
     provider: "cpu",
@@ -34,10 +38,12 @@ const tts = new sherpa.OfflineTts({
   maxNumSentences: 1,
 });
 const out = path.join(HERE, "voz");
-fs.mkdirSync(out, { recursive: true });
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out);
 const seconds = {};
 for (const [id, text] of Object.entries(JSON.parse(fs.readFileSync(path.join(HERE, "narracao.json"), "utf8")))) {
-  const audio = tts.generate({ text, sid: 0, speed: 1 });
+  const generationConfig = new sherpa.GenerationConfig({ sid, speed: 1.15, numSteps: 16, extra: { lang: "pt" } });
+  const audio = tts.generate({ text, generationConfig });
   sherpa.writeWave(path.join(out, `${id}.wav`), { samples: audio.samples, sampleRate: audio.sampleRate });
   seconds[id] = audio.samples.length / audio.sampleRate;
 }

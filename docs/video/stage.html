@@ -1,19 +1,22 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#11142e;font-family:"Segoe UI",system-ui,sans-serif;color:#f5f7ff}
-#cap{position:absolute;left:16px;right:16px;top:0;height:88px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:2px}
+#cap{position:absolute;z-index:19;left:16px;right:16px;top:0;height:88px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:2px}
 #cap b{font-size:22px;line-height:1.15;font-weight:700}#cap span{font-size:14.5px;line-height:1.25;color:#c3c8ea}
 #phone{position:absolute;left:22px;top:90px;width:406px;height:700px;padding:8px;border-radius:34px;background:#05060f;box-shadow:0 0 0 1.5px #2b316b}
 #phone iframe{display:block;width:390px;height:684px;border:0;border-radius:27px;background:#161a3a}
 #hand{overflow:visible;position:absolute;left:0;top:0;width:78px;height:96px;pointer-events:none;z-index:20;transform-origin:0 0;filter:drop-shadow(0 5px 6px rgba(0,0,0,.5))}
 .ring{position:absolute;border-radius:50%;pointer-events:none;z-index:18;transform:translate(-50%,-50%)}
+#box{position:absolute;z-index:16;pointer-events:none;border:3px solid #fff;border-radius:13px;box-shadow:0 0 0 9999px rgba(5,6,15,.45)}
 #trail{position:absolute;inset:0;z-index:17;pointer-events:none}
 #card{position:absolute;inset:0;z-index:30;background:#11142e;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 34px}
 #card .logo{width:200px}#card h1{font:700 46px "Cascadia Mono",Consolas,monospace;color:#ffe600;margin:18px 0 4px}#card p{font-size:21px;line-height:1.35;margin:6px 0;color:#f5f7ff}#card small{font-size:14px;color:#c3c8ea;margin-top:16px}
+#card h2{font-size:30px;margin:26px 0 8px;color:#ffe600}#card ul{margin:8px 0;padding:0 0 0 22px;text-align:left;font-size:20px;line-height:1.35}#card li{margin:12px 0}#card li::marker{color:#e8202a}#card .by{margin-top:26px;color:#c3c8ea}
 #card .qr{width:190px;border-radius:12px;margin:18px 0 10px}#card .url{font:600 18px "Cascadia Mono",Consolas,monospace;color:#ffe600}
 </style></head><body>
 <div id="cap"><b></b><span></span></div>
 <div id="phone"><iframe id="app" src="about:blank"></iframe></div>
 <svg id="trail" viewBox="0 0 450 800"><polyline fill="none" stroke="#ffe600" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/></svg>
+<div id="box" hidden></div>
 <div class="ring" id="r1"></div><div class="ring" id="r2"></div>
 <svg id="hand" viewBox="0 0 78 96"><g id="hg" transform="rotate(-14 26 6)">
 <defs><g id="sh"><rect x="19" y="3" width="14" height="52" rx="7"/><rect x="32" y="29" width="13" height="30" rx="6.5"/><rect x="44" y="32" width="12.5" height="30" rx="6.2"/><rect x="55.5" y="37" width="11.5" height="28" rx="5.7"/><path d="M19 46V62C14 57 11 51 7 49C2 47-1 52 2 57C7 65 13 77 22 84C27 88 32 89 42 89C58 89 67 80 67 66V52Z"/></g></defs>
@@ -28,5 +31,6 @@ window.draw=s=>{ // x,y: ponta do dedo
  if(s.down)ring($("r1"),17,1,3,"rgba(255,230,0,.35)");else $("r1").style.opacity=0;
  if(s.rip>0&&s.rip<1)ring($("r2"),14+34*s.rip,1-s.rip,5*(1-s.rip)+1,"transparent");else $("r2").style.opacity=0;
  const t=s.trail||[];document.querySelector("#trail polyline").setAttribute("points",t.map(p=>p.join(",")).join(" "));};
+window.box=b=>{const e=$("box");e.hidden=!b;if(b)e.style.cssText=`left:${b.x-5}px;top:${b.y-5}px;width:${b.width+10}px;height:${b.height+10}px`};
 window.cap=(a,b)=>{document.querySelector("#cap b").textContent=a;document.querySelector("#cap span").textContent=b||"";};
 </script></body></html>

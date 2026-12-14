@@ -11,7 +11,7 @@ também funciona no computador.
 
 Criado por **[Michel Alves](https://github.com/x3x31)**.
 
-**Vídeo de demonstração (2min30, narrado):**
+**Vídeo de demonstração (5 minutos, narrado):**
 <https://x3x31.github.io/vsx/docs/vsx-demonstracao.mp4>
 
 **Manual do aluno (PDF, com as telas no celular):**
