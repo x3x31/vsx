@@ -15,7 +15,7 @@ test("menu da conta: desligar, ligar, desconectar e sair", async () => {
     page.on("pageerror", (err) => errors.push(err.message));
     const codespace = await fakeCodespace(page);
     const ready = async () => {
-      await page.waitForFunction(() => /: ligado/.test(document.getElementById("btn-opencode").textContent));
+      await page.waitForFunction(() => /: ligado/.test(document.getElementById("btn-opencode")?.textContent));
       await skipSteps(page);
     };
     await page.goto(site.url);

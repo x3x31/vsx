@@ -64,6 +64,8 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
   /** O nome de cada painel no layout, para abrir o que estiver recolhido. */
   const LAYOUT_NAMES = { "panel-repos": "repos", "panel-files": "files", "editor-area": "editor", terminal: "terminal" };
   let lastY = window.scrollY;
+  /** Quando a tela mudou de tamanho: o teclado subiu ou desceu. */
+  let resizedAt = -1000;
 
   const sidebarCollapsed = () => Boolean(layout?.isCollapsed("sidebar"));
   const modalOpen = () => document.documentElement.classList.contains("modal-open");
@@ -266,6 +268,12 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
           if (node(id).getBoundingClientRect().bottom > titlebar.offsetHeight) break;
           keepPlace(() => docked.add(id), after(id));
         }
+      } else if (y <= 2 && docked.size && performance.now() - resizedAt < 600) {
+        // foi o teclado que mexeu na página, e não o dedo: nada se desdobra
+        quiet = true;
+        window.scrollTo(0, 3);
+        lastY = window.scrollY;
+        requestAnimationFrame(() => (quiet = false));
       } else if (y <= 2 && docked.size) {
         // chegou ao topo: o painel dobrado mais perto do conteúdo se desdobra acima
         const id = [...FOLDABLE].reverse().find((item) => docked.has(item));
@@ -399,7 +407,10 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
   for (const tab of [tabChat, node("tab-shell")]) {
     if (tab) tabs.observe(tab, { attributes: true, attributeFilter: ["class"] });
   }
-  window.visualViewport?.addEventListener("resize", renderBottom);
+  window.visualViewport?.addEventListener("resize", () => {
+    resizedAt = performance.now();
+    renderBottom();
+  });
   // painéis que mudam de altura (lista carregada, divisória arrastada) mudam o que está abaixo
   const page = document.querySelector(".layout");
   if (page) new ResizeObserver(() => renderBottom()).observe(page);
@@ -414,6 +425,7 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
   });
 
   window.addEventListener("resize", () => {
+    resizedAt = performance.now();
     render();
     renderBottom();
   });

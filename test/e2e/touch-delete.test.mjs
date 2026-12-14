@@ -94,3 +94,61 @@ test("Android: o apagar passa do começo da linha para a linha de cima", async (
     await site.close();
   }
 });
+
+test("celular: o teclado sobe e desce, o dedo rola, e o editor não se solta da faixa do rodapé", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  try {
+    const size = { width: 390, height: 780 };
+    const context = await browser.newContext({ serviceWorkers: "block", viewport: size, isMobile: true, hasTouch: true, userAgent: ANDROID });
+    const page = await context.newPage();
+    await fakeCodespace(page, { on: false, ai: null });
+    await page.goto(site.url);
+    await skipSteps(page);
+    await page.click("#file-tree >> text=index.html");
+    await page.waitForFunction(() => document.querySelector(".CodeMirror-focused"));
+    const cdp = await context.newCDPSession(page);
+    const gap = () =>
+      page.evaluate(() => {
+        const bar = document.getElementById("dock-bottom");
+        const floor = bar.hidden ? innerHeight : bar.getBoundingClientRect().top;
+        return Math.round(floor - document.getElementById("editor-area").getBoundingClientRect().bottom);
+      });
+    const drag = async (from, to) => {
+      const gaps = [];
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: from }] });
+      await page.waitForTimeout(500);
+      for (let i = 1; i <= 10; i++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 200, y: from + ((to - from) * i) / 10 }] });
+        await page.waitForTimeout(16);
+        gaps.push(await gap());
+      }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await page.waitForTimeout(300);
+      return Math.max(...gaps, await gap());
+    };
+    // a página não é mais alta que a parte visível, mesmo com a barra de endereço à vista
+    assert.equal(
+      await page.evaluate(() => getComputedStyle(document.querySelector(".app")).minHeight),
+      await page.evaluate(() => document.documentElement.style.getPropertyValue("--vvh")),
+    );
+    for (let round = 0; round < 2; round++) {
+      await page.touchscreen.tap(200, 400);
+      await page.setViewportSize({ width: 390, height: 430 });
+      await page.waitForTimeout(400);
+      assert.ok((await drag(380, 180)) <= 1, "com o teclado aberto");
+      await page.setViewportSize(size);
+      await page.waitForTimeout(700);
+      assert.ok(await page.evaluate(() => document.getElementById("panel-files").classList.contains("docked")), "o teclado não desdobra Arquivos");
+      assert.ok(Math.abs(await gap()) <= 1, "sem o teclado, colado na faixa");
+      assert.ok((await drag(620, 220)) <= 1, "segurar e rolar");
+    }
+    // com o dedo, a aba Arquivos ainda volta
+    await drag(250, 650);
+    assert.ok(await page.isVisible("#panel-files"));
+    assert.ok((await drag(650, 150)) <= 1);
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});

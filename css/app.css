@@ -3177,7 +3177,9 @@ a.user-menu-item {
   .app {
     display: block;
     height: auto;
-    min-height: 100vh;
+    /* 100vh conta também a área da barra de endereço: sobrava página para rolar, e
+       o editor se soltava da faixa do rodapé */
+    min-height: var(--vvh, 100dvh);
     padding-top: var(--top-h, 92px);
     padding-bottom: var(--keys-h, 0px);
   }
@@ -3504,6 +3506,10 @@ a.user-menu-item {
      (a altura arrastada volta a valer com o Codespace ligado) */
   .panel-main.terminal-locked .editor-area:not(.collapsed) {
     height: calc(var(--vvh, 100dvh) - var(--top-h, 92px) - var(--dock-bottom-h, 0px));
+    min-height: 0;
+    /* enquanto o dedo rola, a barra de endereço some antes de a altura ser medida
+       de novo: a cor do editor continua até a faixa */
+    box-shadow: 0 80px 0 var(--bg-editor);
   }
 
   /* painel ampliado pelo toque no nome: tudo entre a barra de cima e a de baixo.
