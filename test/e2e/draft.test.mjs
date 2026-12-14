@@ -30,8 +30,12 @@ test("sem conta: edita, cria e executa; nada se perde ao reabrir; conectar é s�
     // o menu da conta abre mesmo sem conta, com o manual
     await page.click("#btn-user");
     await page.waitForSelector("#btn-manual");
-    assert.ok(await page.isVisible("#btn-menu-connect"));
+    assert.equal(await page.textContent("#menu-connect-title"), "Conectar no GitHub");
+    assert.equal(await page.textContent("#menu-codespace-title"), "Ligar o Codespace");
     await page.keyboard.press("Escape");
+
+    // sem conta, nada de criar, atualizar ou filtrar repositórios
+    for (const id of ["btn-new-repo", "btn-reload-repos", "repo-search"]) assert.ok(await page.isHidden(`#${id}`), id);
 
     // edita o exemplo e executa sem salvar
     await openFile(page, "index.html");
@@ -45,7 +49,7 @@ test("sem conta: edita, cria e executa; nada se perde ao reabrir; conectar é s�
     await page.click("#btn-runner-close");
 
     // cria um arquivo JavaScript e vê o Console
-    await page.evaluate(() => document.getElementById("btn-new-file").click());
+    await page.evaluate(() => document.querySelector(".tree-root .tree-add").click());
     await page.fill("#dialog-input", "conta.js");
     await page.keyboard.press("Enter");
     await active(page, "conta.js");
@@ -75,11 +79,60 @@ test("sem conta: edita, cria e executa; nada se perde ao reabrir; conectar é s�
     await active(page, "sobre.html");
     assert.equal(await page.locator('.tree-file[title="paginas/sobre.html"]').count(), 1);
 
+    // a pasta nova fica onde o aluno escolher na árvore
+    await page.evaluate(() => document.getElementById("btn-new-folder").click());
+    assert.deepEqual(await page.locator(".folder-choice").allTextContents(), ["Local", "paginas"]);
+    await page.click('.folder-choice[data-folder="paginas"]');
+    await page.fill("#dialog-input", "fotos");
+    await page.click("#btn-dialog-ok");
+    await page.waitForSelector('.tree-folder[data-path="paginas/fotos"]', { state: "attached" });
+
+    // segurar: renomeia a pasta (o arquivo aberto vai junto, com o que foi escrito) e remove
+    await write(page, "", "<h1>Sobre</h1>");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => document.querySelector('#dock [data-open="panel-files"]:not([hidden])')?.click());
+    const hold = async (path) => {
+      const row = page.locator(`.tree-row[data-path="${path}"]`);
+      await row.scrollIntoViewIfNeeded();
+      const box = await row.boundingBox();
+      await page.mouse.move(box.x + 60, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.waitForSelector("#modal-menu:not([hidden])");
+      await page.mouse.up();
+    };
+    await hold("paginas");
+    await page.click('.menu-option[data-id="rename"]');
+    await page.fill("#dialog-input", "site");
+    await page.click("#btn-dialog-ok");
+    await page.waitForSelector('.tree-folder[data-path="site/fotos"]', { state: "attached" });
+    assert.equal(await page.getAttribute(".tab.active", "title"), "site/sobre.html");
+    await hold("site/sobre.html");
+    await page.click('.menu-option[data-id="rename"]');
+    assert.equal(await page.evaluate(() => getSelection().toString()), "sobre", "só o nome fica selecionado, sem o tipo");
+    await page.fill("#dialog-input", "eu.html");
+    await page.click("#btn-dialog-ok");
+    await page.waitForSelector('.tree-file[data-path="site/eu.html"]', { state: "attached" });
+    assert.equal(await page.evaluate(() => document.querySelector(".CodeMirror").CodeMirror.getValue()), "<h1>Sobre</h1>");
+    await hold("site");
+    await page.click('.menu-option[data-id="remove"]');
+    assert.match(await page.textContent("#dialog-text"), /1 arquivo/);
+    await page.click("#btn-dialog-ok");
+    await page.waitForSelector('[data-path^="site"]', { state: "detached" });
+    assert.equal(await page.locator(".tab", { hasText: "eu.html" }).count(), 0, "a aba do arquivo removido fecha");
+
     // enviar pede a conta, fora dos passos
     await page.click("#btn-commit");
     await page.waitForSelector("#modal-connect:not([hidden])");
     assert.ok(await page.isHidden("#connect-step"));
     assert.equal(await page.textContent("#btn-connect-cancel"), "Cancelar");
+    await page.click("#btn-connect-cancel");
+
+    // sem conta e sem Codespace, Sair fecha direto
+    await page.evaluate(() => (window.close = () => {}));
+    await page.click("#btn-user");
+    await page.click("#btn-logout");
+    await page.waitForSelector("#closed-screen:not([hidden])");
+    assert.ok(await page.isHidden("#modal-exit"));
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

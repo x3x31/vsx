@@ -66,9 +66,10 @@ export class FileTree {
     this.emptyNode = emptyNode;
     this.onOpen = onOpen;
     this.onNewFile = onNewFile;
+    /** O nome do projeto aberto, na primeira linha; `null` sem projeto. */
+    this.root = null;
     this.files = [];
-    /** Pastas criadas no aparelho; `null` fora do projeto Local. */
-    this.folders = null;
+    this.folders = [];
     this.selected = null;
     this.dirty = new Set();
     // Pastas começam recolhidas: só aparece expandida a que estiver aqui.
@@ -76,13 +77,13 @@ export class FileTree {
   }
 
   /** `folders` só vem do projeto Local: as pastas criadas, que podem estar vazias. */
-  setFiles(files, folders = null) {
+  setFiles(files, folders = []) {
     this.files = files || [];
     this.folders = folders;
     // Descarta pastas que deixaram de existir, mantendo o que estava aberto.
     const dirs = new Set();
     const parents = this.files.map((file) => file.path.split("/").filter(Boolean).slice(0, -1));
-    for (const parts of [...parents, ...(folders || []).map((path) => path.split("/"))]) {
+    for (const parts of [...parents, ...folders.map((path) => path.split("/"))]) {
       let current = "";
       for (const part of parts) {
         current = current ? `${current}/${part}` : part;
@@ -125,13 +126,44 @@ export class FileTree {
   render() {
     clear(this.container);
 
-    if (!this.files.length && !this.folders?.length) {
+    if (this.root) this.container.append(this.rootNode());
+
+    if (!this.files.length && !this.folders.length) {
       this.container.append(this.emptyNode);
       return;
     }
 
-    const root = buildTree(this.files, this.folders || []);
-    this.renderNode(root, 0, this.container);
+    const root = buildTree(this.files, this.folders);
+    this.renderNode(root, this.root ? 1 : 0, this.container);
+  }
+
+  /** Todas as pastas: as dos arquivos e as criadas vazias. */
+  allFolders() {
+    const found = new Set(this.folders);
+    for (const path of [...this.files.map((file) => file.path), ...this.folders]) {
+      const parts = path.split("/");
+      for (let i = 1; i < parts.length; i++) found.add(parts.slice(0, i).join("/"));
+    }
+    return [...found];
+  }
+
+  /** O ＋ de uma pasta (ou da raiz, `""`): cria um arquivo nela. */
+  addButton(folder, name) {
+    const label = `Criar arquivo em ${name}`;
+    const add = el("button", { class: "icon-btn tree-add", title: label, "aria-label": label, text: "＋" });
+    add.addEventListener("click", (event) => {
+      event.stopPropagation();
+      this.onNewFile(folder);
+    });
+    return add;
+  }
+
+  rootNode() {
+    return el("div", { class: "tree-row tree-root", title: this.root, role: "treeitem" }, [
+      folderIconNode(true),
+      el("span", { class: "tree-root-name", text: this.root }),
+      this.addButton("", this.root),
+    ]);
   }
 
   renderNode(node, depth, parent) {
@@ -158,6 +190,7 @@ export class FileTree {
           style: `padding-left:${6 + depth * 12}px`,
           title: entry.path,
           role: "treeitem",
+          dataset: { path: entry.path, kind: entry.dir ? "folder" : "file" },
           "aria-expanded": entry.dir ? String(isOpen) : undefined,
         },
         [
@@ -167,15 +200,7 @@ export class FileTree {
         ],
       );
 
-      if (entry.dir && this.folders && this.onNewFile) {
-        const label = `Criar arquivo em ${entry.path}`;
-        const add = el("button", { class: "icon-btn tree-add", title: label, "aria-label": label, text: "＋" });
-        add.addEventListener("click", (event) => {
-          event.stopPropagation();
-          this.onNewFile(entry.path);
-        });
-        row.append(add);
-      }
+      if (entry.dir) row.append(this.addButton(entry.path, entry.path));
 
       const children = el("div", {
         class: `tree-children${entry.dir && !isOpen ? " collapsed" : ""}`,

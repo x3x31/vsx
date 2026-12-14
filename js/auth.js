@@ -45,8 +45,8 @@ async function challengeFor(verifier) {
   return base64url(digest);
 }
 
-/** Vai para a autorização do GitHub. */
-export async function startLogin() {
+/** Vai para a autorização do GitHub. `extra` pede uma permissão além das de sempre. */
+export async function startLogin(extra = "") {
   const state = randomString(16);
   const verifier = randomString(48);
   sessionStorage.setItem(PENDING_KEY, JSON.stringify({ state, verifier }));
@@ -56,7 +56,7 @@ export async function startLogin() {
   // vai exatamente como está cadastrado no OAuth App: o GitHub compara o
   // texto e uma barra a mais ou a menos faz a autorização falhar
   url.searchParams.set("redirect_uri", callbackUrl());
-  url.searchParams.set("scope", CONFIG.scopes);
+  url.searchParams.set("scope", [CONFIG.scopes, extra].filter(Boolean).join(" "));
   url.searchParams.set("state", state);
   url.searchParams.set("code_challenge", await challengeFor(verifier));
   url.searchParams.set("code_challenge_method", "S256");

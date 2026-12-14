@@ -194,6 +194,18 @@ test("abre, edita, faz commit e push do repositório", async () => {
     const status = await (await call(bridge, "/api/workspace/status", { token: ALICE })).json();
     assert.deepEqual(status.entries.map((entry) => [entry.path, entry.status]), [["README.md", "modified"]]);
 
+    // renomear: o arquivo (com espaço no nome) e a pasta; nunca dentro do .git
+    const rename = (from, to) => call(bridge, "/api/workspace/rename", { token: ALICE, method: "POST", body: { from, to } });
+    await call(bridge, "/api/workspace/new", { token: ALICE, method: "POST", body: { path: "a/um.txt", content: "1" } });
+    assert.equal((await rename("a/um.txt", "a/meu texto.txt")).status, 200);
+    assert.equal((await rename("a", "b")).status, 200);
+    assert.equal((await rename("b", "README.md")).status, 409);
+    assert.equal((await rename(".git", "c")).status, 403);
+    assert.equal((await rename("b", "../fora")).status, 403);
+    const moved = await (await call(bridge, "/api/workspace/status", { token: ALICE })).json();
+    assert.ok(moved.entries.some((entry) => entry.path === "b/meu texto.txt"));
+    await call(bridge, "/api/workspace/file", { token: ALICE, method: "DELETE", body: { path: "b/meu texto.txt" } });
+
     const outside = await call(bridge, `/api/workspace/file?path=${encodeURIComponent("../../segredo")}`, {
       token: ALICE,
     });

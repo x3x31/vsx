@@ -309,6 +309,35 @@ test("Codespace desligado: o terminal fica recolhido e só abre a janela de liga
         await page.waitForFunction(() => document.querySelector(".CodeMirror-focused"));
         assert.ok(await page.isVisible(aba), "a aba Terminal continua à mão com o arquivo aberto");
 
+        // o Executar flutua no corpo do editor, na parte que está na tela
+        await page.evaluate(() => window.scrollTo(0, document.getElementById("editor-area").offsetTop - 350));
+        await page.waitForFunction(() => {
+          const box = document.getElementById("btn-run").getBoundingClientRect();
+          const gap = document.getElementById("dock-bottom").getBoundingClientRect().top - box.bottom;
+          return gap > 4 && gap < 30 && innerWidth - box.right < 30;
+        });
+
+        // arrastar a divisória com o cursor de texto no editor: ela acompanha o
+        // dedo, e a página não rola
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(300);
+        await page.evaluate(() => {
+          document.querySelector(".CodeMirror").CodeMirror.focus();
+          window.scrollBy(0, document.getElementById("splitter-sidebar").getBoundingClientRect().top - 500);
+        });
+        await page.waitForTimeout(300);
+        const grip = await caixa(page, "#splitter-sidebar");
+        const rolagem = await page.evaluate(() => scrollY);
+        await page.mouse.move(195, grip.top + 11);
+        await page.mouse.down();
+        for (const y of [470, 420, 360, 300, 380, 520, 560]) {
+          await page.mouse.move(195, y);
+          await page.waitForTimeout(50);
+          assert.ok(Math.abs((await caixa(page, "#splitter-sidebar")).top + 11 - y) < 3, `a divisória fica sob o dedo (${y})`);
+          assert.equal(await page.evaluate(() => scrollY), rolagem, "a página não rola");
+        }
+        await page.mouse.up();
+
         // sem divisória embaixo: o editor vai até a faixa, mesmo com uma altura arrastada antes
         assert.ok(await page.isHidden("#splitter-terminal"), "não há divisória com o Codespace desligado");
         await page.evaluate(() => {

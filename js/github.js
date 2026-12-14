@@ -8,7 +8,7 @@ const VERSION = "2022-11-28";
 function translate(status, original) {
   const text = original || "";
   if (/repository is empty/i.test(text)) return "O repositório está vazio: ainda não tem nenhum arquivo.";
-  if (/bad credentials/i.test(text)) return "Sua conexão com o GitHub expirou. Saia e conecte de novo.";
+  if (/bad credentials/i.test(text)) return "Sua conexão com o GitHub expirou. Desconecte, no menu do usuário, e conecte de novo.";
   if (/must have admin rights|admin access/i.test(text)) {
     return "Só o dono (ou um administrador) do repositório pode fazer isso.";
   }
@@ -49,10 +49,12 @@ function mapRepo(repo) {
 export class GithubClient {
   constructor(token = null) {
     this.token = token;
+    this.scopes = null;
   }
 
   setToken(token) {
     this.token = token;
+    this.scopes = null;
   }
 
   get connected() {
@@ -73,6 +75,9 @@ export class GithubClient {
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+
+    // o que o aluno autorizou (apagar repositórios é uma permissão à parte)
+    this.scopes = res.headers.get("x-oauth-scopes") ?? this.scopes;
 
     const text = await res.text();
     let payload = null;
@@ -138,6 +143,15 @@ export class GithubClient {
   /** Torna o repositório público ou privado (só quem administra o repositório). */
   async setVisibility(fullName, isPrivate) {
     return mapRepo(await this.request("PATCH", `/repos/${fullName}`, { body: { private: isPrivate } }));
+  }
+
+  async renameRepo(fullName, name) {
+    return mapRepo(await this.request("PATCH", `/repos/${fullName}`, { body: { name } }));
+  }
+
+  /** Apaga o repositório de vez. Precisa da permissão `delete_repo`. */
+  async deleteRepo(fullName) {
+    await this.request("DELETE", `/repos/${fullName}`);
   }
 
   /**

@@ -322,6 +322,58 @@ export function setupRepoAdmin({ getRepo, findRepo, hasIndex, busy, onCreated, o
       .catch(() => {});
   });
 
+  /* ------------------------------------------------- renomear e remover */
+
+  /** Renomeia no GitHub. Devolve o repositório com o nome novo, ou null. */
+  async function rename(repo) {
+    const typed = await ask({
+      title: "Renomear repositório",
+      text:
+        `O nome muda no GitHub.${repo.hasPages ? " O endereço do site também muda, e o link antigo para de funcionar." : ""}` +
+        " Espaços viram hífen.",
+      input: { label: "Nome novo", value: repo.name },
+      confirmLabel: "Renomear",
+    });
+    if (typed === null) return null;
+    const name = repoSlug(typed);
+    if (!name) toast("Escreva um nome com letras ou números", "error");
+    if (!name || name === repo.name) return null;
+    try {
+      return await busy(github.renameRepo(repo.fullName, name));
+    } catch (err) {
+      toast(friendly(err), "error");
+      return null;
+    }
+  }
+
+  /**
+   * Apaga no GitHub, depois de o aluno escrever o nome do repositório. Apagar é
+   * uma permissão à parte, que o vsx só pede a quem usa isto: `authorize()`.
+   */
+  async function remove(repo, authorize) {
+    if (github.scopes !== null && !/\bdelete_repo\b/.test(github.scopes)) {
+      await authorize(repo);
+      return false;
+    }
+    const ok = await ask({
+      title: "Apagar repositório",
+      text:
+        `${repo.fullName} será apagado do GitHub com todos os arquivos, o histórico e o site, se houver. ` +
+        `Não dá para desfazer. Para confirmar, escreva ${repo.name}`,
+      input: { label: "Nome do repositório", placeholder: repo.name, mustBe: repo.name },
+      confirmLabel: "Apagar para sempre",
+      danger: true,
+    });
+    if (!ok) return false;
+    try {
+      await busy(github.deleteRepo(repo.fullName));
+      return true;
+    } catch (err) {
+      toast(friendly(err), "error");
+      return false;
+    }
+  }
+
 /* ------------------------------------------- passo a passo (sem administrar) */
 
   const link = (href, text) => el("a", { class: "guide-link", href, target: "_blank", rel: "noopener", text });
@@ -472,5 +524,5 @@ export function setupRepoAdmin({ getRepo, findRepo, hasIndex, busy, onCreated, o
     $("modal-repo").hidden = true;
   });
 
-  return { openNew, open, stopPolling };
+  return { openNew, open, rename, remove, stopPolling };
 }

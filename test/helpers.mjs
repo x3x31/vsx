@@ -283,6 +283,7 @@ export async function fakeCodespace(page, { ai = "opencode", on = true } = {}) {
     if (preflight(route)) return undefined;
     const { pathname } = new URL(route.request().url());
     if (pathname.endsWith("/start")) codespaces.on = true;
+    if (pathname.endsWith("/stop")) codespaces.on = false;
     if (pathname === "/user") return reply(route, { login: "alice" });
     if (pathname === "/user/repos") return reply(route, []);
     if (pathname === "/user/codespaces") return reply(route, { total_count: 1, codespaces: [machine()] });

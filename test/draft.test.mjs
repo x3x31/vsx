@@ -32,6 +32,19 @@ test("o rascunho começa com um exemplo, cria, salva e continua depois de reabri
   reopened.openDraft();
   assert.deepEqual(reopened.localFolders(), ["imagens/fotos"]);
 
+  // renomear e remover: a pasta leva os arquivos e as pastas vazias de dentro
+  assert.equal(await workspace.rename("imagens", "img"), "img");
+  assert.deepEqual(workspace.localFolders(), ["img/fotos"]);
+  await assert.rejects(workspace.rename("img", "jogo"), /Já existe uma pasta/);
+  await assert.rejects(workspace.rename("script.js", "a/b.js"), /sem barras/);
+  await workspace.createFile("velho/a.js", "1");
+  await workspace.rename("velho", "novo");
+  assert.equal((await workspace.readFile("novo/a.js")).content, "1");
+  await workspace.remove("novo/a.js");
+  assert.ok(workspace.localFolders().includes("novo"), "a pasta continua, vazia");
+  await workspace.remove("novo");
+  assert.deepEqual(workspace.localFolders(), ["img/fotos"]);
+
   const again = loadDraft();
   assert.equal(again.get("jogo/index.html"), "<h1>Jogo</h1>");
   assert.equal(again.get("style.css"), "h1 { color: red; }");

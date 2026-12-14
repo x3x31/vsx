@@ -102,12 +102,12 @@ function write(state) {
 /**
  * Liga uma divisória.
  *
- * `onMove` recebe o evento do ponteiro durante o arrasto, `onStep` recebe o
+ * `onStart` e `onMove` recebem o evento do ponteiro durante o arrasto, `onStep` recebe o
  * quanto mudou quando o teclado move a divisória, e `onDone` é chamada no fim
  * de cada interação — com `restore` verdadeiro quando foi um duplo clique
  * (aí o tamanho volta ao padrão).
  */
-function bind(handle, { cursor, onMove, onStep, onDone }) {
+function bind(handle, { cursor, onStart, onMove, onStep, onDone }) {
   if (!handle) return;
 
   handle.addEventListener("pointerdown", (event) => {
@@ -117,12 +117,17 @@ function bind(handle, { cursor, onMove, onStep, onDone }) {
     handle.classList.add("dragging");
     document.body.style.cursor = typeof cursor === "function" ? cursor() : cursor;
     document.body.style.userSelect = "none";
+    // sem isto o navegador rola a página para manter parado o painel de baixo
+    // (o editor em foco, por exemplo), e a divisória foge do dedo
+    document.body.style.overflowAnchor = "none";
+    onStart?.(event);
 
     const move = (ev) => onMove(ev);
     const stop = () => {
       handle.classList.remove("dragging");
       document.body.style.cursor = "";
       document.body.style.userSelect = "";
+      document.body.style.overflowAnchor = "";
       handle.removeEventListener("pointermove", move);
       handle.removeEventListener("pointerup", stop);
       handle.removeEventListener("pointercancel", stop);
@@ -282,15 +287,22 @@ export function setupLayout({ onResize, onLocked } = {}) {
   };
 
   const mobileNow = (name) => document.getElementById(MOBILE_PANELS[name]).getBoundingClientRect().height;
-  const mobileTop = (name) => document.getElementById(MOBILE_PANELS[name]).getBoundingClientRect().top;
+
+  /** Onde o dedo começou e a altura do painel ali: a divisória anda o mesmo que o dedo. */
+  let grab = null;
+  const grabMobile = (name, event) => {
+    grab = { y: event.clientY, height: mobileNow(name) };
+  };
+  const dragMobile = (name, event) => applyMobile(name, grab.height + event.clientY - grab.y);
 
   /* ------------------------------------------------------------- divisórias */
 
   // no celular, a divisória da barra lateral fica entre os arquivos e o editor
   bind(document.getElementById("splitter-sidebar"), {
     cursor: () => (empilhado() ? "row-resize" : "col-resize"),
+    onStart: (event) => grabMobile("files", event),
     onMove: (event) => {
-      if (empilhado()) applyMobile("files", event.clientY - mobileTop("files"));
+      if (empilhado()) dragMobile("files", event);
       else applySidebar(event.clientX - sidebar.getBoundingClientRect().left);
     },
     onStep: (delta) => {
@@ -308,8 +320,9 @@ export function setupLayout({ onResize, onLocked } = {}) {
 
   bind(document.getElementById("splitter-repos"), {
     cursor: "row-resize",
+    onStart: (event) => grabMobile("repos", event),
     onMove: (event) => {
-      if (empilhado()) applyMobile("repos", event.clientY - mobileTop("repos"));
+      if (empilhado()) dragMobile("repos", event);
       else applyRepos(event.clientY - repos.getBoundingClientRect().top);
     },
     onStep: (delta) => {
@@ -328,9 +341,10 @@ export function setupLayout({ onResize, onLocked } = {}) {
   // no celular, a divisória do terminal muda a altura do editor
   bind(document.getElementById("splitter-terminal"), {
     cursor: "row-resize",
+    onStart: (event) => grabMobile("editor", event),
     onMove: (event) => {
       if (empilhado()) {
-        applyMobile("editor", event.clientY - mobileTop("editor"));
+        dragMobile("editor", event);
         return;
       }
       const rect = main.getBoundingClientRect();

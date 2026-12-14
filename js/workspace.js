@@ -10,14 +10,20 @@ import { DRAFT_NAME, loadDraft, loadDraftFolders, saveDraft } from "./draft.js";
  * E há o rascunho (js/draft.js): um projeto guardado no aparelho, sem conta.
  * A lista de repositórios e de branches vem sempre da API do GitHub.
  */
-/** Caminho limpo de um arquivo (ou pasta) do rascunho, ou erro explicando o que houve. */
-function draftPath(path, example = "um nome de arquivo, como pagina.html") {
+/** Caminho limpo de um arquivo ou pasta, ou erro explicando o que houve. */
+function cleanPath(path, example = "um nome de arquivo, como pagina.html") {
   const clean = String(path).trim().replace(/^\/+/, "");
   if (!clean || clean.endsWith("/") || clean.split("/").some((part) => !part || part === "." || part === "..")) {
     throw new Error(`Escreva ${example}.`);
   }
   return clean;
 }
+
+/** `path` é `base` ou está dentro dela? */
+const under = (path, base) => path === base || path.startsWith(`${base}/`);
+
+/** O git põe aspas em nomes com espaço ("meu site.html"). */
+const unquote = (path) => path.replace(/^"(.*)"$/, "$1");
 
 export class Workspace {
   constructor({ github, bridge }) {
@@ -82,7 +88,10 @@ export class Workspace {
       this.repo = { ...result.repo, permissions: info.permissions };
       this.branch = result.repo.branch;
       this.empty = Boolean(result.empty);
+      // o git ainda lista o que foi apagado e não entrou num commit
+      const gone = new Set((result.status || []).filter((e) => e.status === "deleted").map((e) => unquote(e.path)));
       for (const file of result.files || []) {
+        if (gone.has(file.path)) continue;
         this.files.set(file.path, { tracked: file.tracked });
       }
       return {
@@ -102,7 +111,7 @@ export class Workspace {
     this.empty = Boolean(tree.empty);
 
     const files = tree.files.map((file) => {
-      this.files.set(file.path, { sha: file.sha, size: file.size });
+      this.files.set(file.path, { sha: file.sha, size: file.size, mode: file.mode });
       return { path: file.path };
     });
 
@@ -126,22 +135,21 @@ export class Workspace {
   }
 
   /** Recusa um nome já usado, e arquivo no lugar de pasta. */
-  checkDraftPath(path) {
-    if (this.draft.has(path)) throw new Error(`Já existe um arquivo chamado ${path}.`);
-    const folder = (name) =>
-      this.draftFolders.has(name) || [...this.draft.keys(), ...this.draftFolders].some((item) => item.startsWith(`${name}/`));
-    if (folder(path)) throw new Error(`Já existe uma pasta chamada ${path}.`);
+  checkFree(path) {
+    const files = new Set(this.localFiles().map((file) => file.path));
+    if (files.has(path)) throw new Error(`Já existe um arquivo chamado ${path}.`);
+    if ([...files, ...this.localFolders()].some((item) => under(item, path))) throw new Error(`Já existe uma pasta chamada ${path}.`);
     const parts = path.split("/");
     for (let i = 1; i < parts.length; i++) {
       const parent = parts.slice(0, i).join("/");
-      if (this.draft.has(parent)) throw new Error(`${parent} é um arquivo, não uma pasta.`);
+      if (files.has(parent)) throw new Error(`${parent} é um arquivo, não uma pasta.`);
     }
   }
 
   /** Cria uma pasta no rascunho. */
   async createFolder(path) {
-    const clean = draftPath(String(path).trim().replace(/\/+$/, ""), "um nome de pasta, como imagens");
-    this.checkDraftPath(clean);
+    const clean = cleanPath(String(path).trim().replace(/\/+$/, ""), "um nome de pasta, como imagens");
+    this.checkFree(clean);
     const folders = new Set(this.draftFolders).add(clean);
     saveDraft(this.draft, folders);
     this.draftFolders = folders;
@@ -163,6 +171,11 @@ export class Workspace {
     const pending = this.changes.get(path);
     if (pending?.status === "deleted") {
       throw new Error("Arquivo removido");
+    }
+    // só mudou de nome: o conteúdo continua no endereço antigo até o commit
+    if (pending?.source) {
+      const file = await this.github.getContent(this.repo.fullName, pending.source, this.branch);
+      return { content: file.content, sha: file.sha, binary: file.binary, path };
     }
     if (pending?.status === "modified" || pending?.status === "added") {
       return { content: pending.content, sha: pending.sha, binary: false, path };
@@ -195,31 +208,105 @@ export class Workspace {
   }
 
   async createFile(path, content = "") {
-    if (this.draft) {
-      const clean = draftPath(path);
-      this.checkDraftPath(clean);
-      return this.writeFile(clean, content);
-    }
+    const clean = cleanPath(path);
+    this.checkFree(clean);
+    if (this.draft) return this.writeFile(clean, content);
     if (this.online) {
-      return this.bridge.request("POST", "/api/workspace/new", { path, content });
+      await this.bridge.request("POST", "/api/workspace/new", { path: clean, content });
+      return { path: clean };
     }
-    this.files.set(path, { sha: null, mode: "100644" });
-    this.changes.set(path, { status: "added", content, sha: null, mode: "100644" });
-    return { path };
+    this.place(clean, { content, mode: "100644" });
+    return { path: clean };
   }
 
-  async removeFile(path) {
-    if (this.online) {
-      return this.bridge.request("DELETE", "/api/workspace/file", { path });
-    }
+  /* modo direto: o que muda no próximo commit */
+
+  /** Põe um arquivo em `path`: novo, ou no lugar de um que foi apagado e ainda está no GitHub. */
+  place(path, change) {
+    const remote = this.files.get(path)?.sha || null;
+    if (!remote) this.files.set(path, { sha: null, mode: change.mode });
+    // voltou ao nome de antes, sem mudar o conteúdo: não há alteração
+    if (remote && change.blob === remote) this.changes.delete(path);
+    else this.changes.set(path, { status: remote ? "modified" : "added", content: null, sha: remote, ...change });
+  }
+
+  /** Tira um arquivo de `path`; o que nunca foi para o GitHub só some daqui. */
+  drop(path) {
     const known = this.files.get(path);
-    this.changes.set(path, {
-      status: "deleted",
-      content: null,
-      sha: known?.sha || null,
-      mode: known?.mode || "100644",
-    });
-    return { path };
+    if (known?.sha) {
+      this.changes.set(path, { status: "deleted", content: null, sha: known.sha, mode: known.mode || "100644" });
+    } else {
+      this.files.delete(path);
+      this.changes.delete(path);
+    }
+  }
+
+  /** Onde está, no GitHub, o conteúdo de um arquivo que só mudou de nome. */
+  sourceOf(path) {
+    return this.changes.get(path)?.source || path;
+  }
+
+  /** Os arquivos em `path`: ele mesmo ou, se for uma pasta, os de dentro. */
+  filesUnder(path) {
+    return this.localFiles()
+      .map((file) => file.path)
+      .filter((item) => under(item, path));
+  }
+
+  /** Troca o nome de um arquivo ou de uma pasta (no mesmo lugar). Devolve o caminho novo. */
+  async rename(path, name) {
+    const clean = String(name).trim();
+    if (!clean || clean.includes("/") || clean === "." || clean === "..") throw new Error("Escreva só o nome, sem barras.");
+    const to = [...path.split("/").slice(0, -1), clean].join("/");
+    if (to === path) return to;
+    this.checkFree(to);
+    const moved = (item) => (under(item, path) ? to + item.slice(path.length) : item);
+
+    if (this.draft) {
+      const files = new Map([...this.draft].map(([item, content]) => [moved(item), content]));
+      const folders = new Set([...this.draftFolders].map(moved));
+      saveDraft(files, folders);
+      this.draft = files;
+      this.draftFolders = folders;
+    } else if (this.online) {
+      try {
+        await this.bridge.request("POST", "/api/workspace/rename", { from: path, to });
+      } catch (err) {
+        if (!/^Rota/.test(err.message)) throw err;
+        throw new Error("O seu Codespace está com uma versão antiga do vsx. Desligue e ligue de novo para renomear.");
+      }
+    } else {
+      for (const item of this.filesUnder(path)) {
+        const known = this.files.get(item);
+        const change = this.changes.get(item);
+        const mode = change?.mode || known?.mode || "100644";
+        const kept = change
+          ? { content: change.content, blob: change.blob, source: change.source, mode }
+          : { blob: known.sha, source: item, mode };
+        this.drop(item);
+        this.place(moved(item), kept);
+      }
+    }
+    return to;
+  }
+
+  /** Remove um arquivo ou uma pasta com tudo dentro. */
+  async remove(path) {
+    if (this.draft) {
+      const files = new Map([...this.draft].filter(([item]) => !under(item, path)));
+      const folders = new Set([...this.draftFolders].filter((item) => !under(item, path)));
+      // a pasta de onde saiu o último arquivo continua, vazia
+      const parent = path.split("/").slice(0, -1).join("/");
+      if (parent) folders.add(parent);
+      saveDraft(files, folders);
+      this.draft = files;
+      this.draftFolders = folders;
+      return;
+    }
+    for (const item of this.filesUnder(path)) {
+      if (this.online) await this.bridge.request("DELETE", "/api/workspace/file", { path: item });
+      else this.drop(item);
+    }
   }
 
   /* -------------------------------------------------------------- git */
@@ -259,6 +346,12 @@ export class Workspace {
     const fullName = this.repo.fullName;
     const entries = [];
 
+    // enviado: o que está aqui passa a ser o que está no GitHub
+    const settle = (path, sha, mode) => {
+      if (sha) this.files.set(path, { sha, mode });
+      else this.files.delete(path);
+    };
+
     // repositório vazio: o primeiro arquivo vai pela API de conteúdo, que cria o
     // primeiro commit e o branch; o resto entra num segundo commit, como sempre
     if (this.empty) {
@@ -266,6 +359,7 @@ export class Workspace {
       if (!first) throw new Error("Crie um arquivo antes de enviar.");
       const [path, change] = first;
       const sha = await this.github.putContent(fullName, path, change.content ?? "", message);
+      settle(path, sha, change.mode);
       this.changes.delete(path);
       for (const [other, otherChange] of this.changes) {
         if (otherChange.status === "deleted") this.changes.delete(other);
@@ -279,7 +373,7 @@ export class Workspace {
         entries.push({ path, mode: change.mode, type: "blob", sha: null });
         continue;
       }
-      const blobSha = await this.github.createBlob(fullName, change.content ?? "");
+      const blobSha = change.blob || (await this.github.createBlob(fullName, change.content ?? ""));
       entries.push({ path, mode: change.mode, type: "blob", sha: blobSha });
     }
 
@@ -291,6 +385,7 @@ export class Workspace {
     const commitSha = await this.github.createCommit(fullName, message, treeSha, [head]);
     await this.github.updateRef(fullName, this.branch, commitSha);
 
+    for (const entry of entries) settle(entry.path, entry.sha, entry.mode);
     this.changes.clear();
     return { sha: commitSha.slice(0, 7), branch: this.branch, pushed: true };
   }

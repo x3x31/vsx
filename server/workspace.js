@@ -228,6 +228,19 @@ export async function removeFile(root, relative) {
   return { path: relative };
 }
 
+/** Troca o nome de um arquivo ou de uma pasta inteira. */
+export async function renamePath(root, from, to) {
+  const source = safeJoin(root, from);
+  const target = safeJoin(root, to);
+  const blocked = (file) => ["", ".git"].includes(path.relative(path.resolve(root), file).split(path.sep)[0]);
+  if (blocked(source) || blocked(target)) throw new WorkspaceError("Nao e possivel renomear este caminho", 403);
+  if (!(await fs.stat(source).catch(() => null))) throw new WorkspaceError("Arquivo nao encontrado", 404);
+  if (await fs.stat(target).catch(() => null)) throw new WorkspaceError("Ja existe um arquivo com esse nome", 409);
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  await fs.rename(source, target);
+  return { path: to };
+}
+
 export async function createFile(root, relative, content = "") {
   const target = safeJoin(root, relative);
   const exists = await fs.stat(target).catch(() => null);
@@ -245,7 +258,7 @@ export async function gitStatus(root) {
     .map((line) => {
       const index = line[0];
       const worktree = line[1];
-      const file = line.slice(3).trim();
+      const file = line.slice(3).trim().replace(/^"(.*)"$/, "$1"); // nomes com espaço vêm entre aspas
       let status = "modified";
       if (index === "?" && worktree === "?") status = "untracked";
       else if (index === "A" || worktree === "A") status = "added";

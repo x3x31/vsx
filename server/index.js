@@ -447,6 +447,17 @@ const routes = {
     return result;
   },
 
+  "POST /api/workspace/rename": async (req) => {
+    const { from, to } = await readBody(req);
+    const result = await ws.renamePath(
+      requireRepo().path,
+      requireParam(from, "Informe o arquivo"),
+      requireParam(to, "Informe o nome novo"),
+    );
+    scheduleStatus(state.repo.path);
+    return result;
+  },
+
   "DELETE /api/workspace/file": async (req) => {
     const { path: file } = await readBody(req);
     const result = await ws.removeFile(requireRepo().path, requireParam(file, "Informe o arquivo"));

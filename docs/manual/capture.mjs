@@ -345,7 +345,7 @@ try {
   await shot("05-arquivos");
 
   /* 6. novo arquivo */
-  await page.click("#btn-new-file");
+  await page.click(".tree-root .tree-add");
   await page.waitForSelector("#modal-dialog:not([hidden])");
   await page.fill("#dialog-input", "sobre.html");
   await shot("06-novo-arquivo");

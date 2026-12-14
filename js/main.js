@@ -32,7 +32,8 @@ import { Shell } from "./shell.js";
 import { Terminal } from "./terminal.js";
 import { setupViewport } from "./viewport.js";
 import { setupDock } from "./dock.js";
-import { ask, setupDialog } from "./dialog.js";
+import { ask, choose, setupDialog } from "./dialog.js";
+import { setupHold } from "./hold.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -132,7 +133,7 @@ const runner = new Runner({
   },
   readBase64: async (path) => {
     if (state.repo.local) throw new Error(`${path} não está em Local`);
-    return github.getBase64(state.repo.fullName, path, state.repo.branch);
+    return github.getBase64(state.repo.fullName, workspace.sourceOf(path), state.repo.branch);
   },
   onError: (message) => toast(message, "error"),
 });
@@ -274,13 +275,23 @@ function openDraft() {
   const result = workspace.openDraft();
   state.repo = { ...result.repo };
   state.files = result.files;
-  tree.emptyNode.textContent = "Nenhum arquivo em Local. Toque em ＋, acima, para criar o primeiro arquivo.";
+  tree.emptyNode.textContent = "Nenhum arquivo em Local. Toque em ＋, ao lado de Local, para criar o primeiro.";
+  tree.root = DRAFT_NAME;
   tree.setFiles(state.files, workspace.localFolders());
   $("files-count").textContent = `${state.files.length} arquivos`;
   $("btn-commit").disabled = false;
   $("btn-commit").title = "Guardar os arquivos de Local num repositório do GitHub";
   renderDraftState();
   terminal.attach();
+}
+
+/** Arquivos do repositório aberto que se perderiam ao fechar (os de Local ficam guardados). */
+function unsentFiles() {
+  const unsaved = new Set();
+  if (!state.repo || state.repo.local) return unsaved;
+  for (const tab of editor.tabs) if (tab.dirty) unsaved.add(tab.path);
+  if (workspace.pendingDirect) for (const path of workspace.changes.keys()) unsaved.add(path);
+  return unsaved;
 }
 
 /**
@@ -290,8 +301,7 @@ function openDraft() {
 async function closeRepo() {
   if (!state.repo || state.repo.local) return;
   const name = state.repo.fullName;
-  const unsaved = new Set(editor.tabs.filter((tab) => tab.dirty).map((tab) => tab.path));
-  if (workspace.pendingDirect) for (const path of workspace.changes.keys()) unsaved.add(path);
+  const unsaved = unsentFiles();
   if (unsaved.size) {
     const ok = await ask({
       title: "Alterações não enviadas",
@@ -440,8 +450,9 @@ async function loadRepo(fullName, branch) {
 
     // repositório vazio: a árvore explica como começar
     tree.emptyNode.textContent = result.empty
-      ? "Repositório vazio. Toque em ＋, acima, para criar o primeiro arquivo (por exemplo, index.html)."
+      ? "Repositório vazio. Toque em ＋, ao lado do nome dele, para criar o primeiro arquivo (por exemplo, index.html)."
       : "Nenhum arquivo neste branch";
+    tree.root = fullName.split("/")[1];
     tree.setFiles(state.files);
     tree.setSelected(null);
     $("files-count").textContent = `${state.files.length} arquivos`;
@@ -465,6 +476,7 @@ function clearRepo(message = "Selecione um repositório") {
   state.files = [];
   editor.closeAll();
   tree.emptyNode.textContent = message;
+  tree.root = null;
   tree.setFiles([]);
   git.setStatus({ entries: [] });
   setDirtyMarks();
@@ -516,9 +528,8 @@ async function switchBranch(branch) {
   }
 }
 
-/** Cria um arquivo; `folder` vem do ＋ de uma pasta. */
+/** Cria um arquivo; `folder` vem do ＋ da pasta (vazia: a raiz do projeto). */
 async function createFile(folder = "") {
-  if (!state.repo) openDraft();
   const where = folder ? `Na pasta ${folder}.` : `Em ${state.repo.fullName}.`;
   const name = await ask({
     title: "Novo arquivo",
@@ -529,8 +540,7 @@ async function createFile(folder = "") {
   if (!name) return;
   try {
     const typed = folder ? `${folder}/${name.trim()}` : name.trim();
-    const created = await busy(workspace.createFile(typed, ""), $("btn-new-file"));
-    const path = created?.path || typed;
+    const { path } = await busy(workspace.createFile(typed, ""));
     toast(`Arquivo criado: ${path}`, "success");
     await refreshFileList();
     await refreshStatus(); // o arquivo novo entra em "Alterações" e no próximo commit
@@ -543,21 +553,157 @@ async function createFile(folder = "") {
 /** Cria uma pasta no projeto Local. */
 async function createFolder() {
   if (!state.repo?.local) return;
-  const name = await ask({
+  const answer = await ask({
     title: "Nova pasta",
-    text: "Use / para criar uma pasta dentro de outra, como site/imagens.",
+    text: "Escolha onde ela vai ficar e escreva o nome.",
+    folders: { root: DRAFT_NAME, list: tree.allFolders() },
     input: { label: "Nome da pasta", placeholder: "ex.: imagens" },
     confirmLabel: "Criar",
   });
-  if (!name) return;
+  if (!answer) return;
   try {
-    const { path } = await workspace.createFolder(name);
+    const { path } = await workspace.createFolder([answer.folder, answer.value].filter(Boolean).join("/"));
     await refreshFileList();
     tree.openFolder(path);
     toast(`Pasta criada: ${path}. Toque no ＋ dela para criar um arquivo dentro.`, "success");
   } catch (err) {
     toast(err.message || "Não foi possível criar a pasta", "error");
   }
+}
+
+/* ------------------------------------------- segurar: renomear e remover */
+
+/** Pressionar e segurar um arquivo ou uma pasta. */
+async function fileMenu({ path, kind }) {
+  const action = await choose({
+    title: path.split("/").pop(),
+    text: kind === "folder" ? "Pasta" : "Arquivo",
+    options: [
+      { id: "rename", label: "Renomear", icon: "i-edit" },
+      { id: "remove", label: "Remover", icon: "i-trash", danger: true },
+    ],
+  });
+  if (action === "rename") await renamePath(path, kind);
+  if (action === "remove") await removePath(path, kind);
+}
+
+async function renamePath(path, kind) {
+  const old = path.split("/").pop();
+  const dot = kind === "file" ? old.lastIndexOf(".") : 0;
+  const name = await ask({
+    title: kind === "folder" ? "Renomear pasta" : "Renomear arquivo",
+    text: "Se uma página usa este nome, como em um link ou uma imagem, troque lá também.",
+    input: { label: "Nome novo", value: old, select: dot > 0 ? dot : old.length },
+    confirmLabel: "Renomear",
+  });
+  if (!name || name === old) return;
+  try {
+    const wasOpen = kind === "folder" && tree.expanded.has(path);
+    const to = await busy(workspace.rename(path, name));
+    editor.rename(path, to);
+    await refreshFileList();
+    if (wasOpen) tree.openFolder(to);
+    tree.setSelected(editor.activePath);
+    await refreshStatus();
+    toast(`Agora se chama ${name}`, "success");
+  } catch (err) {
+    toast(err.message || "Não foi possível renomear", "error");
+  }
+}
+
+async function removePath(path, kind) {
+  const inside = kind === "folder" ? workspace.filesUnder(path).length : 0;
+  const what = inside ? `${path}, com ${inside} arquivo(s) dentro,` : path;
+  const ok = await ask({
+    title: kind === "folder" ? "Remover pasta" : "Remover arquivo",
+    text: state.repo.local
+      ? `${what} será apagado deste aparelho. Não dá para desfazer.`
+      : `${what} sai do projeto agora, e do GitHub no próximo Commit & Push.`,
+    confirmLabel: "Remover",
+    danger: true,
+  });
+  if (!ok) return;
+  try {
+    await busy(workspace.remove(path));
+    editor.closeUnder(path);
+    toast(`Removido: ${path}`, "success");
+  } catch (err) {
+    toast(err.message || "Não foi possível remover", "error");
+  }
+  await refreshFileList();
+  tree.setSelected(editor.activePath);
+  await refreshStatus();
+}
+
+/** Pressionar e segurar um repositório. Só quem administra pode renomear e apagar. */
+async function repoMenu(fullName) {
+  const repo = repos.repos.find((item) => item.fullName === fullName);
+  if (!repo) return;
+  const { admin } = repo.permissions;
+  const action = await choose({
+    title: fullName,
+    text: admin ? "Repositório no GitHub" : `Só ${repo.owner} ou um administrador pode renomear ou apagar este repositório.`,
+    options: [
+      { id: "rename", label: "Renomear", icon: "i-edit", disabled: !admin },
+      { id: "remove", label: "Remover do GitHub", icon: "i-trash", danger: true, disabled: !admin },
+    ],
+  });
+  if (action === "rename") await renameRepo(repo);
+  if (action === "remove") await removeRepo(repo);
+}
+
+async function renameRepo(repo) {
+  const open = state.repo?.fullName === repo.fullName;
+  // no Codespace o nome novo é outra cópia: o que não foi enviado ficaria na antiga
+  if (open && workspace.online && (git.entries.length || unsentFiles().size)) {
+    toast("Este repositório tem alterações não enviadas. Faça Commit & Push antes de renomear.", "error");
+    return;
+  }
+  const renamed = await repoAdmin.rename(repo);
+  if (!renamed) return;
+  Object.assign(repo, { fullName: renamed.fullName, name: renamed.name, htmlUrl: renamed.htmlUrl });
+  repos.render();
+  if (open && workspace.online) await openRepo(renamed.fullName, state.repo.branch);
+  else if (open) {
+    workspace.repo.fullName = renamed.fullName;
+    state.repo.fullName = renamed.fullName;
+    $("repo-name").textContent = renamed.name;
+    tree.root = renamed.name;
+    tree.render();
+    repos.setActive(renamed.fullName);
+  }
+  toast(`Agora se chama ${renamed.name}`, "success");
+}
+
+async function removeRepo(repo) {
+  if (!(await repoAdmin.remove(repo, authorizeDelete))) return;
+  repos.repos = repos.repos.filter((item) => item !== repo);
+  if (state.repo?.fullName === repo.fullName) openDraft();
+  repos.render();
+  toast(`${repo.fullName} foi apagado do GitHub`, "success");
+}
+
+/** Falta a permissão de apagar: pede ao GitHub, ou leva à página de lá. */
+async function authorizeDelete(repo) {
+  // o login emprestado (fork ou npx) não pede permissões extras: apaga-se no próprio GitHub
+  const here = !localApp && isLoginApp();
+  const unsaved = unsentFiles().size;
+  const ok = await ask({
+    title: "Permissão para apagar",
+    text: here
+      ? "O vsx ainda não tem permissão para apagar repositórios. O GitHub vai pedir a sua autorização; " +
+        `na volta, segure ${repo.name} de novo e escolha Remover.` +
+        (unsaved ? ` Atenção: ${unsaved} arquivo(s) com alterações não enviadas serão perdidos.` : "")
+      : "Apague este repositório na página dele no GitHub: Settings, no fim da página, em Danger Zone.",
+    confirmLabel: here ? "Autorizar no GitHub" : "Abrir o GitHub",
+  });
+  if (!ok) return;
+  if (!here) {
+    window.open(`${repo.htmlUrl}/settings`, "_blank", "noopener");
+    return;
+  }
+  await keepDraft();
+  await startLogin("delete_repo");
 }
 
 async function refreshStatus() {
@@ -576,7 +722,7 @@ async function refreshFileList() {
     // no modo direto, reabrir pelo GitHub descartaria o que ainda não foi enviado
     if (!workspace.online) {
       state.files = workspace.localFiles();
-      tree.setFiles(state.files, state.repo.local ? workspace.localFolders() : null);
+      tree.setFiles(state.files, workspace.localFolders());
       $("files-count").textContent = `${state.files.length} arquivos`;
       return;
     }
@@ -666,30 +812,68 @@ function renderUser() {
   $("btn-user").title = login ? `Conectado como ${login}` : "Conectar com o GitHub";
   $("user-menu-head").replaceChildren("Conectado como ", el("b", { text: login || "" }));
   if (!login) closeUserMenu();
-  else loggedOut = false;
+  // sem conta não há repositório para criar, atualizar nem filtrar
+  for (const id of ["btn-new-repo", "btn-reload-repos", "repo-search-box"]) $(id).hidden = !login;
   renderOpenCode();
 }
 
-/** Saiu da conta neste aparelho: a janela de conexão ganha o "Fechar o vsx". */
-let loggedOut = false;
-const isPhone = () => matchMedia("(max-width: 860px)").matches || matchMedia("(pointer: coarse)").matches;
 const isInstalledApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 
 /**
- * Fecha o vsx. Instalado (PWA), tenta fechar o app; o navegador pode recusar
- * (a janela não foi aberta por um script), e aí fica uma tela avisando que já
- * dá para fechar. Numa aba comum, só fecha a janela de conexão.
+ * Fecha o vsx. O navegador pode recusar (a janela não foi aberta por um
+ * script), e aí fica uma tela avisando que já dá para fechar. `done` conta o
+ * que foi desligado antes.
  */
-function closeApp() {
-  $("modal-connect").hidden = true;
-  if (!isInstalledApp()) {
-    toast("Para sair de vez, feche esta aba do navegador.");
-    return;
-  }
+async function closeApp(done = "") {
+  await keepDraft();
+  // a tela que sobra não pode manter o Codespace acordado
+  if (state.opencode.status === "on") disconnectOpenCode({ forget: false });
+  $("closed-text").textContent = `${done}Já pode fechar ${isInstalledApp() ? "o aplicativo" : "esta aba do navegador"}.`;
   window.close();
   setTimeout(() => {
     if (!window.closed) $("closed-screen").hidden = false;
   }, 300);
+}
+
+/** Sair: fecha direto ou, se algo ficou ligado, pergunta o que desfazer antes. */
+async function exitApp() {
+  const on = !localApp && state.opencode.status === "on";
+  const unsaved = unsentFiles().size;
+  if (!state.user && !on) return closeApp();
+  $("exit-codespace").hidden = !on;
+  $("exit-codespace-check").checked = on;
+  $("exit-github").hidden = !state.user;
+  $("exit-github-check").checked = false;
+  $("exit-github-text").textContent = `Conta ${state.user?.login}. Marque se este aparelho não é seu`;
+  $("exit-error").textContent = unsaved
+    ? `${unsaved} arquivo(s) de ${state.repo.fullName} têm alterações que não foram para o GitHub e serão perdidas.`
+    : "";
+  $("exit-error").hidden = !unsaved;
+  $("modal-exit").hidden = false;
+  $("btn-exit-ok").focus();
+}
+
+async function confirmExit() {
+  const leave = $("exit-github-check").checked;
+  const done = [];
+  if (!$("exit-codespace").hidden && $("exit-codespace-check").checked) {
+    try {
+      await busy(codespaces.stop(state.opencode.name), $("btn-exit-ok"));
+    } catch (err) {
+      $("exit-error").textContent = `Não consegui desligar o Codespace: ${err.message}. Desmarque para fechar mesmo assim.`;
+      $("exit-error").hidden = false;
+      return;
+    }
+    disconnectOpenCode();
+    done.push("O Codespace foi desligado");
+  }
+  if (leave) {
+    await keepDraft();
+    dropAccount();
+    done.push("A conta do GitHub foi desconectada deste aparelho");
+  }
+  $("modal-exit").hidden = true;
+  await closeApp(done.map((text) => `${text}. `).join(""));
 }
 
 /** Sem conta, a lista de repositórios convida a conectar (um toque nela abre a janela). */
@@ -705,11 +889,6 @@ function openConnectModal(message = "", { step = false } = {}) {
   $("connect-step").hidden = !step;
   $("connect-why").hidden = !step;
   $("btn-connect-cancel").textContent = step ? "Agora não" : "Cancelar";
-  const closeButton = $("btn-close-app");
-  closeButton.hidden = !(loggedOut && isPhone());
-  closeButton.textContent = isInstalledApp() ? "Fechar o vsx" : "Fechar";
-  // numa aba comum os dois fariam o mesmo: fica só o "Fechar"
-  $("btn-connect-cancel").hidden = !closeButton.hidden && !isInstalledApp();
   if (!state.user) inviteToConnect();
   const errorNode = $("connect-error");
   errorNode.textContent = message;
@@ -752,17 +931,16 @@ async function connectWithToken(token) {
   await busy(repos.load());
 }
 
-async function logout() {
-  disconnectOpenCode({ forget: false });
+/** Esquece a conta neste aparelho e volta ao Local, que não precisa dela. */
+function dropAccount() {
+  disconnectOpenCode({ forget: !localApp });
   clearToken();
   github.setToken(null);
   state.user = null;
-  repos.repos = [];
+  repos.clear();
   renderUser();
-  openDraft(); // sem conta, o rascunho continua à mão
+  openDraft();
   inviteToConnect();
-  toast("Você saiu da sua conta do GitHub");
-  openConnectModal();
 }
 
 /* --------------------------------------------------------- menu da conta */
@@ -770,12 +948,17 @@ async function logout() {
 function openUserMenu() {
   const logged = Boolean(state.user);
   $("btn-fork-vsx").hidden = !logged;
-  $("btn-logout").hidden = !logged;
-  $("btn-menu-connect").hidden = false;
-  // conectado, o mesmo item serve para entrar de novo ou com outra conta
+  $("menu-connect-title").textContent = logged ? "Desconectar do GitHub" : "Conectar no GitHub";
   $("menu-connect-text").textContent = logged
-    ? "Entrar de novo ou com outra conta"
+    ? "Tirar a sua conta deste aparelho"
     : "Entrar para abrir os seus repositórios";
+  const { status } = state.opencode;
+  $("btn-menu-codespace").hidden = localApp; // no npx o terminal é o do próprio computador
+  $("btn-menu-codespace").disabled = status === "starting";
+  $("menu-codespace-title").textContent =
+    status === "on" ? "Desligar o Codespace" : status === "starting" ? "Ligando o Codespace…" : "Ligar o Codespace";
+  $("menu-codespace-text").textContent =
+    status === "on" ? "Economiza as horas gratuitas da sua conta" : "O terminal na nuvem, com a IA";
   renderIdentity();
   if (!logged) $("user-menu-head").textContent = "Você não está conectado";
   $("user-menu").hidden = false;
@@ -930,17 +1113,25 @@ async function publishFork(fork, tries = 8) {
   return null;
 }
 
-async function confirmLogout() {
+/** Menu da conta: Desconectar do GitHub. Sem a conta, o Codespace não poderia ser desligado depois. */
+async function confirmDisconnect() {
+  const on = !localApp && state.opencode.status === "on";
+  const unsaved = unsentFiles().size;
   const ok = await ask({
-    title: "Sair da conta",
-    text: `Sair da conta do GitHub (${state.user?.login})? Para voltar, é só conectar de novo.`,
-    confirmLabel: "Sair",
+    title: "Desconectar do GitHub",
+    text:
+      `A conta ${state.user?.login} sai deste aparelho. Os arquivos de Local continuam aqui.` +
+      (on ? " O Codespace também será desligado." : "") +
+      (unsaved ? ` Atenção: ${unsaved} arquivo(s) com alterações não enviadas serão perdidos.` : ""),
+    confirmLabel: "Desconectar",
     danger: true,
   });
-  if (ok) {
-    loggedOut = true;
-    await logout();
-  }
+  if (!ok) return;
+  const stopped = !on || (await busy(codespaces.stop(state.opencode.name)).then(() => true, () => false));
+  await keepDraft();
+  dropAccount();
+  if (stopped) toast("Conta do GitHub desconectada deste aparelho");
+  else toast("Conta desconectada, mas o Codespace não respondeu. Ele se desliga sozinho depois de 30 minutos sem uso.", "error");
 }
 
 /** No vsx publicado: o vsx local pediu a conta do GitHub. Só com confirmação. */
@@ -1498,6 +1689,7 @@ const MODALS = [
   "modal-new-repo",
   "modal-repo",
   "modal-guide",
+  "modal-exit",
 ];
 
 /* ------------------------------------------------- criar, publicar, visibilidade */
@@ -1622,7 +1814,10 @@ async function boot() {
 
   $("btn-oauth").addEventListener("click", login);
   $("btn-connect-cancel").addEventListener("click", () => ($("modal-connect").hidden = true));
-  $("btn-close-app").addEventListener("click", closeApp);
+  $("btn-exit-cancel").addEventListener("click", () => ($("modal-exit").hidden = true));
+  $("btn-exit-ok").addEventListener("click", confirmExit);
+  setupHold($("file-tree"), ".tree-row[data-path]", (row) => fileMenu(row.dataset));
+  setupHold($("repo-list"), ".repo-item", (item) => repoMenu(item.dataset.repo));
   $("btn-reopen").addEventListener("click", () => location.reload());
   $("btn-user").addEventListener("click", (event) => {
     event.stopPropagation();
@@ -1667,7 +1862,13 @@ async function boot() {
   });
   $("btn-menu-connect").addEventListener("click", () => {
     closeUserMenu();
-    openConnectModal();
+    if (state.user) confirmDisconnect();
+    else openConnectModal();
+  });
+  $("btn-menu-codespace").addEventListener("click", () => {
+    closeUserMenu();
+    if (state.opencode.status === "on") turnOffOpenCode();
+    else openOpenCodeModal();
   });
   renderVersion();
   // os botões respondem: o index.html confere esta marca depois de carregar
@@ -1680,7 +1881,7 @@ async function boot() {
   window.addEventListener("pagehide", keepDraft);
   $("btn-logout").addEventListener("click", () => {
     closeUserMenu();
-    confirmLogout();
+    exitApp();
   });
   // clicar fora ou Esc fecha o menu da conta
   document.addEventListener("click", (event) => {
@@ -1694,7 +1895,6 @@ async function boot() {
   });
   $("btn-save").addEventListener("click", () => editor.save());
   $("btn-sync").addEventListener("click", syncRepo);
-  $("btn-new-file").addEventListener("click", () => createFile());
   $("btn-new-folder").addEventListener("click", createFolder);
   $("btn-new-repo").addEventListener("click", () => {
     if (!state.user) return openConnectModal();

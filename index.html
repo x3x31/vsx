@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.16.0" />
+    <meta name="vsx-version" content="2.17.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -53,7 +53,7 @@
     <div class="closed-screen" id="closed-screen" hidden>
       <div class="closed-box">
         <h2>Você saiu do vsx</h2>
-        <p>A sua conta do GitHub foi desconectada deste aparelho. Já pode fechar o aplicativo.</p>
+        <p id="closed-text">Já pode fechar o aplicativo.</p>
         <button class="btn btn-primary" id="btn-reopen" type="button">Abrir de novo</button>
       </div>
     </div>
@@ -91,6 +91,7 @@
         <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></symbol>
         <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></symbol>
         <symbol id="i-new-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z" /><path d="M12 10.5v6" /><path d="M9 13.5h6" /></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /><path d="M10 11v5" /><path d="M14 11v5" /></symbol>
         <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="M5 12h14" /></symbol>
         <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></symbol>
       </svg>
@@ -155,16 +156,20 @@
             <svg class="i"><use href="#i-user" /></svg><span class="btn-label" id="user-label">Conectar</span>
             <span class="update-dot" id="update-dot" hidden></span>
           </button>
-          <!-- menu da conta: versão nova, manual, fork do vsx e sair -->
+          <!-- menu da conta: versão nova, conectar, ligar, manual, fork do vsx e sair -->
           <div class="user-menu" id="user-menu" role="menu" hidden>
             <p class="user-menu-head" id="user-menu-head"></p>
             <button class="user-menu-item update" id="btn-update" role="menuitem" hidden>
               <svg class="i"><use href="#i-sync" /></svg>
               <span><b id="update-title">Atualizar o vsx</b><small>Baixa a versão nova e limpa o cache deste aparelho</small></span>
             </button>
-            <button class="user-menu-item" id="btn-menu-connect" role="menuitem" hidden>
+            <button class="user-menu-item" id="btn-menu-connect" role="menuitem">
               <svg class="i"><use href="#i-user" /></svg>
-              <span><b>Conectar ao GitHub</b><small id="menu-connect-text">Entrar para abrir os seus repositórios</small></span>
+              <span><b id="menu-connect-title">Conectar no GitHub</b><small id="menu-connect-text">Entrar para abrir os seus repositórios</small></span>
+            </button>
+            <button class="user-menu-item" id="btn-menu-codespace" role="menuitem">
+              <svg class="i"><use href="#i-cloud" /></svg>
+              <span><b id="menu-codespace-title">Ligar o Codespace</b><small id="menu-codespace-text">O terminal na nuvem, com a IA</small></span>
             </button>
             <button class="user-menu-item" id="btn-identity" role="menuitem" hidden>
               <svg class="i"><use href="#i-palette" /></svg>
@@ -180,7 +185,7 @@
             </button>
             <button class="user-menu-item danger" id="btn-logout" role="menuitem">
               <svg class="i"><use href="#i-logout" /></svg>
-              <span><b>Sair</b><small>Desconectar a sua conta do GitHub deste navegador</small></span>
+              <span><b>Sair</b><small>Fechar o vsx</small></span>
             </button>
             <a class="credit" href="https://github.com/x3x31/vsx" target="_blank" rel="noopener">
               vsx · criado por <b>Michel Alves</b>
@@ -232,8 +237,8 @@
             <div class="panel-head">
               <button class="panel-title panel-name" data-fill="panel-repos" title="Ampliar os repositórios">Repositórios</button>
               <div class="panel-head-actions">
-                <button class="icon-btn" id="btn-new-repo" title="Criar repositório" aria-label="Criar repositório">＋</button>
-                <button class="icon-btn" id="btn-reload-repos" title="Atualizar lista">⟳</button>
+                <button class="icon-btn" id="btn-new-repo" title="Criar repositório" aria-label="Criar repositório" hidden>＋</button>
+                <button class="icon-btn" id="btn-reload-repos" title="Atualizar lista" hidden>⟳</button>
                 <button
                   class="icon-btn panel-toggle"
                   id="btn-toggle-repos"
@@ -245,7 +250,8 @@
                 </button>
               </div>
             </div>
-            <div class="search">
+            <!-- sem conta não há o que criar, atualizar nem filtrar -->
+            <div class="search" id="repo-search-box" hidden>
               <input type="search" id="repo-search" name="vsx-repo-filter" placeholder="filtrar repositórios..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore />
             </div>
             <button class="draft-item" id="btn-draft">
@@ -274,7 +280,6 @@
                 <button class="icon-btn" id="btn-new-folder" title="Criar pasta" aria-label="Criar pasta" hidden>
                   <svg class="i" aria-hidden="true"><use href="#i-new-folder" /></svg>
                 </button>
-                <button class="icon-btn" id="btn-new-file" title="Criar arquivo">＋</button>
                 <button
                   class="icon-btn panel-toggle"
                   id="btn-toggle-files"
@@ -317,10 +322,6 @@
               <div class="tabbar-tabs" id="tabbar">
                 <div class="tabbar-empty" id="tabbar-empty">Selecione um arquivo para editar</div>
               </div>
-              <button class="btn btn-ghost markdown-toggle run-toggle" id="btn-run" title="Executar em tela cheia" aria-label="Executar em tela cheia" hidden>
-                <svg class="i" aria-hidden="true"><use href="#i-play" /></svg>
-                <span class="markdown-toggle-label">Executar</span>
-              </button>
               <button
                 class="btn btn-ghost markdown-toggle"
                 id="btn-markdown-view"
@@ -351,6 +352,13 @@
                 <p>Nenhum arquivo aberto</p>
                 <span>Escolha um arquivo na árvore para começar a editar.</span>
               </div>
+            </div>
+            <!-- flutua no canto de baixo do código; no celular acompanha a parte visível -->
+            <div class="run-float">
+              <button class="btn btn-primary run-button" id="btn-run" title="Executar em tela cheia" aria-label="Executar em tela cheia" hidden>
+                <svg class="i" aria-hidden="true"><use href="#i-play" /></svg>
+                <span>Executar</span>
+              </button>
             </div>
           </div>
 
@@ -502,8 +510,6 @@
             vsx · criado por <b>Michel Alves</b>
           </a>
           <button class="btn btn-ghost" id="btn-connect-cancel">Cancelar</button>
-          <!-- celular, depois de Sair: fecha o app (PWA) ou a janela -->
-          <button class="btn" id="btn-close-app" hidden>Fechar o vsx</button>
         </div>
       </div>
     </div>
@@ -730,6 +736,7 @@
       <form class="modal" id="dialog-form" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
         <h2 id="dialog-title"></h2>
         <p class="modal-text" id="dialog-text"></p>
+        <div class="dialog-folders" id="dialog-folders" role="radiogroup" aria-label="Pasta" hidden></div>
         <div class="dialog-field" id="dialog-field" hidden>
           <label class="modal-label" for="dialog-input" id="dialog-label"></label>
           <input type="text" id="dialog-input" autocomplete="off" autocapitalize="off" spellcheck="false" />
@@ -740,6 +747,41 @@
           <button class="btn btn-primary" type="submit" id="btn-dialog-ok">Confirmar</button>
         </div>
       </form>
+    </div>
+
+    <!-- pressionar e segurar um arquivo, uma pasta ou um repositório -->
+    <div class="modal-backdrop modal-dialog" id="modal-menu" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+        <h2 id="menu-title"></h2>
+        <p class="modal-text" id="menu-text"></p>
+        <div class="menu-options" id="menu-options"></div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" id="btn-menu-cancel">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sair com a conta conectada ou o Codespace ligado -->
+    <div class="modal-backdrop" id="modal-exit" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+        <h2 id="exit-title">Sair do vsx</h2>
+        <p class="modal-text">O que você quer fazer antes de fechar?</p>
+        <div class="ai-choices">
+          <label class="ai-choice" id="exit-codespace">
+            <input type="checkbox" id="exit-codespace-check" />
+            <span class="ai-choice-text"><b>Desligar o Codespace</b><small>Economiza as horas gratuitas da sua conta</small></span>
+          </label>
+          <label class="ai-choice" id="exit-github">
+            <input type="checkbox" id="exit-github-check" />
+            <span class="ai-choice-text"><b>Desconectar do GitHub</b><small id="exit-github-text"></small></span>
+          </label>
+        </div>
+        <p class="modal-error" id="exit-error" hidden></p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="btn-exit-cancel">Cancelar</button>
+          <button class="btn btn-primary" id="btn-exit-ok">Fechar o vsx</button>
+        </div>
+      </div>
     </div>
 
     <div class="toast" id="toast" hidden></div>

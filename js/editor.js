@@ -400,6 +400,25 @@ export class EditorPanel {
     this.onOpen?.(null);
   }
 
+  /** Um arquivo (ou a pasta dele) mudou de nome: a aba segue aberta, com o que foi escrito. */
+  rename(from, to) {
+    for (const tab of this.tabs) {
+      if (tab.path !== from && !tab.path.startsWith(`${from}/`)) continue;
+      const path = to + tab.path.slice(from.length);
+      if (this.activePath === tab.path) this.activePath = path;
+      tab.path = path;
+    }
+    if (this.activePath) this.cm.setOption("mode", modeFor(this.activePath));
+    this.updateVisibility();
+    this.renderTabs();
+  }
+
+  /** Fecha as abas do arquivo (ou da pasta) que foi removido. */
+  closeUnder(path) {
+    const gone = this.tabs.filter((tab) => tab.path === path || tab.path.startsWith(`${path}/`));
+    for (const tab of gone) this.close(tab.path);
+  }
+
   isDirty(path) {
     return Boolean(this.tabs.find((tab) => tab.path === path)?.dirty);
   }

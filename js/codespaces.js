@@ -35,8 +35,8 @@ export class CodespacesClient {
       let message = payload?.message || `O GitHub respondeu ${res.status}`;
       if ((res.status === 403 || res.status === 404) && scopes !== null && !/\bcodespace\b/.test(scopes)) {
         message =
-          "Sua conexão com o GitHub ainda não tem permissão para Codespaces. Clique em Sair, " +
-          "conecte de novo e aceite a permissão “Codespaces”.";
+          "Sua conexão com o GitHub ainda não tem permissão para Codespaces. No menu do usuário, " +
+          "toque em Desconectar do GitHub, conecte de novo e aceite a permissão “Codespaces”.";
       }
       const error = new Error(message);
       error.status = res.status;

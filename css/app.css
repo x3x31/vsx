@@ -645,7 +645,35 @@ textarea {
   display: none;
 }
 
-/* criar arquivo dentro da pasta (projeto Local) */
+/* segurar abre as opções do item: sem selecionar o texto nem o menu do celular */
+.tree-row,
+.repo-item {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.user-menu-item:disabled {
+  opacity: 0.6;
+}
+
+/* a raiz da árvore: o projeto aberto */
+.tree-root {
+  cursor: default;
+}
+
+.tree-root:hover {
+  background: none;
+}
+
+.tree-root-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+/* criar arquivo dentro da pasta */
 .tree-add {
   margin-left: auto;
   flex: 0 0 auto;
@@ -2601,6 +2629,96 @@ body.keys-on .shell-keys {
   display: none;
 }
 
+/* em que pasta criar a pasta nova */
+.dialog-folders {
+  max-height: 34vh;
+  padding: 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-input);
+}
+
+.folder-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.folder-choice .codicon {
+  flex: 0 0 auto;
+  color: var(--text-dim);
+}
+
+.folder-choice:hover {
+  background: var(--bg-hover);
+}
+
+.folder-choice[aria-checked="true"] {
+  background: var(--bg-active);
+  font-weight: 600;
+}
+
+.folder-choice[aria-checked="true"] .codicon {
+  color: var(--accent);
+}
+
+/* as opções de quem foi pressionado */
+.menu-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.menu-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-input);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-option:hover:not(:disabled),
+.menu-option:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.menu-option.danger {
+  color: var(--red);
+}
+
+.menu-option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#menu-title,
+#dialog-title,
+#dialog-text {
+  overflow-wrap: anywhere;
+}
+
 .btn-danger {
   background: var(--red);
   border-color: var(--red);
@@ -3286,6 +3404,14 @@ a.user-menu-item {
     height: 40px;
   }
 
+  .run-float {
+    top: 40px;
+  }
+
+  .run-button {
+    bottom: calc(var(--dock-bottom-h, 0px) + var(--kb, 0px) + 16px);
+  }
+
   .editor-area {
     flex: none;
     height: var(--m-h, calc((var(--vvh, 100dvh) - var(--top-h, 92px)) * 0.62));
@@ -3665,9 +3791,41 @@ html[data-identity="escola"] .splash-logo-escola {
 }
 
 /* ------------------------------------------------------------- executar */
-/* o botão do editor, em destaque: é o que o aluno procura para testar */
-.run-toggle {
-  color: var(--accent);
+/* o botão flutua no canto de baixo do código, sem tapar a última linha: o
+   código ganha uma folga no fim. A caixa cobre só o corpo do editor, e o botão
+   (sticky) fica na parte dela que está na tela */
+.editor-area {
+  position: relative;
+}
+
+.run-float {
+  position: absolute;
+  inset: 35px 0 0;
+  z-index: 8;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 16px;
+  pointer-events: none;
+}
+
+.editor-area.collapsed .run-float {
+  display: none;
+}
+
+.run-button {
+  position: sticky;
+  bottom: 16px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  font-size: 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+
+.editor-area:has(#btn-run:not([hidden])) .CodeMirror-lines {
+  padding-bottom: 76px;
 }
 
 /* a página (ou o console) do aluno em tela cheia, por cima de tudo menos a splash */

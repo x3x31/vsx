@@ -53,6 +53,14 @@ export class RepoPanel {
     }
   }
 
+  /** Saiu da conta: a lista e o filtro esvaziam. */
+  clear() {
+    this.repos = [];
+    this.searchNode.value = "";
+    this.filter = "";
+    this.render();
+  }
+
   setActive(fullName) {
     this.active = fullName;
     this.render();
@@ -85,6 +93,7 @@ export class RepoPanel {
         {
           class: `repo-item${repo.fullName === this.active ? " active" : ""}`,
           title: repo.description || repo.fullName,
+          dataset: { repo: repo.fullName },
           onclick: () => this.onSelect(repo),
         },
         [

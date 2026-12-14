@@ -62,8 +62,16 @@ function fakeGithub() {
     if (!repo) return [404, { message: "Not Found" }];
     const rest = match[2] || "";
     if (!rest && method === "PATCH") {
-      repo.private = body.private;
+      if (body.name) {
+        repos.delete(repo.full_name);
+        Object.assign(repo, { name: body.name, full_name: `alice/${body.name}`, html_url: `https://github.com/alice/${body.name}` });
+        repos.set(repo.full_name, repo);
+      } else repo.private = body.private;
       return [200, repo];
+    }
+    if (!rest && method === "DELETE") {
+      repos.delete(repo.full_name);
+      return [204, null];
     }
     if (!rest) return [200, repo];
     if (repo.empty) {
@@ -185,7 +193,7 @@ test("criar repositório, publicar no GitHub Pages e tornar privado", async () =
     await page.click("#btn-repo-close");
 
     // novo arquivo também usa a janela do vsx
-    await page.click("#btn-new-file");
+    await page.click(".tree-root .tree-add");
     await page.waitForSelector("#modal-dialog:not([hidden])");
     assert.equal(await page.textContent("#dialog-title"), "Novo arquivo");
     await page.click("#btn-dialog-ok");
@@ -405,7 +413,7 @@ test("repositório vazio: explica em português, não mostra arquivos de outro e
     assert.doesNotMatch(await page.textContent("#toast"), /empty|Git Repository/i, "nada em inglês");
 
     // o primeiro arquivo e o primeiro commit
-    await page.click("#btn-new-file");
+    await page.click(".tree-root .tree-add");
     await page.fill("#dialog-input", "index.html");
     await page.click("#btn-dialog-ok");
     await page.waitForSelector(".tree-name >> text=index.html");
@@ -425,6 +433,7 @@ test("menu da conta: fork do vsx e sair (sem botão de sair solto na barra)", as
   const site = await startStaticServer();
   const browser = await launchBrowser();
   const fake = fakeGithub();
+  let scopes = null;
   try {
     const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const errors = [];
@@ -435,7 +444,11 @@ test("menu da conta: fork do vsx e sair (sem botão de sair solto na barra)", as
       const [status, body] = fake.handle(req.method(), new URL(req.url()).pathname, req.postDataJSON?.() ?? null);
       return route.fulfill({
         status,
-        headers: { ...CORS, "content-type": "application/json" },
+        headers: {
+          ...CORS,
+          "content-type": "application/json",
+          ...(scopes ? { "x-oauth-scopes": scopes, "access-control-expose-headers": "x-oauth-scopes" } : {}),
+        },
         body: body === null ? "" : JSON.stringify(body),
       });
     });
@@ -474,7 +487,45 @@ test("menu da conta: fork do vsx e sair (sem botão de sair solto na barra)", as
     await page.click("#btn-dialog-cancel");
     await page.waitForSelector(".repo-item >> text=alice/vsx");
 
-    // sair pelo menu, com confirmação (como app instalado no celular: PWA)
+    // segurar um repositório: renomeia no GitHub e, com o nome escrito, apaga
+    const hold = async (name) => {
+      const box = await page.locator(`.repo-item[data-repo="${name}"]`).boundingBox();
+      const touch = { x: box.x + 60, y: box.y + box.height / 2 };
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [touch] });
+      await page.waitForSelector("#modal-menu:not([hidden])");
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    await hold("bob/turma");
+    assert.ok(await page.isDisabled('.menu-option[data-id="remove"]'), "de outra conta: não dá para apagar");
+    await page.click("#btn-menu-cancel");
+    await hold("alice/vazio");
+    await page.click('.menu-option[data-id="rename"]');
+    await page.fill("#dialog-input", "Meu Projeto");
+    await page.click("#btn-dialog-ok");
+    await page.waitForSelector('.repo-item[data-repo="alice/Meu-Projeto"]');
+    assert.ok(fake.repos.has("alice/Meu-Projeto") && !fake.repos.has("alice/vazio"));
+    await hold("alice/Meu-Projeto");
+    await page.click('.menu-option[data-id="remove"]');
+    await page.fill("#dialog-input", "outro");
+    await page.click("#btn-dialog-ok");
+    assert.match(await page.textContent("#dialog-error"), /exatamente/);
+    assert.ok(fake.repos.has("alice/Meu-Projeto"), "sem o nome certo, nada é apagado");
+    await page.fill("#dialog-input", "Meu-Projeto");
+    await page.click("#btn-dialog-ok");
+    await page.waitForSelector('.repo-item[data-repo="alice/Meu-Projeto"]', { state: "detached" });
+    assert.ok(!fake.repos.has("alice/Meu-Projeto"));
+    // sem a permissão de apagar, o vsx pede antes
+    scopes = "repo, codespace";
+    await page.click("#btn-reload-repos");
+    await page.waitForTimeout(300);
+    await hold("alice/site");
+    await page.click('.menu-option[data-id="remove"]');
+    await page.waitForFunction(() => document.getElementById("dialog-title").textContent === "Permissão para apagar");
+    await page.click("#btn-dialog-cancel");
+    assert.ok(fake.repos.has("alice/site"));
+
+    // sair pelo menu (como app instalado no celular: PWA)
     await page.evaluate(() => {
       const original = window.matchMedia.bind(window);
       window.matchMedia = (query) =>
@@ -483,16 +534,14 @@ test("menu da conta: fork do vsx e sair (sem botão de sair solto na barra)", as
     });
     await page.click("#btn-user");
     await page.click("#btn-logout");
-    await page.waitForFunction(() => document.getElementById("dialog-title").textContent === "Sair da conta");
-    await page.click("#btn-dialog-ok");
-    await page.waitForSelector("#modal-connect:not([hidden])");
-    assert.equal(await page.textContent("#user-label"), "Conectar");
-    // depois de Sair, no celular, a janela de conexão também deixa fechar o app
-    assert.equal(await page.textContent("#btn-close-app"), "Fechar o vsx");
-    assert.ok(await page.isVisible("#btn-connect-cancel"), "no app, Cancelar continua");
-    await page.click("#btn-close-app");
+    await page.waitForSelector("#modal-exit:not([hidden])");
+    assert.ok(await page.isHidden("#exit-codespace"), "o Codespace não está ligado");
+    await page.check("#exit-github-check");
+    await page.click("#btn-exit-ok");
     await page.waitForSelector("#closed-screen:not([hidden])");
-    assert.match(await page.textContent("#closed-screen"), /Você saiu do vsx/);
+    assert.match(await page.textContent("#closed-screen"), /Você saiu do vsx.*desconectada.*fechar o aplicativo/s);
+    assert.equal(await page.textContent("#user-label"), "Conectar");
+    assert.equal(await page.evaluate(() => localStorage.getItem("vsx.token")), null);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

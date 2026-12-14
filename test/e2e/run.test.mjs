@@ -127,7 +127,7 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
     await page.waitForSelector("#user-menu", { state: "hidden" });
 
     // um arquivo criado sem repositório aberto, ainda sem salvar
-    await page.evaluate(() => document.getElementById("btn-new-file").click());
+    await page.evaluate(() => document.querySelector(".tree-root .tree-add").click());
     await page.fill("#dialog-input", "local.js");
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => document.querySelector(".tab.active")?.textContent.includes("local.js"));
