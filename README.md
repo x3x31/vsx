@@ -11,6 +11,9 @@ também funciona no computador.
 
 Criado por **[Michel Alves](https://github.com/x3x31)**.
 
+**Vídeo de demonstração (1min20, sem som):**
+<https://x3x31.github.io/vsx/docs/vsx-demonstracao.mp4>
+
 **Manual do aluno (PDF, com as telas no celular):**
 <https://x3x31.github.io/vsx/docs/manual-do-aluno.pdf>. Dentro do vsx, ele abre pelo
 menu da conta, em **Manual do aluno**, para ler na tela ou baixar. Guia em texto:
@@ -255,6 +258,9 @@ npm start             # sobe a ponte em http://127.0.0.1:4173
 node docs/manual/capture.mjs   # refaz as telas do manual (celular simulado)
 node docs/manual/qr.mjs        # refaz e confere o QR Code do passo 1
 node docs/manual/build.mjs     # gera docs/manual-do-aluno.pdf
+npm install --no-save mp4-muxer
+node docs/video/gravar.mjs     # grava o vídeo de demonstração, quadro a quadro
+node docs/video/montar.mjs     # gera docs/vsx-demonstracao.mp4
 ```
 
 Variáveis da ponte:

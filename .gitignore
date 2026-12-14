@@ -5,3 +5,5 @@ node_modules/
 # espelhos locais dos repositorios do GitHub
 .vsx/
 workspaces/
+docs/video/frames/
+docs/video/erro.png
