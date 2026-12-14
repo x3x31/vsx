@@ -645,6 +645,12 @@ textarea {
   display: none;
 }
 
+/* criar arquivo dentro da pasta (projeto Local) */
+.tree-add {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
 /* ============================================================== git panel */
 .git-status {
   flex: 0 0 32%;
@@ -3304,9 +3310,10 @@ a.user-menu-item {
     display: none;
   }
 
-  /* e o editor fica com o espaço dele (22px é a divisória) */
+  /* e o editor vai até a faixa do rodapé, sem divisória: não há o que dividir
+     (a altura arrastada volta a valer com o Codespace ligado) */
   .panel-main.terminal-locked .editor-area:not(.collapsed) {
-    height: var(--m-h, calc(var(--vvh, 100dvh) - var(--top-h, 92px) - var(--dock-bottom-h, 0px) - 22px));
+    height: calc(var(--vvh, 100dvh) - var(--top-h, 92px) - var(--dock-bottom-h, 0px));
   }
 
   /* painel ampliado pelo toque no nome: tudo entre a barra de cima e a de baixo.
@@ -3319,10 +3326,6 @@ a.user-menu-item {
   /* o nome ocupa o título quase todo: alvo grande para o dedo */
   .panel-head .panel-name {
     flex: 1 1 auto;
-  }
-
-  .panel-main.terminal-locked:not(.editor-collapsed) #splitter-terminal {
-    display: block;
   }
 
   /* cabeçalho do painel de baixo: as abas e o recolher na linha de cima; as
@@ -3702,10 +3705,11 @@ html.running body {
   width: 56px;
   height: 56px;
   padding: 0;
-  border: 2px solid #ffe600;
+  border: 0;
   border-radius: 16px;
-  background: #11142e;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  /* o azul do fundo do vsx, nas cores da escola (as da logo) */
+  background: #161a3a;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   cursor: pointer;
 }
 

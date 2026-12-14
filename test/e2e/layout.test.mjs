@@ -308,6 +308,18 @@ test("Codespace desligado: o terminal fica recolhido e só abre a janela de liga
         await page.click("#file-tree >> text=index.html");
         await page.waitForFunction(() => document.querySelector(".CodeMirror-focused"));
         assert.ok(await page.isVisible(aba), "a aba Terminal continua à mão com o arquivo aberto");
+
+        // sem divisória embaixo: o editor vai até a faixa, mesmo com uma altura arrastada antes
+        assert.ok(await page.isHidden("#splitter-terminal"), "não há divisória com o Codespace desligado");
+        await page.evaluate(() => {
+          document.getElementById("editor-area").style.setProperty("--m-h", "300px");
+          window.scrollTo(0, document.body.scrollHeight);
+        });
+        await page.waitForFunction(() => {
+          const editor = document.getElementById("editor-area").getBoundingClientRect();
+          return Math.abs(editor.bottom - document.getElementById("dock-bottom").getBoundingClientRect().top) < 2;
+        });
+        await page.evaluate(() => document.getElementById("editor-area").style.removeProperty("--m-h"));
         await page.setViewportSize({ width: 390, height: 480 });
         await page.waitForSelector("#dock-bottom", { state: "hidden" });
         await page.setViewportSize({ width: 390, height: 844 });

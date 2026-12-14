@@ -20,6 +20,18 @@ test("o rascunho começa com um exemplo, cria, salva e continua depois de reabri
   await assert.rejects(workspace.createFile("../fora.js"), /nome de arquivo/);
   assert.deepEqual(await workspace.listChanges(), []);
 
+  // pastas: ficam guardadas mesmo vazias, e não se misturam com arquivos
+  assert.deepEqual(await workspace.createFolder(" imagens/fotos/ "), { path: "imagens/fotos" });
+  await assert.rejects(workspace.createFolder("imagens"), /Já existe uma pasta/);
+  await assert.rejects(workspace.createFolder("jogo"), /Já existe uma pasta/);
+  await assert.rejects(workspace.createFolder("style.css"), /Já existe um arquivo/);
+  await assert.rejects(workspace.createFolder("style.css/x"), /é um arquivo/);
+  await assert.rejects(workspace.createFolder("../fora"), /nome de pasta/);
+  await assert.rejects(workspace.createFile("imagens"), /Já existe uma pasta/);
+  const reopened = new Workspace({ github: null, bridge: null });
+  reopened.openDraft();
+  assert.deepEqual(reopened.localFolders(), ["imagens/fotos"]);
+
   const again = loadDraft();
   assert.equal(again.get("jogo/index.html"), "<h1>Jogo</h1>");
   assert.equal(again.get("style.css"), "h1 { color: red; }");

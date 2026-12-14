@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.15.0" />
+    <meta name="vsx-version" content="2.16.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -90,6 +90,7 @@
         <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></symbol>
         <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></symbol>
         <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></symbol>
+        <symbol id="i-new-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z" /><path d="M12 10.5v6" /><path d="M9 13.5h6" /></symbol>
         <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="M5 12h14" /></symbol>
         <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></symbol>
       </svg>
@@ -120,7 +121,7 @@
             <span class="repo-owner" id="repo-owner"></span>
             <span class="repo-name" id="repo-name"></span>
             <select class="repo-branch" id="branch-select" title="Trocar de branch"></select>
-            <button class="repo-close" id="btn-close-repo" title="Fechar o repositório e voltar ao rascunho" aria-label="Fechar o repositório e voltar ao rascunho">
+            <button class="repo-close" id="btn-close-repo" title="Fechar o repositório e voltar ao Local" aria-label="Fechar o repositório e voltar ao Local">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </div>
@@ -249,7 +250,7 @@
             </div>
             <button class="draft-item" id="btn-draft">
               <svg class="i" aria-hidden="true"><use href="#i-edit" /></svg>
-              <span><b>Meu rascunho</b><small>Guardado só neste aparelho, sem precisar de conta</small></span>
+              <span><b>Local</b><small>Guardado só neste aparelho, sem precisar de conta</small></span>
             </button>
             <div class="panel-body" id="repo-list"></div>
           </aside>
@@ -270,6 +271,9 @@
               <button class="panel-title panel-name" data-fill="panel-files" title="Ampliar os arquivos">Arquivos</button>
               <div class="panel-head-actions">
                 <span class="panel-badge" id="files-count"></span>
+                <button class="icon-btn" id="btn-new-folder" title="Criar pasta" aria-label="Criar pasta" hidden>
+                  <svg class="i" aria-hidden="true"><use href="#i-new-folder" /></svg>
+                </button>
                 <button class="icon-btn" id="btn-new-file" title="Criar arquivo">＋</button>
                 <button
                   class="icon-btn panel-toggle"

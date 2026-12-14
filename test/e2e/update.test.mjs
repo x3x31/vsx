@@ -66,3 +66,32 @@ test("código que não inicia: tenta uma vez e, se continuar, mostra o botão de
     await close();
   }
 });
+
+test("servidor que entrega arquivos vazios: o vsx já instalado abre com a cópia guardada", async () => {
+  const site = await startStaticServer();
+  // como o GitHub Pages fez em 13/12/2026: 200 OK, sem conteúdo
+  let empty = false;
+  const [serve] = site.server.listeners("request");
+  site.server.removeAllListeners("request");
+  site.server.on("request", (req, res) => {
+    if (!empty || !/^\/($|index\.html|js\/(api|version)\.js)/.test(req.url)) return serve(req, res);
+    const type = /\.js/.test(req.url) ? "text/javascript" : "text/html";
+    res.writeHead(200, { "content-type": `${type}; charset=utf-8`, "content-length": "0" }).end();
+  });
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.goto(site.url);
+    await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 60000 });
+    empty = true;
+    for (let i = 0; i < 2; i++) {
+      await page.reload();
+      await page.waitForFunction(() => document.documentElement.dataset.vsxReady);
+      assert.equal(await page.locator("#btn-recover").count(), 0);
+    }
+    await worksAgain(page);
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});

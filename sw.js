@@ -9,10 +9,16 @@
  * ficou guardado.
  */
 
-const SHELL_CACHE = "vsx-shell-v3";
-const ASSET_CACHE = "vsx-assets-v3";
+const SHELL_CACHE = "vsx-shell-v4";
+const ASSET_CACHE = "vsx-assets-v4";
 
 /* --------------------------------------------------------------- instalação */
+
+/**
+ * O GitHub Pages já respondeu "200 OK" com arquivos vazios: um deles basta para
+ * o vsx não abrir. Nenhum arquivo do vsx é vazio, então isso conta como falha.
+ */
+const isEmpty = (response) => response.ok && response.headers.get("content-length") === "0";
 
 /** Baixa um arquivo para o cache; falha de rede não impede os outros. */
 async function cacheFile(cache, url, seen) {
@@ -21,7 +27,7 @@ async function cacheFile(cache, url, seen) {
   seen.add(absolute);
   try {
     const response = await fetch(absolute, { cache: "no-cache" });
-    if (!response.ok) return;
+    if (!response.ok || isEmpty(response)) return;
     await cache.put(absolute, response.clone());
     // o CSS do editor aponta para fontes e ícones: guarda junto
     if (/text\/css/.test(response.headers.get("content-type") || "")) {
@@ -86,8 +92,13 @@ const isVendor = (path) => /\/(vendor|icons)\//.test(path);
  * Pages deixa cada arquivo valer 10 minutos, cada um no seu tempo: sem isto, a
  * página antiga podia abrir com o código novo, e o vsx não iniciava.
  */
-const fetchFresh = (request) =>
-  fetch(request, { cache: ["reload", "no-store"].includes(request.cache) ? request.cache : "no-cache" });
+async function fetchFresh(request) {
+  const cache = ["reload", "no-store"].includes(request.cache) ? request.cache : "no-cache";
+  const response = await fetch(request, { cache });
+  // sem a cópia guardada, quem pediu recebe um erro, e a página avisa que não abriu
+  if (isEmpty(response)) throw new Error("arquivo vazio");
+  return response;
+}
 
 /** Página: rede primeiro (para pegar a versão publicada), cache se offline. */
 async function navigate(request) {
@@ -132,7 +143,7 @@ async function cacheFirst(request) {
   if (cached) {
     fetch(request)
       .then(async (response) => {
-        if (response.ok && response.type === "basic") {
+        if (response.ok && !isEmpty(response) && response.type === "basic") {
           const cache = await caches.open(ASSET_CACHE);
           await cache.put(request, response.clone());
         }

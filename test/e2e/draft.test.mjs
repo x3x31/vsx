@@ -61,6 +61,20 @@ test("sem conta: edita, cria e executa; nada se perde ao reabrir; conectar Ã© sÃ
     await active(page, "conta.js");
     assert.equal(await page.evaluate(() => document.querySelector(".CodeMirror").CodeMirror.getValue()), "console.log(6 * 7);");
 
+    // pastas em Local: cria, cria um arquivo dentro dela e tudo continua depois de reabrir
+    assert.equal(await page.textContent("#repo-empty"), "Local");
+    await page.evaluate(() => document.getElementById("btn-new-folder").click());
+    await page.fill("#dialog-input", "paginas");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector('.tree-folder[title="paginas"]', { state: "attached" });
+    await page.reload();
+    await skipSteps(page);
+    await page.locator('.tree-folder[title="paginas"] .tree-add').evaluate((el) => el.click());
+    await page.fill("#dialog-input", "sobre.html");
+    await page.keyboard.press("Enter");
+    await active(page, "sobre.html");
+    assert.equal(await page.locator('.tree-file[title="paginas/sobre.html"]').count(), 1);
+
     // enviar pede a conta, fora dos passos
     await page.click("#btn-commit");
     await page.waitForSelector("#modal-connect:not([hidden])");

@@ -1,6 +1,7 @@
 import { workspace } from "./api.js";
 import { isRunnable } from "./run.js";
 import { toast } from "./dom.js";
+import { setupTouchDelete } from "./touch-delete.js";
 import { detectIndent } from "./indent.js";
 import { headingSlug, isMarkdownPath, renderMarkdown, resolveRelativePath } from "./markdown.js";
 
@@ -100,6 +101,8 @@ export class EditorPanel {
         },
       },
     });
+
+    setupTouchDelete(this.cm);
 
     this.cm.on("change", () => {
       if (this.suppressChange) return;

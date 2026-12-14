@@ -57,7 +57,7 @@ computador.
 - **Criar repositórios** e escolher se são públicos ou privados.
 - **Publicar sites no GitHub Pages** com um botão, com o link para abrir, copiar e
   compartilhar.
-- **Começar sem conta**: o **Meu rascunho** fica no aparelho e já permite criar, editar e
+- **Começar sem conta**: o projeto **Local** fica no aparelho e já permite criar, editar e
   executar HTML, CSS e JavaScript. Conectar ao GitHub, abrir um repositório e ligar o Codespace
   são três passos, em janelas seguidas ao abrir o vsx, nenhum obrigatório.
 - **Executar HTML e JavaScript** em tela cheia, no próprio navegador, mesmo com o Codespace

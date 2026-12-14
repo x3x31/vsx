@@ -1,4 +1,4 @@
-import { DRAFT_NAME, loadDraft, saveDraft } from "./draft.js";
+import { DRAFT_NAME, loadDraft, loadDraftFolders, saveDraft } from "./draft.js";
 
 /**
  * Camada de acesso aos arquivos do repositório, em dois modos:
@@ -10,11 +10,11 @@ import { DRAFT_NAME, loadDraft, saveDraft } from "./draft.js";
  * E há o rascunho (js/draft.js): um projeto guardado no aparelho, sem conta.
  * A lista de repositórios e de branches vem sempre da API do GitHub.
  */
-/** Caminho limpo de um arquivo do rascunho, ou erro explicando o que houve. */
-function draftPath(path) {
+/** Caminho limpo de um arquivo (ou pasta) do rascunho, ou erro explicando o que houve. */
+function draftPath(path, example = "um nome de arquivo, como pagina.html") {
   const clean = String(path).trim().replace(/^\/+/, "");
   if (!clean || clean.endsWith("/") || clean.split("/").some((part) => !part || part === "." || part === "..")) {
-    throw new Error("Escreva um nome de arquivo, como pagina.html.");
+    throw new Error(`Escreva ${example}.`);
   }
   return clean;
 }
@@ -25,6 +25,7 @@ export class Workspace {
     this.bridge = bridge;
     this.mode = "github";
     this.draft = null; // Map com os arquivos, enquanto o rascunho está aberto
+    this.draftFolders = new Set(); // as pastas criadas nele
     this.repo = null;
     this.branch = null;
     this.files = new Map();
@@ -59,6 +60,7 @@ export class Workspace {
   /** Abre o rascunho deste aparelho. */
   openDraft() {
     this.draft = loadDraft();
+    this.draftFolders = loadDraftFolders();
     this.changes.clear();
     this.files.clear();
     this.repo = { fullName: DRAFT_NAME, path: null, local: true };
@@ -118,9 +120,37 @@ export class Workspace {
       .map((path) => ({ path }));
   }
 
+  /** As pastas do rascunho, inclusive as vazias (no GitHub, pasta vazia não existe). */
+  localFolders() {
+    return this.draft ? [...this.draftFolders] : [];
+  }
+
+  /** Recusa um nome já usado, e arquivo no lugar de pasta. */
+  checkDraftPath(path) {
+    if (this.draft.has(path)) throw new Error(`Já existe um arquivo chamado ${path}.`);
+    const folder = (name) =>
+      this.draftFolders.has(name) || [...this.draft.keys(), ...this.draftFolders].some((item) => item.startsWith(`${name}/`));
+    if (folder(path)) throw new Error(`Já existe uma pasta chamada ${path}.`);
+    const parts = path.split("/");
+    for (let i = 1; i < parts.length; i++) {
+      const parent = parts.slice(0, i).join("/");
+      if (this.draft.has(parent)) throw new Error(`${parent} é um arquivo, não uma pasta.`);
+    }
+  }
+
+  /** Cria uma pasta no rascunho. */
+  async createFolder(path) {
+    const clean = draftPath(String(path).trim().replace(/\/+$/, ""), "um nome de pasta, como imagens");
+    this.checkDraftPath(clean);
+    const folders = new Set(this.draftFolders).add(clean);
+    saveDraft(this.draft, folders);
+    this.draftFolders = folders;
+    return { path: clean };
+  }
+
   async readFile(path) {
     if (this.draft) {
-      if (!this.draft.has(path)) throw new Error(`${path} não existe no rascunho`);
+      if (!this.draft.has(path)) throw new Error(`${path} não existe em Local`);
       return { content: this.draft.get(path), sha: null, binary: false, path };
     }
     if (this.online) {
@@ -145,7 +175,7 @@ export class Workspace {
   async writeFile(path, content) {
     if (this.draft) {
       const files = new Map(this.draft).set(path, content);
-      saveDraft(files);
+      saveDraft(files, this.draftFolders);
       this.draft = files;
       return { path, sha: null };
     }
@@ -167,7 +197,7 @@ export class Workspace {
   async createFile(path, content = "") {
     if (this.draft) {
       const clean = draftPath(path);
-      if (this.draft.has(clean)) throw new Error(`Já existe um arquivo chamado ${clean}.`);
+      this.checkDraftPath(clean);
       return this.writeFile(clean, content);
     }
     if (this.online) {

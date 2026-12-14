@@ -1,10 +1,10 @@
 /**
- * Rascunho: um projeto guardado neste aparelho, para criar, editar e executar
+ * Local (o rascunho): um projeto guardado neste aparelho, para criar, editar e executar
  * HTML, CSS e JavaScript sem conta no GitHub e sem o Codespace.
  */
 const KEY = "vsx.draft";
 
-export const DRAFT_NAME = "Meu rascunho";
+export const DRAFT_NAME = "Local";
 
 /** O que o aluno encontra na primeira vez: uma página pequena que já funciona. */
 const STARTER = {
@@ -53,10 +53,21 @@ export function loadDraft(storage = globalThis.localStorage) {
   return new Map(Object.entries(STARTER));
 }
 
-export function saveDraft(files, storage = globalThis.localStorage) {
+/** As pastas criadas pelo aluno: uma pasta vazia não aparece em nenhum caminho de arquivo. */
+export function loadDraftFolders(storage = globalThis.localStorage) {
   try {
-    storage.setItem(KEY, JSON.stringify({ files: Object.fromEntries(files) }));
+    const saved = JSON.parse(storage.getItem(KEY));
+    if (Array.isArray(saved?.folders)) return new Set(saved.folders.filter((path) => typeof path === "string"));
   } catch {
-    throw new Error("Não há espaço neste aparelho para guardar o rascunho.");
+    /* nada guardado, ou ilegível */
+  }
+  return new Set();
+}
+
+export function saveDraft(files, folders = new Set(), storage = globalThis.localStorage) {
+  try {
+    storage.setItem(KEY, JSON.stringify({ files: Object.fromEntries(files), folders: [...folders] }));
+  } catch {
+    throw new Error("Não há espaço neste aparelho para guardar os arquivos.");
   }
 }

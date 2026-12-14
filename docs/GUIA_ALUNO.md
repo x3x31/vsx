@@ -81,19 +81,22 @@ terminal e a IA continuam precisando de internet.
    para salvar).
 3. Clique em **Commit & Push**, escreva o que mudou e clique em **Enviar**.
 
-### Meu rascunho: usar sem conta
+### Local: usar sem conta
 
 Ao abrir, o vsx mostra três janelas, uma depois da outra: conectar ao GitHub, abrir um
-repositório e ligar o Codespace. Nenhuma é obrigatória: em **Agora não**, você usa o **Meu rascunho**, um projeto com um
+repositório e ligar o Codespace. Nenhuma é obrigatória: em **Agora não**, você usa o **Local**, um projeto com um
 `index.html`, um `style.css` e um `script.js` de exemplo. Dá para criar (**＋** em Arquivos),
 editar e executar sem conta e sem o Codespace.
 
-Ao abrir um repositório, aparecem os arquivos dele, e o rascunho fica guardado. Toque no **✕** ao
-lado do nome do repositório (ou em **Meu rascunho**) para fechá-lo e ter os seus arquivos de volta.
+Para organizar, toque no botão de **pasta**, ao lado do **＋**, e escreva o nome dela. O **＋** que
+aparece na linha da pasta cria um arquivo ali dentro.
 
-O rascunho fica só neste aparelho e some se você limpar os dados do navegador. Para guardá-lo
-no GitHub, toque em **Commit & Push**: o vsx pede para conectar, cria um repositório e envia os
-arquivos.
+Ao abrir um repositório, aparecem os arquivos dele, e os de **Local** ficam guardados. Toque no **✕** ao
+lado do nome do repositório (ou em **Local**) para fechá-lo e ter os seus arquivos de volta.
+
+Os arquivos de **Local** ficam só neste aparelho e somem se você limpar os dados do navegador.
+Para guardá-los no GitHub, toque em **Commit & Push**: o vsx pede para conectar, cria um repositório e envia os
+arquivos. Pastas vazias não vão: o GitHub só guarda pastas que têm algum arquivo.
 
 ### Executar HTML e JavaScript
 
@@ -106,7 +109,7 @@ editor. Ele roda o que está na tela, mesmo sem salvar:
 Para fechar, toque na **logo do vsx**, embaixo à direita, ou use o voltar do celular. O que
 o programa guarda no `localStorage` vale só durante a execução, e módulos que importam
 outros arquivos (`import ... from "./arquivo.js"`) não funcionam nela: para isso, publique o
-site. Com o Codespace ligado, o botão some nos repositórios (use o terminal) e continua no rascunho.
+site. Com o Codespace ligado, o botão some nos repositórios (use o terminal) e continua em **Local**.
 
 ### Sua conta
 

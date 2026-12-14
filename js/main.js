@@ -91,6 +91,7 @@ const tree = new FileTree({
     // celular: Repositórios e Arquivos se dobram e a tela vai para o editor
     dock?.fold(["panel-repos", "panel-files"], $("editor-area"));
   },
+  onNewFile: (folder) => createFile(folder),
 });
 
 const editor = new EditorPanel({
@@ -130,7 +131,7 @@ const runner = new Runner({
     return file.content ?? "";
   },
   readBase64: async (path) => {
-    if (state.repo.local) throw new Error(`${path} não está no rascunho`);
+    if (state.repo.local) throw new Error(`${path} não está em Local`);
     return github.getBase64(state.repo.fullName, path, state.repo.branch);
   },
   onError: (message) => toast(message, "error"),
@@ -261,6 +262,7 @@ function renderDraftState() {
   const local = Boolean(state.repo?.local);
   $("btn-draft").classList.toggle("active", local);
   $("repo-empty").textContent = local ? DRAFT_NAME : "Nenhum repositório aberto";
+  $("btn-new-folder").hidden = !local; // no GitHub não existe pasta vazia
   // o terminal do Codespace não enxerga o rascunho: nele, o Executar fica sempre
   editor.setCanRun(local || state.opencode?.status !== "on");
 }
@@ -272,11 +274,11 @@ function openDraft() {
   const result = workspace.openDraft();
   state.repo = { ...result.repo };
   state.files = result.files;
-  tree.emptyNode.textContent = "Rascunho vazio. Toque em ＋, acima, para criar o primeiro arquivo.";
-  tree.setFiles(state.files);
+  tree.emptyNode.textContent = "Nenhum arquivo em Local. Toque em ＋, acima, para criar o primeiro arquivo.";
+  tree.setFiles(state.files, workspace.localFolders());
   $("files-count").textContent = `${state.files.length} arquivos`;
   $("btn-commit").disabled = false;
-  $("btn-commit").title = "Guardar o rascunho num repositório do GitHub";
+  $("btn-commit").title = "Guardar os arquivos de Local num repositório do GitHub";
   renderDraftState();
   terminal.attach();
 }
@@ -303,7 +305,7 @@ async function closeRepo() {
   }
   dock?.fold(["panel-repos"], $("panel-files"));
   openDraft();
-  toast(`${name} fechado. Os arquivos do rascunho voltaram.`, "success");
+  toast(`${name} fechado. Os arquivos de Local voltaram.`, "success");
 }
 
 /** O rascunho não se perde ao sair da página, conectar a conta ou abrir um repositório. */
@@ -325,7 +327,7 @@ let publishingDraft = null;
 async function draftToGithub() {
   await keepDraft();
   if (!state.user) {
-    openConnectModal("Para guardar o rascunho no GitHub, conecte a sua conta. Ele continua aqui quando você voltar.");
+    openConnectModal("Para guardar os arquivos de Local no GitHub, conecte a sua conta. Eles continuam aqui quando você voltar.");
     return;
   }
   repoAdmin.openNew();
@@ -365,8 +367,8 @@ function stepRepo(error = "") {
   showSteps(2, { error });
   const list = repos.repos;
   $("steps-text").textContent = list.length
-    ? "É a pasta do seu projeto no GitHub. Escolha uma ou crie outra. Em “Agora não”, você continua no Meu rascunho."
-    : "É a pasta do seu projeto no GitHub. Você ainda não tem nenhuma: crie a primeira. Em “Agora não”, você continua no Meu rascunho.";
+    ? "É a pasta do seu projeto no GitHub. Escolha uma ou crie outra. Em “Agora não”, você continua em Local."
+    : "É a pasta do seu projeto no GitHub. Você ainda não tem nenhuma: crie a primeira. Em “Agora não”, você continua em Local.";
   $("steps-repos").replaceChildren(
     ...list.map((repo) =>
       el("button", { class: "step-repo", onclick: () => pickRepo(repo.fullName) }, [
@@ -514,23 +516,47 @@ async function switchBranch(branch) {
   }
 }
 
-async function createFile() {
+/** Cria um arquivo; `folder` vem do ＋ de uma pasta. */
+async function createFile(folder = "") {
   if (!state.repo) openDraft();
-  const path = await ask({
+  const where = folder ? `Na pasta ${folder}.` : `Em ${state.repo.fullName}.`;
+  const name = await ask({
     title: "Novo arquivo",
-    text: `Em ${state.repo.fullName}. Termine com o tipo: .html, .css ou .js. Use / para criar dentro de uma pasta.`,
+    text: `${where} Termine com o tipo: .html, .css ou .js.${folder ? "" : " Use / para criar dentro de uma pasta."}`,
     input: { label: "Nome do arquivo", placeholder: "ex.: pagina.html" },
     confirmLabel: "Criar",
   });
-  if (!path) return;
+  if (!name) return;
   try {
-    await busy(workspace.createFile(path.trim(), ""), $("btn-new-file"));
+    const typed = folder ? `${folder}/${name.trim()}` : name.trim();
+    const created = await busy(workspace.createFile(typed, ""), $("btn-new-file"));
+    const path = created?.path || typed;
     toast(`Arquivo criado: ${path}`, "success");
     await refreshFileList();
     await refreshStatus(); // o arquivo novo entra em "Alterações" e no próximo commit
-    editor.open(path.trim());
+    editor.open(path);
   } catch (err) {
     toast(err.message || "Não foi possível criar o arquivo", "error");
+  }
+}
+
+/** Cria uma pasta no projeto Local. */
+async function createFolder() {
+  if (!state.repo?.local) return;
+  const name = await ask({
+    title: "Nova pasta",
+    text: "Use / para criar uma pasta dentro de outra, como site/imagens.",
+    input: { label: "Nome da pasta", placeholder: "ex.: imagens" },
+    confirmLabel: "Criar",
+  });
+  if (!name) return;
+  try {
+    const { path } = await workspace.createFolder(name);
+    await refreshFileList();
+    tree.openFolder(path);
+    toast(`Pasta criada: ${path}. Toque no ＋ dela para criar um arquivo dentro.`, "success");
+  } catch (err) {
+    toast(err.message || "Não foi possível criar a pasta", "error");
   }
 }
 
@@ -550,7 +576,7 @@ async function refreshFileList() {
     // no modo direto, reabrir pelo GitHub descartaria o que ainda não foi enviado
     if (!workspace.online) {
       state.files = workspace.localFiles();
-      tree.setFiles(state.files);
+      tree.setFiles(state.files, state.repo.local ? workspace.localFolders() : null);
       $("files-count").textContent = `${state.files.length} arquivos`;
       return;
     }
@@ -1503,7 +1529,7 @@ const repoAdmin = setupRepoAdmin({
         else await workspace.createFile(path, content);
       }
       await busy(workspace.commit("Primeira versão, feita no vsx"));
-      toast(`Rascunho guardado em ${repo.fullName}`, "success");
+      toast(`Arquivos guardados em ${repo.fullName}`, "success");
     } catch (err) {
       toast(`O repositório foi criado, mas o envio falhou: ${err.message} Toque em Commit & Push para tentar de novo.`, "error");
     }
@@ -1668,7 +1694,8 @@ async function boot() {
   });
   $("btn-save").addEventListener("click", () => editor.save());
   $("btn-sync").addEventListener("click", syncRepo);
-  $("btn-new-file").addEventListener("click", createFile);
+  $("btn-new-file").addEventListener("click", () => createFile());
+  $("btn-new-folder").addEventListener("click", createFolder);
   $("btn-new-repo").addEventListener("click", () => {
     if (!state.user) return openConnectModal();
     publishingDraft = null;
