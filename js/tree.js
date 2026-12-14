@@ -68,6 +68,8 @@ export class FileTree {
     this.onNewFile = onNewFile;
     /** O nome do projeto aberto, na primeira linha; `null` sem projeto. */
     this.root = null;
+    /** O que o ＋ da raiz faz, quando não é criar um arquivo nela. */
+    this.rootAdd = "";
     this.files = [];
     this.folders = [];
     this.selected = null;
@@ -148,8 +150,7 @@ export class FileTree {
   }
 
   /** O ＋ de uma pasta (ou da raiz, `""`): cria um arquivo nela. */
-  addButton(folder, name) {
-    const label = `Criar arquivo em ${name}`;
+  addButton(folder, name, label = `Criar arquivo em ${name}`) {
     const add = el("button", { class: "icon-btn tree-add", title: label, "aria-label": label, text: "＋" });
     add.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -162,7 +163,7 @@ export class FileTree {
     return el("div", { class: "tree-row tree-root", title: this.root, role: "treeitem" }, [
       folderIconNode(true),
       el("span", { class: "tree-root-name", text: this.root }),
-      this.addButton("", this.root),
+      this.addButton("", this.root, this.rootAdd || undefined),
     ]);
   }
 

@@ -92,7 +92,8 @@ const tree = new FileTree({
     // celular: Repositórios e Arquivos se dobram e a tela vai para o editor
     dock?.fold(["panel-repos", "panel-files"], $("editor-area"));
   },
-  onNewFile: (folder) => createFile(folder),
+  // na raiz de Local só há projetos; os arquivos ficam dentro deles
+  onNewFile: (folder) => (state.repo?.local && !folder ? createProject() : createFile(folder)),
 });
 
 const editor = new EditorPanel({
@@ -131,6 +132,8 @@ const runner = new Runner({
     if (file.binary) throw new Error(`${path} não é um arquivo de texto`);
     return file.content ?? "";
   },
+  // em Local, cada pasta da raiz é um projeto: "/style.css" é o dele
+  rootOf: (path) => (state.repo?.local ? path.split("/")[0] : ""),
   readBase64: async (path) => {
     if (state.repo.local) throw new Error(`${path} não está em Local`);
     return github.getBase64(state.repo.fullName, workspace.sourceOf(path), state.repo.branch);
@@ -275,9 +278,12 @@ function openDraft() {
   const result = workspace.openDraft();
   state.repo = { ...result.repo };
   state.files = result.files;
-  tree.emptyNode.textContent = "Nenhum arquivo em Local. Toque em ＋, ao lado de Local, para criar o primeiro.";
+  tree.emptyNode.textContent = "Nenhum projeto em Local. Toque em ＋, ao lado de Local, para criar o primeiro.";
   tree.root = DRAFT_NAME;
+  tree.rootAdd = "Criar projeto em Local";
   tree.setFiles(state.files, workspace.localFolders());
+  const projects = workspace.projects();
+  if (projects.length === 1) tree.openFolder(projects[0]); // só um: já aberto
   $("files-count").textContent = `${state.files.length} arquivos`;
   $("btn-commit").disabled = false;
   $("btn-commit").title = "Guardar os arquivos de Local num repositório do GitHub";
@@ -330,8 +336,9 @@ async function keepDraft() {
 }
 
 /**
- * O Commit & Push do rascunho: cria um repositório e leva os arquivos para lá.
- * O rascunho continua no aparelho.
+ * O Commit & Push do rascunho: cria um repositório e leva os arquivos de um
+ * projeto para lá, sem a pasta dele (o index.html fica na raiz, como o GitHub
+ * Pages espera). O projeto continua no aparelho.
  */
 let publishingDraft = null;
 async function draftToGithub() {
@@ -340,8 +347,21 @@ async function draftToGithub() {
     openConnectModal("Para guardar os arquivos de Local no GitHub, conecte a sua conta. Eles continuam aqui quando você voltar.");
     return;
   }
+  const projects = workspace.projects().filter((name) => workspace.filesUnder(name).length);
+  if (!projects.length) return toast("Crie um arquivo num projeto de Local antes de enviar.", "error");
+  const project =
+    projects.length === 1
+      ? projects[0]
+      : await choose({
+          title: "Qual projeto enviar?",
+          text: "Cada projeto de Local vira um repositório no GitHub.",
+          options: projects.map((name) => ({ id: name, label: name, icon: "i-files" })),
+        });
+  if (!project) return;
   repoAdmin.openNew();
-  publishingDraft = new Map(workspace.draft);
+  publishingDraft = new Map(
+    workspace.filesUnder(project).map((path) => [path.slice(project.length + 1), workspace.draft.get(path)]),
+  );
 }
 
 /* ---------------------------------------------------------- passos ao abrir */
@@ -477,6 +497,7 @@ function clearRepo(message = "Selecione um repositório") {
   editor.closeAll();
   tree.emptyNode.textContent = message;
   tree.root = null;
+  tree.rootAdd = "";
   tree.setFiles([]);
   git.setStatus({ entries: [] });
   setDirtyMarks();
@@ -550,19 +571,33 @@ async function createFile(folder = "") {
   }
 }
 
-/** Cria uma pasta no projeto Local. */
+/** O ＋ da raiz de Local: um projeto novo, já com o próximo nome. */
+async function createProject() {
+  const name = await ask({
+    title: "Novo projeto",
+    text: "Cada projeto é uma pasta em Local, com os arquivos dele dentro.",
+    input: { label: "Nome do projeto", value: workspace.nextProject() },
+    confirmLabel: "Criar",
+  });
+  if (name) await addFolder(name);
+}
+
+/** Cria uma pasta em Local: um projeto, na raiz, ou uma pasta dentro de um. */
 async function createFolder() {
   if (!state.repo?.local) return;
   const answer = await ask({
     title: "Nova pasta",
     text: "Escolha onde ela vai ficar e escreva o nome.",
     folders: { root: DRAFT_NAME, list: tree.allFolders() },
-    input: { label: "Nome da pasta", placeholder: "ex.: imagens" },
+    input: { label: "Nome da pasta", placeholder: "ex.: imagens", rootValue: workspace.nextProject() },
     confirmLabel: "Criar",
   });
-  if (!answer) return;
+  if (answer) await addFolder([answer.folder, answer.value].filter(Boolean).join("/"));
+}
+
+async function addFolder(wanted) {
   try {
-    const { path } = await workspace.createFolder([answer.folder, answer.value].filter(Boolean).join("/"));
+    const { path } = await workspace.createFolder(wanted);
     await refreshFileList();
     tree.openFolder(path);
     toast(`Pasta criada: ${path}. Toque no ＋ dela para criar um arquivo dentro.`, "success");

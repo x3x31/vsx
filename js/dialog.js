@@ -7,6 +7,7 @@
  *   await ask({ title, input: { value, readonly } }) → só mostra (para copiar)
  *   await ask({ title, input: { mustBe } })       → só confirma com esse texto exato
  *   await ask({ title, input, folders: { root, list } }) → { value, folder }
+ *     com input.rootValue: o nome sugerido só enquanto a raiz está escolhida
  *   await choose({ title, text, options })        → o `id` da opção, ou null
  *
  * Pode abrir por cima de outra janela. Enter confirma, Esc cancela, e só a
@@ -37,6 +38,11 @@ function renderFolders({ root, list }) {
         `codicon ${item === button ? "codicon-folder-opened" : "codicon-folder"}`;
     }
     pending.folder = button.dataset.folder;
+    // o nome sugerido vale para a raiz; o que o aluno escreveu não se mexe
+    const field = $("dialog-input");
+    const { rootValue } = pending;
+    if (rootValue && pending.folder && field.value === rootValue) field.value = "";
+    else if (rootValue && !pending.folder && !field.value) field.value = rootValue;
   };
   const row = (path, name, depth) =>
     el(
@@ -79,22 +85,22 @@ export function ask({
 }) {
   finish(input ? null : false); // um diálogo por vez
   return new Promise((resolve) => {
-    pending = { resolve, previous: document.activeElement, input: Boolean(input), mustBe: input?.mustBe };
+    pending = { resolve, previous: document.activeElement, input: Boolean(input), mustBe: input?.mustBe, rootValue: input?.rootValue };
 
     $("dialog-title").textContent = title;
     $("dialog-text").textContent = text;
     $("dialog-text").hidden = !text;
 
     $("dialog-folders").hidden = !folders;
-    if (folders) renderFolders(folders);
 
     const field = $("dialog-input");
     $("dialog-field").hidden = !input;
     $("dialog-label").textContent = input?.label || "";
     $("dialog-label").hidden = !input?.label;
-    field.value = input?.value || "";
+    field.value = input?.value || input?.rootValue || "";
     field.placeholder = input?.placeholder || "";
     field.readOnly = Boolean(input?.readonly);
+    if (folders) renderFolders(folders);
     $("dialog-error").hidden = true;
 
     const ok = $("btn-dialog-ok");

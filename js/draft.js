@@ -1,6 +1,9 @@
 /**
  * Local (o rascunho): um projeto guardado neste aparelho, para criar, editar e executar
  * HTML, CSS e JavaScript sem conta no GitHub e sem o Codespace.
+ *
+ * Na raiz só há pastas, uma por projeto (Projeto1, Projeto2…); os arquivos
+ * ficam dentro delas.
  */
 const KEY = "vsx.draft";
 
@@ -8,7 +11,7 @@ export const DRAFT_NAME = "Local";
 
 /** O que o aluno encontra na primeira vez: uma página pequena que já funciona. */
 const STARTER = {
-  "index.html": `<!DOCTYPE html>
+  "Projeto1/index.html": `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
@@ -24,7 +27,7 @@ const STARTER = {
 </body>
 </html>
 `,
-  "style.css": `body {
+  "Projeto1/style.css": `body {
   font-family: sans-serif;
   text-align: center;
   padding: 24px;
@@ -34,7 +37,7 @@ h1 {
   color: royalblue;
 }
 `,
-  "script.js": `const botao = document.getElementById("botao");
+  "Projeto1/script.js": `const botao = document.getElementById("botao");
 
 botao.addEventListener("click", () => {
   botao.textContent = "Funcionou!";
@@ -62,6 +65,25 @@ export function loadDraftFolders(storage = globalThis.localStorage) {
     /* nada guardado, ou ilegível */
   }
   return new Set();
+}
+
+/** O nome sugerido para o próximo projeto: um a mais que o maior ProjetoN que existe. */
+export function nextProject(paths) {
+  const numbers = [...paths].map((path) => Number(/^projeto(\d+)$/i.exec(path.split("/")[0])?.[1] || 0));
+  return `Projeto${Math.max(0, ...numbers) + 1}`;
+}
+
+/**
+ * Até a 2.17 havia arquivos soltos na raiz. Tudo o que existe vai junto para um
+ * projeto novo: assim as páginas continuam achando as imagens e o CSS delas.
+ */
+export function intoProject(files, folders) {
+  if (![...files.keys()].some((path) => !path.includes("/"))) return null;
+  const name = nextProject([...files.keys(), ...folders]);
+  return {
+    files: new Map([...files].map(([path, content]) => [`${name}/${path}`, content])),
+    folders: new Set([...folders].map((path) => `${name}/${path}`)),
+  };
 }
 
 export function saveDraft(files, folders = new Set(), storage = globalThis.localStorage) {

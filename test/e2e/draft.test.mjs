@@ -49,7 +49,7 @@ test("sem conta: edita, cria e executa; nada se perde ao reabrir; conectar é s�
     await page.click("#btn-runner-close");
 
     // cria um arquivo JavaScript e vê o Console
-    await page.evaluate(() => document.querySelector(".tree-root .tree-add").click());
+    await page.evaluate(() => document.querySelector('.tree-folder[data-path="Projeto1"] .tree-add').click());
     await page.fill("#dialog-input", "conta.js");
     await page.keyboard.press("Enter");
     await active(page, "conta.js");
@@ -65,9 +65,21 @@ test("sem conta: edita, cria e executa; nada se perde ao reabrir; conectar é s�
     await active(page, "conta.js");
     assert.equal(await page.evaluate(() => document.querySelector(".CodeMirror").CodeMirror.getValue()), "console.log(6 * 7);");
 
+    // na raiz de Local só se criam projetos, com o próximo nome já escrito
+    await page.evaluate(() => document.querySelector(".tree-root .tree-add").click());
+    assert.equal(await page.textContent("#dialog-title"), "Novo projeto");
+    assert.equal(await page.inputValue("#dialog-input"), "Projeto2");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector('.tree-folder[data-path="Projeto2"]', { state: "attached" });
+
     // pastas em Local: cria, cria um arquivo dentro dela e tudo continua depois de reabrir
     assert.equal(await page.textContent("#repo-empty"), "Local");
     await page.evaluate(() => document.getElementById("btn-new-folder").click());
+    assert.equal(await page.inputValue("#dialog-input"), "Projeto3");
+    await page.click('.folder-choice[data-folder="Projeto2"]');
+    assert.equal(await page.inputValue("#dialog-input"), "", "dentro de um projeto não sugere outro projeto");
+    await page.click('.folder-choice[data-folder=""]');
+    assert.equal(await page.inputValue("#dialog-input"), "Projeto3");
     await page.fill("#dialog-input", "paginas");
     await page.keyboard.press("Enter");
     await page.waitForSelector('.tree-folder[title="paginas"]', { state: "attached" });
@@ -81,7 +93,7 @@ test("sem conta: edita, cria e executa; nada se perde ao reabrir; conectar é s�
 
     // a pasta nova fica onde o aluno escolher na árvore
     await page.evaluate(() => document.getElementById("btn-new-folder").click());
-    assert.deepEqual(await page.locator(".folder-choice").allTextContents(), ["Local", "paginas"]);
+    assert.deepEqual(await page.locator(".folder-choice").allTextContents(), ["Local", "paginas", "Projeto1", "Projeto2"]);
     await page.click('.folder-choice[data-folder="paginas"]');
     await page.fill("#dialog-input", "fotos");
     await page.click("#btn-dialog-ok");

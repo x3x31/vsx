@@ -1,4 +1,4 @@
-import { DRAFT_NAME, loadDraft, loadDraftFolders, saveDraft } from "./draft.js";
+import { DRAFT_NAME, intoProject, loadDraft, loadDraftFolders, nextProject, saveDraft } from "./draft.js";
 
 /**
  * Camada de acesso aos arquivos do repositório, em dois modos:
@@ -67,6 +67,16 @@ export class Workspace {
   openDraft() {
     this.draft = loadDraft();
     this.draftFolders = loadDraftFolders();
+    const moved = intoProject(this.draft, this.draftFolders);
+    if (moved) {
+      this.draft = moved.files;
+      this.draftFolders = moved.folders;
+      try {
+        saveDraft(this.draft, this.draftFolders);
+      } catch {
+        // sem espaço: o guardado continua como estava, e a mudança é refeita ao abrir
+      }
+    }
     this.changes.clear();
     this.files.clear();
     this.repo = { fullName: DRAFT_NAME, path: null, local: true };
@@ -132,6 +142,15 @@ export class Workspace {
   /** As pastas do rascunho, inclusive as vazias (no GitHub, pasta vazia não existe). */
   localFolders() {
     return this.draft ? [...this.draftFolders] : [];
+  }
+
+  /** Os projetos de Local: as pastas da raiz. */
+  projects() {
+    return [...new Set([...this.draft.keys(), ...this.draftFolders].map((path) => path.split("/")[0]))];
+  }
+
+  nextProject() {
+    return nextProject(this.projects());
   }
 
   /** Recusa um nome já usado, e arquivo no lugar de pasta. */
@@ -209,6 +228,7 @@ export class Workspace {
 
   async createFile(path, content = "") {
     const clean = cleanPath(path);
+    if (this.draft && !clean.includes("/")) throw new Error("Em Local, os arquivos ficam dentro de um projeto. Use o ＋ da pasta dele.");
     this.checkFree(clean);
     if (this.draft) return this.writeFile(clean, content);
     if (this.online) {

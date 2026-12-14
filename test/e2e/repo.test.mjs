@@ -88,6 +88,9 @@ function fakeGithub() {
     if (rest.startsWith("/git/trees/")) {
       return [200, { sha: "t1", truncated: false, tree: [{ path: "index.html", type: "blob", sha: "b1", size: 10 }] }];
     }
+    if (rest === "/git/trees" && method === "POST") repo.sent = body.tree.map((entry) => entry.path).sort();
+    if (rest.startsWith("/git/") && method !== "GET") return [201, { sha: "c0ffee1234567", object: { sha: "c0ffee1234567" } }];
+    if (rest.startsWith("/git/ref")) return [200, { object: { sha: "a1" } }];
     if (rest === "/pages" && method === "GET") {
       const site = pages.get(repo.full_name);
       return site ? [200, site] : [404, { message: "Not Found" }];
@@ -422,6 +425,23 @@ test("repositório vazio: explica em português, não mostra arquivos de outro e
     await page.click("#btn-commit-send");
     await page.waitForSelector("#modal-commit", { state: "hidden" });
     assert.deepEqual(fake.repos.get("alice/vazio").firstFile, { path: "index.html", message: "primeiro arquivo" });
+
+    // Local com dois projetos: só o escolhido vai, e sem a pasta dele no caminho
+    await page.click("#btn-close-repo");
+    await page.waitForSelector('.tree-folder[data-path="Projeto1"]');
+    await page.click(".tree-root .tree-add");
+    await page.click("#btn-dialog-ok");
+    await page.click('.tree-folder[data-path="Projeto2"] .tree-add');
+    await page.fill("#dialog-input", "jogo.html");
+    await page.click("#btn-dialog-ok");
+    await page.waitForSelector('.tree-file[data-path="Projeto2/jogo.html"]');
+    await page.click("#btn-commit");
+    assert.deepEqual(await page.locator(".menu-option").allTextContents(), ["Projeto1", "Projeto2"]);
+    await page.click('.menu-option[data-id="Projeto1"]');
+    await page.fill("#new-repo-name", "meu-site");
+    await page.click("#btn-new-repo-create");
+    await page.waitForFunction(() => /guardados em alice\/meu-site/.test(document.getElementById("toast").textContent));
+    assert.deepEqual(fake.repos.get("alice/meu-site").sent, ["index.html", "script.js", "style.css"]);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

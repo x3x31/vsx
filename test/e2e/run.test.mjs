@@ -127,7 +127,7 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
     await page.waitForSelector("#user-menu", { state: "hidden" });
 
     // um arquivo criado sem repositório aberto, ainda sem salvar
-    await page.evaluate(() => document.querySelector(".tree-root .tree-add").click());
+    await page.evaluate(() => document.querySelector('.tree-folder[data-path="Projeto1"] .tree-add').click());
     await page.fill("#dialog-input", "local.js");
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => document.querySelector(".tab.active")?.textContent.includes("local.js"));
@@ -237,7 +237,7 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
     await page.click("#btn-close-repo");
     await page.click("#btn-dialog-ok");
     await page.waitForSelector("#repo-chip", { state: "hidden" });
-    assert.deepEqual((await page.locator("#file-tree .tree-name").allTextContents()).sort(), ["index.html", "local.js", "script.js", "style.css"]);
+    assert.deepEqual((await page.locator("#file-tree .tree-name").allTextContents()).sort(), ["Projeto1", "index.html", "local.js", "script.js", "style.css"]);
     await openFile(page, "local.js");
     await page.waitForFunction(() => document.querySelector(".CodeMirror").CodeMirror.getValue() === "// só no aparelho");
 

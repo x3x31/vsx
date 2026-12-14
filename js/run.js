@@ -33,12 +33,16 @@ const IMAGE_TYPES = {
 
 export const isRunnable = (path) => RUNNABLE.test(path || "");
 
-/** Caminho de `ref` relativo a `from` dentro do repositório, ou null se for externo. */
-export function resolvePath(from, ref) {
+/**
+ * Caminho de `ref` relativo a `from` dentro do repositório, ou null se for externo.
+ * `root` é a pasta de onde partem os endereços que começam com "/".
+ */
+export function resolvePath(from, ref, root = "") {
   if (!ref || /^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(ref.trim())) return null;
   const url = new URL(ref.trim(), `https://repo.vsx/${from}`);
   if (url.host !== "repo.vsx") return null;
-  return decodeURIComponent(url.pathname.replace(/^\/+/, ""));
+  const path = decodeURIComponent(url.pathname.replace(/^\/+/, ""));
+  return root && ref.trim().startsWith("/") ? `${root}/${path}` : path;
 }
 
 /** Texto seguro dentro de <script> ou <style> (não fecha a tag antes da hora). */
@@ -122,14 +126,16 @@ export class Runner {
    * @param {object} options
    * @param {(path: string) => Promise<string>} options.readText  texto do arquivo (com o que não foi salvo)
    * @param {(path: string) => Promise<string>} options.readBase64  conteúdo binário em base64
+   * @param {(path: string) => string} [options.rootOf]  a pasta do projeto do arquivo ("": a raiz)
    */
-  constructor({ overlay, frame, closeButton, errorBar, readText, readBase64, onError }) {
+  constructor({ overlay, frame, closeButton, errorBar, readText, readBase64, rootOf = () => "", onError }) {
     this.overlay = overlay;
     this.frame = frame;
     this.closeButton = closeButton;
     this.errorBar = errorBar;
     this.readText = readText;
     this.readBase64 = readBase64;
+    this.rootOf = rootOf;
     this.onError = onError;
     this.path = null;
     this.ownHistory = false;
@@ -217,6 +223,10 @@ export class Runner {
     this.errorBar.hidden = false;
   }
 
+  resolve(from, ref) {
+    return resolvePath(from, ref, this.rootOf(from));
+  }
+
   async buildScript(path) {
     const code = await this.readText(path);
     this.sources = [];
@@ -244,7 +254,7 @@ export class Runner {
 
     // CSS do projeto, com as imagens de url() dentro dele
     for (const link of page.querySelectorAll('link[rel~="stylesheet"][href]')) {
-      const file = resolvePath(path, link.getAttribute("href"));
+      const file = this.resolve(path, link.getAttribute("href"));
       if (!file) continue;
       jobs.push(
         this.inlineCss(file).then((css) => {
@@ -264,7 +274,7 @@ export class Runner {
 
     // scripts do projeto, no lugar onde estavam (a ordem importa)
     for (const script of page.querySelectorAll("script[src]")) {
-      const file = resolvePath(path, script.getAttribute("src"));
+      const file = this.resolve(path, script.getAttribute("src"));
       if (!file) continue;
       jobs.push(
         this.readText(file).then(
@@ -285,14 +295,14 @@ export class Runner {
     // imagens, áudio, vídeo e ícone
     for (const el of page.querySelectorAll("img[src], source[src], audio[src], video[src], video[poster], input[type=image][src], link[rel~=icon][href]")) {
       for (const attr of ["src", "poster", "href"]) {
-        const file = el.hasAttribute(attr) && resolvePath(path, el.getAttribute(attr));
+        const file = el.hasAttribute(attr) && this.resolve(path, el.getAttribute(attr));
         if (file) jobs.push(this.dataUrl(file).then((url) => el.setAttribute(attr, url), () => {}));
       }
     }
 
     // links para outras páginas do projeto abrem dentro da execução
     for (const link of page.querySelectorAll("a[href]")) {
-      const file = resolvePath(path, link.getAttribute("href").split("#")[0]);
+      const file = this.resolve(path, link.getAttribute("href").split("#")[0]);
       if (file && HTML.test(file)) link.dataset.vsxPage = file;
       else if (!link.getAttribute("href").startsWith("#") && !link.target) link.target = "_blank";
     }
@@ -332,7 +342,7 @@ export class Runner {
   async inlineUrls(from, css) {
     const refs = new Map();
     for (const match of css.matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g)) {
-      const file = resolvePath(from, match[2]);
+      const file = this.resolve(from, match[2]);
       if (file && !refs.has(match[0])) refs.set(match[0], file);
     }
     for (const [text, file] of refs) {
