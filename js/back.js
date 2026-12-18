@@ -19,6 +19,8 @@ const visible = (selector) => [...document.querySelectorAll(selector)].filter((n
 
 /** O que está por cima de tudo, ou null. */
 function topmost() {
+  const intro = visible("#intro")[0];
+  if (intro) return intro;
   const modals = visible(".modal-backdrop");
   // o diálogo e o menu de opções abrem por cima das outras janelas
   return modals.filter((node) => node.classList.contains("modal-dialog")).at(-1) || modals.at(-1) || visible("#runner, #user-menu, #database")[0] || null;

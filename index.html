@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.22.0" />
+    <meta name="vsx-version" content="2.23.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -52,6 +52,97 @@
       // voltando da autorização do GitHub, o vsx já estava aberto: a splash não repete
       window.vsxReturning = /[?&](code|error|vsx_local)=|#vsx_token=/.test(location.search + location.hash);
       if (window.vsxReturning) document.getElementById("splash").classList.add("done");
+    </script>
+
+    <!-- a abertura: splash, vídeo e splash de novo, enquanto o vsx carrega embaixo. O script fica
+         aqui, e não num módulo, para o vídeo começar antes de tudo. O endereço está em
+         data-video para o sw.js não guardar os 21 MB junto com a interface -->
+    <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Vídeo de abertura" hidden>
+      <video class="intro-video" id="intro-video" playsinline preload="auto" data-video="./video/Homenagem INFV3A 2026 - Padrinho Michel Alves final.mp4"></video>
+      <p class="intro-hint">Vire o celular para ver maior</p>
+      <div class="intro-actions">
+        <button class="btn" id="btn-intro-sound" type="button" hidden>Ativar o som</button>
+        <button class="btn btn-primary" id="btn-intro-skip" type="button">Pular</button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const intro = document.getElementById("intro");
+        const video = document.getElementById("intro-video");
+        const sound = document.getElementById("btn-intro-sound");
+        // recarregar a página, atualizar ou voltar do GitHub não repete o vídeo
+        let seen = window.vsxReturning;
+        try {
+          seen = seen || sessionStorage.getItem("vsx.intro") === "1";
+          sessionStorage.setItem("vsx.intro", "1");
+        } catch {
+          /* sem armazenamento: toca a cada abertura */
+        }
+        if (seen) return;
+
+        // enquanto a abertura roda, quem cuida da splash é este script (js/identity.js espera)
+        window.vsxIntro = true;
+        const splash = document.getElementById("splash");
+        splash.classList.add("playing", "cover");
+        // o vídeo começou: a splash vai para baixo dele, e reaparece no fim
+        const reveal = () => {
+          clearTimeout(slow);
+          splash.classList.remove("cover");
+        };
+
+        // o que está embaixo carrega, mas não recebe foco nem toque
+        const behind = (on) => {
+          for (const node of document.body.children) if (node !== intro && node.tagName !== "SCRIPT") node.inert = on;
+        };
+        const lock = () => behind(true);
+        const close = (event) => {
+          if (intro.hidden) return;
+          clearTimeout(start);
+          reveal();
+          intro.hidden = true;
+          document.removeEventListener("DOMContentLoaded", lock);
+          behind(false);
+          video.removeAttribute("src"); // para de baixar o que falta
+          video.load();
+          window.vsxIntro = false;
+          // no fim do vídeo a splash aparece de novo; ao pular, o vsx abre direto
+          window.dispatchEvent(new CustomEvent("vsx-intro-end", { detail: { splash: event?.type === "ended" } }));
+        };
+        // sem internet ou sem o vídeo, o vsx abre direto
+        const slow = setTimeout(close, 8000);
+        video.addEventListener("playing", reveal);
+        video.addEventListener("ended", close);
+        video.addEventListener("error", close);
+        document.getElementById("btn-intro-skip").addEventListener("click", close);
+        // o voltar do celular também chega como Esc (js/back.js)
+        document.addEventListener("keydown", (event) => {
+          if (event.key !== "Escape" || intro.hidden) return;
+          event.stopImmediatePropagation();
+          close();
+        }, true);
+        sound.addEventListener("click", () => {
+          video.muted = false;
+          sound.hidden = true;
+          video.play().catch(() => {});
+        });
+
+        intro.hidden = false;
+        document.addEventListener("DOMContentLoaded", lock);
+        video.src = encodeURI(video.dataset.video); // já vai baixando durante a splash
+        // sem um toque na página, o navegador costuma só deixar tocar sem som
+        const play = () =>
+          video.play().catch((err) => {
+            if (intro.hidden || err.name !== "NotAllowedError") return;
+            video.muted = true;
+            sound.hidden = false;
+            video.play().catch(() => {
+              if (intro.hidden) return;
+              video.controls = true;
+              reveal();
+            });
+          });
+        const start = setTimeout(play, 1400);
+      })();
     </script>
 
     <!-- quando o celular não deixa o app se fechar sozinho -->

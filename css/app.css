@@ -3832,6 +3832,11 @@ html[data-identity="escola"] .splash:not(.done),
   }
 }
 
+/* na abertura, antes do vídeo (.intro) */
+.splash.cover {
+  z-index: 120;
+}
+
 .splash.leaving {
   opacity: 0;
   pointer-events: none;
@@ -3862,6 +3867,55 @@ html[data-identity="escola"] .splash-logo-escola {
 @media (prefers-reduced-motion: reduce) {
   .splash-logo {
     animation: none;
+  }
+}
+
+/* ------------------------------------------------------- vídeo de abertura */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 110; /* por cima da splash */
+  background: #0b0e28;
+}
+
+.intro[hidden],
+.intro [hidden] {
+  display: none;
+}
+
+.intro-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.intro-actions {
+  position: absolute;
+  right: calc(16px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 10px;
+}
+
+.intro-actions .btn {
+  min-height: 44px;
+  padding-inline: 18px;
+}
+
+.intro-hint {
+  display: none;
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% + 28.125vw + 18px); /* logo abaixo do vídeo 16:9 */
+  margin: 0;
+  text-align: center;
+  color: #c3c8ea;
+  font-size: 14px;
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+  .intro-hint {
+    display: block;
   }
 }
 

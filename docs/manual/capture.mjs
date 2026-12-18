@@ -260,6 +260,7 @@ const context = await browser.newContext({
 await context.route(`${PAGES}**`, async (route) => {
   const { pathname } = new URL(route.request().url());
   const relative = pathname.replace(/^\/vsx\//, "") || "index.html";
+  if (relative.startsWith("video/")) return route.fulfill({ status: 404, body: "" }); // sem o vídeo de abertura
   const file = path.join(ROOT, relative === "" ? "index.html" : relative);
   try {
     const body = await fsp.readFile(file);

@@ -68,6 +68,12 @@ function hideSplash(splash, shownAt, min) {
 export function finishSplash() {
   const splash = document.getElementById("splash");
   if (!splash) return;
+  // o vídeo de abertura ainda está na tela: a splash fecha a abertura, depois dele
+  if (window.vsxIntro) {
+    if (currentIdentity() === "escola") setIdentity("escola");
+    window.addEventListener("vsx-intro-end", (event) => (event.detail.splash ? playSplash() : finishSplash()), { once: true });
+    return;
+  }
   // na volta da autorização do GitHub, o index.html já a tirou
   if (splash.classList.contains("done")) {
     if (currentIdentity() === "escola") setIdentity("escola");

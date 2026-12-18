@@ -127,6 +127,7 @@ const context = await browser.newContext({ serviceWorkers: "block", viewport: { 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".wasm": "application/wasm" };
 await context.route(`${PAGES}**`, async (route) => {
   const name = decodeURIComponent(new URL(route.request().url()).pathname.replace(/^\/vsx\//, "")) || "index.html";
+  if (name.startsWith("video/")) return route.fulfill({ status: 404, body: "" }); // sem o vídeo de abertura
   const file = path.join(ROOT, name === "__stage.html" ? "docs/video/stage.html" : name);
   try {
     return await route.fulfill({ headers: { "content-type": TYPES[path.extname(file)] || "application/octet-stream" }, body: await fsp.readFile(file) });
