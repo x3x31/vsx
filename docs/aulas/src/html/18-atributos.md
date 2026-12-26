@@ -155,11 +155,24 @@ O laço passa por cada produto e soma os preços. Na tela: **Total: R$ 55**.
 > [!tip] Experimente
 > Mude o `data-preco` da caneca para `25` e execute: o total vira **R$ 60**.
 
-## O coração do exemplo (1/2)
-{{codigo:15-20}}
+## O coração do exemplo (1/3)
+{{codigo:20-28}}
+||| <
+`data-preco`: um dado seu, guardado na tag.
 
-## O coração do exemplo (2/2)
-{{codigo:31-38}}
+Ele não aparece na tela: é para o JavaScript usar.
+
+## O coração do exemplo (2/3)
+{{codigo:44-52}}
+||| <<
+O JavaScript pega todos os `.produto` e soma o `data-preco` de cada um.
+
+No JavaScript, `data-preco` vira `dataset.preco`.
+
+## O coração do exemplo (3/3)
+{{codigo:53-57}}
+||| <
+O total vai para o parágrafo `#total`: *Total: R$ 55*.
 
 # Exercício
 ## Parte 1 · id ou class?

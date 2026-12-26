@@ -144,16 +144,33 @@ Linhas | numeradas a partir de 1 | `-1` a última ;; `grid-column: 1 / 5` | da l
 |||
 {{tela}}
 
-## O coração do exemplo (1/3)
-{{codigo:estilo.css:6-12}}
+## O coração do exemplo (1/4)
+{{codigo:estilo.css:6-15}}
+||| <
+Quatro colunas iguais. `grid-auto-rows`: cada linha tem 50px.
 
+`place-items: center` centraliza cada item dentro da sua célula.
+
+## O coração do exemplo (2/4)
+{{codigo:estilo.css:22-29}}
+||| <
+`span 2`: a foto grande ocupa 2 colunas e 2 linhas.
+
+`justify-self` e `align-self` mudam o alinhamento só dela: estica nos dois sentidos.
+
+## O coração do exemplo (3/4)
+{{codigo:estilo.css:31-36}}
+||| <
+`grid-column: 1 / 5`: da linha 1 até a linha 5 da grade.
+
+As **linhas** são as divisórias: com 4 colunas, há 5 linhas. A faixa ocupa a largura toda.
+
+## O coração do exemplo (4/4)
+{{codigo:13-22}}
+||| <
 A foto grande fica no **começo** do HTML, e o Grid encaixa os outros em volta.
 
-## O coração do exemplo (2/3)
-{{codigo:estilo.css:13-25}}
-
-## O coração do exemplo (3/3)
-{{codigo:estilo.css:27-31}}
+A faixa vem por último: fica embaixo, na largura toda.
 
 # Exercício
 ## Parte 1 · Posicione

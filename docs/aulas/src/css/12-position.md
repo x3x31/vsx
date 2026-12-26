@@ -170,14 +170,45 @@ header {
 ||| <
 {{tela}}
 
-## O coração do exemplo (1/3)
-{{codigo:estilo.css:16-22}}
+## O coração do exemplo (1/6)
+{{codigo:estilo.css:6-16}}
+||| <
+`sticky`: o cabeçalho rola junto até chegar ao topo, e então **gruda** ali.
 
-## O coração do exemplo (2/3)
-{{codigo:estilo.css:24-32}}
+`z-index` diz quem fica por cima: o cabeçalho passa por cima do resto.
 
-## O coração do exemplo (3/3)
-{{codigo:10-17}}
+## O coração do exemplo (2/6)
+{{codigo:estilo.css:18-25}}
+||| <
+`relative`: o cartão fica no lugar de sempre, mas vira a **referência** para o que estiver `absolute` dentro dele.
+
+## O coração do exemplo (3/6)
+{{codigo:estilo.css:27-36}}
+||| <
+`absolute`: o selo sai do fluxo e fica preso ao canto do cartão.
+
+`top: -10px` e `right: -6px` o puxam um pouco para fora do cartão.
+
+## O coração do exemplo (4/6)
+{{codigo:estilo.css:38-49}}
+||| <
+`float: left`: a caixa amarela vai para a esquerda, e o texto **contorna** ela.
+
+`clear: both` faz o preço descer para baixo do float.
+
+## O coração do exemplo (5/6)
+{{codigo:estilo.css:51-58}}
+||| <
+`overflow: auto`: as regras não cabem nos 40px de altura, então aparece uma **barra de rolagem**.
+
+Sem ele, o texto passaria por cima da borda.
+
+## O coração do exemplo (6/6)
+{{codigo:13-20}}
+||| <
+O selo, a foto e o preço ficam dentro do cartão.
+
+O selo vem primeiro no HTML, mas o `absolute` o leva para o canto.
 
 # Exercício
 ## Parte 1 · Qual position?

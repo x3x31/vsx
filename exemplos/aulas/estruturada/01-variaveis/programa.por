@@ -1,12 +1,15 @@
-// Aula 01 · Variáveis, constantes e tipos de dados primitivos
+// Aula 01 · Variáveis, constantes
+// e tipos de dados primitivos
 // Programa: ficha de matrícula de um aluno
 programa {
   // CONSTANTES: valores que nunca mudam
-  const cadeia ESCOLA = "Escola Técnica vsx"
+  const cadeia ESCOLA =
+      "Escola Técnica vsx"
   const real MEDIA_MINIMA = 6.0
 
   funcao inicio() {
-    // VARIÁVEIS: cada uma guarda um tipo de dado
+    // VARIÁVEIS: cada uma
+    // guarda um tipo de dado
     cadeia nome       // texto
     caracter turma    // uma única letra
     inteiro idade     // número sem vírgula
@@ -29,13 +32,16 @@ programa {
     escreva("\n--- Ficha de matrícula ---\n")
     escreva("Nome .......: ", nome, "\n")
     escreva("Turma ......: ", turma, "\n")
-    escreva("Idade ......: ", idade, " anos\n")
+    escreva("Idade ......: ", idade,
+        " anos\n")
     escreva("Altura .....: ", altura, " m\n")
     escreva("Bolsista ...: ", bolsista, "\n")
-    escreva("Média mínima: ", MEDIA_MINIMA, "\n")
+    escreva("Média mínima: ",
+        MEDIA_MINIMA, "\n")
 
     // o valor de uma variável pode mudar
     idade = idade + 1
-    escreva("No ano que vem terá ", idade, " anos.\n")
+    escreva("No ano que vem terá ", idade,
+        " anos.\n")
   }
 }

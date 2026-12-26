@@ -2,46 +2,82 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport"
+        content="width=device-width,
+                 initial-scale=1">
     <title>Clube de corrida</title>
   </head>
   <body>
     <h1>Clube de corrida</h1>
     <form>
-      <!-- email: o celular mostra o teclado com @ -->
-      <p><label for="email">E-mail</label>
-         <input type="email" id="email" name="email"></p>
-      <!-- password: esconde o que é digitado -->
+      <!-- email: o celular -->
+      <!-- mostra o teclado com @ -->
+      <p>
+        <label for="email">E-mail</label>
+        <input type="email" id="email"
+            name="email">
+      </p>
+      <!-- password: esconde -->
+      <!-- o que é digitado -->
       <p><label for="senha">Senha</label>
-         <input type="password" id="senha" name="senha"></p>
+         <input type="password"
+             id="senha" name="senha"></p>
       <!-- date: abre um calendário -->
-      <p><label for="nasc">Nascimento</label>
-         <input type="date" id="nasc" name="nasc"></p>
-      <!-- number: só números, de min a max -->
-      <p><label for="km">Km por semana</label>
-         <input type="number" id="km" name="km"
-                min="0" max="100" value="10"></p>
-      <!-- range: um controle deslizante -->
-      <p><label for="nivel">Nível (1 a 5)</label>
-         <input type="range" id="nivel" name="nivel"
-                min="1" max="5" value="3"></p>
+      <p>
+        <label for="nasc">
+          Nascimento</label>
+        <input type="date" id="nasc"
+            name="nasc">
+      </p>
+      <!-- number: só números, -->
+      <!-- de min a max -->
+      <p>
+        <label for="km">
+          Km por semana</label>
+        <input type="number" id="km"
+            name="km"
+            min="0" max="100" value="10">
+      </p>
+      <!-- range: um controle -->
+      <!-- deslizante -->
+      <p>
+        <label for="nivel">
+          Nível (1 a 5)</label>
+        <input type="range" id="nivel"
+            name="nivel"
+            min="1" max="5" value="3">
+      </p>
       <!-- color: escolhe uma cor -->
-      <p><label for="cor">Cor da camiseta</label>
-         <input type="color" id="cor" name="cor"
-                value="#2e3477"></p>
-      <!-- radio: UMA opção do grupo (mesmo name) -->
+      <p>
+        <label for="cor">
+          Cor da camiseta</label>
+        <input type="color" id="cor"
+            name="cor"
+            value="#2e3477">
+      </p>
+      <!-- radio: UMA opção do -->
+      <!-- grupo (mesmo name) -->
       <p>Tamanho:
-        <input type="radio" id="p" name="tam" value="P">
+        <input type="radio" id="p"
+            name="tam" value="P">
         <label for="p">P</label>
-        <input type="radio" id="m" name="tam" value="M"
-               checked>
+        <input type="radio" id="m"
+            name="tam" value="M"
+            checked>
         <label for="m">M</label>
-        <input type="radio" id="g" name="tam" value="G">
+        <input type="radio" id="g"
+            name="tam" value="G">
         <label for="g">G</label></p>
-      <!-- checkbox: marca ou desmarca -->
-      <p><input type="checkbox" id="avisos" name="avisos">
-         <label for="avisos">Quero receber avisos</label></p>
-      <button type="submit">Cadastrar</button>
+      <!-- checkbox: marca -->
+      <!-- ou desmarca -->
+      <p>
+        <input type="checkbox"
+            id="avisos" name="avisos">
+        <label for="avisos">
+          Quero receber avisos</label>
+      </p>
+      <button type="submit">
+        Cadastrar</button>
     </form>
   </body>
 </html>

@@ -152,11 +152,24 @@ Casos juntos | `caso 'G':` `caso 'g':` | o mesmo bloco para os dois ;; Tipos | `
 > [!tip] Rode de novo
 > Escolha **9** no cardápio e veja o `caso contrario`. Depois escolha **3** com tamanho **p**.
 
-## O coração do exemplo (1/2)
-{{codigo:16-24}}
+## O coração do exemplo (1/3)
+{{codigo:17-26}}
+||| <
+`escolha` compara o item com cada `caso`.
 
-## O coração do exemplo (2/2)
-{{codigo:41-50}}
+`pare` sai do escolha: sem ele, o programa continuaria no caso de baixo.
+
+## O coração do exemplo (2/3)
+{{codigo:27-37}}
+||| <<
+`caso contrario`: quando nenhum caso combina. Funciona como um `senao`.
+
+## O coração do exemplo (3/3)
+{{codigo:42-54}}
+||| <
+Dois casos seguidos dividem o mesmo bloco: `'G'` e `'g'` aumentam o preço em 50%.
+
+Assim, a letra maiúscula e a minúscula dão o mesmo resultado.
 
 # Exercício
 ## Parte 1 · Falta o pare

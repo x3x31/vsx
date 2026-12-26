@@ -6,8 +6,10 @@ body {
 
 .pagina {
   width: 90%; /* largura */
-  max-width: 400px; /* no máximo 400px */
-  margin: 16px auto; /* auto: centraliza */
+  /* no máximo 400px */
+  max-width: 400px;
+  /* auto: centraliza */
+  margin: 16px auto;
 }
 
 .caixa {
@@ -18,7 +20,8 @@ body {
 }
 
 .alta {
-  min-height: 60px; /* pelo menos 60px */
+  /* pelo menos 60px */
+  min-height: 60px;
 }
 
 .faixa {

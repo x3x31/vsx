@@ -224,12 +224,31 @@ O placar começou em 10 e mudou com `+=`, `-=`, `*=` e `++`: 10 + 5 = 15, − 3 
 > [!goal] E se o segundo número for 0?
 > Divisão por zero não existe na matemática, e o programa para com erro. Nas próximas aulas, você vai aprender a evitar isso com `se`.
 
-## O coração do exemplo (1/2)
-{{codigo:11-17}}
+## O coração do exemplo (1/4)
+{{codigo:13-21}}
+||| <<
+Os **aritméticos** fazem contas.
 
-## O coração do exemplo (2/2)
-{{codigo:25-27}}
-{{codigo:33-38}}
+Entre dois inteiros, `/` dá a divisão **inteira**, sem vírgula. `%` é o **módulo**: o resto da divisão.
+
+## O coração do exemplo (2/4)
+{{codigo:23-30}}
+||| <<
+Os **relacionais** comparam dois valores e respondem `verdadeiro` ou `falso`.
+
+`==` é igual; `!=`, diferente.
+
+## O coração do exemplo (3/4)
+{{codigo:32-42}}
+||| <
+Os **lógicos** juntam respostas: `e` (as duas verdadeiras), `ou` (pelo menos uma) e `nao` (inverte).
+
+## O coração do exemplo (4/4)
+{{codigo:44-50}}
+||| <
+A **atribuição especial** usa o próprio valor: `pontos += 5` é o mesmo que `pontos = pontos + 5`.
+
+`++` soma 1.
 
 # Exercício
 ## Parte 1 · Calcule sem o computador

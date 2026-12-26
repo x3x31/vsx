@@ -32,7 +32,7 @@
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 16</span></div>
   <h2>Ao final desta aula você vai saber</h2>
   <div class="body"><ol class="goals"><li>Explicar o que é uma função <b>recursiva</b>.</li><li>Identificar o <b>caso base</b> e o <b>passo recursivo</b>.</li><li>Acompanhar a <b>pilha de chamadas</b>: a ida e a volta.</li><li>Comparar recursão com <b>laço</b> e evitar a recursão infinita.</li></ol></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">2 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">2 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
@@ -42,7 +42,7 @@
 <pre class="term">4! = 4 × 3 × 2 × 1 = 24</pre>
 <p>Repare que <code>4! = 4 × 3!</code>. E <code>3! = 3 × 2!</code>. O fatorial de <code>n</code> usa o fatorial de <code>n − 1</code>: é uma definição <b>recursiva</b>.</p>
 <div class="box note"><b>Exemplo do dia a dia</b><p>Para descer uma escada de 10 degraus: desça <b>um</b> degrau e depois desça uma escada de 9. Até não haver mais degraus.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">3 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">3 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
@@ -56,7 +56,7 @@
   <span class="c">// passo recursivo</span>
   <span class="k">retorne</span> n * fatorial(n - <span class="n">1</span>)
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">4 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">4 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
@@ -66,7 +66,7 @@
   <span class="c">// falta o caso base!</span>
   <span class="k">retorne</span> n * sem_fim(n - <span class="n">1</span>)
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">5 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">5 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
@@ -79,14 +79,14 @@
     volta: 2
   volta: 6
 volta: 24</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">6 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">6 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
   <h2>Ida, caso base e volta</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Recursão</h4> <p>· três momentos</p></div></div><div class="srow"><div class="node"><h4>Ida</h4><p>cada chamada abre outra, com <code>n</code> menor</p></div><div class="node"><h4>Caso base</h4><p><code>fatorial(1)</code> responde <b>1</b> direto</p></div><div class="node"><h4>Volta</h4><p>cada uma multiplica e devolve</p></div></div></div>
 <div class="box note"><b>Pilha</b><p><b>Pilha</b> é uma estrutura em que o último a entrar é o primeiro a sair, como uma pilha de pratos. A aula 20 volta a ela.</p></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">7 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">7 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
@@ -99,13 +99,13 @@ volta: 24</pre></div></div></div>
   }
   <span class="k">retorne</span> r
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">8 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">8 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
   <h2>Laço × recursão</h2>
   <div class="body"><div class="cols wide-right"><div class="col"><div class="box tip"><b>Quando usar</b><p>Quando o problema <b>se define</b> por uma versão menor dele: fatorial, potência, pastas dentro de pastas, Torre de Hanói.</p></div></div><div class="col"><table><tr><th></th><th>Laço</th><th>Recursão</th></tr><tr><td>Ideia</td><td>repetir passos</td><td>reduzir o problema</td></tr><tr><td>Memória</td><td>pouca</td><td>uma chamada por nível</td></tr><tr><td>Brilha em</td><td>contagens, somas</td><td>árvores, divisões ao meio, labirintos</td></tr></table></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">9 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">9 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
@@ -118,7 +118,7 @@ volta: 24</pre></div></div></div>
   <span class="k">retorne</span> n + soma(n - <span class="n">1</span>)
 }</pre>
 <div class="box goal"><b>Cuidado com negativos</b><p><code>soma(-1)</code> vai para −2, −3… e nunca chega a 0. Um caso base <code>n &lt;= 0</code> protege a função.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">10 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">10 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
@@ -135,19 +135,19 @@ volta: 24</pre></div></div></div>
     contar(n - <span class="n">1</span>)
   }
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">11 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">11 / 22</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 16</span></div>
   <h2>Palavras da aula</h2>
   <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Recursividade</b> (recursão)</td><td>quando uma função chama a si mesma</td></tr><tr><td><b>Caso base</b></td><td>caso simples, resolvido sem nova chamada; é onde a recursão para</td></tr><tr><td><b>Passo recursivo</b></td><td>a chamada com um problema menor</td></tr><tr><td><b>Pilha de chamadas</b></td><td>as chamadas em espera, uma sobre a outra</td></tr><tr><td><b>Iterativo</b></td><td>resolvido com laço (<code>para</code>, <code>enquanto</code>)</td></tr><tr><td><b>Recursão infinita</b></td><td>a função nunca chega ao caso base</td></tr><tr><td><b>Fatorial</b> (<code>n!</code>)</td><td>produto de 1 até n: <code>4! = 24</code></td></tr><tr><td><b>Pilha</b></td><td>estrutura em que o último a entrar é o primeiro a sair</td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">12 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">12 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 16</span></div>
   <h2>A aula em um slide</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Recursividade</h4> <p>· a função <b>chama a si mesma</b> com um problema menor</p></div></div><div class="srow"><div class="node"><h4>Caso base</h4><p>resposta direta; para a recursão</p><p><code>se (n &lt;= 1) { retorne 1 }</code></p></div><div class="node"><h4>Passo</h4><p>chamada <b>menor</b>, rumo ao caso base</p><p><code>n * fatorial(n - 1)</code></p></div><div class="node"><h4>Pilha</h4><p>empilha na ida, resolve na volta</p><p><code>4 * 3 * 2 * 1</code></p></div></div><div class="srow"><div class="node"><h4>Laço ou recursão?</h4><p>os dois resolvem muitos problemas</p><p>recursão: problemas que se repetem dentro de si</p></div><div class="node"><h4>Perguntas</h4><p>base? diminui? chega?</p><p>sempre as três</p></div><div class="node"><h4>Cuidado</h4><p>sem base: não para</p><p><i>A função chama a si mesma sem parar</i></p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">13 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">13 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
@@ -158,7 +158,7 @@ fatorial(4) = 4 * fatorial(3)
   fatorial(3) = 3 * fatorial(2)
     fatorial(2) = 2 * fatorial(1)
       fatorial(1) = 1</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">14 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">14 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
@@ -170,30 +170,47 @@ fatorial(4) = 4 * fatorial(3)
 volta: 24
 
 4! = 24</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">15 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">15 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
-  <h2>O coração do exemplo (1/2)</h2>
-  <div class="body"><pre><span class="c">// RECURSIVA: a função chama a si mesma</span>
-<span class="k">funcao</span> <span class="t">inteiro</span> fatorial(<span class="t">inteiro</span> n, <span class="t">inteiro</span> nivel) {
+  <h2>O coração do exemplo (1/3)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// RECURSIVA: a função chama a si mesma</span>
+<span class="k">funcao</span> <span class="t">inteiro</span> fatorial(
+    <span class="t">inteiro</span> n, <span class="t">inteiro</span> nivel) {
   recuo(nivel)
-  <span class="k">se</span> (n &lt;= <span class="n">1</span>) {                 <span class="c">// CASO BASE: para aqui</span>
+  <span class="c">// CASO BASE: para aqui</span>
+  <span class="k">se</span> (n &lt;= <span class="n">1</span>) {
     <span class="k">escreva</span>(<span class="s">"fatorial("</span>, n, <span class="s">") = 1\n"</span>)
-    <span class="k">retorne</span> <span class="n">1</span></pre>
-<p>O parâmetro <code>nivel</code> serve só para o <b>recuo</b>: cada nível escreve alguns espaços a mais antes da linha.</p></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">16 / 21</span></div>
+    <span class="k">retorne</span> <span class="n">1</span>
+  }</pre></div><div class="col"><p>Uma função <b>recursiva</b> chama a si mesma.</p>
+<p>O <b>caso base</b> é a parada: com <code>n</code> até 1, devolve 1 sem chamar de novo.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">16 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
-  <h2>O coração do exemplo (2/2)</h2>
-  <div class="body"><pre>}
-<span class="k">escreva</span>(<span class="s">"fatorial("</span>, n, <span class="s">") = "</span>, n, <span class="s">" * fatorial("</span>, n - <span class="n">1</span>, <span class="s">")\n"</span>)
-<span class="t">inteiro</span> r = n * fatorial(n - <span class="n">1</span>, nivel + <span class="n">1</span>)  <span class="c">// PASSO</span>
+  <h2>O coração do exemplo (2/3)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="k">escreva</span>(<span class="s">"fatorial("</span>, n, <span class="s">") = "</span>, n,
+    <span class="s">" * fatorial("</span>, n - <span class="n">1</span>, <span class="s">")\n"</span>)
+<span class="c">// PASSO</span>
+<span class="t">inteiro</span> r = n * fatorial(n - <span class="n">1</span>,
+    nivel + <span class="n">1</span>)
 recuo(nivel)
-<span class="k">escreva</span>(<span class="s">"volta: "</span>, r, <span class="s">"\n"</span>)</pre>
-<p>A linha do <b>passo</b> só termina depois que a chamada de dentro volta: por isso o <code>volta:</code> aparece de baixo para cima.</p></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">17 / 21</span></div>
+<span class="k">escreva</span>(<span class="s">"volta: "</span>, r, <span class="s">"\n"</span>)
+<span class="k">retorne</span> r</pre></div><div class="col"><p>O <b>passo</b> chama <code>fatorial(n - 1)</code>: um problema menor, que acaba chegando ao caso base.</p>
+<p>A linha do <b>passo</b> só termina depois que a chamada de dentro volta: por isso o <code>volta:</code> aparece de baixo para cima.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">17 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (3/3)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="k">funcao</span> recuo(<span class="t">inteiro</span> nivel) {
+  <span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; nivel; i++) {
+    <span class="k">escreva</span>(<span class="s">"  "</span>)
+  }
+}</pre></div><div class="col"><p>O parâmetro <code>nivel</code> serve só para o <b>recuo</b>: cada nível escreve alguns espaços a mais antes da linha.</p>
+<p>Quanto mais funda a chamada, mais à direita ela aparece.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">18 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 16</span></div>
@@ -208,7 +225,7 @@ recuo(nivel)
     misterio(n - <span class="n">2</span>)
   }
 }</pre></div><div class="col"><div class="fill"><div>a) <code>soma(3)</code></div><div class="blank"></div><div>b) quantas chamadas <code>soma(3)</code> faz ao todo?</div><div class="blank"></div><div>c) o caso base de <code>soma</code></div><div class="blank"></div><div>d) o que <code>misterio(7)</code> mostra?</div><div class="blank"></div><div>e) e <code>misterio(6)</code>?</div><div class="blank"></div><div>f) o que acontece com <code>soma(-1)</code>?</div><div class="blank"></div></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">18 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">19 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 16</span></div>
@@ -219,7 +236,7 @@ recuo(nivel)
 Número: <span class="in">4071</span>
 Soma dos dígitos: 12</pre>
 <div class="box tip"><b>Caso base dos dígitos</b><p>Um número menor que 10 tem um algarismo só: a soma é ele mesmo.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">19 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">20 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 16</span></div>
@@ -231,7 +248,7 @@ Mova o disco 2 de A para B
 Mova o disco 1 de C para B
 …
 Total: 7 movimentos</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">20 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">21 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 16</span></div>
@@ -243,7 +260,7 @@ Total: 7 movimentos</pre></div></div></div>
   disco 3 de A para C
   hanoi(2, B → C)</pre>
 <p class="muted">Cada <code>hanoi(2)</code> se resolve do mesmo jeito, com <code>hanoi(1)</code>.</p></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">21 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 16</span><span class="pg">22 / 22</span></div>
 </section>
 <script>
   // o slide (254 mm) encolhe para caber na largura da tela

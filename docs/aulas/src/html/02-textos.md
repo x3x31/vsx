@@ -69,12 +69,12 @@ Cada bloco de texto corrido vai num `<p>`. O navegador põe um **espaço** antes
 ## O navegador junta os espaços
 No código, você pode quebrar a linha e pôr vários espaços. Na tela, tudo vira **um espaço só**:
 
-```html small
+```html
 <p>A feira acontece na sexta-feira,
    no ginásio.     Cada turma
    apresenta dois projetos.</p>
 ```
-
+||| <
 > [!tip] Na tela, uma linha corrida
 > A feira acontece na sexta-feira, no ginásio. Cada turma apresenta dois projetos.
 
@@ -143,14 +143,26 @@ Quebra | `<br>` | dentro do bloco: endereço, poema ;; Divisor | `<hr>` | mudan�
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:9-12}}
-{{codigo:21-22}}
+## O coração do exemplo (1/3)
+{{codigo:11-15}}
+||| <
+O `h1` é o título da página: só um.
 
-## O coração do exemplo (2/2)
-{{codigo:14-18}}
+O `p` é um **parágrafo**, e o `hr` desenha uma linha que separa os assuntos.
+
+## O coração do exemplo (2/3)
+{{codigo:17-21}}
+||| <
+O `h2` é o título de cada seção.
 
 No código, o parágrafo da feira tem quebras e vários espaços. Na tela, ele virou **uma linha corrida**.
+
+## O coração do exemplo (3/3)
+{{codigo:23-28}}
+||| <
+O `h3` é um subtítulo dentro da seção.
+
+Para quebrar a linha dentro do parágrafo, use o `<br>`.
 
 # Exercício
 ## Parte 1 · Quantas linhas na tela?

@@ -165,15 +165,27 @@ Na senha, digite primeiro algo errado e depois **vsx123**: o `faca enquanto` per
 |||
 {{saida:12-15}}
 
-## O coração do exemplo (1/2)
-{{codigo:9-11}}
-{{codigo:14-18}}
-
-## O coração do exemplo (2/2)
-{{codigo:24-28}}
+## O coração do exemplo (1/3)
+{{codigo:12-15}}
+||| <
+`para`: a contagem fica no cabeçalho. Começa em 1, vai enquanto `i <= 10` e soma 1 a cada volta (`i++`).
 
 > [!tip] Experimente
 > Troque `i++` por `i += 2` e veja só as linhas ímpares da tabuada.
+
+## O coração do exemplo (2/3)
+{{codigo:17-23}}
+||| <
+`enquanto` testa **antes** de cada volta.
+
+A contagem desce de 3 até 1 e então sai do laço.
+
+## O coração do exemplo (3/3)
+{{codigo:25-35}}
+||| <
+`faca...enquanto` testa **depois**: roda pelo menos uma vez.
+
+A senha é pedida até vir a certa.
 
 # Exercício
 ## Parte 1 · Quantas vezes roda?

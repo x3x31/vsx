@@ -1,4 +1,5 @@
-// Aula 05 · Estruturas condicionais: se, senao e senao se
+// Aula 05 · Estruturas condicionais:
+// se, senao e senao se
 // Programa: situação e conceito do aluno
 programa {
   funcao inicio() {
@@ -9,7 +10,8 @@ programa {
     escreva("Faltas no ano: ")
     leia(faltas)
 
-    // SE simples: só age quando a condição é verdadeira
+    // SE simples: só age quando
+    // a condição é verdadeira
     se (nota == 10.0) {
       escreva("Parabéns: nota máxima!\n")
     }
@@ -21,7 +23,8 @@ programa {
       escreva("Situação: reprovado\n")
     }
 
-    // SENAO SE: faixas; a primeira verdadeira vence
+    // SENAO SE: faixas; a
+    // primeira verdadeira vence
     caracter conceito
     se (nota >= 9.0) {
       conceito = 'A'
@@ -36,10 +39,12 @@ programa {
     }
     escreva("Conceito: ", conceito, "\n")
 
-    // SE dentro de SE: faltas só para quem tem nota
+    // SE dentro de SE: faltas
+    // só para quem tem nota
     se (nota >= 6.0) {
       se (faltas > 25) {
-        escreva("Atenção: reprovado por faltas\n")
+        escreva(
+            "Atenção: reprovado por faltas\n")
       }
     }
   }

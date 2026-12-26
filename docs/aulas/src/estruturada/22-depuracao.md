@@ -170,11 +170,33 @@ O 3º caso falhou: o rastro mostra `m=5`, mas o maior era 9.
 ||| >>
 {{saida:5-9}}
 
-## O coração do exemplo (1/2)
-{{codigo:7-15}}
+## O coração do exemplo (1/4)
+{{codigo:9-14}}
+||| <<
+Esta função tem um **erro de lógica** de propósito: roda sem aviso, mas dá a resposta errada.
 
-## O coração do exemplo (2/2)
-{{codigo:32-34}}
+`m` guarda o maior até agora. A última comparação usa `a` em vez de `m`.
+
+## O coração do exemplo (2/4)
+{{codigo:15-19}}
+||| <<
+O **rastro** mostra os valores por dentro da função a cada chamada.
+
+Com `RASTREAR` falso, ele some sem apagar o código.
+
+## O coração do exemplo (3/4)
+{{codigo:26-38}}
+||| <
+Um **teste** compara o valor **obtido** com o **esperado**.
+
+Se forem diferentes, mostra os dois e conta uma falha.
+
+## O coração do exemplo (4/4)
+{{codigo:41-47}}
+||| <
+Cada teste chama `maior` com valores escolhidos.
+
+`maior(3, 9, 5)` revela o erro: `m` vira 5, porque 5 é maior que `a` (3), mesmo sendo menor que 9.
 
 # Exercício
 ## Parte 1 · Ache o erro

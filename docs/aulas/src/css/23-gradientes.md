@@ -139,17 +139,40 @@ Paradas | `cor 30%` | duas iguais = linha seca ;; `filter` | `grayscale` `blur` 
 ||| <
 {{tela}}
 
-## O coração do exemplo (1/4)
-{{codigo:estilo.css:6-12}}
+## O coração do exemplo (1/5)
+{{codigo:estilo.css:6-13}}
+||| <
+`linear-gradient`: as cores passam de uma para outra **em linha**.
 
-## O coração do exemplo (2/4)
-{{codigo:estilo.css:40-42}}
+`to right`: do azul, à esquerda, até o vermelho, à direita.
 
-## O coração do exemplo (3/4)
-{{codigo:estilo.css:20-26}}
+## O coração do exemplo (2/5)
+{{codigo:estilo.css:21-30}}
+||| <
+`radial-gradient`: em **círculo**, do centro para fora.
 
-## O coração do exemplo (4/4)
-{{codigo:estilo.css:28-37}}
+O amarelo fica no meio e o vermelho na borda: um sol.
+
+## O coração do exemplo (3/5)
+{{codigo:estilo.css:32-41}}
+||| <
+`conic-gradient`: as cores giram **em volta** do centro, como uma pizza.
+
+Verde de 0% a 60% e amarelo de 60% a 100%: um gráfico de pizza.
+
+## O coração do exemplo (4/5)
+{{codigo:estilo.css:43-46}}
+||| <
+Um **filtro** (`filter`) muda a imagem já desenhada.
+
+`grayscale(1)` tira todas as cores (com 0.5, tira metade). `blur(2px)` borra a imagem.
+
+## O coração do exemplo (5/5)
+{{codigo:18-25}}
+||| <
+É a mesma flor três vezes: a original, a `cinza` e a `borrada`.
+
+O arquivo é um só: o filtro muda só o jeito de mostrar.
 
 # Exercício
 ## Parte 1 · Escreva o fundo

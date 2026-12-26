@@ -121,10 +121,19 @@ Sempre | `title` | o leitor de tela diz o que é ;; Peso | `loading="lazy"` | um
 |||
 {{tela}}
 
-## O coração do exemplo
-{{codigo:11-18}}
+## O coração do exemplo (1/2)
+{{codigo:13-17}}
+||| <
+`iframe`: uma página **dentro** da página. `src` é a página de dentro; `title` diz o que ela é, para o leitor de tela.
 
 A página de dentro, `cardapio.html`, é uma página completa. Abra no editor: ela tem o seu próprio `head` e `body`.
+
+## O coração do exemplo (2/2)
+{{codigo:19-25}}
+||| <
+`srcdoc`: o HTML escrito direto no atributo, sem outro arquivo.
+
+Serve para um trecho pequeno, como este aviso.
 
 # Exercício
 ## Parte 1 · Certo ou errado?

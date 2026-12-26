@@ -158,12 +158,35 @@ A última linha mostra uma posição **alterada**: `notas[1] = 6.0` trocou a not
 > [!tip] Experimente errar
 > Troque `i < TAM` por `i <= TAM` e rode: o vsx mostra o erro de posição que não existe.
 
-## O coração do exemplo (1/2)
-{{codigo:8-9}}
-{{codigo:12-16}}
+## O coração do exemplo (1/4)
+{{codigo:9-13}}
+||| <
+Um **vetor** guarda vários valores do mesmo tipo com um só nome. `TAM` diz quantas **posições** ele tem.
 
-## O coração do exemplo (2/2)
-{{codigo:22-26}}
+A primeira posição é a **0**: com 4 posições, os **índices** vão de 0 a 3.
+
+`nomes` já nasce preenchido com `{…}`; `notas` começa vazio.
+
+## O coração do exemplo (2/4)
+{{codigo:15-21}}
+||| <<
+O índice `i` anda de 0 até `TAM - 1`. `notas[i]` é a posição da vez.
+
+O `leia` guarda a nota nessa posição e o `soma +=` acumula. Depois do laço, a média é a soma dividida por `TAM`.
+
+## O coração do exemplo (3/4)
+{{codigo:25-33}}
+||| <
+As notas **continuam guardadas** no vetor.
+
+Um segundo laço consulta cada posição e mostra só quem passou da média. Sem o vetor, seria preciso digitar as notas de novo.
+
+## O coração do exemplo (4/4)
+{{codigo:35-39}}
+||| <
+Para **alterar** uma posição, basta usar o índice: `notas[1]` é a segunda posição, a do Bruno.
+
+As outras posições não mudam.
 
 # Exercício
 ## Parte 1 · Acompanhe o vetor

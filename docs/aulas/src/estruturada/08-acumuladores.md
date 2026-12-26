@@ -156,14 +156,33 @@ Laço aninhado | o de dentro roda inteiro a cada volta do de fora | total = volt
 ||| >
 {{saida}}
 
-## O coração do exemplo (1/3)
-{{codigo:7-9}}
+## O coração do exemplo (1/4)
+{{codigo:9-14}}
+||| <
+O **acumulador** (`total`) e o **contador** (`bons`) começam em 0.
 
-## O coração do exemplo (2/3)
-{{codigo:14-20}}
+`maior` guarda o maior valor visto até agora.
 
-## O coração do exemplo (3/3)
-{{codigo:29-34}}
+## O coração do exemplo (2/4)
+{{codigo:16-24}}
+||| <<
+A cada dia, o acumulador **soma** a venda.
+
+O contador **conta** só os dias de 100 ou mais.
+
+## O coração do exemplo (3/4)
+{{codigo:25-28}}
+||| <
+`maior` troca quando aparece uma venda maior que a guardada.
+
+No fim, ele tem a maior venda dos três dias.
+
+## O coração do exemplo (4/4)
+{{codigo:38-44}}
+||| <
+**Laço aninhado**: um `para` dentro do outro.
+
+Para cada turma, o de dentro passa pelos 3 horários: 2 × 3 = 6 combinações. Cada turma fica numa linha do quadro.
 
 # Exercício
 ## Parte 1 · Teste de mesa

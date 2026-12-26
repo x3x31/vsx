@@ -187,12 +187,26 @@ A binária olhou só **4** posições: cada uma descartou metade do que sobrava.
 ||| >
 {{saida:3-8}}
 
-## O coração do exemplo (1/2)
-{{codigo:19-31}}
+## O coração do exemplo (1/3)
+{{codigo:25-34}}
+||| <
+A **pesquisa binária** só funciona em vetor **ordenado**.
 
-## O coração do exemplo (2/2)
-{{codigo:32-34}}
-{{codigo:35-35}}
+`ini` e `fim` marcam o pedaço onde o número ainda pode estar; `meio` é a posição do centro. `&passos` devolve a contagem para quem chamou.
+
+## O coração do exemplo (2/3)
+{{codigo:35-46}}
+||| <
+Se o do meio é o procurado, achou. Se é **menor**, o alvo só pode estar à **direita**: `ini` pula para depois do meio. Se é maior, `fim` vem para antes.
+
+Se `ini` passar de `fim`, o número não existe: devolve **-1**.
+
+## O coração do exemplo (3/3)
+{{codigo:56-62}}
+||| <
+O mesmo número é procurado das duas formas.
+
+Com 16 números, a sequencial pode levar até 16 passos; a binária, no máximo 5, porque descarta metade a cada passo.
 
 # Exercício
 ## Parte 1 · Teste de mesa da binária

@@ -128,14 +128,41 @@ BEM | `bloco__elemento--modificador` | `.cartao--destaque` ;; DRY | variáveis e
 ||| <
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:css/componentes.css:15-25}}
+## O coração do exemplo (1/6)
+{{codigo:css/variaveis.css:1-9}}
+||| <
+O CSS foi separado em arquivos.
 
-## O coração do exemplo (2/2)
-{{codigo:css/componentes.css:27-28}}
-{{codigo:7-10}}
+`variaveis.css` guarda as **decisões** do visual: as cores, o espaço e o raio.
+
+## O coração do exemplo (2/6)
+{{codigo:css/base.css:1-12}}
+||| <
+`base.css` dá o padrão das **tags**, sem classe: `*`, `body` e `h2`.
+
+## O coração do exemplo (3/6)
+{{codigo:css/componentes.css:4-16}}
+||| <
+`componentes.css` tem as **peças** reutilizáveis.
+
+O **modificador** `cartao--destaque` (com dois hifens) é uma variação do cartão: ganha a borda azul.
+
+## O coração do exemplo (4/6)
+{{codigo:css/componentes.css:18-28}}
+||| <
+O botão e a sua variação vermelha, `botao--perigo`.
 
 No HTML, o botão de sair usa as duas classes: `class="botao botao--perigo"`.
+
+## O coração do exemplo (5/6)
+{{codigo:css/componentes.css:30-32}}
+||| <
+Os **utilitários** fazem uma coisa só: `.texto-centro` centraliza o texto.
+
+## O coração do exemplo (6/6)
+{{codigo:9-15}}
+||| <
+A ordem dos arquivos importa: primeiro as variáveis, depois a base e, por último, os componentes.
 
 O exemplo tem três arquivos na pasta `css/`: `variaveis.css`, `base.css` e `componentes.css`.
 

@@ -161,12 +161,35 @@ Totais | acumulador zerado a cada linha | `soma += m[a][b]` ;; Tamanho | bibliot
 > [!tip] Experimente
 > Reserve a fila 1, cadeira 3: ela já está vendida. Como o programa poderia avisar isso?
 
-## O coração do exemplo (1/2)
-{{codigo:11-15}}
-{{codigo:24-25}}
+## O coração do exemplo (1/4)
+{{codigo:9-10}}
 
-## O coração do exemplo (2/2)
-{{codigo:30-39}}
+{{codigo:12-19}}
+||| <<
+A **matriz** tem linhas e colunas: `sala[f][c]` é a fila `f`, cadeira `c`.
+
+Um laço passa pelas **linhas**; dentro dele, outro passa pelas **colunas**. Cada cadeira começa com `'.'` (livre).
+
+## O coração do exemplo (2/4)
+{{codigo:20-32}}
+||| <
+Uma posição muda com os **dois índices**: `sala[0][2]` é a fila 1, cadeira 3.
+
+Quem usa o programa conta a partir de **1**, mas o índice começa em **0**: por isso o `- 1` na última linha.
+
+## O coração do exemplo (3/4)
+{{codigo:34-41}}
+||| <<
+Para mostrar, os mesmos dois laços.
+
+O de fora escreve o nome da fila (`F1`, `F2`…); o de dentro escreve as cadeiras lado a lado.
+
+## O coração do exemplo (4/4)
+{{codigo:42-48}}
+||| <<
+No mesmo laço, cada `'.'` encontrado soma 1 em `livres`: é o **contador** da aula 08.
+
+O `"\n"` no fim de cada fila pula para a próxima linha do mapa.
 
 # Exercício
 ## Parte 1 · Acompanhe a matriz

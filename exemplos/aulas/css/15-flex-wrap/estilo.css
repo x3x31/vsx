@@ -3,24 +3,29 @@ body {
   margin: 12px;
 }
 
-/* busca: o campo cresce, o botão não */
+/* busca: o campo */
+/* cresce, o botão não */
 .busca {
   display: flex;
-  gap: 6px; /* espaço entre os itens */
+  /* espaço entre os itens */
+  gap: 6px;
 }
 .busca input {
-  flex-grow: 1; /* pega o espaço que sobra */
+  /* pega o espaço que sobra */
+  flex-grow: 1;
 }
 
 /* cartões que pulam de linha */
 .galeria {
   display: flex;
-  flex-wrap: wrap; /* quebra a linha */
+  /* quebra a linha */
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
 }
 .cartao {
-  flex: 1 1 120px; /* cresce, encolhe, base */
+  /* cresce, encolhe, base */
+  flex: 1 1 120px;
   padding: 8px;
   background: #e8ebf7;
   border: 1px solid #2e3477;

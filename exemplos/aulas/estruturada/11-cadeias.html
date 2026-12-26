@@ -32,7 +32,7 @@
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 11</span></div>
   <h2>Ao final desta aula você vai saber</h2>
   <div class="body"><ol class="goals"><li>Diferenciar <code>cadeia</code> de <code>caracter</code> e <b>juntar</b> textos com <code>+</code>.</li><li>Usar a biblioteca <b>Texto</b>: tamanho, caixa alta e baixa, trocar trechos.</li><li><b>Procurar</b> um trecho e <b>extrair</b> um pedaço do texto.</li><li><b>Percorrer</b> um texto letra por letra, como um vetor de caracteres.</li></ol></div>
-  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">2 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">2 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
@@ -45,7 +45,7 @@
 <span class="t">cadeia</span> vazia = <span class="s">""</span></pre></div><div class="col"><p>Cada caracter da cadeia tem uma <b>posição</b>, que começa em <b>0</b>, como no vetor:</p>
 <div class="memory tight"><div class="cell"><span class="label">0</span><div class="val">A</div></div><div class="cell"><span class="label">1</span><div class="val">n</div></div><div class="cell"><span class="label">2</span><div class="val">a</div></div><div class="cell"><span class="label">3</span><div class="val">␣</div></div></div>
 <div class="box note"><b>O espaço também conta</b><p>O espaço é um caracter como os outros: <code>"Ana Souza"</code> tem <b>9</b> caracteres.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">3 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">3 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
@@ -59,14 +59,14 @@
   <span class="k">escreva</span>(<span class="s">"Entrou!"</span>)
 }</pre>
 <div class="box goal"><b>Maiúscula é diferente</b><p><code>"Ana" == "ana"</code> é <b>falso</b>: para o computador, <code>A</code> e <code>a</code> são caracteres diferentes. Compare os dois em caixa baixa.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">4 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">4 / 18</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
   <h2>A biblioteca Texto</h2>
   <div class="body"><p>Uma <b>biblioteca</b> é um pacote de funções prontas. Inclua no começo do programa, <code>inclua biblioteca Texto --&gt; t</code>, e use cada função pelo apelido <code>t</code>:</p>
 <table><tr><th>Função</th><th>O que faz</th></tr><tr><td><code>t.numero_caracteres(txt)</code></td><td>quantos caracteres</td></tr><tr><td><code>t.caixa_alta(txt)</code></td><td>tudo MAIÚSCULO</td></tr><tr><td><code>t.caixa_baixa(txt)</code></td><td>tudo minúsculo</td></tr><tr><td><code>t.substituir(txt, "a", "b")</code></td><td>troca todo <code>"a"</code> por <code>"b"</code></td></tr><tr><td><code>t.obter_caracter(txt, i)</code></td><td>o caracter da posição <code>i</code></td></tr><tr><td><code>t.posicao_texto(p, txt, 0)</code></td><td>onde <code>p</code> aparece; <code>-1</code> se não aparece</td></tr><tr><td><code>t.extrair_subtexto(txt, i, f)</code></td><td>o pedaço de <code>i</code> até antes de <code>f</code></td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">5 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">5 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
@@ -76,7 +76,7 @@
 <span class="t">inteiro</span> a =
   t.posicao_texto(<span class="s">"@"</span>, email, <span class="n">0</span>)
 <span class="c">// a vale 3</span></pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">6 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">6 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
@@ -88,7 +88,7 @@ t.extrair_subtexto(email, <span class="n">0</span>, a)
 
 <span class="c">// escola.com</span>
 t.extrair_subtexto(email, a + <span class="n">1</span>, <span class="n">14</span>)</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">7 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">7 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
@@ -102,7 +102,7 @@ t.extrair_subtexto(email, a + <span class="n">1</span>, <span class="n">14</span
   }
 }
 <span class="c">// qtd vale 3</span></pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">8 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">8 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
@@ -113,19 +113,19 @@ t.extrair_subtexto(email, a + <span class="n">1</span>, <span class="n">14</span
   t.substituir(p, <span class="s">"a"</span>, <span class="s">"4"</span>)
 <span class="c">// nova: "b4n4n4"</span>
 <span class="c">// p continua "banana"</span></pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">9 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">9 / 18</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 11</span></div>
   <h2>Palavras da aula</h2>
   <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Cadeia</b> (string)</td><td>texto: sequência de caracteres entre aspas duplas</td></tr><tr><td><b>Caracter</b></td><td>um símbolo só, entre aspas simples: <code>'a'</code>, <code>'7'</code>, <code>' '</code></td></tr><tr><td><b>Concatenar</b></td><td>juntar textos com <code>+</code></td></tr><tr><td><b>Biblioteca</b></td><td>pacote de funções prontas; <code>inclua biblioteca Texto --&gt; t</code></td></tr><tr><td><b>Caixa alta / baixa</b></td><td>letras maiúsculas / minúsculas</td></tr><tr><td><b>Subtexto</b> (substring)</td><td>um pedaço da cadeia, recortado por posições</td></tr><tr><td><b>Posição</b></td><td>o número de cada caracter, a partir de 0; −1 quer dizer "não achei"</td></tr><tr><td><b>Cadeia vazia</b></td><td><code>""</code>: uma cadeia com zero caracteres</td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">10 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">10 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 11</span></div>
   <h2>A aula em um slide</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cadeia</h4> <p>· <b>texto</b>: caracteres numerados a partir de <b>0</b></p></div></div><div class="srow"><div class="node"><h4>Juntar e comparar</h4><p><code>+</code> concatena; <code>==</code> compara</p><p><code>"Ana" + " " + "Souza"</code></p></div><div class="node"><h4>Medir e mudar</h4><p>tamanho, caixa, troca</p><p><code>t.numero_caracteres</code> · <code>t.caixa_alta</code> · <code>t.substituir</code></p></div><div class="node"><h4>Procurar</h4><p>posição do trecho; <b>−1</b> se não achar</p><p><code>t.posicao_texto("@", email, 0)</code></p></div></div><div class="srow"><div class="node"><h4>Recortar</h4><p>do início até antes do fim</p><p><code>t.extrair_subtexto(txt, 0, a)</code></p></div><div class="node"><h4>Percorrer</h4><p>um caracter por volta</p><p><code>t.obter_caracter(txt, i)</code></p></div><div class="node"><h4>Cuidado</h4><p>maiúscula ≠ minúscula</p><p><code>"Ana" == "ana"</code> é falso</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">11 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">11 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
@@ -138,38 +138,57 @@ Primeiro nome: ana
 Iniciais: A.S.L.
 Usuário: ana.lima</pre>
 <div class="box tip"><b>Experimente</b><p>Digite um e-mail sem <code>@</code> e um nome sem sobrenome. O programa trata os dois casos.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">12 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">12 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
-  <h2>O coração do exemplo (1/2)</h2>
-  <div class="body"><pre><span class="t">inteiro</span> espaco = t.posicao_texto(<span class="s">" "</span>, nome, <span class="n">0</span>)
-<span class="t">cadeia</span> primeiro = nome
+  <h2>O coração do exemplo (1/3)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// PROCURAR e EXTRAIR: o primeiro</span>
+<span class="c">// nome vai até o espaço</span>
+<span class="t">inteiro</span> espaco =
+    t.posicao_texto(<span class="s">" "</span>, nome, <span class="n">0</span>)</pre></div><div class="col"><p><code>posicao_texto</code> <b>procura</b> um texto dentro de outro, a partir da posição indicada (aqui, 0).</p>
+<p>Devolve a posição onde ele começa, ou <b>-1</b> se não achar. Aqui procura o primeiro espaço do nome.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">13 / 18</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (2/3)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="t">cadeia</span> primeiro = nome
 <span class="k">se</span> (espaco &gt;= <span class="n">0</span>) {
-  primeiro = t.extrair_subtexto(nome, <span class="n">0</span>, espaco)
-}</pre></div>
-  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">13 / 17</span></div>
+  primeiro = t.extrair_subtexto(nome,
+      <span class="n">0</span>, espaco)
+}
+<span class="k">escreva</span>(<span class="s">"Primeiro nome: "</span>,
+    primeiro, <span class="s">"\n"</span>)</pre></div><div class="col"><p><code>extrair_subtexto(nome, 0, espaco)</code> <b>extrai</b> o pedaço do nome que vai da posição 0 até antes do espaço: o primeiro nome.</p>
+<p>Se não houver espaço, o nome inteiro já é o primeiro.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">14 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
-  <h2>O coração do exemplo (2/2)</h2>
-  <div class="body"><pre><span class="t">cadeia</span> iniciais = <span class="s">""</span>
-<span class="t">logico</span> comeco = <span class="n">verdadeiro</span>  <span class="c">// começa palavra?</span>
+  <h2>O coração do exemplo (3/3)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// PERCORRER letra por letra: as iniciais</span>
+<span class="t">cadeia</span> iniciais = <span class="s">""</span>
+<span class="c">// começa palavra?</span>
+<span class="t">logico</span> comeco = <span class="n">verdadeiro</span>
 <span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; tam; i++) {
   <span class="t">caracter</span> c = t.obter_caracter(nome, i)
   <span class="k">se</span> (comeco <span class="k">e</span> c != <span class="s">' '</span>) {
     iniciais = iniciais + c + <span class="s">"."</span>
   }
   comeco = (c == <span class="s">' '</span>)
-}</pre></div>
-  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">14 / 17</span></div>
+}
+<span class="k">escreva</span>(<span class="s">"Iniciais: "</span>,
+    t.caixa_alta(iniciais), <span class="s">"\n"</span>)</pre></div><div class="col"><p><code>obter_caracter(nome, i)</code> pega a letra da posição <code>i</code>.</p>
+<p><code>comeco</code> lembra se a letra anterior era um espaço. Se era, esta letra começa uma palavra e entra nas iniciais.</p>
+<p>No fim, <code>caixa_alta</code> passa tudo para MAIÚSCULAS.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">15 / 18</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 11</span></div>
   <h2>Parte 1 · Qual o resultado?</h2>
   <div class="body"><p>Com <code>cadeia s = "Portugol vsx"</code> e a biblioteca Texto como <code>t</code>:</p>
 <div class="fill"><div>a) <code>t.numero_caracteres(s)</code></div><div class="blank"></div><div>b) <code>t.obter_caracter(s, 4)</code></div><div class="blank"></div><div>c) <code>t.posicao_texto("vsx", s, 0)</code></div><div class="blank"></div><div>d) <code>t.posicao_texto("z", s, 0)</code></div><div class="blank"></div><div>e) <code>t.extrair_subtexto(s, 0, 4)</code></div><div class="blank"></div><div>f) <code>t.caixa_alta(t.extrair_subtexto(s, 9, 12))</code></div><div class="blank"></div><div>g) <code>t.substituir(s, "o", "0")</code></div><div class="blank"></div><div>h) <code>"vsx" == "VSX"</code></div><div class="blank"></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">15 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">16 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 11</span></div>
@@ -181,7 +200,7 @@ Vogais: 8
 Palavras: 4
 Eu_gosto_de_programar</pre>
 <div class="box tip"><b>Vogais em maiúscula</b><p>Passe a frase para caixa baixa antes de contar: assim só precisa comparar com <code>'a'</code>, <code>'e'</code>, <code>'i'</code>, <code>'o'</code>, <code>'u'</code>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">16 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">17 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 11</span></div>
@@ -191,7 +210,7 @@ Eu_gosto_de_programar</pre>
 Arara é um palíndromo!</pre>
 <div class="box tip"><b>Duas pontas</b><p>Compare a posição <code>i</code> com a posição <code>tam - 1 - i</code>, como na inversão do vetor da aula 09.</p></div>
 <div class="box goal"><b>Próxima aula</b><p>Aula 12 · Funções e procedimentos</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">17 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 11</span><span class="pg">18 / 18</span></div>
 </section>
 <script>
   // o slide (254 mm) encolhe para caber na largura da tela

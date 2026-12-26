@@ -146,11 +146,26 @@ Pontuação | `{ }` `:` `;` | sem `;`, a próxima falha ;; Comentário | `/* …
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:estilo.css:4-12}}
+## O coração do exemplo (1/3)
+{{codigo:estilo.css:4-16}}
+||| <
+Uma **regra** CSS tem o **seletor** (quem vai mudar) e, entre chaves, as **declarações** `propriedade: valor;`.
 
-## O coração do exemplo (2/2)
-{{codigo:7-14}}
+O `h1` fica azul e sem serifa; o `p` ganha letra de 18px e linhas mais altas.
+
+Os `/* */` são **comentários**: o navegador ignora.
+
+## O coração do exemplo (2/3)
+{{codigo:9-19}}
+||| <
+O `<link>` liga o arquivo `estilo.css`: é o CSS **externo**.
+
+A tag `<style>`, dentro do `head`, guarda o CSS da própria página: é o CSS **interno**. Aqui ela deixa o `h2` vermelho.
+
+## O coração do exemplo (3/3)
+{{codigo:28-32}}
+||| <
+O atributo `style` põe o CSS direto na tag: é o CSS **inline**. Ele vale só para aquele parágrafo.
 
 As três formas estão no exemplo: o arquivo `estilo.css` (externo), a tag `style` (interno) e o atributo `style` do último parágrafo (inline).
 

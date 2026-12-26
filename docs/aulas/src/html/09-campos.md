@@ -145,11 +145,24 @@ Uma opção | `radio` | mesmo `name`, `value` diferente ;; Várias | `checkbox` 
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:20-27}}
+## O coração do exemplo (1/3)
+{{codigo:32-40}}
+||| <
+`number`: só aceita números, de `min` a `max`.
 
-## O coração do exemplo (2/2)
-{{codigo:34-40}}
+`value` é o valor que já vem preenchido.
+
+## O coração do exemplo (2/3)
+{{codigo:41-49}}
+||| <
+`range`: um controle deslizante, de 1 a 5.
+
+Ele começa no 3.
+
+## O coração do exemplo (3/3)
+{{codigo:58-70}}
+||| <
+`radio`: escolhe **uma** opção do grupo. `checked` deixa o M já marcado.
 
 Os três `radio` têm o mesmo `name="tam"`: marcar um desmarca os outros.
 

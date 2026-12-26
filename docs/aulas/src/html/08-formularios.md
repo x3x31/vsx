@@ -143,11 +143,24 @@ Botão | `<button type="submit">` | ou Enter num campo ;; No vsx | envia e recar
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:12-24}}
+## O coração do exemplo (1/3)
+{{codigo:14-24}}
+||| <
+`form` junta os campos que serão enviados.
 
-## O coração do exemplo (2/2)
-{{codigo:25-26}}
+`label` é o nome do campo. O `for` dele é o `id` do `input`: tocar no nome põe o cursor no campo.
+
+## O coração do exemplo (2/3)
+{{codigo:25-31}}
+||| <
+`placeholder` é a dica que aparece dentro do campo vazio.
+
+`name` é o nome com que o dado é enviado.
+
+## O coração do exemplo (3/3)
+{{codigo:32-36}}
+||| <
+O `button` com `type="submit"` **envia** o formulário.
 
 # Exercício
 ## Parte 1 · Ache os erros

@@ -161,13 +161,33 @@ O(n²) | laço dentro de laço | bolha, seleção ;; Pior caso | a garantia | é
 > [!tip] Experimente
 > Rode com 10, 100, 1000 e 3000. Qual linha cresce mais rápido? Com 3000, o programa demora um pouco: são 9 milhões de passos.
 
-## O coração do exemplo (1/2)
-{{codigo:11-18}}
+## O coração do exemplo (1/4)
+{{codigo:7-10}}
+||| <<
+A **complexidade** diz como o número de passos cresce quando a entrada `n` cresce. Lê-se **O** como "ó grande".
 
-## O coração do exemplo (2/2)
-{{codigo:30-38}}
+**O(1)**: um passo só, seja `n` 10 ou 1 milhão.
 
-A primeira **divide** `n` ao meio a cada volta; a segunda roda `n` voltas para **cada** uma das `n` voltas de fora.
+## O coração do exemplo (2/4)
+{{codigo:12-21}}
+||| <<
+**O(log n)**: a função **divide** `n` ao meio a cada volta.
+
+Com `n` = 1000, são só 9 passos.
+
+## O coração do exemplo (3/4)
+{{codigo:23-31}}
+||| <
+**O(n)**: uma volta por elemento.
+
+Dobrou o `n`, dobram os passos.
+
+## O coração do exemplo (4/4)
+{{codigo:33-43}}
+||| <<
+**O(n²)**: um laço dentro do outro. Roda `n` voltas para **cada** uma das `n` voltas de fora.
+
+Com `n` = 1000, são um milhão de passos.
 
 # Exercício
 ## Parte 1 · Qual a complexidade?

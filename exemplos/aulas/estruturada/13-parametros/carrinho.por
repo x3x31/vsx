@@ -1,15 +1,19 @@
 // Aula 13 · Parâmetros, argumentos e retorno
-// Programa: total de uma compra com cupom e frete
+// Programa: total de uma
+// compra com cupom e frete
 programa {
   inclua biblioteca Matematica --> m
   const real FRETE = 15.0
 
-  // dois parâmetros: a ORDEM e o TIPO importam
-  funcao real subtotal(real preco, inteiro qtd) {
+  // dois parâmetros: a
+  // ORDEM e o TIPO importam
+  funcao real subtotal(
+      real preco, inteiro qtd) {
     retorne preco * qtd
   }
 
-  funcao real com_desconto(real valor, real pct) {
+  funcao real com_desconto(
+      real valor, real pct) {
     retorne valor - valor * pct / 100
   }
 
@@ -27,7 +31,8 @@ programa {
   }
 
   funcao mostrar(cadeia rotulo, real valor) {
-    escreva(rotulo, ": R$ ", m.arredondar(valor, 2), "\n")
+    escreva(rotulo, ": R$ ",
+        m.arredondar(valor, 2), "\n")
   }
 
   funcao inicio() {
@@ -40,7 +45,9 @@ programa {
     escreva("Cupom de desconto (%): ")
     leia(cupom)
 
-    real valor = com_desconto(subtotal(preco, qtd), cupom)
+    real valor =
+        com_desconto(subtotal(preco,
+        qtd), cupom)
     escreva("\n")
     mostrar("Subtotal", subtotal(preco, qtd))
     mostrar("Com desconto", valor)

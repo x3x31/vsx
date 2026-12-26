@@ -2,9 +2,11 @@
 // Programa: conversor de temperatura
 programa {
 
-  // PROCEDIMENTO: faz uma tarefa e não devolve valor
+  // PROCEDIMENTO: faz uma
+  // tarefa e não devolve valor
   funcao linha() {
-    escreva("------------------------------\n")
+    escreva(
+        "------------------------------\n")
   }
 
   funcao titulo(cadeia texto) {
@@ -13,7 +15,8 @@ programa {
     linha()
   }
 
-  // FUNÇÃO: calcula e devolve um valor com retorne
+  // FUNÇÃO: calcula e devolve
+  // um valor com retorne
   funcao real fahrenheit(real c) {
     retorne c * 9 / 5 + 32
   }
@@ -33,9 +36,11 @@ programa {
     escreva("Temperatura em °C: ")
     leia(celsius)
 
-    real f = fahrenheit(celsius)  // vira o valor
+    // vira o valor
+    real f = fahrenheit(celsius)
     escreva("Em Fahrenheit: ", f, " °F\n")
-    escreva("Sensação: ", sensacao(celsius), "\n")
+    escreva("Sensação: ",
+        sensacao(celsius), "\n")
     linha()
   }
 }

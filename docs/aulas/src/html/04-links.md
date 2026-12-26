@@ -160,12 +160,31 @@ Aba nova | `target="_blank"` | só para outros sites ;; Aplicativos | `mailto:` 
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:10-15}}
-{{codigo:23-24}}
+## O coração do exemplo (1/3)
+{{codigo:12-19}}
+||| <
+O menu tem três links. O `href` é o **destino**.
 
-## O coração do exemplo (2/2)
-{{codigo:livros.html:12-13}}
+Pode ser outra página da pasta (`livros.html`) ou uma parte desta página (`#contato`).
+
+## O coração do exemplo (2/3)
+```html
+<p>Conheça o
+  <a href="https://pt.wikipedia.org/…"
+      target="_blank">
+      enredo de Dom Casmurro</a>.</p>
+```
+||| <
+Para outro site, o endereço completo, com `https://`. No arquivo, o `…` é o resto do endereço.
+
+`target="_blank"` abre o link numa aba nova.
+
+## O coração do exemplo (3/3)
+{{codigo:30-32}}
+
+{{codigo:livros.html:16-18}}
+||| <
+O `id` dá nome a um elemento: o link `#contato` leva até ele. Em `livros.html`, o link volta para `index.html`.
 
 O menu usa os três tipos de destino: a própria página, **outra página** da pasta e uma **parte** da página (`#contato`).
 

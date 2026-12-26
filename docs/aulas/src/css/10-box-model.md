@@ -131,12 +131,28 @@ Margem vertical | não soma | fica a maior ;; Margem lateral | soma | normal ;; 
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:estilo.css:13-25}}
+## O coração do exemplo (1/4)
+{{codigo:estilo.css:6-12}}
+||| <
+A **régua** vermelha tem 200px de largura.
 
-## O coração do exemplo (2/2)
-{{codigo:10-12}}
+Ela serve para comparar com as caixas.
 
+## O coração do exemplo (2/4)
+{{codigo:estilo.css:14-20}}
+||| <
+Cada caixa tem `width: 200px`, 20px de `padding` de cada lado e 5px de borda de cada lado.
+
+## O coração do exemplo (3/4)
+{{codigo:estilo.css:22-28}}
+||| <
+`content-box` (o padrão): o `width` é só o conteúdo. A caixa fica com 200 + 40 + 10 = **250px**.
+
+`border-box`: o `width` já conta padding e borda. A caixa fica com **200px**.
+
+## O coração do exemplo (4/4)
+{{codigo:13-17}}
+||| <
 A régua vermelha tem `200px`: só a caixa com `border-box` termina junto com ela.
 
 # Exercício

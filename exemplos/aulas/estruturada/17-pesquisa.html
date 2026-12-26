@@ -32,7 +32,7 @@
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 17</span></div>
   <h2>Ao final desta aula você vai saber</h2>
   <div class="body"><ol class="goals"><li>Fazer uma <b>pesquisa sequencial</b> num vetor qualquer.</li><li>Fazer uma <b>pesquisa binária</b> num vetor <b>ordenado</b>.</li><li>Devolver a <b>posição</b> encontrada, ou <b>−1</b> quando o valor não está lá.</li><li>Comparar as duas pelo <b>número de passos</b>.</li></ol></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">2 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">2 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
@@ -40,7 +40,7 @@
   <div class="body"><div class="cols"><div class="col"><p><b>Pesquisar</b> (ou <b>buscar</b>) é descobrir <b>se</b> um valor está no vetor e <b>em que posição</b>.</p>
 <p>O resultado mais útil é a <b>posição</b> (o índice). Quando o valor não existe, a convenção é devolver <b>−1</b>, que nunca é um índice válido.</p></div><div class="col"><div class="scheme"><div class="srow"><div class="node root"><h4>Pesquisa</h4> <p>· o valor está no vetor? em que posição?</p></div></div><div class="srow"><div class="node"><h4>Achou</h4><p>devolve o <b>índice</b></p><p><code>12</code></p></div><div class="node"><h4>Não achou</h4><p>devolve <b>−1</b></p><p>índice impossível</p></div></div></div>
 <div class="box note"><b>Está em toda parte</b><p>Procurar um contato no celular, um aluno na chamada, um produto pelo código: são pesquisas.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">3 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">3 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
@@ -59,7 +59,7 @@
   <span class="c">// olhou tudo e não achou</span>
   <span class="k">retorne</span> -<span class="n">1</span>
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">4 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">4 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
@@ -72,7 +72,7 @@ olha v[1] = 8
 …
 olha v[7] = 40
 olha v[8] = 46 → achou!</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">5 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">5 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
@@ -82,7 +82,7 @@ olha v[8] = 46 → achou!</pre></div></div></div>
 <pre class="term">3 8 12 15 21 27 33 40
 46 52 58 63 71 77 84 90</pre>
 <div class="box goal"><b>Só com vetor ordenado</b><p>Num vetor desordenado, descartar metade pode jogar fora justamente o valor procurado.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">6 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">6 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
@@ -93,7 +93,7 @@ olha v[8] = 46 → achou!</pre></div></div></div>
 olha v[11] = 63 → maior: direita
 olha v[13] = 77 → menor: esquerda
 olha v[12] = 71 → achou!</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">7 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">7 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
@@ -111,7 +111,7 @@ olha v[12] = 71 → achou!</pre></div></div></div>
   }
 }
 <span class="k">retorne</span> -<span class="n">1</span></pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">8 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">8 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
@@ -119,7 +119,7 @@ olha v[12] = 71 → achou!</pre></div></div></div>
   <div class="body"><div class="cols"><div class="col"><p>Quando <code>ini</code> passa de <code>fim</code>, o trecho ficou <b>vazio</b>: o valor não está no vetor, e a função devolve −1.</p>
 <div class="box tip"><b>Faça o teste de mesa</b><p>Anote <code>ini</code>, <code>fim</code> e <code>meio</code> a cada volta. É o jeito mais seguro de entender (e de achar erros).</p></div></div><div class="col"><p>Teste de mesa procurando <b>71</b>:</p>
 <table><tr><th>ini</th><th>fim</th><th>meio</th><th>v[meio]</th></tr><tr><td>0</td><td>15</td><td>7</td><td>40</td></tr><tr><td>8</td><td>15</td><td>11</td><td>63</td></tr><tr><td>12</td><td>15</td><td>13</td><td>77</td></tr><tr><td>12</td><td>12</td><td>12</td><td>71 ✔</td></tr></table></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">9 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">9 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
@@ -127,19 +127,19 @@ olha v[12] = 71 → achou!</pre></div></div></div>
   <div class="body"><div class="cols"><div class="col"><table><tr><th>Elementos</th><th>Sequencial (pior caso)</th><th>Binária (pior caso)</th></tr><tr><td>16</td><td>16</td><td>5</td></tr><tr><td>1 000</td><td>1 000</td><td>10</td></tr><tr><td>1 000 000</td><td>1 000 000</td><td>20</td></tr></table></div><div class="col"><p>Cada passo da binária <b>divide por 2</b>. De 1 milhão, em 20 divisões sobra 1 elemento.</p>
 <div class="box note"><b>O preço da binária</b><p>O vetor precisa estar <b>ordenado</b>, e ordenar também custa. Vale a pena quando se <b>pesquisa muitas vezes</b> no mesmo vetor. A próxima aula é sobre ordenação.</p></div>
 <div class="box tip"><b>Logaritmo</b><p>O número de passos da binária é o <b>logaritmo na base 2</b> do tamanho: quantas vezes dá para dividir por 2.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">10 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">10 / 20</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 17</span></div>
   <h2>Palavras da aula</h2>
   <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Pesquisa</b> (busca)</td><td>descobrir se um valor está no vetor e em que posição</td></tr><tr><td><b>Pesquisa sequencial</b> (linear)</td><td>olha um por um, do começo ao fim</td></tr><tr><td><b>Pesquisa binária</b></td><td>olha o meio e descarta metade; exige vetor ordenado</td></tr><tr><td><b>Alvo</b> (chave)</td><td>o valor procurado</td></tr><tr><td><b>Vetor ordenado</b></td><td>elementos em ordem crescente (ou decrescente)</td></tr><tr><td><b>Pior caso</b></td><td>a situação que exige mais passos, como o valor não estar no vetor</td></tr><tr><td><b>−1</b></td><td>valor devolvido quando não acha: não é um índice válido</td></tr><tr><td><b>Logaritmo na base 2</b></td><td>quantas vezes um número pode ser dividido por 2 até chegar a 1</td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">11 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">11 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 17</span></div>
   <h2>A aula em um slide</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Pesquisa</h4> <p>· achar a <b>posição</b> de um valor, ou <b>−1</b></p></div></div><div class="srow"><div class="node"><h4>Sequencial</h4><p>um por um; qualquer vetor</p><p><code>se (v[i] == alvo) retorne i</code></p></div><div class="node"><h4>Binária</h4><p>olha o meio, descarta metade; <b>ordenado</b></p><p><code>meio = (ini + fim) / 2</code></p></div><div class="node"><h4>Passos</h4><p>1 milhão: até 1 milhão × 20</p><p>sequencial × binária</p></div></div><div class="srow"><div class="node"><h4>Achou</h4><p>retorna o índice na hora</p><p><code>retorne meio</code></p></div><div class="node"><h4>Não achou</h4><p>trecho vazio ou fim do vetor</p><p><code>retorne -1</code></p></div><div class="node"><h4>Cuidado</h4><p>binária em vetor desordenado</p><p>resultado errado</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">12 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">12 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
@@ -147,7 +147,7 @@ olha v[12] = 71 → achou!</pre></div></div></div>
   <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 17</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula17</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol></div><div class="col"><pre class="term">Procurar: <span class="in">71</span>
 Sequencial: posição 12 em 13 passos</pre>
 <p>A sequencial olhou as posições de 0 a 12, uma por uma: 13 passos até achar o 71.</p></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">13 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">13 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
@@ -159,34 +159,54 @@ Sequencial: posição 12 em 13 passos</pre>
   olha v[13] = 77
   olha v[12] = 71
 Binária: posição 12 em 4 passos</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">14 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">14 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
-  <h2>O coração do exemplo (1/2)</h2>
-  <div class="body"><pre><span class="k">funcao</span> <span class="t">inteiro</span> binaria(<span class="t">inteiro</span> v[], <span class="t">inteiro</span> alvo, <span class="t">inteiro</span> &amp;passos) {
+  <h2>O coração do exemplo (1/3)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="k">funcao</span> <span class="t">inteiro</span> binaria(
+    <span class="t">inteiro</span> v[], <span class="t">inteiro</span> alvo,
+    <span class="t">inteiro</span> &amp;passos) {
   <span class="t">inteiro</span> ini = <span class="n">0</span>, fim = TAM - <span class="n">1</span>
   passos = <span class="n">0</span>
   <span class="k">enquanto</span> (ini &lt;= fim) {
     <span class="t">inteiro</span> meio = (ini + fim) / <span class="n">2</span>
     passos++
-    <span class="k">escreva</span>(<span class="s">"  olha v["</span>, meio, <span class="s">"] = "</span>, v[meio], <span class="s">"\n"</span>)
-    <span class="k">se</span> (v[meio] == alvo) {
-      <span class="k">retorne</span> meio
-    } <span class="k">senao</span> <span class="k">se</span> (v[meio] &lt; alvo) {
-      ini = meio + <span class="n">1</span>     <span class="c">// está na metade da direita</span>
-    } <span class="k">senao</span> {
-      fim = meio - <span class="n">1</span>     <span class="c">// está na metade da esquerda</span></pre></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">15 / 19</span></div>
+    <span class="k">escreva</span>(<span class="s">"  olha v["</span>, meio, <span class="s">"] = "</span>,
+        v[meio], <span class="s">"\n"</span>)</pre></div><div class="col"><p>A <b>pesquisa binária</b> só funciona em vetor <b>ordenado</b>.</p>
+<p><code>ini</code> e <code>fim</code> marcam o pedaço onde o número ainda pode estar; <code>meio</code> é a posição do centro. <code>&amp;passos</code> devolve a contagem para quem chamou.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">15 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
-  <h2>O coração do exemplo (2/2)</h2>
-  <div class="body"><pre>  }
-}
-<span class="k">retorne</span> -<span class="n">1</span></pre>
-<pre>}</pre></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">16 / 19</span></div>
+  <h2>O coração do exemplo (2/3)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre>    <span class="k">se</span> (v[meio] == alvo) {
+      <span class="k">retorne</span> meio
+    } <span class="k">senao</span> <span class="k">se</span> (v[meio] &lt; alvo) {
+      <span class="c">// está na metade da direita</span>
+      ini = meio + <span class="n">1</span>
+    } <span class="k">senao</span> {
+      <span class="c">// está na metade da esquerda</span>
+      fim = meio - <span class="n">1</span>
+    }
+  }
+  <span class="k">retorne</span> -<span class="n">1</span>
+}</pre></div><div class="col"><p>Se o do meio é o procurado, achou. Se é <b>menor</b>, o alvo só pode estar à <b>direita</b>: <code>ini</code> pula para depois do meio. Se é maior, <code>fim</code> vem para antes.</p>
+<p>Se <code>ini</code> passar de <code>fim</code>, o número não existe: devolve <b>-1</b>.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">16 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (3/3)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="t">inteiro</span> pos = sequencial(v, alvo, p1)
+<span class="k">escreva</span>(<span class="s">"Sequencial: posição "</span>, pos,
+    <span class="s">" em "</span>, p1, <span class="s">" passos\n"</span>)
+<span class="k">escreva</span>(<span class="s">"Binária:\n"</span>)
+pos = binaria(v, alvo, p2)
+<span class="k">escreva</span>(<span class="s">"Binária: posição "</span>, pos,
+    <span class="s">" em "</span>, p2, <span class="s">" passos\n"</span>)</pre></div><div class="col"><p>O mesmo número é procurado das duas formas.</p>
+<p>Com 16 números, a sequencial pode levar até 16 passos; a binária, no máximo 5, porque descarta metade a cada passo.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">17 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 17</span></div>
@@ -195,7 +215,7 @@ Binária: posição 12 em 4 passos</pre></div></div></div>
 <pre class="term">índice: 0  1  2  3  4  5  6  7  8  9
 valor:  4  9 13 18 25 31 37 42 50 61</pre>
 <p>Preencha cada volta: <code>ini</code>, <code>fim</code>, <code>meio</code>, <code>v[meio]</code> e a decisão.</p></div><div class="col"><div class="fill"><div>a) 1ª volta: <code>meio</code> e <code>v[meio]</code></div><div class="blank"></div><div>b) a decisão da 1ª volta</div><div class="blank"></div><div>c) 2ª volta: <code>meio</code> e <code>v[meio]</code></div><div class="blank"></div><div>d) 3ª volta: <code>meio</code> e <code>v[meio]</code></div><div class="blank"></div><div>e) quantos passos ao todo?</div><div class="blank"></div><div>f) e a sequencial, quantos?</div><div class="blank"></div></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">17 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">18 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 17</span></div>
@@ -207,7 +227,7 @@ Nome: <span class="in">Zeca</span>
 Zeca não está na turma.
 Nome: <span class="in">fim</span></pre>
 <div class="box tip"><b>Número da chamada</b><p>A posição começa em 0, a chamada em 1: mostre <code>pos + 1</code>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">18 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">19 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 17</span></div>
@@ -219,7 +239,7 @@ Nome: <span class="in">fim</span></pre>
 <pre class="term">Nome: <span class="in">Helena</span>
 Helena é o número 8 (4 passos).</pre>
 <div class="box goal"><b>Próxima aula</b><p>Aula 18 · Ordenação</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">19 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 17</span><span class="pg">20 / 20</span></div>
 </section>
 <script>
   // o slide (254 mm) encolhe para caber na largura da tela

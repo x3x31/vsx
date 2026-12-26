@@ -125,13 +125,15 @@ Em linha | no meio do texto | `a` `strong` `img` `input` ;; Regra | em linha den
 {{tela}}
 
 ## O coração do exemplo (1/2)
-{{codigo:13-16}}
+{{codigo:17-23}}
+||| <
+Cada produto é um **cartão** (`div`): uma caixa em bloco, com fundo e espaço interno.
 
-Cada produto é um **cartão** (`div`): uma caixa em bloco, com fundo e espaço interno. Sem o `style`, as caixas continuariam lá, mas invisíveis.
+Sem o `style`, as caixas continuariam lá, mas invisíveis.
 
 ## O coração do exemplo (2/2)
-{{codigo:18-23}}
-
+{{codigo:28-37}}
+||| <
 Os preços e o aviso **últimas** são `span`: marcam um trecho **dentro da linha**, sem quebrar o parágrafo.
 
 # Exercício

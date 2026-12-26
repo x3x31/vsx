@@ -148,11 +148,22 @@ figure | imagem + `figcaption` | legenda para todos ;; Formatos | foto JPG; dese
 > [!tip] Repare em Marte
 > O arquivo `marte.svg` não existe: no lugar da imagem aparece o **alt**.
 
-## O coração do exemplo (1/2)
-{{codigo:10-20}}
+## O coração do exemplo (1/3)
+{{codigo:12-18}}
+||| <
+`img` mostra uma imagem. `src` é o arquivo; `alt`, o que ela mostra, para quem não vê a tela.
 
-## O coração do exemplo (2/2)
-{{codigo:22-23}}
+`width` e `height`: o tamanho, em pixels.
+
+## O coração do exemplo (2/3)
+{{codigo:20-28}}
+||| <
+`figure` junta a imagem e a sua legenda, o `figcaption`.
+
+## O coração do exemplo (3/3)
+{{codigo:30-33}}
+||| <
+Este arquivo não existe: no lugar da imagem aparece o `alt`.
 
 As duas imagens estão na pasta `img`, dentro da pasta do exemplo. Abra `sol.svg` no editor: são linhas e um círculo.
 

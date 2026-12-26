@@ -19,16 +19,21 @@ body {
   border-radius: var(--raio);
 }
 
-/* calc: conta com unidades diferentes */
+/* calc: conta com */
+/* unidades diferentes */
 .barra {
-  width: calc(100% - 2 * var(--espaco));
+  width:
+    calc(100% - 2 * var(--espaco));
   height: 10px;
   margin: var(--espaco) auto;
   background: var(--cor-destaque);
 }
 
-/* a variável muda só dentro do .verde */
+/* a variável muda só */
+/* dentro do .verde */
 .verde { --cor-principal: #0a7a3d; }
 
 /* 2º valor: reserva */
-.aviso { color: var(--cor-alerta, #e8202a); }
+.aviso {
+  color: var(--cor-alerta, #e8202a);
+}

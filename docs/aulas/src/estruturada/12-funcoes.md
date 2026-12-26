@@ -137,14 +137,38 @@ Parâmetros | o que a sub-rotina recebe | `(cadeia texto)` ;; Fluxo | desvia, ex
 > [!tip] Experimente
 > Chame `titulo("Até logo")` no fim de `inicio()`. Uma linha a mais, três linhas na tela.
 
-## O coração do exemplo (1/2)
-{{codigo:6-8}}
-{{codigo:17-19}}
+## O coração do exemplo (1/5)
+{{codigo:5-16}}
+||| <<
+Um **procedimento** é uma função que faz uma tarefa e **não devolve** valor: `linha()` só escreve os traços.
 
-## O coração do exemplo (2/2)
-{{codigo:36-38}}
+`titulo` recebe um **parâmetro** (`texto`) e usa `linha()` duas vezes.
 
-O procedimento `linha()` é chamado **4 vezes**: duas por `titulo` e mais duas em `inicio`.
+## O coração do exemplo (2/5)
+{{codigo:18-22}}
+||| <
+Uma **função** com tipo (aqui, `real`) **devolve** um valor com `retorne`.
+
+Quem chama recebe o resultado: os graus Celsius convertidos em Fahrenheit.
+
+## O coração do exemplo (3/5)
+{{codigo:24-31}}
+||| <
+Uma função pode ter vários `retorne`: o primeiro que acontece **encerra** a função.
+
+Abaixo de 15 °C devolve `"frio"`; abaixo de 27, `"agradável"`; senão, `"calor"`.
+
+## O coração do exemplo (4/5)
+{{codigo:33-37}}
+||| <
+`inicio` só organiza: chama `titulo`, lê a temperatura e depois usa as funções.
+
+## O coração do exemplo (5/5)
+{{codigo:39-45}}
+||| <<
+`fahrenheit(celsius)` vira um valor guardado em `f`; `sensacao(celsius)` vai direto dentro do `escreva`.
+
+O procedimento `linha()` é chamado **3 vezes**: duas por dentro de `titulo` e mais uma no fim de `inicio`.
 
 # Exercício
 ## Parte 1 · O que aparece na tela?

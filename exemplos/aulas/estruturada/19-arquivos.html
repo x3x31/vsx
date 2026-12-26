@@ -32,7 +32,7 @@
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 19</span></div>
   <h2>Ao final desta aula você vai saber</h2>
   <div class="body"><ol class="goals"><li>Explicar a diferença entre a <b>memória</b> e um <b>arquivo</b>.</li><li><b>Abrir</b>, <b>ler</b> e <b>fechar</b> um arquivo de texto, linha por linha.</li><li><b>Escrever</b> num arquivo, apagando ou <b>acrescentando</b> ao que já existe.</li><li>Conferir se um arquivo <b>existe</b> antes de ler.</li></ol></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">2 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">2 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
@@ -40,7 +40,7 @@
   <div class="body"><div class="cols"><div class="col"><p>Até agora, tudo ficava em <b>variáveis</b>, na <b>memória</b>. Quando o programa termina, a memória é liberada e os dados <b>somem</b>.</p>
 <p>Um <b>arquivo</b> fica guardado no <b>disco</b> (ou, no vsx, na pasta do projeto). Ele <b>continua lá</b> depois que o programa termina: é <b>armazenamento persistente</b>.</p></div><div class="col"><div class="scheme"><div class="srow"><div class="node"><h4>Memória</h4><p>variáveis; rápida; <b>some</b> no fim do programa</p></div><div class="node"><h4>Arquivo</h4><p>disco; <b>fica guardado</b> para a próxima vez</p></div></div></div>
 <div class="box note"><b>Arquivo de texto</b><p>Nesta aula, os arquivos são de <b>texto</b>, com extensão <code>.txt</code>: cada linha é uma cadeia. Você pode abri-los no Editor do vsx e ver o conteúdo.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">3 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">3 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
@@ -48,7 +48,7 @@
   <div class="body"><div class="cols wider-right"><div class="col"><p>Trabalhar com arquivo sempre segue três passos:</p>
 <ol><li><b>abrir</b>: devolve um número que identifica o arquivo;</li><li><b>ler</b> ou <b>escrever</b> com esse número;</li><li><b>fechar</b>.</li></ol></div><div class="col"><pre class=""><span class="k">inclua</span> <span class="k">biblioteca</span> Arquivos --&gt; a</pre>
 <table><tr><th>Função</th><th>O que faz</th></tr><tr><td><code>a.abrir_arquivo(nome, modo)</code></td><td>abre e devolve o número</td></tr><tr><td><code>a.ler_linha(arq)</code></td><td>lê a próxima linha</td></tr><tr><td><code>a.fim_arquivo(arq)</code></td><td><code>verdadeiro</code> se acabaram as linhas</td></tr></table></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">4 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">4 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
@@ -56,14 +56,14 @@
   <div class="body"><div class="cols wide-right"><div class="col"><p>Para <b>gravar</b>, use <code>escrever_linha</code>: cada chamada grava uma linha.</p>
 <p>Ao terminar, <b>feche</b> o arquivo com <code>fechar_arquivo</code>.</p>
 <p>Antes de abrir para leitura, <code>arquivo_existe</code> confere se o arquivo está lá.</p></div><div class="col"><table><tr><th>Função</th><th>O que faz</th></tr><tr><td><code>a.escrever_linha(txt, arq)</code></td><td>escreve uma linha</td></tr><tr><td><code>a.fechar_arquivo(arq)</code></td><td>fecha</td></tr><tr><td><code>a.arquivo_existe(nome)</code></td><td>o arquivo existe?</td></tr></table></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">5 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">5 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
   <h2>Modos de abertura</h2>
   <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>modo</b> diz o que você vai fazer com o arquivo: ler, escrever do zero ou escrever no fim.</p>
 <p>Ele vai como <b>segundo valor</b> de <code>abrir_arquivo</code>, logo depois do nome.</p></div><div class="col"><table><tr><th>Modo</th><th>Para quê</th><th>Cuidado</th></tr><tr><td><code>a.MODO_LEITURA</code></td><td>ler as linhas</td><td>o arquivo precisa existir</td></tr><tr><td><code>a.MODO_ESCRITA</code></td><td>escrever do zero</td><td><b>apaga</b> o que havia</td></tr><tr><td><code>a.MODO_ACRESCENTAR</code></td><td>escrever no fim</td><td>mantém o que havia</td></tr></table></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">6 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">6 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
@@ -74,7 +74,7 @@
   arq = a.abrir_arquivo(NOME,
           a.MODO_LEITURA)
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">7 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">7 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
@@ -89,7 +89,7 @@ arq = a.abrir_arquivo(NOME,
   <span class="k">escreva</span>(linha, <span class="s">"\n"</span>)
 }
 a.fechar_arquivo(arq)</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">8 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">8 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
@@ -100,7 +100,7 @@ a.fechar_arquivo(arq)</pre></div></div></div>
 <span class="c">// a linha "8.5" vira o número 8.5</span>
 <span class="t">real</span> nota = t.cadeia_para_real(linha)
 <span class="k">escreva</span>(nota + <span class="n">1</span>)  <span class="c">// 9.5</span></pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">9 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">9 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
@@ -115,7 +115,7 @@ a.escrever_linha(
 a.escrever_linha(
     <span class="s">"Fazer o desafio"</span>, arq)
 a.fechar_arquivo(arq)</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">10 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">10 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
@@ -124,25 +124,25 @@ a.fechar_arquivo(arq)</pre></div></div></div>
 <p>Na linha <code>Ana;8.5</code>, o <code>;</code> mostra onde termina o nome e começa a nota. Na leitura, dá para separar de novo com <code>t.posicao_texto</code> e <code>t.extrair_subtexto</code>, da aula 11.</p></div><div class="col"><pre class="">a.escrever_linha(
     nome + <span class="s">";"</span> + nota, arq)
 <span class="c">// grava: Ana;8.5</span></pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">11 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">11 / 22</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 19</span></div>
   <h2>Palavras da aula</h2>
   <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Arquivo</b></td><td>dados guardados com um nome, que continuam existindo depois do programa</td></tr><tr><td><b>Persistente</b></td><td>que não some quando o programa termina</td></tr><tr><td><b>Memória</b></td><td>onde ficam as variáveis enquanto o programa roda</td></tr><tr><td><b>Arquivo de texto</b> (<code>.txt</code>)</td><td>arquivo feito de linhas de texto</td></tr><tr><td><b>Abrir / fechar</b></td><td>começar e terminar o uso de um arquivo</td></tr><tr><td><b>Modo de abertura</b></td><td>leitura, escrita (apaga) ou acrescentar (no fim)</td></tr><tr><td><b>Fim do arquivo</b></td><td>quando não há mais linhas para ler</td></tr><tr><td><b>Separador</b></td><td>caractere que divide os dados de uma linha, como <code>;</code></td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">12 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">12 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 19</span></div>
   <h2>A aula em um slide (1/2)</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Arquivos</h4> <p>· dados que <b>ficam guardados</b> depois do programa</p></div></div><div class="srow"><div class="node"><h4>Abrir</h4><p>nome + modo; devolve um número</p><p><code>a.abrir_arquivo(NOME, a.MODO_LEITURA)</code></p></div></div><div class="srow"><div class="node"><h4>Ler</h4><p>linha por linha, até o fim</p><p><code>enquanto (nao a.fim_arquivo(arq))</code></p></div></div><div class="srow"><div class="node"><h4>Escrever</h4><p>uma linha por chamada</p><p><code>a.escrever_linha(txt, arq)</code></p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">13 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">13 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 19</span></div>
   <h2>A aula em um slide (2/2)</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· para não perder dados</p></div></div><div class="srow"><div class="node"><h4>Modos</h4><p>leitura · escrita (apaga) · acrescentar</p><p><code>MODO_ACRESCENTAR</code> junta no fim</p></div></div><div class="srow"><div class="node"><h4>Fechar</h4><p>sempre, no final</p><p><code>a.fechar_arquivo(arq)</code></p></div></div><div class="srow"><div class="node"><h4>Cuidado</h4><p>ler arquivo que não existe</p><p><code>a.arquivo_existe(NOME)</code></p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">14 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">14 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
@@ -152,7 +152,7 @@ a.fechar_arquivo(arq)</pre></div></div></div>
 2. Entregar o trabalho de matrizes
 (2 no arquivo)</pre>
 <p>O programa leu as tarefas que já estavam em <code>tarefas.txt</code>.</p></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">15 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">15 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
@@ -163,39 +163,58 @@ a.fechar_arquivo(arq)</pre></div></div></div>
 1. Estudar vetores
 2. Entregar o trabalho de matrizes
 3. Revisar ordenação</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">16 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">16 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
-  <h2>O coração do exemplo (1/2)</h2>
-  <div class="body"><pre><span class="t">inteiro</span> arq
-arq = a.abrir_arquivo(NOME, a.MODO_LEITURA)
+  <h2>O coração do exemplo (1/3)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// LER: abre, lê linha por</span>
+<span class="c">// linha até o fim, fecha</span>
+<span class="k">funcao</span> <span class="t">inteiro</span> listar() {
+  <span class="t">inteiro</span> qtd = <span class="n">0</span>
+  <span class="k">se</span> (<span class="k">nao</span> a.arquivo_existe(NOME)) {
+    <span class="k">retorne</span> <span class="n">0</span>
+  }</pre></div><div class="col"><p>Um <b>arquivo</b> guarda dados <b>depois que o programa fecha</b>.</p>
+<p>Antes de ler, <code>arquivo_existe</code> confere se ele já existe: na primeira vez, ainda não há tarefas.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">17 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (2/3)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="t">inteiro</span> arq
+arq = a.abrir_arquivo(NOME,
+    a.MODO_LEITURA)
 <span class="k">enquanto</span> (<span class="k">nao</span> a.fim_arquivo(arq)) {
   <span class="t">cadeia</span> linha = a.ler_linha(arq)
   qtd++
   <span class="k">escreva</span>(qtd, <span class="s">". "</span>, linha, <span class="s">"\n"</span>)
 }
-a.fechar_arquivo(arq)</pre></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">17 / 21</span></div>
+a.fechar_arquivo(arq)
+<span class="k">retorne</span> qtd</pre></div><div class="col"><p><code>abrir_arquivo</code> devolve um número que identifica o arquivo aberto (<code>arq</code>).</p>
+<p>O <code>enquanto</code> lê linha por linha até <code>fim_arquivo</code>. No fim, sempre <code>fechar_arquivo</code>.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">18 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
-  <h2>O coração do exemplo (2/2)</h2>
-  <div class="body"><pre><span class="k">funcao</span> adicionar(<span class="t">cadeia</span> tarefa) {
+  <h2>O coração do exemplo (3/3)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// ACRESCENTAR: escreve no fim,</span>
+<span class="c">// sem apagar o que já tem</span>
+<span class="k">funcao</span> adicionar(<span class="t">cadeia</span> tarefa) {
   <span class="t">inteiro</span> arq
-  arq = a.abrir_arquivo(NOME, a.MODO_ACRESCENTAR)
+  arq = a.abrir_arquivo(NOME,
+      a.MODO_ACRESCENTAR)
   a.escrever_linha(tarefa, arq)
   a.fechar_arquivo(arq)
-}</pre>
-<p><code>listar</code> lê e numera as linhas; <code>adicionar</code> abre em modo <b>acrescentar</b>, para não apagar as tarefas antigas.</p></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">18 / 21</span></div>
+}</pre></div><div class="col"><p><code>listar</code> lê e numera as linhas; <code>adicionar</code> abre em modo <b>acrescentar</b>, para não apagar as tarefas antigas.</p>
+<p><code>escrever_linha</code> grava a tarefa numa linha nova, no fim do arquivo.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">19 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 19</span></div>
   <h2>Parte 1 · Verdadeiro ou falso?</h2>
   <div class="body"><p>Escreva <b>V</b> ou <b>F</b>:</p>
 <div class="fill"><div>a) Variáveis continuam com o valor depois que o programa termina.</div><div class="blank"></div><div>b) <code>MODO_ESCRITA</code> apaga o conteúdo anterior do arquivo.</div><div class="blank"></div><div>c) <code>MODO_ACRESCENTAR</code> escreve no começo do arquivo.</div><div class="blank"></div><div>d) Abrir para leitura um arquivo inexistente dá erro.</div><div class="blank"></div><div>e) Cada <code>escrever_linha</code> grava uma linha.</div><div class="blank"></div><div>f) Tudo que se lê de um arquivo de texto é cadeia.</div><div class="blank"></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">19 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">20 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 19</span></div>
@@ -210,7 +229,7 @@ notas.txt tem 2 alunos:
 Ana;8.5
 Bruno;6.0</pre>
 <div class="box tip"><b>Escrita ou acrescentar?</b><p>Para o arquivo começar vazio a cada execução, use <code>MODO_ESCRITA</code>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">20 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">21 / 22</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 19</span></div>
@@ -221,7 +240,7 @@ Média: 7.25
 Maior nota: Ana (8.5)</pre>
 <div class="box tip"><b>Juntar as duas partes</b><p>Pode ser um programa só: grava com a Parte 2 e, em seguida, lê e calcula.</p></div>
 <div class="box goal"><b>Próxima aula</b><p>Aula 20 · Listas, pilhas e filas</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">21 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 19</span><span class="pg">22 / 22</span></div>
 </section>
 <script>
   // o slide (254 mm) encolhe para caber na largura da tela

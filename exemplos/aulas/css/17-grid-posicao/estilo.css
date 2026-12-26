@@ -5,10 +5,13 @@ body {
 
 .mural {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-auto-rows: 50px; /* altura das linhas */
+  grid-template-columns:
+    repeat(4, 1fr);
+  /* altura das linhas */
+  grid-auto-rows: 50px;
   gap: 6px;
-  place-items: center; /* centraliza */
+  /* centraliza */
+  place-items: center;
 }
 .mural div {
   background: #e8ebf7;
@@ -20,11 +23,13 @@ body {
 .grande {
   grid-column: span 2;
   grid-row: span 2;
-  justify-self: stretch; /* este estica */
+  /* este estica */
+  justify-self: stretch;
   align-self: stretch;
 }
 
-/* da linha 1 até a 5: a largura toda */
+/* da linha 1 até a */
+/* 5: a largura toda */
 .faixa {
   grid-column: 1 / 5;
   justify-self: stretch;

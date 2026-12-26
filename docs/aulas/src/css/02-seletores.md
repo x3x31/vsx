@@ -141,14 +141,35 @@ Universal | `* { }` | todos os elementos ;; Grupo | `h1, h2 { }` | a mesma regra
 |||
 {{tela}}
 
-## O coração do exemplo (1/3)
-{{codigo:estilo.css:11-21}}
+## O coração do exemplo (1/4)
+{{codigo:estilo.css:1-10}}
+||| <
+O `*` é o seletor **universal**: vale para todos os elementos. A página toda fica sem serifa.
 
-## O coração do exemplo (2/3)
-{{codigo:estilo.css:23-26}}
+O seletor de **elemento** (`h1`) pega todas as tags com aquele nome.
 
-## O coração do exemplo (3/3)
-{{codigo:10-15}}
+## O coração do exemplo (2/4)
+{{codigo:estilo.css:12-22}}
+||| <
+Uma **classe** (`.preco`, com ponto) vale para toda tag com `class="preco"`: os preços ficam verdes e em negrito.
+
+A `.esgotado` deixa o texto cinza e riscado (`line-through`).
+
+## O coração do exemplo (3/4)
+{{codigo:estilo.css:24-27}}
+
+{{codigo:13-15}}
+||| <
+O **id** (`#destaque`, com cerquilha) vale para **um** elemento só: o que tem `id="destaque"`.
+
+O mesmo id não pode se repetir na página. A classe pode.
+
+## O coração do exemplo (4/4)
+{{codigo:16-24}}
+||| <
+No HTML, a classe vai no atributo `class`.
+
+Uma tag pode ter **duas classes**, separadas por espaço: o pastel usa `preco` e `esgotado` e fica verde em negrito, mas cinza e riscado por cima.
 
 # Exercício
 ## Parte 1 · Qual seletor?

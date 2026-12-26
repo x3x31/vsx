@@ -143,9 +143,17 @@ Tipos | `email` · `url` · `number` | vazio passa, sem `required` ;; Formato | 
 |||
 {{tela}}
 
-## O coração do exemplo
-{{codigo:15-19}}
-{{codigo:24-27}}
+## O coração do exemplo (1/2)
+{{codigo:19-28}}
+||| <
+`required`: o campo é obrigatório. `pattern`: o formato aceito; `[0-9]{8}` são 8 números.
+
+`title` é a dica que aparece quando o valor não serve.
+
+## O coração do exemplo (2/2)
+{{codigo:37-41}}
+||| <
+`min` e `max`: a idade tem de ficar entre 10 e 99.
 
 O navegador confere de cima para baixo e aponta o **primeiro** erro. Corrigido esse, aponta o próximo.
 

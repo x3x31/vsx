@@ -151,13 +151,42 @@ Transition | reage a mudança | 2 estados ;; Animation | sozinha | vários quadr
 ||| <
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:estilo.css:12-23}}
+## O coração do exemplo (1/5)
+{{codigo:estilo.css:12-19}}
+||| <
+`@keyframes` descreve os **quadros** da animação.
 
-## O coração do exemplo (2/2)
-{{codigo:estilo.css:25-33}}
+`pular`: de (`from`) parada até (`to`) 40px para cima.
+
+## O coração do exemplo (2/5)
+{{codigo:estilo.css:20-26}}
+||| <
+`girar`: até uma volta inteira, 360 graus.
+
+`piscar`: com porcentagens. Opaca no começo e no fim, quase sumida (0.2) no meio.
+
+## O coração do exemplo (3/5)
+{{codigo:estilo.css:28-37}}
+||| <
+`animation`: nome, duração, ritmo, repetições e sentido.
+
+A bola pula em 0,6s, para sempre (`infinite`), indo e voltando (`alternate`).
+
+## O coração do exemplo (4/5)
+{{codigo:estilo.css:38-46}}
+||| <
+O carregando gira em 1s, com ritmo constante (`linear`).
 
 O círculo de carregando tem só a borda de cima azul: girando, parece uma roda.
+
+## O coração do exemplo (5/5)
+{{codigo:estilo.css:47-51}}
+
+{{codigo:13-18}}
+||| <
+O *AO VIVO* pisca a cada 1,5s, com a animação `piscar`.
+
+Os três ficam lado a lado no `.palco`, encostados embaixo.
 
 # Exercício
 ## Parte 1 · Complete

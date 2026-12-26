@@ -151,13 +151,39 @@ Centralizar | `justify` + `align` center | pai com altura ;; Só filhos diretos 
 ||| <
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:estilo.css:6-15}}
+## O coração do exemplo (1/4)
+{{codigo:estilo.css:6-17}}
+||| <
+`display: flex` no **pai**: os filhos se alinham. `row`: em linha.
 
-## O coração do exemplo (2/2)
-{{codigo:estilo.css:25-32}}
+`justify-content` alinha no eixo **principal** (o da linha): `space-between` espalha os itens.
 
+`align-items` alinha no eixo **cruzado**, o outro.
+
+## O coração do exemplo (2/4)
+{{codigo:13-17}}
+||| <
+Os filhos do menu são o logo e os dois links.
+
+Com `space-between`, o logo fica à esquerda, *Fotos* à direita e *Eventos* no meio.
+
+## O coração do exemplo (3/4)
+{{codigo:estilo.css:23-29}}
+
+{{codigo:18-21}}
+||| <
 O `.coluna` usa `flex-direction: column`: os botões ficam um embaixo do outro.
+
+`align-items: flex-start` os encosta à esquerda, em vez de esticar.
+
+## O coração do exemplo (4/4)
+{{codigo:estilo.css:31-38}}
+
+{{codigo:22-22}}
+||| <
+Para **centralizar** nos dois eixos: `justify-content: center` e `align-items: center`.
+
+O texto fica bem no meio da caixa de 70px.
 
 # Exercício
 ## Parte 1 · Qual propriedade?

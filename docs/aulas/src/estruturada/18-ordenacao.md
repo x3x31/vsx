@@ -176,11 +176,35 @@ Cada passada leva o **maior** número que sobrou para o fim: primeiro o 37, depo
 ||| >
 {{saida:7-13}}
 
-## O coração do exemplo (1/2)
-{{codigo:20-32}}
+## O coração do exemplo (1/4)
+{{codigo:21-28}}
+||| <
+O **método da bolha** compara **vizinhos**: `v[i]` com `v[i + 1]`.
 
-## O coração do exemplo (2/2)
-{{codigo:33-33}}
+A cada **passada**, o maior que ainda está fora do lugar "sobe" até o fim, como bolha na água.
+
+## O coração do exemplo (2/4)
+{{codigo:29-34}}
+||| <
+Se o da esquerda é maior, os dois estão fora de ordem: `trocar` inverte e `trocas` conta.
+
+O laço de dentro vai só até `TAM - passada`: o fim já está ordenado.
+
+## O coração do exemplo (3/4)
+{{codigo:14-19}}
+||| <<
+`trocar` usa uma variável **auxiliar**.
+
+Sem `aux`, o valor de `v[a]` se perderia ao receber `v[b]`.
+
+## O coração do exemplo (4/4)
+{{codigo:35-38}}
+
+{{codigo:47-50}}
+||| <<
+Depois de cada passada, o vetor é mostrado: dá para ver os maiores chegando ao fim.
+
+A função devolve quantas trocas fez.
 
 # Exercício
 ## Parte 1 · Teste de mesa

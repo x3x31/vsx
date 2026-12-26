@@ -161,11 +161,31 @@ Cada `-` atende quem está no **começo** da fila: primeiro Ana, depois Bruno. Q
 |||
 {{saida:10-15}}
 
-## O coração do exemplo (1/2)
-{{codigo:16-23}}
+## O coração do exemplo (1/4)
+{{codigo:8-19}}
+||| <
+Uma **fila** é um vetor com uma regra: entra no **fim** e sai do **começo**.
 
-## O coração do exemplo (2/2)
-{{codigo:63-66}}
+`qtd` diz quantos estão na fila. Ele vem por referência (`&`) para a mudança valer fora da função.
+
+## O coração do exemplo (2/4)
+{{codigo:21-31}}
+||| <
+Sair da fila é pelo **começo**: guarda o primeiro e todos andam uma posição para a frente.
+
+`qtd--` diminui o tamanho da fila.
+
+## O coração do exemplo (3/4)
+{{codigo:33-40}}
+||| <
+Uma **pilha** entra e sai pelo **topo**, como uma pilha de pratos.
+
+`topo` é a próxima posição livre: empilhar guarda ali e sobe 1.
+
+## O coração do exemplo (4/4)
+{{codigo:79-82}}
+||| <<
+Para desempilhar, desce o topo e pega quem está lá: o último que entrou sai primeiro.
 
 A **fila** atende na ordem de chegada; o **histórico** é uma **pilha**: mostra primeiro quem foi atendido por último.
 

@@ -9,10 +9,13 @@ body {
   height: 90px;
 }
 
-/* @keyframes: os quadros da animação */
+/* @keyframes: os */
+/* quadros da animação */
 @keyframes pular {
   from { transform: translateY(0); }
-  to { transform: translateY(-40px); }
+  to {
+    transform: translateY(-40px);
+  }
 }
 @keyframes girar {
   to { transform: rotate(360deg); }
@@ -22,7 +25,8 @@ body {
   50% { opacity: 0.2; }
 }
 
-/* nome, duração, ritmo, repetições, sentido */
+/* nome, duração, ritmo, */
+/* repetições, sentido */
 .bola {
   width: 40px;
   height: 40px;
@@ -37,7 +41,8 @@ body {
   border: 5px solid #e8ebf7;
   border-top-color: #2e3477;
   border-radius: 50%;
-  animation: girar 1s linear infinite;
+  animation:
+    girar 1s linear infinite;
 }
 .aovivo {
   color: #e8202a;

@@ -142,22 +142,29 @@ Recuperação? falso</pre></div></div></div>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
   <h2>O coração do exemplo (1/2)</h2>
-  <div class="body"><pre><span class="c">// SEM parênteses: a divisão vem antes da soma</span>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// SEM parênteses: a divisão</span>
+<span class="c">// vem antes da soma</span>
 <span class="t">real</span> errada = p1 + p2 + trab / <span class="n">3</span>
-<span class="c">// COM parênteses: primeiro soma, depois divide</span>
+<span class="c">// COM parênteses: primeiro</span>
+<span class="c">// soma, depois divide</span>
 <span class="t">real</span> simples = (p1 + p2 + trab) / <span class="n">3</span>
 <span class="c">// peso 2 nas provas: * vem antes de +</span>
-<span class="t">real</span> ponderada = (p1 * <span class="n">2</span> + p2 * <span class="n">2</span> + trab) / <span class="n">5</span></pre></div>
+<span class="t">real</span> ponderada = (p1 * <span class="n">2</span> + p2 * <span class="n">2</span> +
+    trab) / <span class="n">5</span></pre></div><div class="col"><p>Sem parênteses, a <b>divisão vem antes</b> da soma: só o trabalho é dividido por 3.</p>
+<p>Com parênteses, primeiro soma, depois divide. Na média ponderada, <code>*</code> vem antes de <code>+</code>.</p></div></div></div>
   <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">13 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
   <h2>O coração do exemplo (2/2)</h2>
-  <div class="body"><pre><span class="c">// e vem antes de ou; parênteses deixam claro</span>
-<span class="t">logico</span> aprovado = ponderada &gt;= <span class="n">6.0</span> <span class="k">e</span> faltas &lt;= <span class="n">15</span>
-<span class="t">logico</span> faixa = ponderada &gt;= <span class="n">4.0</span> <span class="k">e</span> ponderada &lt; <span class="n">6.0</span>
-<span class="t">logico</span> recup = faixa <span class="k">e</span> faltas &lt;= <span class="n">15</span></pre>
-<div class="box tip"><b>Experimente</b><p>Troque <code>(p1 + p2 + trab) / 3</code> por <code>p1 + p2 + trab / 3</code> e rode de novo com as mesmas notas: o resultado muda.</p></div></div>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// e vem antes de ou;</span>
+<span class="c">// parênteses deixam claro</span>
+<span class="t">logico</span> aprovado = ponderada &gt;= <span class="n">6.0</span> <span class="k">e</span>
+    faltas &lt;= <span class="n">15</span>
+<span class="t">logico</span> faixa = ponderada &gt;= <span class="n">4.0</span> <span class="k">e</span>
+    ponderada &lt; <span class="n">6.0</span>
+<span class="t">logico</span> recup = faixa <span class="k">e</span> faltas &lt;= <span class="n">15</span></pre></div><div class="col"><p>Nas expressões lógicas, <code>e</code> vem antes de <code>ou</code>. Os parênteses deixam claro o que vem primeiro.</p>
+<div class="box tip"><b>Experimente</b><p>Troque <code>(p1 + p2 + trab) / 3</code> por <code>p1 + p2 + trab / 3</code> e rode de novo com as mesmas notas: o resultado muda.</p></div></div></div></div>
   <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">14 / 17</span></div>
 </section>
 <section class="slide ">

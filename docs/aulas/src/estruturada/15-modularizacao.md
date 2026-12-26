@@ -142,11 +142,33 @@ A cada volta do laço, o menu aparece de novo: a opção 1 chamou `listar` e a 2
 > [!tip] Experimente
 > Mude a constante `MINIMA` para 7.0: só a opção 3 muda, e você mexeu numa linha só.
 
-## O coração do exemplo (1/2)
-{{codigo:23-29}}
+## O coração do exemplo (1/4)
+{{codigo:28-34}}
+||| <
+Os **cálculos** ficam num módulo próprio. `notas[]` recebe o vetor inteiro como parâmetro.
 
-## O coração do exemplo (2/2)
-{{codigo:43-54}}
+`media` devolve um número e não escreve nada na tela: serve para qualquer tela que precise da média.
+
+## O coração do exemplo (2/4)
+{{codigo:36-42}}
+||| <<
+`aprovados` conta quem chegou à `MINIMA`.
+
+Também só calcula: quem decide o que mostrar é a parte da **interface**.
+
+## O coração do exemplo (3/4)
+{{codigo:51-57}}
+||| <
+O `inicio` só **organiza**: repete o `menu()` até a opção 0.
+
+O `escolha` chama o módulo certo para cada opção.
+
+## O coração do exemplo (4/4)
+{{codigo:58-67}}
+||| <
+Os resultados dos cálculos vão direto para dentro do `escreva`.
+
+O cálculo não escreve e a tela não calcula: cada parte tem uma tarefa só.
 
 # Exercício
 ## Parte 1 · Planeje os módulos {.compact}

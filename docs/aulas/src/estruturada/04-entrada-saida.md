@@ -197,10 +197,18 @@ Texto para número | `t.cadeia_para_inteiro(txt, 10)` ;; Arredondar × cortar | 
 {{saida}}
 
 ## O coração do exemplo (1/2)
-{{codigo:20-23}}
+{{codigo:22-28}}
+||| <<
+O cupom chegou como **texto** (`cadeia`). `cadeia_para_inteiro` o **converte** em número, na base 10.
+
+Na conta, o inteiro vira real sozinho.
 
 ## O coração do exemplo (2/2)
-{{codigo:25-31}}
+{{codigo:30-39}}
+||| <<
+Na saída, `\n` pula linha e `\t` (**tabulação**) alinha em colunas.
+
+`arredondar(final, 2)` deixa só 2 casas decimais.
 
 # Exercício
 ## Parte 1 · Qual é o resultado?

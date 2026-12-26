@@ -160,16 +160,33 @@ Criar conteúdo | `::before` `::after` | exige `content` ;; Celular | `:hover` q
 |||
 {{tela}}
 
-## O coração do exemplo (1/3)
+## O coração do exemplo (1/4)
 {{codigo:estilo.css:3-12}}
+||| <
+Uma **pseudo-classe** (com `:`) pega um **estado** do elemento.
 
-## O coração do exemplo (2/3)
-{{codigo:estilo.css:14-23}}
+`:hover` é o mouse em cima do link. `:focus` é o campo em que a pessoa está digitando: ele ganha a borda amarela.
 
-## O coração do exemplo (3/3)
-{{codigo:17-21}}
+## O coração do exemplo (2/4)
+{{codigo:estilo.css:13-18}}
+||| <
+A pseudo-classe também pega uma **posição**.
 
-O `✔` não está no HTML: vem do `::before`.
+`:nth-child(even)` são os filhos **pares**: as linhas da tabela se alternam. `:first-child` e `:last-child` são o primeiro e o último da lista.
+
+## O coração do exemplo (3/4)
+{{codigo:estilo.css:20-32}}
+||| <
+Um **pseudo-elemento** (com `::`) pega uma **parte** do elemento.
+
+`::first-letter` é a primeira letra. `::before` cria um conteúdo antes. `::placeholder` é a dica dentro do campo.
+
+## O coração do exemplo (4/4)
+{{codigo:25-31}}
+||| <
+Só as duas primeiras tarefas têm `class="feito"`.
+
+O `✔` não está no HTML: vem do `::before`. Por isso só elas ganham o `✔` verde.
 
 # Exercício
 ## Parte 1 · Complete o seletor

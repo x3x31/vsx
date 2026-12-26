@@ -1,12 +1,16 @@
-/* CSS externo: um arquivo só de estilos */
+/* CSS externo: um */
+/* arquivo só de estilos */
 
 /* seletor { propriedade: valor; } */
 h1 {
-  color: #2e3477;        /* cor do texto */
+  /* cor do texto */
+  color: #2e3477;
   font-family: sans-serif;
 }
 
 p {
-  font-size: 18px;       /* tamanho da letra */
-  line-height: 1.5;      /* altura da linha */
+  /* tamanho da letra */
+  font-size: 18px;
+  /* altura da linha */
+  line-height: 1.5;
 }

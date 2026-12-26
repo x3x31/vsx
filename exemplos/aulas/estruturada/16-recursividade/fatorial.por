@@ -9,14 +9,19 @@ programa {
   }
 
   // RECURSIVA: a função chama a si mesma
-  funcao inteiro fatorial(inteiro n, inteiro nivel) {
+  funcao inteiro fatorial(
+      inteiro n, inteiro nivel) {
     recuo(nivel)
-    se (n <= 1) {                 // CASO BASE: para aqui
+    // CASO BASE: para aqui
+    se (n <= 1) {
       escreva("fatorial(", n, ") = 1\n")
       retorne 1
     }
-    escreva("fatorial(", n, ") = ", n, " * fatorial(", n - 1, ")\n")
-    inteiro r = n * fatorial(n - 1, nivel + 1)  // PASSO
+    escreva("fatorial(", n, ") = ", n,
+        " * fatorial(", n - 1, ")\n")
+    // PASSO
+    inteiro r = n * fatorial(n - 1,
+        nivel + 1)
     recuo(nivel)
     escreva("volta: ", r, "\n")
     retorne r

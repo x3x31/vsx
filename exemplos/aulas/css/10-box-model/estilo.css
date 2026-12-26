@@ -3,7 +3,8 @@ body {
   margin: 16px;
 }
 
-/* régua vermelha de 200px, para comparar */
+/* régua vermelha de */
+/* 200px, para comparar */
 .regua {
   width: 200px;
   height: 8px;
@@ -19,7 +20,9 @@ body {
 }
 
 /* padrão: width é só o conteúdo */
-.conteudo { box-sizing: content-box; }
+.conteudo {
+  box-sizing: content-box;
+}
 
 /* width já conta padding e borda */
 .borda { box-sizing: border-box; }

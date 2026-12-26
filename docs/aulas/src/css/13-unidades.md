@@ -144,11 +144,37 @@ Com `rem`, todos ficam com 1,2 × 16px, não importa o nível.
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:estilo.css:14-24}}
+## O coração do exemplo (1/4)
+{{codigo:estilo.css:17-25}}
+||| <
+`px` é um tamanho **fixo**.
 
-## O coração do exemplo (2/2)
-{{codigo:10-17}}
+`%` é a porcentagem do **pai**: metade da largura de quem está em volta.
+
+`vw` é a porcentagem da largura da **tela** (a *viewport*).
+
+## O coração do exemplo (2/4)
+{{codigo:estilo.css:26-30}}
+
+{{codigo:13-17}}
+||| <
+`vh` é a porcentagem da **altura** da tela: a barra amarela tem 15% da altura da janela.
+
+## O coração do exemplo (3/4)
+{{codigo:estilo.css:32-40}}
+||| <
+`em` multiplica a letra do **pai**: 1,5 × 20px = 30px.
+
+`rem` multiplica a letra da **raiz**, o `html`: 1,5 × 16px = 24px.
+
+## O coração do exemplo (4/4)
+{{codigo:estilo.css:1-4}}
+
+{{codigo:18-21}}
+||| <
+A raiz é o `html`, com 16px.
+
+Por isso o `rem` não muda quando o pai muda; o `em` muda junto com o pai.
 
 # Exercício
 ## Parte 1 · Faça as contas

@@ -32,7 +32,7 @@
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 13</span></div>
   <h2>Ao final desta aula você vai saber</h2>
   <div class="body"><ol class="goals"><li>Declarar funções com <b>vários parâmetros</b>, de tipos diferentes.</li><li>Passar <b>argumentos</b> na ordem e no tipo certos.</li><li>Usar o <b>retorno</b> de qualquer tipo: número, texto ou lógico.</li><li><b>Combinar</b> funções: uma chamada dentro da outra.</li></ol></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">2 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">2 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
@@ -47,7 +47,7 @@
 
 <span class="c">// 35.5 e 3 são ARGUMENTOS</span>
 <span class="t">real</span> s = subtotal(<span class="n">35.5</span>, <span class="n">3</span>)</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">3 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">3 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
@@ -56,7 +56,7 @@
 <p>Se <code>preco</code> vale 10.0 e <code>qtd</code> vale 2, a chamada ao lado vira <code>subtotal(20.0, 3)</code>.</p>
 <div class="box note"><b>Nomes independentes</b><p>O argumento não precisa ter o mesmo nome do parâmetro. Pode até ser um número direto.</p></div></div><div class="col"><pre class=""><span class="c">// argumentos podem ser expressões</span>
 s = subtotal(preco * <span class="n">2</span>, qtd + <span class="n">1</span>)</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">4 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">4 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
@@ -72,7 +72,7 @@ s = subtotal(preco * <span class="n">2</span>, qtd + <span class="n">1</span>)</
 com_desconto(<span class="n">200.0</span>, <span class="n">10.0</span>)
 <span class="c">// -10.0 !</span>
 com_desconto(<span class="n">10.0</span>, <span class="n">200.0</span>)</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">5 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">5 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
@@ -83,7 +83,7 @@ subtotal(<span class="n">2.5</span>, <span class="s">"a"</span>)
 
 <span class="c">// erro: falta um argumento</span>
 subtotal(<span class="n">2.5</span>)</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">6 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">6 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
@@ -97,7 +97,7 @@ subtotal(<span class="n">2.5</span>)</pre></div></div></div>
   <span class="k">se</span> (idade &lt; <span class="n">18</span>) { <span class="k">retorne</span> <span class="s">"menor"</span> }
   <span class="k">retorne</span> <span class="s">"maior"</span>
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">7 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">7 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
@@ -106,7 +106,7 @@ subtotal(<span class="n">2.5</span>)</pre></div></div></div>
 <p><code>frete_gratis(total)</code> já é <code>verdadeiro</code> ou <code>falso</code>: não precisa escrever <code>== verdadeiro</code>.</p></div><div class="col"><pre class=""><span class="k">se</span> (frete_gratis(total)) {
   <span class="k">escreva</span>(<span class="s">"Frete grátis!"</span>)
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">8 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">8 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
@@ -114,7 +114,7 @@ subtotal(<span class="n">2.5</span>)</pre></div></div></div>
   <div class="body"><div class="cols"><div class="col"><p>A chamada <b>vira o valor</b> devolvido. Então ela pode ser o <b>argumento</b> de outra chamada.</p>
 <p>O vsx resolve <b>de dentro para fora</b>: primeiro <code>subtotal</code> (106.5), depois <code>com_desconto(106.5, 10.0)</code> (95.85).</p></div><div class="col"><pre class=""><span class="t">real</span> v = com_desconto(
     subtotal(<span class="n">35.5</span>, <span class="n">3</span>), <span class="n">10.0</span>)</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">9 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">9 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
@@ -126,7 +126,7 @@ subtotal(<span class="n">2.5</span>)</pre></div></div></div>
   }
   <span class="k">retorne</span> valor + FRETE
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">10 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">10 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
@@ -139,32 +139,32 @@ subtotal(<span class="n">2.5</span>)</pre></div></div></div>
 }
 mostrar(<span class="s">"Subtotal"</span>, <span class="n">106.5</span>)
 mostrar(<span class="s">"Total"</span>, <span class="n">110.85</span>)</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">11 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">11 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
   <h2>Função ou procedimento?</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Função ou procedimento?</h4> <p>· a diferença está no retorno</p></div></div><div class="srow"><div class="node"><h4>Função</h4><p>devolve um valor: a chamada vai numa conta, variável ou <code>se</code></p><p><code>real v = total(x)</code></p></div><div class="node"><h4>Procedimento</h4><p>só faz a tarefa: a chamada fica sozinha na linha</p><p><code>mostrar(r, x)</code></p></div></div></div>
 <div class="box goal"><b>Cuidado</b><p><code>real v = mostrar(…)</code> não faz sentido: procedimento não devolve nada.</p></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">12 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">12 / 23</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 13</span></div>
   <h2>Palavras da aula (1/2)</h2>
   <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Parâmetro</b></td><td>variável declarada na função, entre os parênteses, com tipo e nome</td></tr><tr><td><b>Argumento</b></td><td>valor passado na chamada; casa com o parâmetro pela posição</td></tr><tr><td><b>Assinatura</b></td><td>nome, parâmetros e tipo de retorno: <code>real subtotal(real preco, inteiro qtd)</code></td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">13 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">13 / 23</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 13</span></div>
   <h2>Palavras da aula (2/2)</h2>
   <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Retorno</b></td><td>o valor devolvido com <code>retorne</code>; o tipo vem antes do nome da função</td></tr><tr><td><b>Tipo de retorno</b></td><td><code>inteiro</code>, <code>real</code>, <code>cadeia</code>, <code>caracter</code>, <code>logico</code> ou nenhum (procedimento)</td></tr><tr><td><b>Chamada aninhada</b></td><td>uma chamada como argumento de outra: <code>f(g(x))</code></td></tr><tr><td><b>Passagem por valor</b></td><td>o argumento é copiado para o parâmetro</td></tr><tr><td><b>Função lógica</b></td><td>devolve <code>verdadeiro</code> ou <code>falso</code>; ótima dentro do <code>se</code></td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">14 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">14 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 13</span></div>
   <h2>A aula em um slide</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Parâmetros e retorno</h4> <p>· o que <b>entra</b> e o que <b>sai</b> de uma função</p></div></div><div class="srow"><div class="node"><h4>Parâmetro</h4><p>declarado na função</p><p><code>(real preco, inteiro qtd)</code></p></div><div class="node"><h4>Argumento</h4><p>valor da chamada, <b>pela posição</b></p><p><code>subtotal(35.5, 3)</code></p></div><div class="node"><h4>Retorno</h4><p>um valor, de qualquer tipo</p><p><code>funcao logico frete_gratis(…)</code></p></div></div><div class="srow"><div class="node"><h4>Combinar</h4><p>chamada dentro de chamada</p><p><code>com_desconto(subtotal(p, q), 10.0)</code></p></div><div class="node"><h4>Procedimento</h4><p>recebe parâmetros, não devolve</p><p><code>mostrar("Total", x)</code></p></div><div class="node"><h4>Cuidado</h4><p>ordem trocada não dá erro</p><p>resultado errado</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">15 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">15 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
@@ -177,29 +177,60 @@ Subtotal: R$ 106.5
 Com desconto: R$ 95.85
 Total com frete: R$ 110.85</pre>
 <div class="box tip"><b>Experimente</b><p>Troque a ordem em <code>com_desconto(cupom, …)</code> e veja o resultado absurdo. Depois teste uma compra abaixo de R$ 100.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">16 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">16 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
-  <h2>O coração do exemplo (1/2)</h2>
-  <div class="body"><pre><span class="k">funcao</span> <span class="t">real</span> com_desconto(<span class="t">real</span> valor, <span class="t">real</span> pct) {
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// dois parâmetros: a</span>
+<span class="c">// ORDEM e o TIPO importam</span>
+<span class="k">funcao</span> <span class="t">real</span> subtotal(
+    <span class="t">real</span> preco, <span class="t">inteiro</span> qtd) {
+  <span class="k">retorne</span> preco * qtd
+}</pre></div><div class="col"><p><b>Parâmetros</b> são as variáveis da definição da função: <code>preco</code> e <code>qtd</code>.</p>
+<p>A <b>ordem</b> e o <b>tipo</b> importam: primeiro um <code>real</code>, depois um <code>inteiro</code>.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">17 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="k">funcao</span> <span class="t">real</span> com_desconto(
+    <span class="t">real</span> valor, <span class="t">real</span> pct) {
   <span class="k">retorne</span> valor - valor * pct / <span class="n">100</span>
-}</pre>
-<pre><span class="t">real</span> valor = com_desconto(subtotal(preco, qtd), cupom)</pre></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">17 / 21</span></div>
+}
+
+<span class="c">// o retorno pode ser de qualquer tipo</span>
+<span class="k">funcao</span> <span class="t">logico</span> frete_gratis(<span class="t">real</span> valor) {
+  <span class="k">retorne</span> valor &gt;= <span class="n">100.0</span>
+}</pre></div><div class="col"><p><code>com_desconto</code> recebe o valor e a porcentagem e devolve o valor menos o desconto.</p>
+<p>O <b>retorno</b> pode ser de qualquer tipo: <code>frete_gratis</code> devolve um <code>logico</code>, verdadeiro a partir de R$ 100.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">18 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
-  <h2>O coração do exemplo (2/2)</h2>
-  <div class="body"><pre><span class="k">funcao</span> <span class="t">real</span> total(<span class="t">real</span> valor) {
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// uma função pode chamar outra</span>
+<span class="k">funcao</span> <span class="t">real</span> total(<span class="t">real</span> valor) {
   <span class="k">se</span> (frete_gratis(valor)) {
     <span class="k">retorne</span> valor
   }
   <span class="k">retorne</span> valor + FRETE
-}</pre>
-<p>A última linha chama <code>subtotal</code> <b>dentro</b> de <code>com_desconto</code>.</p>
-<p><code>total</code> chama <code>frete_gratis</code> por dentro: funções pequenas, combinadas.</p></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">18 / 21</span></div>
+}</pre></div><div class="col"><p><code>total</code> chama <code>frete_gratis</code> por dentro: funções pequenas, combinadas.</p>
+<p>Com frete grátis, devolve o valor; senão, soma o <code>FRETE</code>.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="t">real</span> valor =
+    com_desconto(subtotal(preco,
+    qtd), cupom)
+<span class="k">escreva</span>(<span class="s">"\n"</span>)
+mostrar(<span class="s">"Subtotal"</span>, subtotal(preco, qtd))
+mostrar(<span class="s">"Com desconto"</span>, valor)
+mostrar(<span class="s">"Total com frete"</span>, total(valor))</pre></div><div class="col"><p><b>Argumentos</b> são os valores passados na chamada.</p>
+<p>A primeira linha chama <code>subtotal</code> <b>dentro</b> de <code>com_desconto</code>. A chamada de dentro roda primeiro: o número que ela devolve vira o argumento <code>valor</code>.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">20 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 13</span></div>
@@ -216,7 +247,7 @@ Total com frete: R$ 110.85</pre>
 <span class="k">funcao</span> <span class="t">logico</span> par(<span class="t">inteiro</span> n) {
   <span class="k">retorne</span> n % <span class="n">2</span> == <span class="n">0</span>
 }</pre></div><div class="col"><div class="fill"><div>a) <code>maior(4, 9)</code></div><div class="blank"></div><div>b) <code>diferenca(4, 9)</code></div><div class="blank"></div><div>c) <code>diferenca(9, 4)</code></div><div class="blank"></div><div>d) <code>maior(diferenca(10, 3), 5)</code></div><div class="blank"></div><div>e) <code>par(maior(7, 8))</code></div><div class="blank"></div><div>f) <code>maior(2)</code></div><div class="blank"></div></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">19 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">21 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 13</span></div>
@@ -227,7 +258,7 @@ Leitura atual: <span class="in">4750</span>
 Consumo: 230.0 kWh
 Valor: R$ 253.0
 Atenção: consumo alto!</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">20 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">22 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 13</span></div>
@@ -237,7 +268,7 @@ Atenção: consumo alto!</pre></div></div></div>
 26 de dezembro de 2026</pre>
 <div class="box tip"><b>escolha</b><p><code>mes_extenso</code> fica curta com um <code>escolha</code> e um <code>retorne</code> em cada caso.</p></div>
 <div class="box goal"><b>Próxima aula</b><p>Aula 14 · Escopo e passagem por valor e por referência</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">21 / 21</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 13</span><span class="pg">23 / 23</span></div>
 </section>
 <script>
   // o slide (254 mm) encolhe para caber na largura da tela

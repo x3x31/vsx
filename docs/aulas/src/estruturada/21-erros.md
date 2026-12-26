@@ -161,11 +161,22 @@ Ler como texto | aceita tudo e confere | `tp.cadeia_e_inteiro(txt, 10)` ;; Avisa
 > [!tip] Experimente
 > Responda 0 horas. E troque `leia(txt)` por um `inteiro`: digite "cem" e veja o programa parar.
 
-## O coração do exemplo (1/2)
-{{codigo:8-20}}
+## O coração do exemplo (1/3)
+{{codigo:7-14}}
+||| <<
+`ler_inteiro` lê a resposta como **texto** (`cadeia`): assim, digitar `abc` não trava o programa.
 
-## O coração do exemplo (2/2)
-{{codigo:21-21}}
+## O coração do exemplo (2/3)
+{{codigo:15-20}}
+||| <<
+`cadeia_e_inteiro` confere se o texto é um número inteiro. O 10 é a **base**: números decimais, de 0 a 9.
+
+Só então `cadeia_para_inteiro` converte o texto em número.
+
+## O coração do exemplo (3/3)
+{{codigo:21-28}}
+||| <
+A faixa também é conferida: fora de `min` a `max`, avisa e pergunta de novo.
 
 O `enquanto (verdadeiro)` repete para sempre; o `retorne n` é a **única saída**, e só acontece com um número válido.
 

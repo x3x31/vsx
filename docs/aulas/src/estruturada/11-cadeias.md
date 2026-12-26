@@ -157,11 +157,28 @@ Recortar | do início até antes do fim | `t.extrair_subtexto(txt, 0, a)` ;; Per
 > [!tip] Experimente
 > Digite um e-mail sem `@` e um nome sem sobrenome. O programa trata os dois casos.
 
-## O coração do exemplo (1/2)
-{{codigo:19-23}}
+## O coração do exemplo (1/3)
+{{codigo:20-23}}
+||| <<
+`posicao_texto` **procura** um texto dentro de outro, a partir da posição indicada (aqui, 0).
 
-## O coração do exemplo (2/2)
-{{codigo:27-35}}
+Devolve a posição onde ele começa, ou **-1** se não achar. Aqui procura o primeiro espaço do nome.
+
+## O coração do exemplo (2/3)
+{{codigo:24-30}}
+||| <<
+`extrair_subtexto(nome, 0, espaco)` **extrai** o pedaço do nome que vai da posição 0 até antes do espaço: o primeiro nome.
+
+Se não houver espaço, o nome inteiro já é o primeiro.
+
+## O coração do exemplo (3/3)
+{{codigo:32-44}}
+||| <<
+`obter_caracter(nome, i)` pega a letra da posição `i`.
+
+`comeco` lembra se a letra anterior era um espaço. Se era, esta letra começa uma palavra e entra nas iniciais.
+
+No fim, `caixa_alta` passa tudo para MAIÚSCULAS.
 
 # Exercício
 ## Parte 1 · Qual o resultado? {.compact}

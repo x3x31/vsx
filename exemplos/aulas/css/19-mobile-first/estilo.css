@@ -1,4 +1,5 @@
-/* 1º o celular: estas regras valem sempre */
+/* 1º o celular: estas */
+/* regras valem sempre */
 * { box-sizing: border-box; }
 body {
   font-family: sans-serif;
@@ -7,22 +8,26 @@ body {
 
 .menu {
   display: flex;
-  flex-direction: column; /* em coluna */
+  /* em coluna */
+  flex-direction: column;
   background: #2e3477;
 }
 .menu a {
   color: white;
   padding: 12px;
-  min-height: 44px; /* fácil de tocar */
+  /* fácil de tocar */
+  min-height: 44px;
 }
 
 .conteudo { padding: 12px; }
 .conteudo img {
-  max-width: 100%; /* nunca passa da tela */
+  /* nunca passa da tela */
+  max-width: 100%;
   height: auto;
 }
 
-/* depois: a tela larga ganha o que cabe */
+/* depois: a tela larga */
+/* ganha o que cabe */
 @media (min-width: 700px) {
   .menu { flex-direction: row; }
   .conteudo {

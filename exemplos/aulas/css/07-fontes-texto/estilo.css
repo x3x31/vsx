@@ -1,17 +1,25 @@
 body {
-  /* lista: usa a primeira fonte que existir */
-  font-family: Georgia, "Times New Roman", serif;
-  line-height: 1.5; /* 1,5 vez a letra */
+  /* lista: usa a primeira */
+  /* fonte que existir */
+  font-family:
+    Georgia, "Times New Roman",
+    serif;
+  /* 1,5 vez a letra */
+  line-height: 1.5;
   color: #222222;
   margin: 16px;
 }
 
 h1 {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family:
+    Arial, Helvetica, sans-serif;
   font-size: 26px;
-  font-weight: 800; /* 100 fina a 900 grossa */
-  text-transform: uppercase; /* tudo maiúsculo */
-  letter-spacing: 2px; /* espaço entre letras */
+  /* 100 fina a 900 grossa */
+  font-weight: 800;
+  /* tudo maiúsculo */
+  text-transform: uppercase;
+  /* espaço entre letras */
+  letter-spacing: 2px;
   text-align: center;
 }
 
@@ -22,16 +30,19 @@ h1 {
 }
 
 p {
-  text-indent: 24px; /* recuo da 1ª linha */
+  /* recuo da 1ª linha */
+  text-indent: 24px;
   text-align: justify;
 }
 
 a {
-  text-decoration: none; /* tira o sublinhado */
+  /* tira o sublinhado */
+  text-decoration: none;
   font-weight: bold;
   color: #2e3477;
 }
 
 code {
-  font-family: "Courier New", monospace;
+  font-family:
+    "Courier New", monospace;
 }

@@ -32,14 +32,14 @@
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 15</span></div>
   <h2>Ao final desta aula você vai saber</h2>
   <div class="body"><ol class="goals"><li>Dividir um problema em partes menores: <b>refinamento sucessivo</b>.</li><li>Dar a cada módulo <b>uma responsabilidade</b> só.</li><li>Separar <b>cálculo</b> de <b>interface</b> (o que aparece na tela).</li><li>Montar um programa com <b>menu</b> que chama os módulos.</li></ol></div>
-  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">2 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">2 / 19</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
   <h2>Dividir para conquistar</h2>
   <div class="body"><div class="cols"><div class="col"><p><b>Modularizar</b> é dividir um programa em <b>módulos</b>: funções e procedimentos, cada um resolvendo <b>uma parte</b> do problema.</p>
 <p>O jeito de dividir se chama <b>refinamento sucessivo</b> (ou <i>top-down</i>): começa pelo problema inteiro e quebra em partes até cada uma ficar simples.</p></div><div class="col"><div class="scheme"><div class="srow"><div class="node root"><h4>Painel da turma</h4> <p>· o problema inteiro</p></div></div><div class="sarrow">▼</div><div class="srow"><div class="node"><h4>Mostrar o menu</h4></div><div class="node"><h4>Listar as notas</h4></div></div><div class="srow"><div class="node"><h4>Calcular a média</h4></div><div class="node"><h4>Contar aprovados</h4></div></div><div class="sarrow">▼</div><div class="srow"><div class="node"><h4>Cada parte vira um <b>módulo</b></h4><p><code>menu()</code> · <code>listar()</code> · <code>media()</code> · <code>aprovados()</code></p></div></div></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">3 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">3 / 19</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
@@ -47,7 +47,7 @@
   <div class="body"><div class="cols"><div class="col"><p>Cada módulo deve fazer <b>uma coisa só</b>, e o nome deve dizer qual. Se é difícil dar nome, o módulo faz coisas demais.</p>
 <table><tr><th>Ruim</th><th>Melhor</th></tr><tr><td><code>processar()</code></td><td><code>media(notas)</code></td></tr><tr><td>uma função que lê, calcula e mostra</td><td><code>ler</code>, <code>calcular</code> e <code>mostrar</code> separados</td></tr><tr><td>80 linhas em <code>inicio()</code></td><td><code>inicio()</code> só chamando módulos</td></tr></table></div><div class="col"><div class="box tip"><b>Separe cálculo de tela</b><p>Funções de <b>cálculo</b> recebem dados e <b>retornam</b> o resultado, sem <code>escreva</code>. Assim a mesma <code>media()</code> serve para a tela, para um arquivo ou para outro cálculo.</p></div>
 <div class="box note"><b>Teste por partes</b><p>Um módulo pequeno é fácil de testar sozinho: chame <code>media</code> com notas conhecidas e confira o resultado.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">4 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">4 / 19</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
@@ -64,7 +64,7 @@
   }
 }</pre></div><div class="col"><p>Com os módulos prontos, <code>inicio()</code> fica parecendo um <b>índice</b>: só organiza as chamadas.</p>
 <p>Esse é o padrão de <b>programa com menu</b>: um <b>laço</b> que mostra as opções, lê a escolha e chama o módulo certo, até a opção de sair.</p></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">5 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">5 / 19</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
@@ -78,13 +78,13 @@
   <span class="k">leia</span>(op)
   <span class="k">retorne</span> op
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">6 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">6 / 19</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
   <h2>Boas práticas de organização</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Organizar</h4> <p>· seis hábitos que deixam o programa fácil de ler</p></div></div><div class="srow"><div class="node"><h4>Nomes claros</h4><p>verbos para procedimentos, resultados para funções</p><p><code>listar()</code> · <code>media()</code></p></div><div class="node"><h4>Constantes</h4><p>números fixos com nome</p><p><code>const real MINIMA = 6.0</code></p></div><div class="node"><h4>Seções</h4><p>comentários que agrupam os módulos</p><p><code>// ---- cálculos ----</code></p></div></div><div class="srow"><div class="node"><h4>Parâmetros</h4><p>dados entram por parâmetro, não por global</p><p><code>media(notas)</code></p></div><div class="node"><h4>Pequenos</h4><p>uma tela de código, no máximo</p><p>quebrar o que crescer</p></div><div class="node"><h4>Reaproveitar</h4><p>um módulo, várias chamadas</p><p><code>listar</code> em vários lugares</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">7 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">7 / 19</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
@@ -99,19 +99,19 @@
     <span class="t">real</span> notas[]) {
   <span class="c">// usa o parâmetro</span>
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">8 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">8 / 19</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 15</span></div>
   <h2>Palavras da aula</h2>
   <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Módulo</b></td><td>parte do programa com uma tarefa: uma função ou um procedimento</td></tr><tr><td><b>Modularização</b></td><td>dividir o programa em módulos</td></tr><tr><td><b>Refinamento sucessivo</b> (top-down)</td><td>quebrar o problema em partes cada vez menores</td></tr><tr><td><b>Responsabilidade única</b></td><td>cada módulo faz uma coisa só</td></tr><tr><td><b>Interface</b></td><td>a parte que conversa com quem usa: menus, perguntas, telas</td></tr><tr><td><b>Programa principal</b></td><td>o <code>inicio()</code>, que organiza as chamadas</td></tr><tr><td><b>Menu</b></td><td>lista de opções num laço, até a opção de sair</td></tr><tr><td><b>Reúso</b></td><td>usar o mesmo módulo em vários lugares</td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">9 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">9 / 19</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 15</span></div>
   <h2>A aula em um slide</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Modularização</h4> <p>· problema grande → <b>módulos</b> pequenos</p></div></div><div class="srow"><div class="node"><h4>Dividir</h4><p>do todo para as partes</p><p>refinamento sucessivo</p></div><div class="node"><h4>Um papel</h4><p>cada módulo, uma tarefa</p><p>o nome diz qual</p></div><div class="node"><h4>Separar</h4><p>cálculo retorna; interface escreve</p><p><code>media()</code> × <code>listar()</code></p></div></div><div class="srow"><div class="node"><h4>Principal</h4><p><code>inicio()</code> só organiza</p><p><code>op = menu()</code> + <code>escolha</code></p></div><div class="node"><h4>Dados</h4><p>por parâmetro, não global</p><p><code>aprovados(notas)</code></p></div><div class="node"><h4>Ganhos</h4><p>ler, testar, corrigir, dividir</p><p>e reaproveitar</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">10 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">10 / 19</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
@@ -123,7 +123,7 @@ Bruno: 5.5
 Carla: 9.5
 Davi: 4.0
 Elisa: 7.0</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">11 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">11 / 19</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
@@ -133,36 +133,62 @@ Opção: <span class="in">2</span>
 Média: 6.8</pre>
 <p>Depois teste as opções 3, uma inválida e 0.</p></div><div class="col"><p>A cada volta do laço, o menu aparece de novo: a opção 1 chamou <code>listar</code> e a 2 chamou <code>media</code>.</p>
 <div class="box tip"><b>Experimente</b><p>Mude a constante <code>MINIMA</code> para 7.0: só a opção 3 muda, e você mexeu numa linha só.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">12 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">12 / 19</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
-  <h2>O coração do exemplo (1/2)</h2>
-  <div class="body"><pre><span class="k">funcao</span> <span class="t">real</span> media(<span class="t">real</span> notas[]) {
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="k">funcao</span> <span class="t">real</span> media(<span class="t">real</span> notas[]) {
   <span class="t">real</span> soma = <span class="n">0.0</span>
   <span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; TAM; i++) {
     soma += notas[i]
   }
   <span class="k">retorne</span> soma / TAM
-}</pre></div>
-  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">13 / 17</span></div>
+}</pre></div><div class="col"><p>Os <b>cálculos</b> ficam num módulo próprio. <code>notas[]</code> recebe o vetor inteiro como parâmetro.</p>
+<p><code>media</code> devolve um número e não escreve nada na tela: serve para qualquer tela que precise da média.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">13 / 19</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
-  <h2>O coração do exemplo (2/2)</h2>
-  <div class="body"><pre><span class="t">inteiro</span> op = -<span class="n">1</span>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="k">funcao</span> <span class="t">inteiro</span> aprovados(<span class="t">real</span> notas[]) {
+  <span class="t">inteiro</span> qtd = <span class="n">0</span>
+  <span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; TAM; i++) {
+    <span class="k">se</span> (notas[i] &gt;= MINIMA) { qtd++ }
+  }
+  <span class="k">retorne</span> qtd
+}</pre></div><div class="col"><p><code>aprovados</code> conta quem chegou à <code>MINIMA</code>.</p>
+<p>Também só calcula: quem decide o que mostrar é a parte da <b>interface</b>.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">14 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="t">inteiro</span> op = -<span class="n">1</span>
 <span class="k">enquanto</span> (op != <span class="n">0</span>) {
   op = menu()
   <span class="k">escolha</span> (op) {
     <span class="k">caso</span> <span class="n">1</span>:
       listar(nomes, notas)
-      <span class="k">pare</span>
-    <span class="k">caso</span> <span class="n">2</span>:
-      <span class="k">escreva</span>(<span class="s">"Média: "</span>, media(notas), <span class="s">"\n"</span>)
-      <span class="k">pare</span>
-    <span class="k">caso</span> <span class="n">3</span>:
-      <span class="k">escreva</span>(<span class="s">"Aprovados: "</span>, aprovados(notas), <span class="s">"\n"</span>)</pre></div>
-  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">14 / 17</span></div>
+      <span class="k">pare</span></pre></div><div class="col"><p>O <code>inicio</code> só <b>organiza</b>: repete o <code>menu()</code> até a opção 0.</p>
+<p>O <code>escolha</code> chama o módulo certo para cada opção.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">15 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="k">caso</span> <span class="n">2</span>:
+  <span class="k">escreva</span>(<span class="s">"Média: "</span>,
+      media(notas), <span class="s">"\n"</span>)
+  <span class="k">pare</span>
+<span class="k">caso</span> <span class="n">3</span>:
+  <span class="k">escreva</span>(<span class="s">"Aprovados: "</span>,
+      aprovados(notas), <span class="s">"\n"</span>)
+  <span class="k">pare</span>
+<span class="k">caso</span> <span class="n">0</span>:
+  <span class="k">escreva</span>(<span class="s">"Até logo!\n"</span>)</pre></div><div class="col"><p>Os resultados dos cálculos vão direto para dentro do <code>escreva</code>.</p>
+<p>O cálculo não escreve e a tela não calcula: cada parte tem uma tarefa só.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">16 / 19</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 15</span></div>
@@ -170,7 +196,7 @@ Média: 6.8</pre>
   <div class="body"><p>Um programa de <b>biblioteca escolar</b> deve: mostrar um menu; cadastrar o título de um livro; listar os livros; contar quantos estão emprestados; e dizer se um aluno pode pegar mais um livro (máximo de 3).</p>
 <p>Complete o tipo de cada módulo (função ou procedimento) e o que ele retorna:</p>
 <div class="fill"><div>a) <code>menu()</code></div><div class="blank"></div><div>b) <code>cadastrar(titulos[], &amp;qtd)</code></div><div class="blank"></div><div>c) <code>listar(titulos[], qtd)</code></div><div class="blank"></div><div>d) <code>contar_emprestados(emprestado[], qtd)</code></div><div class="blank"></div><div>e) <code>pode_pegar(livros_com_aluno)</code></div><div class="blank"></div><div>f) Qual deles <b>não</b> deve ter <code>escreva</code>?</div><div class="blank"></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">15 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">17 / 19</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 15</span></div>
@@ -183,7 +209,7 @@ Opção: <span class="in">5</span>
 Recuperação:
   Bruno (5.5)
   Davi (4.0)</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">16 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">18 / 19</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 15</span></div>
@@ -197,7 +223,7 @@ Opção: <span class="in">2</span>
 Total: R$ 8.1</pre>
 <div class="box tip"><b>Cupom uma vez só</b><p>Uma variável <code>logico usou_cupom</code> em <code>inicio()</code> resolve.</p></div>
 <div class="box goal"><b>Próxima aula</b><p>Aula 16 · Recursividade</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">17 / 17</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 15</span><span class="pg">19 / 19</span></div>
 </section>
 <script>
   // o slide (254 mm) encolhe para caber na largura da tela

@@ -55,7 +55,8 @@ Um **atributo** dá uma informação a mais e fica **dentro da tag de abertura**
   <head>
     <meta charset="utf-8">
     <meta name="viewport"
-          content="width=device-width, initial-scale=1">
+      content="width=device-width,
+               initial-scale=1">
     <title>Minha primeira página</title>
   </head>
   <body>
@@ -63,6 +64,12 @@ Um **atributo** dá uma informação a mais e fica **dentro da tag de abertura**
   </body>
 </html>
 ```
+||| <<
+Toda página HTML começa com este **esqueleto**.
+
+Em cima, a **cabeça** (`head`), com informações sobre a página. Embaixo, o **corpo** (`body`), com o que aparece na tela.
+
+Os próximos slides explicam cada parte.
 
 ## Cada parte do esqueleto
 | Parte | Para que serve |
@@ -141,15 +148,24 @@ head | informações **sobre** a página | `charset`, `viewport`, `title` ;; bod
 > [!tip] Experimente
 > Troque `Olá, turma!` pelo seu nome, salve e execute de novo.
 
-## O código do exemplo (1/2) {.compact}
-{{codigo:1-10}}
+## O código do exemplo (1/3)
+{{codigo:1-7}}
+||| <
+O `DOCTYPE` avisa ao navegador que a página é HTML5.
 
+A tag `html` abraça todo o resto, e o `lang="pt-BR"` diz o idioma: português do Brasil.
+
+## O código do exemplo (2/3)
+{{codigo:5-13}}
+||| <
 A **cabeça** (`head`) guarda informações sobre a página: a codificação, o ajuste ao celular e o título.
 
-## O código do exemplo (2/2) {.compact}
-{{codigo:11-17}}
+## O código do exemplo (3/3)
+{{codigo:14-23}}
+||| <<
+O **corpo** (`body`) guarda tudo o que aparece na tela.
 
-O **corpo** (`body`) guarda tudo o que aparece na tela. Os **comentários** (`<!-- … -->`) explicam o código e não aparecem na tela. Eles têm uma aula própria, a 03.
+Os **comentários** (`<!-- … -->`) explicam o código e não aparecem na tela. Eles têm uma aula própria, a 03.
 
 # Exercício
 ## Parte 1 · Ache os erros

@@ -171,14 +171,40 @@ h2 {
 |||
 {{tela}}
 
-## O coração do exemplo (1/3)
-{{codigo:estilo.css:7-15}}
+## O coração do exemplo (1/5)
+{{codigo:estilo.css:7-17}}
+||| <
+`border`: largura, estilo e cor da borda. `border-radius` arredonda os cantos.
 
-## O coração do exemplo (2/3)
-{{codigo:estilo.css:17-23}}
+`box-shadow`: deslocamento x, deslocamento y, desfoque e cor da sombra. O `rgba` deixa a sombra transparente.
 
-## O coração do exemplo (3/3)
-{{codigo:estilo.css:29-41}}
+## O coração do exemplo (2/5)
+{{codigo:estilo.css:19-31}}
+||| <
+Com `border-radius: 50%`, um quadrado vira **círculo**: é a foto.
+
+`text-shadow` faz a sombra do texto, no `h2`.
+
+## O coração do exemplo (3/5)
+{{codigo:estilo.css:33-40}}
+||| <
+Um raio bem grande (`999px`) arredonda tanto que a caixa vira uma **pílula**.
+
+`dashed` faz a borda tracejada (`solid` é a contínua; `dotted`, a pontilhada).
+
+## O coração do exemplo (4/5)
+{{codigo:estilo.css:42-46}}
+||| <
+`border-left` põe borda **só de um lado**: a faixa vermelha do aviso.
+
+Também existem `border-top`, `border-right` e `border-bottom`.
+
+## O coração do exemplo (5/5)
+{{codigo:13-20}}
+||| <
+No HTML, o cartão é um `div` com a foto, o título, o selo e o aviso dentro.
+
+Cada um tem a sua classe, ligada a uma regra do `estilo.css`.
 
 # Exercício
 ## Parte 1 · Escreva a regra

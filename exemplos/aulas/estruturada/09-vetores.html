@@ -32,7 +32,7 @@
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 09</span></div>
   <h2>Ao final desta aula você vai saber</h2>
   <div class="body"><ol class="goals"><li>Explicar o que é um <b>vetor</b> e por que ele é necessário.</li><li>Declarar vetores com tamanho fixo e com valores iniciais.</li><li>Acessar cada posição pelo <b>índice</b>, lembrando que ele começa em <b>0</b>.</li><li><b>Percorrer</b> um vetor com <code>para</code> para guardar, consultar e alterar valores.</li></ol></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">2 / 18</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">2 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
@@ -41,7 +41,7 @@
 <p>Pior: para saber <b>quem ficou acima da média</b>, é preciso <b>guardar todas</b> as notas primeiro, calcular a média e só depois comparar.</p></div><div class="col"><p>Um <b>vetor</b> (ou <b>array</b>) é <b>uma variável com várias posições</b>, todas do <b>mesmo tipo</b>:</p>
 <div class="memory tight"><div class="cell"><span class="label">notas[0]</span><div class="val">8.0</div></div><div class="cell"><span class="label">notas[1]</span><div class="val">4.5</div></div><div class="cell"><span class="label">notas[2]</span><div class="val">9.5</div></div><div class="cell"><span class="label">notas[3]</span><div class="val">6.0</div></div></div>
 <p>Cada posição tem um número, o <b>índice</b>, e funciona como uma variável comum.</p></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">3 / 18</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">3 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
@@ -57,7 +57,7 @@
 <span class="c">// tamanho 3, contado pelos valores</span>
 <span class="t">real</span> precos[] = {<span class="n">5.0</span>, <span class="n">6.5</span>, <span class="n">7.0</span>}</pre></div><div class="col"><div class="box tip"><b>Use uma constante para o tamanho</b><p><code>const inteiro TAM = 4</code> e depois <code>real notas[TAM]</code>. Para mudar o tamanho, basta trocar um número.</p></div>
 <div class="box note"><b>Vetor sem valores</b><p>Um vetor declarado sem valores começa com <b>zeros</b> (<code>0</code>, <code>0.0</code>) ou textos vazios.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">4 / 18</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">4 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
@@ -72,7 +72,7 @@ notas[<span class="n">1</span>] += <span class="n">1</span>
 <span class="c">// lê direto na 4ª</span>
 <span class="k">leia</span>(notas[<span class="n">3</span>])</pre></div><div class="col"><p>O índice pode ser uma <b>variável</b> ou uma <b>expressão</b>: <code>notas[i]</code>, <code>notas[i + 1]</code>, <code>notas[TAM - 1]</code> (a última).</p>
 <div class="box goal"><b>Fora do vetor</b><p><code>notas[4]</code> num vetor de tamanho 4 <b>não existe</b>. O vsx para e avisa: <i>A posição 4 não existe em "notas" (vai de 0 a 3)</i>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">5 / 18</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">5 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
@@ -82,7 +82,7 @@ notas[<span class="n">1</span>] += <span class="n">1</span>
 <div class="box tip"><b>Repare no limite</b><p><code>i &lt; TAM</code>, e não <code>i &lt;= TAM</code>: o último índice é <code>TAM - 1</code>.</p></div></div><div class="col"><pre class=""><span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; TAM; i++) {
   <span class="k">leia</span>(notas[i])
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">6 / 18</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">6 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
@@ -93,7 +93,7 @@ notas[<span class="n">1</span>] += <span class="n">1</span>
     <span class="k">escreva</span>(nomes[i], <span class="s">"\n"</span>)
   }
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">7 / 18</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">7 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
@@ -105,7 +105,7 @@ notas[<span class="n">1</span>] += <span class="n">1</span>
 
 <span class="c">// mostra Carla: 9.5</span>
 <span class="k">escreva</span>(nomes[<span class="n">2</span>], <span class="s">": "</span>, notas[<span class="n">2</span>])</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">8 / 18</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">8 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
@@ -115,19 +115,19 @@ notas[<span class="n">1</span>] += <span class="n">1</span>
 
 <span class="c">// mostra 3</span>
 <span class="k">escreva</span>(u.numero_elementos(notas))</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">9 / 18</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">9 / 20</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 09</span></div>
   <h2>Palavras da aula</h2>
   <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Vetor</b> (array)</td><td>variável com várias posições do mesmo tipo, sob um só nome</td></tr><tr><td><b>Posição</b> (elemento)</td><td>cada valor guardado no vetor</td></tr><tr><td><b>Índice</b></td><td>o número da posição, que começa em 0</td></tr><tr><td><b>Tamanho</b></td><td>quantas posições o vetor tem; fixo depois de declarado</td></tr><tr><td><b>Percorrer</b></td><td>passar por todas as posições, normalmente com <code>para</code></td></tr><tr><td><b>Inicialização</b></td><td>dar valores ao vetor na declaração: <code>{8.0, 4.5}</code></td></tr><tr><td><b>Vetores paralelos</b></td><td>vetores cujos dados se correspondem pelo mesmo índice</td></tr><tr><td><b>Estrutura de dados</b></td><td>jeito organizado de guardar vários dados; o vetor é a mais simples</td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">10 / 18</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">10 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 09</span></div>
   <h2>A aula em um slide</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Vetor</h4> <p>· <b>uma variável, várias posições</b>, todas do mesmo tipo</p></div></div><div class="srow"><div class="node"><h4>Declarar</h4><p>tamanho entre <code>[ ]</code>, fixo</p><p><code>real notas[TAM]</code> · <code>{8.0, 4.5}</code></p></div><div class="node"><h4>Acessar</h4><p>pelo índice, de <b>0 a TAM − 1</b></p><p><code>notas[0]</code> · <code>notas[i]</code></p></div><div class="node"><h4>Percorrer</h4><p><code>para</code> com o contador como índice</p><p><code>para (inteiro i = 0; i &lt; TAM; i++)</code></p></div></div><div class="srow"><div class="node"><h4>Paralelos</h4><p>mesmo índice, dados ligados</p><p><code>nomes[i]</code> e <code>notas[i]</code></p></div><div class="node"><h4>Tamanho</h4><p>biblioteca Util</p><p><code>u.numero_elementos(v)</code></p></div><div class="node"><h4>Cuidado</h4><p>índice fora da faixa para o programa</p><p><code>notas[4]</code> num vetor de 4</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">11 / 18</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">11 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
@@ -138,7 +138,7 @@ Nota de Carla: <span class="in">9.5</span>
 Nota de Davi: <span class="in">6</span>
 
 Média da turma: 7.0</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">12 / 18</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">12 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
@@ -150,29 +150,58 @@ Média da turma: 7.0</pre></div></div></div>
 Nova nota de Bruno: 6.0</pre></div><div class="col"><p>Depois de guardar as quatro notas, o programa ainda <b>lembra</b> de todas: por isso consegue listar quem ficou acima da média.</p>
 <p>A última linha mostra uma posição <b>alterada</b>: <code>notas[1] = 6.0</code> trocou a nota do Bruno.</p>
 <div class="box tip"><b>Experimente errar</b><p>Troque <code>i &lt; TAM</code> por <code>i &lt;= TAM</code> e rode: o vsx mostra o erro de posição que não existe.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">13 / 18</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">13 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
-  <h2>O coração do exemplo (1/2)</h2>
-  <div class="body"><pre><span class="t">real</span> notas[TAM]      <span class="c">// 4 posições: 0, 1, 2 e 3</span>
-<span class="t">real</span> soma = <span class="n">0.0</span></pre>
-<pre><span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; TAM; i++) {
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="t">cadeia</span> nomes[TAM] = {<span class="s">"Ana"</span>, <span class="s">"Bruno"</span>,
+    <span class="s">"Carla"</span>, <span class="s">"Davi"</span>}
+<span class="c">// 4 posições: 0, 1, 2 e 3</span>
+<span class="t">real</span> notas[TAM]
+<span class="t">real</span> soma = <span class="n">0.0</span></pre></div><div class="col"><p>Um <b>vetor</b> guarda vários valores do mesmo tipo com um só nome. <code>TAM</code> diz quantas <b>posições</b> ele tem.</p>
+<p>A primeira posição é a <b>0</b>: com 4 posições, os <b>índices</b> vão de 0 a 3.</p>
+<p><code>nomes</code> já nasce preenchido com <code>{…}</code>; <code>notas</code> começa vazio.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">14 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// GUARDAR: o laço passa por cada posição</span>
+<span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; TAM; i++) {
   <span class="k">escreva</span>(<span class="s">"Nota de "</span>, nomes[i], <span class="s">": "</span>)
   <span class="k">leia</span>(notas[i])
   soma += notas[i]
-}</pre></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">14 / 18</span></div>
+}
+<span class="t">real</span> media = soma / TAM</pre></div><div class="col"><p>O índice <code>i</code> anda de 0 até <code>TAM - 1</code>. <code>notas[i]</code> é a posição da vez.</p>
+<p>O <code>leia</code> guarda a nota nessa posição e o <code>soma +=</code> acumula. Depois do laço, a média é a soma dividida por <code>TAM</code>.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">15 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
-  <h2>O coração do exemplo (2/2)</h2>
-  <div class="body"><pre><span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; TAM; i++) {
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// CONSULTAR: as notas</span>
+<span class="c">// continuam guardadas</span>
+<span class="k">escreva</span>(<span class="s">"Acima da média:\n"</span>)
+<span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; TAM; i++) {
   <span class="k">se</span> (notas[i] &gt; media) {
-    <span class="k">escreva</span>(<span class="s">"  "</span>, nomes[i], <span class="s">": "</span>, notas[i], <span class="s">"\n"</span>)
+    <span class="k">escreva</span>(<span class="s">"  "</span>, nomes[i], <span class="s">": "</span>,
+        notas[i], <span class="s">"\n"</span>)
   }
-}</pre></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">15 / 18</span></div>
+}</pre></div><div class="col"><p>As notas <b>continuam guardadas</b> no vetor.</p>
+<p>Um segundo laço consulta cada posição e mostra só quem passou da média. Sem o vetor, seria preciso digitar as notas de novo.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">16 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// ALTERAR uma posição:</span>
+<span class="c">// Bruno fez recuperação</span>
+notas[<span class="n">1</span>] = <span class="n">6.0</span>
+<span class="k">escreva</span>(<span class="s">"\nNova nota de "</span>, nomes[<span class="n">1</span>],
+    <span class="s">": "</span>, notas[<span class="n">1</span>], <span class="s">"\n"</span>)</pre></div><div class="col"><p>Para <b>alterar</b> uma posição, basta usar o índice: <code>notas[1]</code> é a segunda posição, a do Bruno.</p>
+<p>As outras posições não mudam.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">17 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 09</span></div>
@@ -184,7 +213,7 @@ v[<span class="n">2</span>] = v[<span class="n">2</span>] * <span class="n">10</
   v[i] = <span class="n">0</span>
 }</pre></div><div class="col"><p>Depois do trecho, qual o valor de:</p>
 <div class="fill"><div>a) <code>v[0]</code></div><div class="blank"></div><div>b) <code>v[1]</code></div><div class="blank"></div><div>c) <code>v[2]</code></div><div class="blank"></div><div>d) <code>v[3]</code></div><div class="blank"></div><div>e) <code>v[4]</code></div><div class="blank"></div><div>f) Qual índice daria erro: <code>v[5]</code> ou <code>v[0]</code>?</div><div class="blank"></div></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">16 / 18</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">18 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 09</span></div>
@@ -197,7 +226,7 @@ Média: 30.5
 Acima da média: dias 3, 4, 6 (3 dias)
 Do último ao primeiro: 29.0 32.0 …</pre>
 <div class="box tip"><b>De trás para a frente</b><p><code>para (inteiro i = 6; i &gt;= 0; i--)</code>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">17 / 18</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">19 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 09</span></div>
@@ -207,7 +236,7 @@ Do último ao primeiro: 29.0 32.0 …</pre>
 <pre class="term">Antes:  1 2 3 4 5
 Depois: 5 4 3 2 1</pre>
 <div class="box goal"><b>Próxima aula</b><p>Aula 10 · Matrizes: vetores com linhas e colunas</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">18 / 18</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 09</span><span class="pg">20 / 20</span></div>
 </section>
 <script>
   // o slide (254 mm) encolhe para caber na largura da tela

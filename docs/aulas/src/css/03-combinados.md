@@ -138,14 +138,44 @@ O **atributo** vai entre colchetes:
 |||
 {{tela}}
 
-## O coração do exemplo (1/3)
-{{codigo:estilo.css:16-25}}
+## O coração do exemplo (1/5)
+{{codigo:estilo.css:10-15}}
 
-## O coração do exemplo (2/3)
-{{codigo:estilo.css:27-30}}
+{{codigo:13-16}}
+||| <
+**Descendente** (`nav a`, com espaço): todo `a` que está dentro do `nav`, em qualquer nível.
 
-## O coração do exemplo (3/3)
-{{codigo:14-24}}
+Os links do menu ficam brancos e afastados um do outro.
+
+## O coração do exemplo (2/5)
+{{codigo:estilo.css:17-22}}
+||| <
+**Filho** (`>`): só o `li` que está **logo abaixo** da `.tarefas`, sem nada no meio.
+
+O filho do filho (o **neto**) fica de fora.
+
+## O coração do exemplo (3/5)
+{{codigo:19-26}}
+||| <
+*Ler o capítulo 3* e *Treinar a apresentação* são filhos da `.tarefas`: ganham a borda verde.
+
+*fazer o resumo* está numa lista de dentro: é neto e não ganha a borda.
+
+## O coração do exemplo (4/5)
+{{codigo:estilo.css:24-33}}
+||| <
+**Adjacente** (`+`): o `p` que vem logo depois de um `h2`. Só *Entregar até sexta* fica vermelho.
+
+**Junto** (`p.aviso`, sem espaço): o `p` que também tem a classe `aviso`.
+
+## O coração do exemplo (5/5)
+{{codigo:estilo.css:35-39}}
+
+{{codigo:29-31}}
+||| <
+**Atributo** (`[type="email"]`, entre colchetes): só o `input` com `type="email"`.
+
+O campo de e-mail ganha a borda verde; o campo de nome fica igual.
 
 # Exercício
 ## Parte 1 · O que é pego?

@@ -140,15 +140,39 @@ Utilitárias | `mt-3` `p-2` `text-center` | 0 a 5 ;; Componentes | `btn` `card` 
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:estilo.css:1-7}}
-
-## O coração do exemplo (2/2)
-{{codigo:20-22}}
-
+## O coração do exemplo (1/4)
+```html
+<link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/
+          …/bootstrap.min.css">
+<link rel="stylesheet"
+    href="estilo.css">
+```
+||| <
 O `<link>` do Bootstrap vem **antes** do `estilo.css` no `head`.
 
-Cada cartão está numa `col-12 col-md-4`, e o botão usa `btn btn-primary btn-sm`.
+No arquivo, o `…` é o endereço completo do Bootstrap na internet (uma **CDN**, rede que entrega arquivos para qualquer site).
+
+## O coração do exemplo (2/4)
+{{codigo:estilo.css:1-7}}
+||| <
+Como o seu CSS vem **depois**, ele pode mudar o que o Bootstrap fez.
+
+O título dos cartões fica azul-escuro, e o nome da feira ganha espaço entre as letras.
+
+## O coração do exemplo (3/4)
+{{codigo:24-30}}
+||| <
+`container` centraliza o conteúdo. `alert alert-warning` é a caixa amarela de aviso.
+
+`row` (linha) e `col` (coluna) montam a grade do Bootstrap.
+
+## O coração do exemplo (4/4)
+{{codigo:30-40}}
+||| <<
+`col-12 col-md-4`: no celular, 12 de 12 colunas (a linha toda); no PC (`md`), 4 de 12, um terço.
+
+O botão usa `btn btn-primary btn-sm`: botão, azul e pequeno.
 
 # Exercício
 ## Parte 1 · Qual classe?

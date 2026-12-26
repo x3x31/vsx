@@ -36,18 +36,20 @@ sub | índice ;; sup | expoente
 ```
 
 ## Importância e ênfase: strong e em
-| Tag | Quer dizer | O navegador mostra |
+| Tag | Quer dizer | Mostra |
 |---|---|---|
 | `<strong>` | **importante**, sério, urgente | **negrito** |
-| `<em>` | **ênfase**: a palavra é dita com mais força | *itálico* |
-
-```html
-<p><strong>Atenção:</strong> fecha às 15h.</p>
-<p>O suco é <em>natural</em>, sem açúcar.</p>
-```
+| `<em>` | **ênfase**: dita com mais força | *itálico* |
 
 > [!tip] E o b e o i?
 > `<b>` e `<i>` também deixam negrito e itálico, mas **sem** dizer que o trecho é importante. Use `<i>` para termos estrangeiros e nomes científicos: `<i>Homo sapiens</i>`.
+|||
+```html
+<p><strong>Atenção:</strong>
+  fecha às 15h.</p>
+<p>O suco é <em>natural</em>,
+  sem açúcar.</p>
+```
 
 ## Destaque e letra miúda: mark e small
 `<mark>` funciona como um **marca-texto**: chama atenção para um trecho.
@@ -150,12 +152,26 @@ Química e matemática | `sub` · `sup` | H₂O, x² ;; Comentário | `<!-- … 
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:9-18}}
+## O coração do exemplo (1/3)
+{{codigo:11-17}}
+||| <
+`strong` marca o que é **importante** e aparece em negrito.
 
-## O coração do exemplo (2/2)
-{{codigo:20-23}}
-{{codigo:25-25}}
+`em` marca uma **ênfase** e aparece em itálico.
+
+## O coração do exemplo (2/3)
+{{codigo:19-26}}
+||| <
+`del` risca o preço que saiu; `ins` sublinha o que entrou.
+
+`sub` desce o número (H₂O); `sup` sobe (1º).
+
+## O coração do exemplo (3/3)
+{{codigo:28-37}}
+||| <
+`mark` destaca como marca-texto. `small` é a letra miúda das observações.
+
+O último aviso está dentro de um **comentário** (`<!-- -->`): não aparece na tela.
 
 # Exercício
 ## Parte 1 · Qual tag?

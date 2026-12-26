@@ -195,13 +195,26 @@ Depois de digitar a tarefa nova, o programa abriu o arquivo em `MODO_ACRESCENTAR
 ||| >
 {{saida:8-11}}
 
-## O coração do exemplo (1/2)
-{{codigo:13-20}}
+## O coração do exemplo (1/3)
+{{codigo:8-14}}
+||| <
+Um **arquivo** guarda dados **depois que o programa fecha**.
 
-## O coração do exemplo (2/2)
-{{codigo:25-30}}
+Antes de ler, `arquivo_existe` confere se ele já existe: na primeira vez, ainda não há tarefas.
 
+## O coração do exemplo (2/3)
+{{codigo:15-24}}
+||| <
+`abrir_arquivo` devolve um número que identifica o arquivo aberto (`arq`).
+
+O `enquanto` lê linha por linha até `fim_arquivo`. No fim, sempre `fechar_arquivo`.
+
+## O coração do exemplo (3/3)
+{{codigo:27-35}}
+||| <
 `listar` lê e numera as linhas; `adicionar` abre em modo **acrescentar**, para não apagar as tarefas antigas.
+
+`escrever_linha` grava a tarefa numa linha nova, no fim do arquivo.
 
 # Exercício
 ## Parte 1 · Verdadeiro ou falso?

@@ -124,12 +124,37 @@ Fluido | cresce sem pular | sem media query ;; Limites em `rem` | acessível | l
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:estilo.css:6-15}}
+## O coração do exemplo (1/5)
+{{codigo:estilo.css:6-10}}
+||| <
+`min()` fica com o **menor** valor.
 
-## O coração do exemplo (2/2)
-{{codigo:estilo.css:17-22}}
+A página tem 90% da tela no celular, mas nunca mais de 600px.
 
+## O coração do exemplo (2/5)
+{{codigo:estilo.css:12-16}}
+||| <
+`clamp()`: mínimo, ideal e máximo.
+
+O título segue 6vw, mas nunca fica menor que 1.5rem nem maior que 3rem.
+
+## O coração do exemplo (3/5)
+{{codigo:estilo.css:18-23}}
+||| <
+`max()` fica com o **maior** valor.
+
+A lateral tem 30% da página, mas nunca menos de 150px.
+
+## O coração do exemplo (4/5)
+{{codigo:estilo.css:25-30}}
+||| <
+O `clamp` também serve para espaços.
+
+O padding do botão vai de 8px a 16px, conforme a tela.
+
+## O coração do exemplo (5/5)
+{{codigo:13-21}}
+||| <
 Na foto, a tela tem 460px:
 
 - `.pagina`: o menor entre 414px e 600px = **414px**;

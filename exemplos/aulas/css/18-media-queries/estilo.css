@@ -8,11 +8,14 @@ body {
   color: white;
   padding: 8px;
 }
-.topo::after { content: " · tela estreita"; }
+.topo::after {
+  content: " · tela estreita";
+}
 
 .cartoes {
   display: grid;
-  grid-template-columns: 1fr;  /* 1 coluna */
+  /* 1 coluna */
+  grid-template-columns: 1fr;
   gap: 8px;
   padding: 8px;
 }
@@ -24,7 +27,10 @@ body {
 /* a partir de 600px de largura */
 @media (min-width: 600px) {
   .cartoes {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns:
+      repeat(3, 1fr);
   }
-  .topo::after { content: " · tela larga"; }
+  .topo::after {
+    content: " · tela larga";
+  }
 }

@@ -141,12 +141,26 @@ Aninhar | a lista vai **dentro do li** | antes do `</li>` ;; Regra | filho de `u
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:13-24}}
+## O coração do exemplo (1/3)
+{{codigo:15-26}}
+||| <
+`ul`: lista **sem ordem**, com marcadores. Cada item é um `li`.
 
-## O coração do exemplo (2/2)
-{{codigo:28-32}}
-{{codigo:36-39}}
+Uma lista pode ficar **dentro** de um item: a cobertura.
+
+## O coração do exemplo (2/3)
+{{codigo:30-34}}
+||| <
+`ol`: lista **com ordem**, numerada.
+
+Os passos da receita têm de seguir a sequência.
+
+## O coração do exemplo (3/3)
+{{codigo:39-42}}
+||| <
+`dl`: lista de **definições**.
+
+`dt` é o termo; `dd`, a explicação.
 
 # Exercício
 ## Parte 1 · Que lista é essa?

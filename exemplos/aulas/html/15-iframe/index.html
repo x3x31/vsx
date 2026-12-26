@@ -2,23 +2,33 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport"
+        content="width=device-width,
+                 initial-scale=1">
     <title>Mural da escola</title>
   </head>
   <body>
     <h1>Mural da escola</h1>
 
-    <!-- iframe: uma página dentro da página -->
-    <iframe src="cardapio.html" title="Cardápio da semana"
-            width="320" height="140"></iframe>
+    <!-- iframe: uma página -->
+    <!-- dentro da página -->
+    <iframe src="cardapio.html"
+        title="Cardápio da semana"
+        width="320" height="140"></iframe>
 
-    <!-- srcdoc: o HTML escrito direto no atributo -->
-    <iframe srcdoc="<p>Aviso: <b>prova sexta</b>.</p>"
-            title="Aviso" width="320" height="60"></iframe>
+    <!-- srcdoc: o HTML escrito -->
+    <!-- direto no atributo -->
+    <iframe srcdoc="<p>
+      Aviso: <b>prova sexta</b>.</p>"
+        title="Aviso" width="320"
+        height="60">
+    </iframe>
 
-    <!-- uma página de outro site: o mapa (precisa de internet) -->
+    <!-- uma página de outro site: o -->
+    <!-- mapa (precisa de internet) -->
     <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=-35.21,-5.80,-35.19,-5.78&amp;layer=mapnik"
-            title="Mapa da escola" width="320" height="200"
-            loading="lazy"></iframe>
+        title="Mapa da escola"
+        width="320" height="200"
+        loading="lazy"></iframe>
   </body>
 </html>

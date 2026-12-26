@@ -3,23 +3,29 @@ body {
   margin: 12px;
 }
 
-/* o pai vira flex: os filhos se alinham */
+/* o pai vira flex: os */
+/* filhos se alinham */
 .menu {
   display: flex;
   flex-direction: row; /* em linha */
-  justify-content: space-between; /* principal */
+  /* principal */
+  justify-content: space-between;
   align-items: center; /* cruzado */
   background: #2e3477;
   color: white;
   padding: 8px;
 }
-.logo { font-size: 22px; font-weight: bold; }
+.logo {
+  font-size: 22px;
+  font-weight: bold;
+}
 
 /* em coluna: um embaixo do outro */
 .coluna {
   display: flex;
   flex-direction: column;
-  align-items: flex-start; /* encosta à esquerda */
+  /* encosta à esquerda */
+  align-items: flex-start;
 }
 
 /* centralizar nos dois eixos */

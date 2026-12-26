@@ -188,15 +188,26 @@ Na **volta**, as chamadas terminam de baixo para cima, e cada uma devolve o resu
 ||| >
 {{saida:7-11}}
 
-## O coração do exemplo (1/2)
-{{codigo:11-16}}
+## O coração do exemplo (1/3)
+{{codigo:11-19}}
+||| <<
+Uma função **recursiva** chama a si mesma.
 
-O parâmetro `nivel` serve só para o **recuo**: cada nível escreve alguns espaços a mais antes da linha.
+O **caso base** é a parada: com `n` até 1, devolve 1 sem chamar de novo.
 
-## O coração do exemplo (2/2)
-{{codigo:17-21}}
+## O coração do exemplo (2/3)
+{{codigo:20-27}}
+||| <<
+O **passo** chama `fatorial(n - 1)`: um problema menor, que acaba chegando ao caso base.
 
 A linha do **passo** só termina depois que a chamada de dentro volta: por isso o `volta:` aparece de baixo para cima.
+
+## O coração do exemplo (3/3)
+{{codigo:5-9}}
+||| <<
+O parâmetro `nivel` serve só para o **recuo**: cada nível escreve alguns espaços a mais antes da linha.
+
+Quanto mais funda a chamada, mais à direita ela aparece.
 
 # Exercício
 ## Parte 1 · Acompanhe a recursão

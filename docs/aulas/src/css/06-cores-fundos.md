@@ -192,14 +192,40 @@ Fundo | `background-color` | `background-image: url()` ;; Imagem | `repeat` / `n
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:estilo.css:12-20}}
+## O coração do exemplo (1/5)
+{{codigo:estilo.css:6-15}}
+||| <
+Quatro jeitos de escrever uma **cor**.
 
-## O coração do exemplo (2/2)
-{{codigo:estilo.css:22-26}}
-{{codigo:10-13}}
+Pelo **nome**, em inglês (`tomato`). Em **hexadecimal**: `#` e três pares de 00 a ff, para o vermelho, o verde e o azul.
+
+## O coração do exemplo (2/5)
+{{codigo:estilo.css:16-23}}
+||| <
+`rgb()`: vermelho, verde e azul, de 0 a 255.
+
+`hsl()`: **matiz** (o ângulo no círculo das cores, de 0 a 360), **saturação** (quanto de cor) e **luz**.
+
+## O coração do exemplo (3/5)
+{{codigo:estilo.css:25-35}}
+||| <
+A **imagem de fundo** fica por cima da cor. `repeat` repete a estrela pelo fundo todo, e `background-size` diz o tamanho de cada uma.
 
 A imagem está em `img/estrela.svg`. O caminho do `url()` parte da pasta do `estilo.css`.
+
+## O coração do exemplo (4/5)
+{{codigo:estilo.css:37-43}}
+||| <
+`rgba()`: o 4º número é a **transparência**, de 0 (invisível) a 1 (sem transparência).
+
+Com 0.2, a caixa fica num branco fraco e o céu aparece por trás.
+
+## O coração do exemplo (5/5)
+{{codigo:13-17}}
+||| <
+No HTML, a caixa transparente (`.caixa`) fica **dentro** do céu (`.ceu`).
+
+Por isso as estrelas aparecem atrás dela.
 
 # Exercício
 ## Parte 1 · Leia as cores

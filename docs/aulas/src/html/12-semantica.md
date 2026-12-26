@@ -126,11 +126,22 @@ Sozinho | `article` | notícia, post, comentário ;; Parte | `section` | sempre 
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
+## O coração do exemplo (1/3)
 {{codigo:22-32}}
+||| <
+`main`: o conteúdo principal, um por página. `article`: um conteúdo que faz sentido sozinho, como uma notícia.
 
-## O coração do exemplo (2/2)
-{{codigo:34-37}}
+`time` marca uma data; o `datetime` a escreve no formato que o computador entende.
+
+## O coração do exemplo (2/3)
+{{codigo:33-40}}
+||| <
+`section`: uma parte do artigo, com o seu título.
+
+## O coração do exemplo (3/3)
+{{codigo:42-47}}
+||| <
+`aside`: algo ao lado, ligado ao assunto.
 
 > [!tip] Repare
 > Na tela, nada indica onde começa o `main` ou o `aside`. A diferença está no **código**: com CSS, cada região ganha cor e posição.

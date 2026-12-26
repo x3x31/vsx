@@ -127,13 +127,37 @@ Sem `transition`, o estilo muda **de uma vez**. Com ela, muda **aos poucos**.
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:estilo.css:6-18}}
+## O coração do exemplo (1/5)
+{{codigo:estilo.css:6-16}}
+||| <
+`transition`: quando um valor muda, ele muda **aos poucos**.
 
-## O coração do exemplo (2/2)
-{{codigo:estilo.css:19-19}}
-{{codigo:estilo.css:35-39}}
+Ela diz o que animar, quanto tempo leva e o ritmo: `ease` começa e termina devagar.
 
+## O coração do exemplo (2/5)
+{{codigo:estilo.css:17-20}}
+
+{{codigo:13-14}}
+||| <
+No `:hover`, o fundo fica vermelho e o botão cresce 10% (`scale(1.1)`).
+
+No celular, o toque faz o papel do mouse.
+
+## O coração do exemplo (3/5)
+{{codigo:estilo.css:22-33}}
+||| <
+As caixas ficam em linha (`flex`), com 24px entre elas.
+
+Todas têm o mesmo tamanho e a mesma cor: só o `transform` vai mudar cada uma.
+
+## O coração do exemplo (4/5)
+{{codigo:estilo.css:35-42}}
+||| <
+`transform` muda a forma: `rotate` gira, `scale` aumenta, `translate` move e `skew` inclina.
+
+## O coração do exemplo (5/5)
+{{codigo:15-20}}
+||| <
 As caixas giram, crescem e se movem, mas a fila continua no lugar: o `transform` não empurra as vizinhas.
 
 # Exercício

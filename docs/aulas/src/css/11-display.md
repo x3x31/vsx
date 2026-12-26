@@ -125,14 +125,37 @@ O melhor dos dois: fica **lado a lado** como inline, mas **aceita tamanho** como
 ||| <
 {{tela}}
 
-## O coração do exemplo (1/3)
-{{codigo:estilo.css:12-24}}
+## O coração do exemplo (1/4)
+{{codigo:estilo.css:12-16}}
+||| <
+`block`: ocupa a linha inteira, e o próximo vai para baixo. Aqui o `span`, que é de linha, vira bloco.
 
-## O coração do exemplo (2/3)
-{{codigo:estilo.css:26-30}}
+`inline`: fica no meio do texto, lado a lado. Aqui o `div`, que é bloco, vira de linha.
 
-## O coração do exemplo (3/3)
-{{codigo:10-21}}
+## O coração do exemplo (2/4)
+{{codigo:13-20}}
+||| <
+Os dois `span` ficam um embaixo do outro; os dois `div`, lado a lado.
+
+O `display` mudou o jeito de cada tag.
+
+## O coração do exemplo (3/4)
+{{codigo:estilo.css:18-25}}
+
+{{codigo:21-23}}
+||| <
+`inline-block`: fica lado a lado, como o inline, mas aceita `width` e `padding`, como o bloco.
+
+Os dois botões do menu têm 80px cada.
+
+## O coração do exemplo (4/4)
+{{codigo:estilo.css:27-31}}
+
+{{codigo:24-28}}
+||| <
+`display: none` some com o elemento **e** com o espaço dele: o último parágrafo nem aparece.
+
+`visibility: hidden` some com o elemento, mas **o espaço fica**: entre *Antes* e *depois* sobra um buraco.
 
 # Exercício
 ## Parte 1 · Bloco ou linha?

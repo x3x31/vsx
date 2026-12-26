@@ -111,14 +111,38 @@ Toque | `min-height: 44px` | ponta do dedo ;; Imagem | `max-width: 100%` | não 
 |||
 {{tela}}
 
-## O coração do exemplo (1/3)
-{{codigo:estilo.css:8-17}}
+## O coração do exemplo (1/5)
+{{codigo:estilo.css:1-7}}
+||| <
+**Mobile first** (primeiro o celular): o CSS de fora da media query é o do celular, e vale sempre.
 
-## O coração do exemplo (2/3)
-{{codigo:estilo.css:19-23}}
+`box-sizing: border-box` em tudo deixa as contas de largura mais simples.
 
-## O coração do exemplo (3/3)
-{{codigo:estilo.css:25-33}}
+## O coração do exemplo (2/5)
+{{codigo:estilo.css:9-20}}
+||| <
+No celular, o menu fica em **coluna**.
+
+`min-height: 44px` deixa cada link fácil de tocar com o dedo.
+
+## O coração do exemplo (3/5)
+{{codigo:estilo.css:22-27}}
+||| <
+`max-width: 100%`: a imagem nunca passa da largura da tela.
+
+`height: auto` mantém a proporção da imagem.
+
+## O coração do exemplo (4/5)
+{{codigo:estilo.css:29-38}}
+||| <
+Depois, a tela larga **ganha** o que cabe: o menu em linha e o conteúdo em duas colunas (2fr e 1fr).
+
+## O coração do exemplo (5/5)
+{{codigo:13-22}}
+||| <<
+O mesmo HTML serve para as duas telas: só o CSS muda.
+
+Na tela larga, a imagem e o texto ficam lado a lado.
 
 # Exercício
 ## Parte 1 · Mobile First ou não?

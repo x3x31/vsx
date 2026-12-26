@@ -145,14 +145,33 @@ Para mudar **um lado só**, use o nome do lado depois de `margin` ou `padding`: 
 ||| <
 {{tela}}
 
-## O coração do exemplo (1/3)
-{{codigo:estilo.css:7-18}}
+## O coração do exemplo (1/4)
+{{codigo:estilo.css:7-13}}
+||| <
+`width: 90%` é a largura. `max-width` não deixa passar de 400px numa tela larga.
 
-## O coração do exemplo (2/3)
-{{codigo:estilo.css:20-23}}
+`margin: 16px auto`: 16px em cima e embaixo, e `auto` dos lados **centraliza** a página.
 
-## O coração do exemplo (3/3)
-{{codigo:10-15}}
+## O coração do exemplo (2/4)
+{{codigo:estilo.css:15-20}}
+||| <
+`padding` é o espaço **de dentro**, entre o texto e a borda.
+
+`margin` é o espaço **de fora**, entre uma caixa e a outra.
+
+## O coração do exemplo (3/4)
+{{codigo:estilo.css:22-30}}
+||| <
+`min-height`: a caixa tem **pelo menos** 60px, e cresce se o texto for maior.
+
+A `.faixa` tem `height` fixa: 20px, sempre.
+
+## O coração do exemplo (4/4)
+{{codigo:13-21}}
+||| <
+A caixa do recado usa duas classes, `caixa alta`: ganha o estilo das duas.
+
+A faixa amarela é um `div` vazio: o tamanho vem só do CSS.
 
 # Exercício
 ## Parte 1 · Traduza

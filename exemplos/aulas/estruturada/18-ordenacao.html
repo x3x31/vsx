@@ -32,7 +32,7 @@
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 18</span></div>
   <h2>Ao final desta aula você vai saber</h2>
   <div class="body"><ol class="goals"><li>Explicar para que serve <b>ordenar</b> um vetor.</li><li>Ordenar com o <b>método da bolha</b> (<i>bubble sort</i>).</li><li>Ordenar com o <b>método da seleção</b> (<i>selection sort</i>).</li><li>Mudar a ordem (<b>crescente</b> ou <b>decrescente</b>) e ordenar <b>vetores paralelos</b>.</li></ol></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">2 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">2 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
@@ -40,7 +40,7 @@
   <div class="body"><div class="cols"><div class="col"><p><b>Ordenar</b> é rearranjar os elementos em <b>ordem crescente</b> (do menor para o maior) ou <b>decrescente</b>.</p>
 <p>Dados ordenados são mais fáceis de usar:</p>
 <ul><li>a <b>pesquisa binária</b> da aula passada só funciona assim;</li><li>rankings, listas de chamada, relatórios;</li><li>achar o menor, o maior e repetidos fica imediato.</li></ul></div><div class="col"><div class="scheme"><div class="srow"><div class="node"><h4>Antes</h4><p><code>29 10 14 37 13 5</code></p></div><span class="sto">→</span><div class="node"><h4>ordenar</h4><p>crescente</p></div><span class="sto">→</span><div class="node"><h4>Depois</h4><p><code>5 10 13 14 29 37</code></p></div></div></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">3 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">3 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
@@ -49,7 +49,7 @@
 <p><code>aux</code> guarda o valor de <code>v[a]</code> antes de ele ser apagado; depois, esse valor vai para <code>v[b]</code>.</p></div><div class="col"><pre class=""><span class="t">inteiro</span> aux = v[a]
 v[a] = v[b]
 v[b] = aux</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">4 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">4 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
@@ -62,7 +62,7 @@ v[b] = aux</pre></div></div></div>
 37 13 → troca   10 14 29 13 37 5
 37  5 → troca   10 14 29 13 5 37</pre>
 <div class="box tip"><b>Quantas passadas?</b><p>Com <code>n</code> elementos, no máximo <b>n − 1</b> passadas: a cada uma, mais um elemento fica no lugar.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">5 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">5 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
@@ -75,7 +75,7 @@ v[b] = aux</pre></div></div></div>
     }
   }
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">6 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">6 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
@@ -85,7 +85,7 @@ v[b] = aux</pre></div></div></div>
 <span class="k">se</span> (v[i] &lt; v[i + <span class="n">1</span>]) {
   trocar(v, i, i + <span class="n">1</span>)
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">7 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">7 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
@@ -100,7 +100,7 @@ v[b] = aux</pre></div></div></div>
   }
   trocar(v, i, menor)
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">8 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">8 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
@@ -113,7 +113,7 @@ v[b] = aux</pre></div></div></div>
  5 10 13 37 14 29 → 14 troca com 37
  5 10 13 14 37 29 → 29 troca com 37
  5 10 13 14 29 37</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">9 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">9 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
@@ -124,19 +124,19 @@ v[b] = aux</pre></div></div></div>
   trocar_cadeia(nomes, i, i + <span class="n">1</span>)
 }</pre>
 <div class="box tip"><b>n²</b><p>Com 1 000 elementos, cerca de 500 mil comparações. Métodos mais rápidos (como o <i>quicksort</i>) ficam para depois.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">10 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">10 / 21</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 18</span></div>
   <h2>Palavras da aula</h2>
   <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Ordenar</b></td><td>rearranjar os elementos em ordem</td></tr><tr><td><b>Crescente / decrescente</b></td><td>do menor para o maior / do maior para o menor</td></tr><tr><td><b>Método da bolha</b> (bubble sort)</td><td>compara vizinhos e troca; o maior sobe para o fim</td></tr><tr><td><b>Método da seleção</b> (selection sort)</td><td>escolhe o menor do resto e o põe na posição certa</td></tr><tr><td><b>Passada</b></td><td>uma volta completa do laço de fora</td></tr><tr><td><b>Troca</b></td><td>dois elementos mudam de lugar, com uma variável auxiliar</td></tr><tr><td><b>Algoritmo</b></td><td>sequência de passos para resolver um problema</td></tr><tr><td><b>n²</b></td><td>"n ao quadrado": o número de comparações cresce muito com o tamanho</td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">11 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">11 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 18</span></div>
   <h2>A aula em um slide</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Ordenação</h4> <p>· <b>comparar</b> e <b>trocar</b> até tudo ficar em ordem</p></div></div><div class="srow"><div class="node"><h4>Bolha</h4><p>vizinhos fora de ordem trocam</p><p><code>se (v[i] &gt; v[i + 1])</code></p></div><div class="node"><h4>Seleção</h4><p>acha o menor e põe na frente</p><p><code>se (v[j] &lt; v[menor])</code></p></div><div class="node"><h4>Troca</h4><p>variável auxiliar</p><p><code>aux = v[a]; v[a] = v[b]; v[b] = aux</code></p></div></div><div class="srow"><div class="node"><h4>Decrescente</h4><p>inverte a comparação</p><p><code>&gt;</code> vira <code>&lt;</code></p></div><div class="node"><h4>Paralelos</h4><p>troca nos <b>dois</b> vetores</p><p>nome junto da nota</p></div><div class="node"><h4>Cuidado</h4><p>limite do laço de dentro</p><p><code>i &lt; n - p</code></p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">12 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">12 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
@@ -147,7 +147,7 @@ v[b] = aux</pre></div></div></div>
 <span class="in">37</span>
 <span class="in">13</span>
 <span class="in">5</span></pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">13 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">13 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
@@ -160,37 +160,65 @@ Passada 3: 10 13 5 14 29 37
 Passada 4: 10 5 13 14 29 37 
 Passada 5: 5 10 13 14 29 37 
 Ordenado com 10 trocas.</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">14 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">14 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
-  <h2>O coração do exemplo (1/2)</h2>
-  <div class="body"><pre><span class="k">funcao</span> <span class="t">inteiro</span> bolha(<span class="t">inteiro</span> v[]) {
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// BOLHA: compara vizinhos;</span>
+<span class="c">// o maior "sobe" para o fim</span>
+<span class="k">funcao</span> <span class="t">inteiro</span> bolha(<span class="t">inteiro</span> v[]) {
   <span class="t">inteiro</span> trocas = <span class="n">0</span>
-  <span class="k">para</span> (<span class="t">inteiro</span> passada = <span class="n">1</span>; passada &lt; TAM; passada++) {
-    <span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; TAM - passada; i++) {
-      <span class="k">se</span> (v[i] &gt; v[i + <span class="n">1</span>]) {     <span class="c">// vizinhos fora de ordem</span>
-        trocar(v, i, i + <span class="n">1</span>)
-        trocas++
-      }
-    }
-    <span class="k">escreva</span>(<span class="s">"Passada "</span>, passada, <span class="s">": "</span>)
-    mostrar(v)
-  }
-  <span class="k">retorne</span> trocas</pre></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">15 / 19</span></div>
+  <span class="k">para</span> (<span class="t">inteiro</span> passada = <span class="n">1</span>;
+      passada &lt; TAM; passada++) {
+    <span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>;
+        i &lt; TAM - passada; i++) {</pre></div><div class="col"><p>O <b>método da bolha</b> compara <b>vizinhos</b>: <code>v[i]</code> com <code>v[i + 1]</code>.</p>
+<p>A cada <b>passada</b>, o maior que ainda está fora do lugar "sobe" até o fim, como bolha na água.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">15 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
-  <h2>O coração do exemplo (2/2)</h2>
-  <div class="body"><pre>}</pre></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">16 / 19</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre>  <span class="c">// vizinhos fora de ordem</span>
+  <span class="k">se</span> (v[i] &gt; v[i + <span class="n">1</span>]) {
+    trocar(v, i, i + <span class="n">1</span>)
+    trocas++
+  }
+}</pre></div><div class="col"><p>Se o da esquerda é maior, os dois estão fora de ordem: <code>trocar</code> inverte e <code>trocas</code> conta.</p>
+<p>O laço de dentro vai só até <code>TAM - passada</code>: o fim já está ordenado.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">16 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="k">funcao</span> trocar(
+    <span class="t">inteiro</span> v[], <span class="t">inteiro</span> a, <span class="t">inteiro</span> b) {
+  <span class="t">inteiro</span> aux = v[a]
+  v[a] = v[b]
+  v[b] = aux
+}</pre></div><div class="col"><p><code>trocar</code> usa uma variável <b>auxiliar</b>.</p>
+<p>Sem <code>aux</code>, o valor de <code>v[a]</code> se perderia ao receber <code>v[b]</code>.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">17 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre>  <span class="k">escreva</span>(<span class="s">"Passada "</span>, passada, <span class="s">": "</span>)
+  mostrar(v)
+}
+<span class="k">retorne</span> trocas</pre>
+<pre><span class="k">escreva</span>(<span class="s">"Antes:     "</span>)
+mostrar(v)
+<span class="t">inteiro</span> t = bolha(v)
+<span class="k">escreva</span>(<span class="s">"Ordenado com "</span>, t, <span class="s">" trocas.\n"</span>)</pre></div><div class="col"><p>Depois de cada passada, o vetor é mostrado: dá para ver os maiores chegando ao fim.</p>
+<p>A função devolve quantas trocas fez.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">18 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 18</span></div>
   <h2>Parte 1 · Teste de mesa</h2>
   <div class="body"><div class="cols"><div class="col"><p>Ordene <code>{7, 3, 9, 1}</code> em ordem crescente. Escreva o vetor ao fim de cada passada:</p></div><div class="col"><div class="fill"><div>a) bolha, passada 1</div><div class="blank"></div><div>b) bolha, passada 2</div><div class="blank"></div><div>c) bolha, passada 3</div><div class="blank"></div><div>d) seleção, passada 1</div><div class="blank"></div><div>e) seleção, passada 2</div><div class="blank"></div><div>f) trocas: bolha × seleção</div><div class="blank"></div></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">17 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">19 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 18</span></div>
@@ -208,7 +236,7 @@ Ordenado com 10 trocas.</pre></div></div></div>
 4º Leões - 12
 5º Tubarões - 9</pre>
 <div class="box tip"><b>Lembre</b><p>Cada troca mexe em <code>pontos</code> <b>e</b> em <code>times</code>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">18 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">20 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 18</span></div>
@@ -219,7 +247,7 @@ Ordenado: 1 2 3 4 5 6
 Passadas: 2</pre>
 <div class="box tip"><b>Troque o para</b><p>Um <code>enquanto (trocou)</code> combina melhor que o <code>para</code> das passadas.</p></div>
 <div class="box goal"><b>Próxima aula</b><p>Aula 19 · Arquivos</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">19 / 19</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 18</span><span class="pg">21 / 21</span></div>
 </section>
 <script>
   // o slide (254 mm) encolhe para caber na largura da tela

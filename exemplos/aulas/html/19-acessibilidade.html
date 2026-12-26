@@ -119,23 +119,29 @@
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Desenvolvimento Web · HTML e HTML5<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
   <h2>O coração do exemplo (1/2)</h2>
-  <div class="body"><pre><span class="tg">&lt;label</span> <span class="attr">for</span>=<span class="s">"mat"</span><span class="tg">&gt;</span>Matrícula<span class="tg">&lt;/label</span><span class="tg">&gt;</span>
-<span class="c">&lt;!-- aria-describedby: liga o campo à dica --&gt;</span>
-<span class="tg">&lt;input</span> <span class="attr">id</span>=<span class="s">"mat"</span> <span class="attr">name</span>=<span class="s">"mat"</span> <span class="attr">required</span>
-       <span class="attr">aria-describedby</span>=<span class="s">"dica-mat"</span><span class="tg">&gt;</span>
-<span class="tg">&lt;p</span> <span class="attr">id</span>=<span class="s">"dica-mat"</span><span class="tg">&gt;</span>8 números, como 20250123.<span class="tg">&lt;/p</span><span class="tg">&gt;</span></pre>
-<p>O <code>aria-describedby</code> liga o campo à dica: ao chegar no campo, o leitor de tela lê também <i>8 números, como 20250123</i>.</p></div>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="tg">&lt;label</span> <span class="attr">for</span>=<span class="s">"mat"</span><span class="tg">&gt;</span>
+  Matrícula<span class="tg">&lt;/label</span><span class="tg">&gt;</span>
+<span class="c">&lt;!-- aria-describedby: --&gt;</span>
+<span class="c">&lt;!-- liga o campo à dica --&gt;</span>
+<span class="tg">&lt;input</span> <span class="attr">id</span>=<span class="s">"mat"</span> <span class="attr">name</span>=<span class="s">"mat"</span>
+    <span class="attr">required</span>
+    <span class="attr">aria-describedby</span>=<span class="s">"dica-mat"</span><span class="tg">&gt;</span>
+<span class="tg">&lt;p</span> <span class="attr">id</span>=<span class="s">"dica-mat"</span><span class="tg">&gt;</span>
+  8 números, como 20250123.<span class="tg">&lt;/p</span><span class="tg">&gt;</span></pre></div><div class="col"><p>O <code>aria-describedby</code> liga o campo à dica: ao chegar no campo, o leitor de tela lê também <i>8 números, como 20250123</i>.</p></div></div></div>
   <div class="foot"><span>Desenvolvimento Web · HTML e HTML5 · Aula 19</span><span class="pg">13 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Desenvolvimento Web · HTML e HTML5<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
   <h2>O coração do exemplo (2/2)</h2>
-  <div class="body"><pre><span class="c">&lt;!-- botão só com ícone: o nome vai no aria-label --&gt;</span>
-<span class="tg">&lt;button</span> <span class="attr">type</span>=<span class="s">"button"</span> <span class="attr">aria-label</span>=<span class="s">"Limpar matrícula"</span><span class="tg">&gt;</span>
-  <span class="tg">&lt;span</span> <span class="attr">aria-hidden</span>=<span class="s">"true"</span><span class="tg">&gt;</span>✕<span class="tg">&lt;/span</span><span class="tg">&gt;</span>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">&lt;!-- botão só com ícone: o --&gt;</span>
+<span class="c">&lt;!-- nome vai no aria-label --&gt;</span>
+<span class="tg">&lt;button</span> <span class="attr">type</span>=<span class="s">"button"</span>
+    <span class="attr">aria-label</span>=<span class="s">"Limpar matrícula"</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;span</span> <span class="attr">aria-hidden</span>=<span class="s">"true"</span><span class="tg">&gt;</span>
+    ✕<span class="tg">&lt;/span</span><span class="tg">&gt;</span>
 <span class="tg">&lt;/button</span><span class="tg">&gt;</span>
-<span class="tg">&lt;button</span> <span class="attr">type</span>=<span class="s">"submit"</span><span class="tg">&gt;</span>Inscrever<span class="tg">&lt;/button</span><span class="tg">&gt;</span></pre>
-<p>O botão ✕ mostra só o ícone, mas o leitor de tela diz <b>Limpar matrícula</b>. O ícone tem <code>aria-hidden</code> para não ser lido como "vezes".</p></div>
+<span class="tg">&lt;button</span> <span class="attr">type</span>=<span class="s">"submit"</span><span class="tg">&gt;</span>
+  Inscrever<span class="tg">&lt;/button</span><span class="tg">&gt;</span></pre></div><div class="col"><p>O botão ✕ mostra só o ícone, mas o leitor de tela diz <b>Limpar matrícula</b>. O ícone tem <code>aria-hidden</code> para não ser lido como "vezes".</p></div></div></div>
   <div class="foot"><span>Desenvolvimento Web · HTML e HTML5 · Aula 19</span><span class="pg">14 / 17</span></div>
 </section>
 <section class="slide ">

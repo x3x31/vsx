@@ -143,13 +143,30 @@ O programa guardou cada resposta numa variável e, depois, mostrou todas juntas 
 
 A última linha mostra uma variável **mudando**: `idade = idade + 1` trocou 16 por 17.
 
-## O coração do exemplo (1/2)
-{{codigo:4-14}}
+## O coração do exemplo (1/4)
+{{codigo:5-8}}
+||| <
+As **constantes** (`const`) guardam valores que nunca mudam: o nome da escola e a média mínima.
 
-## O coração do exemplo (2/2)
-{{codigo:26-27}}
-{{codigo:37-38}}
+Por costume, o nome da constante fica em MAIÚSCULAS.
 
+## O coração do exemplo (2/4)
+{{codigo:11-17}}
+||| <<
+As **variáveis** podem mudar. Cada uma tem um **tipo**: `cadeia` (texto), `caracter` (uma letra), `inteiro`, `real` (com decimais) e `logico` (verdadeiro ou falso).
+
+## O coração do exemplo (3/4)
+{{codigo:29-30}}
+
+{{codigo:42-45}}
+||| <<
+A variável pode receber um valor direto, sem `leia`.
+
+E o valor pode **mudar**: `idade = idade + 1` soma 1 à idade guardada.
+
+## O coração do exemplo (4/4)
+{{codigo:13-17}}
+||| <<
 > [!tip] Experimente errar
 > Rode de novo e digite `abc` na idade. O vsx avisa: *Era esperado um número*. Uma variável `inteiro` só aceita números.
 

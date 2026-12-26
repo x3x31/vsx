@@ -172,10 +172,16 @@ Passo a passo | uma operação por vez, reescrevendo a expressão ;; Lógicas | 
 {{saida}}
 
 ## O coração do exemplo (1/2)
-{{codigo:16-21}}
+{{codigo:17-25}}
+||| <
+Sem parênteses, a **divisão vem antes** da soma: só o trabalho é dividido por 3.
+
+Com parênteses, primeiro soma, depois divide. Na média ponderada, `*` vem antes de `+`.
 
 ## O coração do exemplo (2/2)
-{{codigo:27-30}}
+{{codigo:33-39}}
+||| <
+Nas expressões lógicas, `e` vem antes de `ou`. Os parênteses deixam claro o que vem primeiro.
 
 > [!tip] Experimente
 > Troque `(p1 + p2 + trab) / 3` por `p1 + p2 + trab / 3` e rode de novo com as mesmas notas: o resultado muda.

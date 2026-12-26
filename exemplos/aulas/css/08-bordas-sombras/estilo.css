@@ -8,25 +8,30 @@ body {
   background: white;
   /* largura, estilo e cor */
   border: 1px solid #c9cee3;
-  border-radius: 12px; /* cantos redondos */
+  /* cantos redondos */
+  border-radius: 12px;
   /* sombra: x  y  desfoque  cor */
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.2);
   padding: 16px; /* espaço interno */
 }
 
 .foto {
   width: 56px;
   height: 56px;
-  border-radius: 50%; /* vira círculo */
+  /* vira círculo */
+  border-radius: 50%;
   border: 3px solid #ffe600;
   background: #2e3477;
 }
 
 h2 {
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+  text-shadow:
+    1px 1px 2px rgba(0, 0, 0, 0.3);
 }
 
-/* pílula: raio bem grande e borda tracejada */
+/* pílula: raio bem grande */
+/* e borda tracejada */
 .selo {
   border: 2px dashed #0a7a3d;
   border-radius: 999px;

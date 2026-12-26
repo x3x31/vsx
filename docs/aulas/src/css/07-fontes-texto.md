@@ -173,14 +173,33 @@ Decoração | `text-decoration: none` | tira o sublinhado ;; Maiúsculas | `text
 |||
 {{tela}}
 
-## O coração do exemplo (1/3)
-{{codigo:estilo.css:9-16}}
+## O coração do exemplo (1/4)
+{{codigo:estilo.css:1-11}}
+||| <
+`font-family` recebe uma **lista**: o navegador usa a primeira fonte que existir no computador. `serif` (com serifa) é a reserva que sempre existe.
 
-## O coração do exemplo (2/3)
-{{codigo:estilo.css:18-27}}
+`line-height: 1.5`: a linha tem 1,5 vez a altura da letra.
 
-## O coração do exemplo (3/3)
-{{codigo:10-15}}
+## O coração do exemplo (2/4)
+{{codigo:estilo.css:13-24}}
+||| <
+O título usa fonte sem serifa, 26px e peso 800 (de 100, fina, a 900, grossa).
+
+Fica todo em maiúsculas (`uppercase`), com 2px entre as letras, e centralizado.
+
+## O coração do exemplo (3/4)
+{{codigo:estilo.css:26-36}}
+||| <
+A `.data` fica em itálico, menor e centralizada.
+
+No `p`, `text-indent` recua a primeira linha, e `justify` alinha o texto nas duas margens, como num jornal.
+
+## O coração do exemplo (4/4)
+{{codigo:estilo.css:38-48}}
+||| <
+No `a`, `text-decoration: none` tira o sublinhado do link.
+
+O `code` usa uma fonte **monoespaçada**: todas as letras com a mesma largura, como no código.
 
 # Exercício
 ## Parte 1 · Qual propriedade?

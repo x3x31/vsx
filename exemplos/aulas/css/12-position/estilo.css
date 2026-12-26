@@ -3,17 +3,20 @@ body {
   margin: 0;
 }
 
-/* sticky: gruda no topo ao rolar a página */
+/* sticky: gruda no topo */
+/* ao rolar a página */
 header {
   position: sticky;
   top: 0;
-  z-index: 10;         /* fica por cima do resto */
+  /* fica por cima do resto */
+  z-index: 10;
   background: #2e3477;
   color: white;
   padding: 8px;
 }
 
-/* relative: vira a referência do absolute */
+/* relative: vira a */
+/* referência do absolute */
 .cartao {
   position: relative;
   border: 1px solid #c9cee3;
@@ -21,7 +24,8 @@ header {
   padding: 10px;
 }
 
-/* absolute: preso ao canto do cartão */
+/* absolute: preso ao */
+/* canto do cartão */
 .selo {
   position: absolute;
   top: -10px;
@@ -39,9 +43,13 @@ header {
   margin-right: 8px;
   background: #ffe600;
 }
-.limpa { clear: both; }  /* desce abaixo do float */
+/* desce abaixo do float */
+.limpa {
+  clear: both;
+}
 
-/* overflow: barra de rolagem se não couber */
+/* overflow: barra de */
+/* rolagem se não couber */
 .rolagem {
   height: 40px;
   overflow: auto;

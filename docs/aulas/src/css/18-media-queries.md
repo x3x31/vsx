@@ -124,14 +124,29 @@ Pontos de quebra | onde o layout muda | ~600 e ~900px ;; Ordem | a `@media` vem 
 |||
 {{tela}}
 
-## O coração do exemplo (1/3)
-{{codigo:estilo.css:13-22}}
+## O coração do exemplo (1/4)
+{{codigo:estilo.css:6-13}}
+||| <
+O topo tem um `::after` que escreve *tela estreita*.
 
-## O coração do exemplo (2/3)
-{{codigo:estilo.css:24-30}}
+É o valor de sempre, sem media query.
 
-## O coração do exemplo (3/3)
-{{codigo:4-7}}
+## O coração do exemplo (2/4)
+{{codigo:estilo.css:15-25}}
+||| <
+Na tela estreita, os cartões ficam em **uma coluna** (`1fr`), um embaixo do outro.
+
+## O coração do exemplo (3/4)
+{{codigo:estilo.css:27-36}}
+||| <
+`@media (min-width: 600px)`: as regras de dentro só valem com a tela **a partir de** 600px.
+
+Aí os cartões viram três colunas, e o topo passa a dizer *tela larga*.
+
+## O coração do exemplo (4/4)
+{{codigo:4-8}}
+||| <
+A meta `viewport` é essencial no celular: sem ela, o navegador finge uma tela larga e a media query não funciona.
 
 O `::after` do topo mostra qual regra está valendo: "tela estreita" ou "tela larga".
 

@@ -167,7 +167,9 @@ O arquivo é **texto**, no formato **WebVTT** (`.vtt`).
 O navegador tenta o **WebM**; se não conseguir, usa o **MP4**. No arquivo, o `…` é o endereço completo: `interactive-examples.mdn.mozilla.net/media`, um site com vídeos livres.
 
 ## O coração do exemplo (2/2)
-{{codigo:19-23}}
+{{codigo:24-31}}
+||| <
+O `track` liga as **legendas**, um arquivo de texto (`.vtt`). `default` as deixa ligadas.
 
 A capa (`capa.svg`) e as legendas (`legendas.vtt`) vêm na pasta do exemplo: abra as duas no editor.
 

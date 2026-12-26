@@ -174,11 +174,26 @@ Composta | `e` / `ou` num só `se` | `se (idade >= 16 e idade < 18)` ;; Aninhado
 > [!tip] Rode de novo
 > Teste nota **10** com **2** faltas e nota **3.5** com **0** faltas: veja quais blocos rodam em cada caso.
 
-## O coração do exemplo (1/2)
-{{codigo:17-22}}
+## O coração do exemplo (1/3)
+{{codigo:19-24}}
+||| <
+`se` / `senao`: um caminho ou o outro.
 
-## O coração do exemplo (2/2)
-{{codigo:24-36}}
+A condição usa `e`: aprovado só com a nota e as faltas dentro do limite.
+
+## O coração do exemplo (2/3)
+{{codigo:26-32}}
+||| <
+`senao se`: as **faixas** de nota.
+
+O programa testa de cima para baixo, e a **primeira** verdadeira vence.
+
+## O coração do exemplo (3/3)
+{{codigo:33-40}}
+||| <
+Se nenhuma faixa servir, vale o `senao` do fim: conceito E.
+
+Depois do bloco, o conceito aparece na tela.
 
 # Exercício
 ## Parte 1 · O que aparece na tela?

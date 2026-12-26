@@ -1,4 +1,5 @@
-// Aula 06 · Estruturas de seleção: escolha/caso
+// Aula 06 · Estruturas de
+// seleção: escolha/caso
 // Programa: pedido na cantina
 programa {
   funcao inicio() {
@@ -8,7 +9,8 @@ programa {
     cadeia nome = ""
 
     escreva("=== Cardápio ===\n")
-    escreva("1 - Suco\n2 - Coxinha\n3 - Pastel\n4 - Bolo\n")
+    escreva(
+        "1 - Suco\n2 - Coxinha\n3 - Pastel\n4 - Bolo\n")
     escreva("Escolha o item: ")
     leia(item)
 
@@ -50,7 +52,8 @@ programa {
         caso contrario:
           escreva("Tamanho P\n")
       }
-      escreva("Pedido: ", nome, " por R$ ", preco, "\n")
+      escreva("Pedido: ", nome, " por R$ ",
+          preco, "\n")
     }
   }
 }

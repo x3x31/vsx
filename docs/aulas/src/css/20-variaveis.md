@@ -129,17 +129,40 @@ Criar | `--cor: #2e3477;` | no `:root` ;; Usar | `var(--cor)` | `var(--cor, red)
 |||
 {{tela}}
 
-## O coração do exemplo (1/4)
+## O coração do exemplo (1/5)
 {{codigo:estilo.css:1-12}}
+||| <
+As **variáveis** do CSS começam com `--` e ficam no `:root`, para valer na página toda.
 
-## O coração do exemplo (2/4)
+Para usar uma variável: `var(--nome)`.
+
+## O coração do exemplo (2/5)
 {{codigo:estilo.css:14-20}}
+||| <
+O botão usa as variáveis.
 
-## O coração do exemplo (3/4)
-{{codigo:estilo.css:22-31}}
+Se a cor principal mudar no `:root`, todos os botões mudam juntos.
 
-## O coração do exemplo (4/4)
-{{codigo:estilo.css:33-35}}
+## O coração do exemplo (3/5)
+{{codigo:estilo.css:22-30}}
+||| <
+`calc()` faz conta com unidades diferentes: 100% da largura menos duas vezes o espaço.
+
+A barra fica com uma margem de cada lado.
+
+## O coração do exemplo (4/5)
+{{codigo:estilo.css:32-39}}
+||| <
+A variável pode mudar **só dentro** de um elemento: no `.verde`, a cor principal vira verde.
+
+No `var()`, o 2º valor é a **reserva**: `--cor-alerta` não existe, então vale o vermelho.
+
+## O coração do exemplo (5/5)
+{{codigo:13-21}}
+||| <
+O botão *Doar alimentos* está dentro do `.verde`.
+
+Ele fica verde, mesmo com a mesma classe `botao` do outro.
 
 # Exercício
 ## Parte 1 · Complete

@@ -133,14 +133,40 @@ Herança | texto passa ao filho | `color`, `font-*` ;; Não herda | caixa | bord
 |||
 {{tela}}
 
-## O coração do exemplo (1/3)
-{{codigo:estilo.css:7-17}}
+## O coração do exemplo (1/5)
+{{codigo:estilo.css:1-11}}
+||| <
+**Herança**: o `body` passa a cor e a fonte para os filhos.
 
-## O coração do exemplo (2/3)
-{{codigo:estilo.css:19-21}}
+**Cascata**: duas regras empatadas para o `h1`. Vence a **de baixo**, e o título fica verde.
 
-## O coração do exemplo (3/3)
-{{codigo:10-16}}
+## O coração do exemplo (2/5)
+{{codigo:estilo.css:13-20}}
+||| <
+**Especificidade**: o seletor mais específico vence, não importa a ordem.
+
+Classe vence elemento (`.alerta` ganha de `p`). Id vence classe (`#principal` ganha de `.destaque`).
+
+## O coração do exemplo (3/5)
+{{codigo:estilo.css:22-24}}
+||| <
+`!important` passa na frente de tudo, até do id: o parágrafo `.nota` fica verde.
+
+Evite: depois fica difícil mudar aquele estilo.
+
+## O coração do exemplo (4/5)
+{{codigo:13-21}}
+||| <
+Cada parágrafo testa uma regra, e o texto diz quem venceu.
+
+O `b` dentro do primeiro `p` **herda** a cor do parágrafo.
+
+## O coração do exemplo (5/5)
+{{codigo:22-26}}
+||| <
+O `div` não tem regra própria: herda a cor do `body`.
+
+O link **não herda**: o navegador dá a ele uma cor própria, o azul.
 
 # Exercício
 ## Parte 1 · Calcule e decida

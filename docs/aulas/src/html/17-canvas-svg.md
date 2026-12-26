@@ -143,13 +143,26 @@ Canvas | quadro + JavaScript | `getContext("2d")` ;; Comandos | `fillStyle`, `fi
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:21-33}}
+## O coração do exemplo (1/3)
+{{codigo:28-37}}
+||| <
+O `canvas` é uma área de desenho vazia. O texto de dentro só aparece se o navegador não mostrar canvas.
 
-## O coração do exemplo (2/2)
-{{codigo:34-35}}
+`getContext("2d")` pega o **pincel** de 2 dimensões.
 
-O canvas desenha **as mesmas formas** do SVG, mas com comandos. `arc(x, y, raio, início, fim)` faz um arco; de 0 a 2 × π, a volta inteira.
+## O coração do exemplo (2/3)
+{{codigo:38-45}}
+||| <
+`fillStyle`: a cor. `fillRect(x, y, largura, altura)`: um retângulo cheio.
+
+`arc(x, y, raio, início, fim)` faz um arco; de 0 a 2 × π, a volta inteira.
+
+## O coração do exemplo (3/3)
+{{codigo:46-51}}
+||| <
+`fill()` pinta o círculo. `font` e `fillText` escrevem um texto na posição (10, 100).
+
+O canvas desenha **as mesmas formas** do SVG, mas com comandos.
 
 # Exercício
 ## Parte 1 · Onde fica?

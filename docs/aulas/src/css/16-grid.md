@@ -141,16 +141,33 @@ Colunas | `grid-template-columns` | `110px 1fr` ;; Linhas | `grid-template-rows`
 ||| <
 {{tela}}
 
-## O coração do exemplo (1/3)
-{{codigo:estilo.css:6-16}}
+## O coração do exemplo (1/4)
+{{codigo:estilo.css:6-17}}
+||| <
+`display: grid`: o pai vira uma **grade**. Duas colunas: uma de 110px e outra com o resto (`1fr`, uma **fração** do espaço que sobra). Três linhas.
 
-## O coração do exemplo (2/3)
-{{codigo:estilo.css:18-22}}
+`grid-template-areas` dá nome a cada pedaço: o topo e o rodapé ocupam as duas colunas.
 
-## O coração do exemplo (3/3)
-{{codigo:estilo.css:30-35}}
+## O coração do exemplo (2/4)
+{{codigo:estilo.css:19-23}}
+||| <
+`grid-area` manda cada filho para a área com aquele nome.
 
 No HTML, cada filho da `.pagina` tem a classe da sua área: `topo`, `menu`, `conteudo` e `rodape`.
+
+## O coração do exemplo (3/4)
+{{codigo:13-19}}
+||| <
+O cabeçalho vai para o `topo`, e o `nav`, para o `menu`.
+
+Não é a ordem do HTML que decide o lugar: é o `grid-area`.
+
+## O coração do exemplo (4/4)
+{{codigo:estilo.css:31-41}}
+||| <
+`repeat(3, 1fr)`: três colunas iguais.
+
+As seis fotos se arrumam sozinhas em duas linhas de três.
 
 # Exercício
 ## Parte 1 · Escreva as colunas

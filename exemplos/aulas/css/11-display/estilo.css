@@ -15,7 +15,8 @@ h3 { margin: 10px 0 4px; }
 /* inline: fica no meio do texto */
 .linha { display: inline; }
 
-/* inline-block: lado a lado e com tamanho */
+/* inline-block: lado a */
+/* lado e com tamanho */
 .meio {
   display: inline-block;
   width: 80px;

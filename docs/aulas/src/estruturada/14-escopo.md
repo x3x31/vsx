@@ -182,14 +182,28 @@ Por referência | `&`: é a **própria** variável | `funcao trocar(inteiro &a, 
 > [!tip] Experimente
 > Coloque `&` em `tentar_zerar(inteiro &x)` e rode de novo: agora o número **zera** e muda a ordem.
 
-## O coração do exemplo (1/2)
-{{codigo:7-9}}
-{{codigo:12-17}}
+## O coração do exemplo (1/3)
+{{codigo:8-12}}
 
-## O coração do exemplo (2/2)
-{{codigo:27-29}}
+{{codigo:29-31}}
+||| <
+**Por valor**: `x` recebe uma **cópia** do argumento.
 
-Três comparações com troca bastam para pôr 3 números em ordem. A global `trocas` conta quantas trocas aconteceram.
+Zerar `x` não muda a variável de quem chamou: depois de `tentar_zerar(n1)`, `n1` continua igual.
+
+## O coração do exemplo (2/3)
+{{codigo:14-22}}
+||| <<
+**Por referência** (`&`): `a` e `b` **são** as próprias variáveis da chamada; trocar aqui troca lá.
+
+`aux` é **local**: só existe dentro de `trocar`. `trocas` é **global**: vale no programa todo.
+
+## O coração do exemplo (3/3)
+{{codigo:33-35}}
+||| <<
+Três comparações com troca bastam para pôr 3 números em ordem.
+
+A 1ª e a 2ª levam o maior para o fim; a 3ª acerta os dois primeiros. A global `trocas` conta quantas trocas aconteceram.
 
 # Exercício
 ## Parte 1 · O programa

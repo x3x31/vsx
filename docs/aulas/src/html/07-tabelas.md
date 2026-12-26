@@ -150,13 +150,26 @@ Juntar colunas | `colspan="2"` | soma igual em toda linha ;; Juntar linhas | `ro
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:27-39}}
+## O coração do exemplo (1/3)
+{{codigo:37-44}}
+||| <
+`colspan="2"`: a célula ocupa **2 colunas**.
 
-## O coração do exemplo (2/2)
-{{codigo:45-48}}
+Carla fez uma prova só, que vale pelas duas.
 
-A média da turma é (8,5 + 6,5 + 9,0) ÷ 3 = **8,0**. No `tfoot`, a célula "Média da turma" ocupa as **3** primeiras colunas.
+## O coração do exemplo (2/3)
+{{codigo:46-52}}
+||| <
+`tfoot` é o rodapé da tabela. A célula "Média da turma" ocupa as **3** primeiras colunas.
+
+A média é (8,5 + 6,5 + 9,0) ÷ 3 = **8,0**.
+
+## O coração do exemplo (3/3)
+{{codigo:61-70}}
+||| <
+`rowspan="2"`: a célula ocupa **2 linhas**.
+
+HTML é aula dupla: às 7h e às 8h.
 
 # Exercício
 ## Parte 1 · Conte as células

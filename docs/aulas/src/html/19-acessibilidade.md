@@ -151,13 +151,13 @@ HTML certo | `lang` · títulos · `alt` · `label` | semântica primeiro ;; ARI
 {{tela}}
 
 ## O coração do exemplo (1/2)
-{{codigo:22-26}}
-
+{{codigo:28-36}}
+||| <
 O `aria-describedby` liga o campo à dica: ao chegar no campo, o leitor de tela lê também *8 números, como 20250123*.
 
 ## O coração do exemplo (2/2)
-{{codigo:28-32}}
-
+{{codigo:38-46}}
+||| <
 O botão ✕ mostra só o ícone, mas o leitor de tela diz **Limpar matrícula**. O ícone tem `aria-hidden` para não ser lido como "vezes".
 
 # Exercício

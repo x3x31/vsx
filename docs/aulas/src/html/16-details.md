@@ -135,11 +135,22 @@ Teclado | Tab + Enter | acessível de fábrica ;; Bom para | FAQ, "mostrar mais"
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:11-20}}
+## O coração do exemplo (1/3)
+{{codigo:13-20}}
+||| <
+`details` abre e fecha com um toque. `summary` é a linha que fica sempre à vista.
 
-## O coração do exemplo (2/2)
-{{codigo:22-31}}
+`open`: este já começa aberto.
+
+## O coração do exemplo (2/3)
+{{codigo:22-27}}
+||| <
+Este começa fechado: toque no resumo para ver a resposta.
+
+## O coração do exemplo (3/3)
+{{codigo:29-38}}
+||| <
+Com o mesmo `name`, abrir um fecha o outro: é uma **sanfona**.
 
 # Exercício
 ## Parte 1 · O que aparece?

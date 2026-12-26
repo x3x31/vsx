@@ -193,16 +193,33 @@ Combinar | chamada dentro de chamada | `com_desconto(subtotal(p, q), 10.0)` ;; P
 > [!tip] Experimente
 > Troque a ordem em `com_desconto(cupom, …)` e veja o resultado absurdo. Depois teste uma compra abaixo de R$ 100.
 
-## O coração do exemplo (1/2)
-{{codigo:12-14}}
-{{codigo:43-43}}
+## O coração do exemplo (1/4)
+{{codigo:8-13}}
+||| <
+**Parâmetros** são as variáveis da definição da função: `preco` e `qtd`.
 
-## O coração do exemplo (2/2)
-{{codigo:22-27}}
+A **ordem** e o **tipo** importam: primeiro um `real`, depois um `inteiro`.
 
-A última linha chama `subtotal` **dentro** de `com_desconto`.
+## O coração do exemplo (2/4)
+{{codigo:15-23}}
+||| <<
+`com_desconto` recebe o valor e a porcentagem e devolve o valor menos o desconto.
 
+O **retorno** pode ser de qualquer tipo: `frete_gratis` devolve um `logico`, verdadeiro a partir de R$ 100.
+
+## O coração do exemplo (3/4)
+{{codigo:25-31}}
+||| <
 `total` chama `frete_gratis` por dentro: funções pequenas, combinadas.
+
+Com frete grátis, devolve o valor; senão, soma o `FRETE`.
+
+## O coração do exemplo (4/4)
+{{codigo:48-54}}
+||| <<
+**Argumentos** são os valores passados na chamada.
+
+A primeira linha chama `subtotal` **dentro** de `com_desconto`. A chamada de dentro roda primeiro: o número que ela devolve vira o argumento `valor`.
 
 # Exercício
 ## Parte 1 · Qual o resultado?

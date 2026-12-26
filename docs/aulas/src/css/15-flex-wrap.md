@@ -137,14 +137,47 @@ Todos começam com `order: 0`. Números **menores** vêm **antes**.
 |||
 {{tela}}
 
-## O coração do exemplo (1/3)
-{{codigo:estilo.css:6-13}}
+## O coração do exemplo (1/6)
+{{codigo:estilo.css:6-16}}
+||| <
+`gap`: o espaço entre os itens.
 
-## O coração do exemplo (2/3)
-{{codigo:estilo.css:29-33}}
+`flex-grow: 1`: o campo **cresce** e pega o espaço que sobra; o botão fica do tamanho dele.
 
-## O coração do exemplo (3/3)
-{{codigo:estilo.css:15-27}}
+## O coração do exemplo (2/6)
+{{codigo:13-16}}
+||| <
+No formulário, o `input` e o `button` são os filhos da `.busca`.
+
+Numa tela mais larga, só o campo de busca fica maior.
+
+## O coração do exemplo (3/6)
+{{codigo:estilo.css:18-25}}
+||| <
+`flex-wrap: wrap`: quando não cabe, o item **pula para a linha de baixo**.
+
+Sem ele, os cartões se espremeriam numa linha só.
+
+## O coração do exemplo (4/6)
+{{codigo:estilo.css:26-32}}
+||| <
+`flex: 1 1 120px` junta três valores: cresce (1), encolhe (1) e a **base** de 120px.
+
+Cada cartão começa com 120px e estica para preencher a linha.
+
+## O coração do exemplo (5/6)
+{{codigo:estilo.css:34-38}}
+||| <
+`order: -1`: o Rádio vem **primeiro** na tela, mesmo estando no meio do HTML.
+
+O padrão é 0, e o menor vem antes.
+
+## O coração do exemplo (6/6)
+{{codigo:17-24}}
+||| <
+No HTML, o Rádio é o 4º cartão. Na tela, ele aparece antes de todos.
+
+O `order` muda só a tela: quem usa leitor de tela ouve a ordem do HTML.
 
 # Exercício
 ## Parte 1 · Qual propriedade?

@@ -86,10 +86,12 @@ O `<textarea>` é uma caixa de texto de **várias linhas**: comentário, mensage
 | `submit` | **envia** o formulário (o padrão dentro do `form`) |
 | `reset` | **limpa** os campos, voltando ao que estava no começo |
 | `button` | **nada** sozinho: o JavaScript decide (disciplina de JS) |
-
-```html small
-<button type="reset">Limpar</button>
-<button type="submit">Inscrever</button>
+||| <
+```html
+<button type="reset">
+  Limpar</button>
+<button type="submit">
+  Inscrever</button>
 ```
 
 > [!tip] Cuidado com o reset
@@ -144,11 +146,31 @@ Botões | `submit` envia · `reset` limpa | `button` espera o JS ;; `fieldset` +
 |||
 {{tela}}
 
-## O coração do exemplo (1/2)
-{{codigo:16-25}}
+## O coração do exemplo (1/4)
+{{codigo:20-29}}
+||| <
+`select` é uma lista de opções que abre ao tocar.
 
-## O coração do exemplo (2/2)
-{{codigo:28-34}}
+`optgroup` separa as opções em grupos com nome (`label`). `selected` deixa Games já escolhido.
+
+## O coração do exemplo (2/4)
+{{codigo:30-37}}
+||| <
+Cada `option` tem um `value`: é o que vai ser enviado.
+
+O texto entre as tags é o que a pessoa lê.
+
+## O coração do exemplo (3/4)
+{{codigo:39-47}}
+||| <<
+`textarea`: texto de **várias linhas**.
+
+`rows` e `cols`: quantas linhas e colunas aparecem.
+
+## O coração do exemplo (4/4)
+{{codigo:48-54}}
+||| <
+`reset` limpa o formulário; `submit` envia.
 
 # Exercício
 ## Parte 1 · O que é enviado?
