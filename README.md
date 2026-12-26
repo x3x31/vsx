@@ -277,21 +277,32 @@ Variáveis da ponte:
 
 ## Licença e crédito
 
-O vsx é livre: você pode usar, copiar, modificar, publicar e até vender versões dele. A
-única condição é **dar o crédito pela ideia original**. Toda cópia ou versão derivada
-deve:
+O vsx é software livre, sob a **GNU AGPL-3.0** (ou versão posterior), com termos
+adicionais de crédito. Você pode usar, copiar, estudar, modificar e publicar o vsx, de
+graça. Em troca, toda cópia ou versão derivada deve:
 
-1. manter o aviso de copyright e o arquivo [LICENSE](LICENSE);
+1. manter a mesma licença e publicar o código-fonte das mudanças, **inclusive quando a
+   versão é oferecida pela internet** (um site ou um serviço on-line);
 2. dizer no README, ou na documentação principal, que é baseada no vsx, criado por Michel
    Alves, com o link <https://github.com/x3x31/vsx>;
 3. mostrar esse crédito em algum lugar visível da interface. O vsx já mostra "vsx · criado
    por Michel Alves" no menu da conta e na tela de login: basta mantê-lo. Você pode mudar o
    texto, o idioma e a posição, desde que continue visível;
-4. não se apresentar como o vsx original, nem como feita ou aprovada por Michel Alves.
+4. não se apresentar como o vsx original, nem como feita ou aprovada por Michel Alves, nem
+   usar o nome ou a logo do vsx como nome ou logo da versão modificada.
 
-O texto que vale é o do [LICENSE](LICENSE) (MIT com cláusula de atribuição). As
-bibliotecas em `vendor/` (CodeMirror, xterm.js, Codicons, Seti) mantêm as próprias
-licenças, que estão nas pastas delas. Veja também o [NOTICE](NOTICE).
+**Os projetos que você escreve no vsx são seus**: a licença do vsx não vale para eles. Os
+exemplos em `exemplos/` têm uma licença à parte, sem nenhuma condição (MIT No
+Attribution), para você usar nos seus projetos como quiser.
+
+**Licença comercial.** Para usar o vsx sem as condições da AGPL (por exemplo, num produto
+com código fechado), fale com o autor: <https://github.com/x3x31>.
+
+Os textos que valem são o [LICENSE](LICENSE) (a AGPL-3.0) e o [NOTICE](NOTICE) (os termos
+adicionais). As versões até a 2.24.0 foram publicadas sob a licença anterior (MIT com
+cláusula de atribuição), que continua valendo para elas. As bibliotecas em `vendor/`
+(CodeMirror, xterm.js, Codicons, Seti) mantêm as próprias licenças, que estão nas pastas
+delas.
 
 **Como citar.** Em trabalhos acadêmicos, artigos ou apresentações, use o botão *Cite this
 repository* do GitHub ([CITATION.cff](CITATION.cff)) ou:
@@ -311,6 +322,10 @@ projects. Anyone can use it at
 <https://x3x31.github.io/vsx/>. Anyone can also fork it: a fork on GitHub Pages works with
 zero configuration.
 
-The license is MIT with an attribution clause. You may use, copy, modify and redistribute
-vsx, as long as you credit **Michel Alves** as the creator of the original vsx, in your
-README and somewhere visible in the user interface. See [LICENSE](LICENSE).
+vsx is licensed under the **GNU AGPL-3.0-or-later**, with additional attribution terms
+(section 7): copies and modified versions, including ones offered over a network, must
+keep the same license, publish their source code and credit **Michel Alves** as the
+creator of the original vsx, in the README and somewhere visible in the user interface.
+The projects you write with vsx are yours, and the examples in `exemplos/` are under
+MIT No Attribution. For a commercial license, contact the author at
+<https://github.com/x3x31>. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

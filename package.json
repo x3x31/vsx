@@ -1,10 +1,10 @@
 {
   "name": "vsx",
-  "version": "2.24.0",
+  "version": "2.24.1",
   "private": true,
   "description": "Ambiente de programação no navegador, pensado para o celular: editor de repositórios do GitHub, terminal no Codespace e IA (OpenCode)",
   "author": "Michel Alves (https://github.com/x3x31)",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "AGPL-3.0-or-later",
   "homepage": "https://x3x31.github.io/vsx/",
   "repository": {
     "type": "git",
