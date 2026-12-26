@@ -39,7 +39,7 @@ test("voltar: janela, menu, banco, execução, sair e página anterior", async (
     await page.click("#btn-examples");
     await page.click('#examples-list [data-lang="python"]');
     await back();
-    assert.equal(await page.locator("#examples-list .lang-choice").count(), 10);
+    assert.equal(await page.locator("#examples-list .lang-choice").count(), 11);
     await back();
     await gone("#modal-examples");
 

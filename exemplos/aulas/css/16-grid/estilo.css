@@ -1,0 +1,36 @@
+body {
+  font-family: sans-serif;
+  margin: 12px;
+}
+
+/* 2 colunas (110px e o resto), 3 linhas */
+.pagina {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "topo   topo"
+    "menu   conteudo"
+    "rodape rodape";
+  gap: 8px;
+}
+
+/* cada filho vai para a sua área */
+.topo { grid-area: topo; }
+.menu { grid-area: menu; }
+.conteudo { grid-area: conteudo; }
+.rodape { grid-area: rodape; }
+
+.pagina > * {
+  background: #e8ebf7;
+  border: 1px solid #2e3477;
+  padding: 6px;
+}
+
+/* 3 colunas iguais */
+.fotos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.fotos div { background: #ffe600; padding: 6px; }

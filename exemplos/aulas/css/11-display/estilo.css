@@ -1,0 +1,30 @@
+body {
+  font-family: sans-serif;
+  margin: 12px;
+}
+h3 { margin: 10px 0 4px; }
+
+.bloco, .linha, .meio {
+  background: #e8ebf7;
+  border: 1px solid #2e3477;
+}
+
+/* block: ocupa a linha inteira */
+.bloco { display: block; }
+
+/* inline: fica no meio do texto */
+.linha { display: inline; }
+
+/* inline-block: lado a lado e com tamanho */
+.meio {
+  display: inline-block;
+  width: 80px;
+  padding: 6px;
+  text-align: center;
+}
+
+/* none: some e não ocupa espaço */
+.some { display: none; }
+
+/* hidden: some, mas o espaço fica */
+.oculto { visibility: hidden; }

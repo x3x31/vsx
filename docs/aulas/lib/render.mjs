@@ -114,9 +114,11 @@ export function highlight(code, lang) {
 /* ------------------------------------------------------------ texto */
 
 export function inline(text) {
-  const parts = text.split(/(`[^`]+`)/);
+  // ``assim`` deixa usar a crase dentro do código: `` `Oi, ${nome}` ``
+  const parts = text.split(/(``.+?``|`[^`]+`)/);
   return parts
     .map((part) => {
+      if (/^``.+``$/.test(part)) return `<code>${esc(part.slice(2, -2).trim())}</code>`;
       if (/^`[^`]+`$/.test(part)) return `<code>${esc(part.slice(1, -1))}</code>`;
       return esc(part)
         .replace(/\[\[([^\]]+)\]\]/g, '<span class="btn">$1</span>')

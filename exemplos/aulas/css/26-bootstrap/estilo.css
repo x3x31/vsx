@@ -1,0 +1,7 @@
+/* seu CSS vem DEPOIS do Bootstrap */
+.card-title {
+  color: #2e3477;
+}
+.navbar-brand {
+  letter-spacing: 1px;
+}

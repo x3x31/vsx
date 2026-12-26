@@ -1,0 +1,33 @@
+body {
+  font-family: sans-serif;
+  margin: 12px;
+}
+
+/* busca: o campo cresce, o botão não */
+.busca {
+  display: flex;
+  gap: 6px; /* espaço entre os itens */
+}
+.busca input {
+  flex-grow: 1; /* pega o espaço que sobra */
+}
+
+/* cartões que pulam de linha */
+.galeria {
+  display: flex;
+  flex-wrap: wrap; /* quebra a linha */
+  gap: 8px;
+  margin-top: 10px;
+}
+.cartao {
+  flex: 1 1 120px; /* cresce, encolhe, base */
+  padding: 8px;
+  background: #e8ebf7;
+  border: 1px solid #2e3477;
+}
+
+/* order: muda a ordem só na tela */
+.destaque {
+  order: -1;
+  background: #ffe600;
+}

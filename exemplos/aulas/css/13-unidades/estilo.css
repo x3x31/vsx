@@ -1,0 +1,24 @@
+html { font-size: 16px; } /* base do rem */
+
+body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+.barra {
+  background: #e8ebf7;
+  border-left: 4px solid #2e3477;
+  margin: 6px 0;
+}
+
+.px { width: 200px; } /* fixo */
+.pct { width: 50%; } /* metade do pai */
+.vw { width: 80vw; } /* 80% da largura da tela */
+.vh {
+  height: 15vh; /* 15% da altura da tela */
+  background: #ffe600;
+}
+
+.pai { font-size: 20px; }
+.em { font-size: 1.5em; } /* 1,5 × 20px */
+.rem { font-size: 1.5rem; } /* 1,5 × 16px */

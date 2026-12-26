@@ -1,0 +1,28 @@
+body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+/* quatro jeitos de escrever uma cor */
+.nome { color: tomato; }             /* nome em inglês */
+.hexa { color: #2e3477; }            /* hexadecimal */
+.rgb { color: rgb(10, 122, 61); }    /* vermelho, verde, azul */
+.hsl { color: hsl(280, 60%, 40%); }  /* matiz, saturação, luz */
+
+/* imagem de fundo repetida, sobre uma cor */
+.ceu {
+  background-color: #10173d;
+  background-image: url("img/estrela.svg");
+  background-repeat: repeat;
+  background-size: 40px;
+  color: white;
+  padding: 16px;
+}
+
+/* rgba: o 4º número é a transparência (0 a 1) */
+.caixa {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 8px;
+}
+
+.cores { padding: 0 16px; }

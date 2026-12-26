@@ -80,14 +80,16 @@ const RODA = { sim: "Roda no vsx", parcial: "Parte fora do vsx", nao: "Fora do v
 function steps(lesson) {
   const { meta, folder, open } = lesson;
   const items = [
-    `Em [[Exemplos]], pesquise **Aula ${two(lesson.number)}** ou abra **${disc.langName}**, e toque em [[Baixar]].`,
-    `Escolha [[Baixar o código]]: a pasta **${folder}** vem para Local e \`${open}\` abre no Editor.`,
-    `Leia o código: os comentários explicam cada parte.`,
+    `Em [[Exemplos]], pesquise **Aula ${two(lesson.number)}** e toque em [[Baixar]].`,
+    `Escolha [[Baixar o código]]: a pasta **${folder}** vem para Local.`,
+    `Leia o código e os comentários.`,
     meta.roda === "nao"
       ? `Este exemplo não roda no vsx: siga as orientações do professor.`
-      : PAGES.includes(disc.lang)
-        ? `Toque em [[▶ Executar]]: a página abre em tela cheia. O botão do vsx, no canto, fecha.`
-        : `Toque em [[▶ Executar]]${list(meta.entradas).length ? " e responda às perguntas" : ""}.`,
+      : PAGES.includes(disc.lang) || /\.html?$/i.test(open)
+        ? `Toque em [[▶ Executar]]: a página abre em tela cheia.`
+        : disc.lang === "javascript"
+          ? `Toque em [[▶ Executar]]${list(meta.entradas).length ? " e responda às perguntas" : ""}: o console aparece na tela.`
+          : `Toque em [[▶ Executar]]${list(meta.entradas).length ? " e responda às perguntas" : ""}.`,
   ];
   return `<ol class="steps">${items.map((t) => `<li>${inline(t)}</li>`).join("")}</ol>`;
 }
@@ -98,7 +100,7 @@ async function renderLesson(lesson, { label } = {}) {
   let out = null;
   const shots = {};
   if (meta.roda !== "nao") {
-    const result = await runExample({ lang: disc.lang, files: lesson.files, open: lesson.open, answers: list(meta.entradas), size: meta.tela, styles: meta.estilo });
+    const result = await runExample({ lang: disc.lang, files: lesson.files, open: lesson.open, answers: list(meta.entradas), size: meta.tela, styles: meta.estilo, net: meta.internet === "sim", clicks: meta.acoes, wait: meta.aguarde });
     if (result) {
       out = result.out;
       if (result.shot) shots[lesson.open] = result.shot;
@@ -117,7 +119,7 @@ async function renderLesson(lesson, { label } = {}) {
   // as fotos de outras páginas do exemplo: {{tela:outra.html}}
   for (const [, name] of lesson.body.matchAll(/\{\{tela:([^}\s]+)/g)) {
     if (!(name in lesson.files)) throw new Error(`${lesson.file}: {{tela}} de um arquivo que não está no exemplo: ${name}`);
-    shots[name] ||= (await runExample({ lang: disc.lang, files: lesson.files, open: name, size: meta.tela })).shot;
+    shots[name] ||= (await runExample({ lang: disc.lang, files: lesson.files, open: name, size: meta.tela, net: meta.internet === "sim", clicks: meta.acoes, wait: meta.aguarde })).shot;
   }
   const fill = (src) =>
     src
@@ -171,7 +173,7 @@ async function toPdf(htmlFile, pdfFile) {
   browser ||= await launchBrowser();
   const tab = await browser.newPage({ viewport: { width: 1000, height: 700 } });
   try {
-    await tab.goto(pathToFileURL(htmlFile).href);
+    await tab.goto(pathToFileURL(htmlFile).href, { timeout: 180000 }); // com pouca memória livre, o Chrome demora
     await tab.emulateMedia({ media: "print" });
     await tab.evaluate(() => document.fonts.ready);
     // nada pode passar do rodapé nem da largura do slide
@@ -180,7 +182,7 @@ async function toPdf(htmlFile, pdfFile) {
         .map((slide) => {
           const all = [...document.querySelectorAll(".slide")];
           const limit = slide.querySelector(".foot").getBoundingClientRect().top - 2;
-          const right = slide.getBoundingClientRect().right - 50;
+          const right = slide.getBoundingClientRect().right - parseFloat(getComputedStyle(slide).paddingRight) + 2;
           let bottom = 0;
           let wide = 0;
           for (const node of slide.querySelectorAll(".body *")) {
@@ -293,15 +295,15 @@ async function buildProfessor(dir) {
       // as soluções que rodam no vsx são testadas aqui: "teste: arquivo || resp1; resp2 || o que tem de aparecer"
       for (const [key, spec] of Object.entries(meta).filter(([key]) => key.startsWith("estilo"))) {
         const [file, checks] = spec.split(/\s*\|\|\s*/);
-        const result = await runExample({ lang: disc.lang, files: readFolder(path.join(gDir, lesson.slug)), open: file, styles: checks });
+        const result = await runExample({ lang: disc.lang, files: readFolder(path.join(gDir, lesson.slug)), open: file, styles: checks, size: meta.tela, net: lesson.meta.internet === "sim", wait: meta.aguarde });
         if (result.error) problems.push(`${lesson.slug} ${key}: ${file}: ${result.error.message}`);
         else console.log(`✔ estilo ${lesson.slug} · ${file}`);
       }
       for (const [key, spec] of Object.entries(meta).filter(([key]) => key.startsWith("teste"))) {
-        const [file, answers = "", expected = ""] = spec.split(/\s*\|\|\s*/);
+        const [file, answers = "", expected = "", clicks = ""] = spec.split(/\s*\|\|\s*/);
         // todos os arquivos da pasta da solução ficam juntos, como no vsx
         const files = readFolder(path.join(gDir, lesson.slug));
-        const result = await runExample({ lang: disc.lang, files, open: file, answers: answers ? answers.split(/\s*;\s*/) : [] });
+        const result = await runExample({ lang: disc.lang, files, open: file, answers: answers ? answers.split(/\s*;\s*/) : [], net: lesson.meta.internet === "sim", clicks, wait: meta.aguarde });
         const text = result.out.replace(/[⟦⟧⟪⟫]/g, "");
         // erro de JavaScript na página também conta (no Portugol, o erro esperado aparece na saída)
         if (result.error && !/⟪/.test(result.out)) problems.push(`${lesson.slug} ${key}: ${file} deu erro: ${result.error.message}`);
@@ -313,7 +315,7 @@ async function buildProfessor(dir) {
       const folder = path.join(gDir, lesson.slug);
       for (const [, name] of gBody.matchAll(/\{\{tela:([^}\s]+)/g)) {
         const files = readFolder(folder);
-        shots[name] ||= (await runExample({ lang: disc.lang, files, open: name, size: meta.tela })).shot;
+        shots[name] ||= (await runExample({ lang: disc.lang, files, open: name, size: meta.tela, net: lesson.meta.internet === "sim", clicks: meta.acoes, wait: meta.aguarde })).shot;
       }
       gabarito = splitSlides(gBody).map(
         (part) => `<section class="slide ${part.cls}">

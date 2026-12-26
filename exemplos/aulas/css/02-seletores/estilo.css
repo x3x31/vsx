@@ -1,0 +1,26 @@
+/* universal: vale para todos os elementos */
+* {
+  font-family: sans-serif;
+}
+
+/* elemento: todos os h1 da página */
+h1 {
+  color: #2e3477;
+}
+
+/* classe: quem tem class="preco" */
+.preco {
+  color: #0a7a3d;
+  font-weight: bold;
+}
+
+/* classe usada junto com outra */
+.esgotado {
+  color: #888888;
+  text-decoration: line-through;
+}
+
+/* id: o único com id="destaque" */
+#destaque {
+  background: #ffe600;
+}

@@ -1,0 +1,25 @@
+body {
+  font-family: sans-serif;
+  margin: 16px;
+}
+
+/* régua vermelha de 200px, para comparar */
+.regua {
+  width: 200px;
+  height: 8px;
+  background: #e8202a;
+}
+
+.caixa {
+  width: 200px;
+  padding: 20px;
+  border: 5px solid #2e3477;
+  margin: 12px 0;
+  background: #e8ebf7;
+}
+
+/* padrão: width é só o conteúdo */
+.conteudo { box-sizing: content-box; }
+
+/* width já conta padding e borda */
+.borda { box-sizing: border-box; }

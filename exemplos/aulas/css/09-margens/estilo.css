@@ -1,0 +1,27 @@
+body {
+  font-family: sans-serif;
+  background: #eef0f7;
+  margin: 0;
+}
+
+.pagina {
+  width: 90%; /* largura */
+  max-width: 400px; /* no máximo 400px */
+  margin: 16px auto; /* auto: centraliza */
+}
+
+.caixa {
+  background: white;
+  border: 2px solid #2e3477;
+  padding: 12px 16px; /* de dentro */
+  margin-bottom: 12px; /* de fora */
+}
+
+.alta {
+  min-height: 60px; /* pelo menos 60px */
+}
+
+.faixa {
+  height: 20px; /* altura fixa */
+  background: #ffe600;
+}

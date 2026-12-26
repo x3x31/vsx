@@ -1,0 +1,37 @@
+body {
+  /* lista: usa a primeira fonte que existir */
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.5; /* 1,5 vez a letra */
+  color: #222222;
+  margin: 16px;
+}
+
+h1 {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 26px;
+  font-weight: 800; /* 100 fina a 900 grossa */
+  text-transform: uppercase; /* tudo maiúsculo */
+  letter-spacing: 2px; /* espaço entre letras */
+  text-align: center;
+}
+
+.data {
+  font-style: italic;
+  font-size: 14px;
+  text-align: center;
+}
+
+p {
+  text-indent: 24px; /* recuo da 1ª linha */
+  text-align: justify;
+}
+
+a {
+  text-decoration: none; /* tira o sublinhado */
+  font-weight: bold;
+  color: #2e3477;
+}
+
+code {
+  font-family: "Courier New", monospace;
+}

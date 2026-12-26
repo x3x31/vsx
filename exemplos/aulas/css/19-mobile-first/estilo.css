@@ -1,0 +1,33 @@
+/* 1º o celular: estas regras valem sempre */
+* { box-sizing: border-box; }
+body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column; /* em coluna */
+  background: #2e3477;
+}
+.menu a {
+  color: white;
+  padding: 12px;
+  min-height: 44px; /* fácil de tocar */
+}
+
+.conteudo { padding: 12px; }
+.conteudo img {
+  max-width: 100%; /* nunca passa da tela */
+  height: auto;
+}
+
+/* depois: a tela larga ganha o que cabe */
+@media (min-width: 700px) {
+  .menu { flex-direction: row; }
+  .conteudo {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+  }
+}

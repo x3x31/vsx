@@ -1,0 +1,35 @@
+* {
+  font-family: sans-serif;
+}
+
+nav {
+  background: #2e3477;
+  padding: 8px;
+}
+
+/* descendente: todo a dentro do nav */
+nav a {
+  color: white;
+  margin-right: 12px;
+}
+
+/* filho: só o li logo abaixo da lista */
+.tarefas > li {
+  border-left: 4px solid #0a7a3d;
+  padding-left: 6px;
+}
+
+/* adjacente: o p logo depois do h2 */
+h2 + p {
+  color: #e8202a;
+}
+
+/* p que tem class="aviso" */
+p.aviso {
+  background: #ffe600;
+}
+
+/* atributo: só o input do tipo email */
+input[type="email"] {
+  border: 2px solid #0a7a3d;
+}

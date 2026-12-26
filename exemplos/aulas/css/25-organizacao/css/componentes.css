@@ -1,0 +1,28 @@
+/* ===== COMPONENTES: peças reutilizáveis ===== */
+
+/* cartão: bloco */
+.cartao {
+  background: white;
+  border-radius: var(--raio);
+  padding: var(--espaco);
+  margin-bottom: var(--espaco);
+}
+/* modificador: uma variação do cartão */
+.cartao--destaque {
+  border-left: 6px solid var(--cor-principal);
+}
+
+/* botão e sua variação */
+.botao {
+  background: var(--cor-principal);
+  color: white;
+  border: 0;
+  border-radius: var(--raio);
+  padding: 8px 14px;
+}
+.botao--perigo {
+  background: var(--cor-perigo);
+}
+
+/* ===== UTILITÁRIOS: uma coisa só ===== */
+.texto-centro { text-align: center; }

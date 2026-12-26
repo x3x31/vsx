@@ -4,11 +4,12 @@
  */
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
+import { readFileSync, existsSync } from "node:fs";
 
 const root = resolve(import.meta.dirname, "../../..");
 const load = (file) => import(pathToFileURL(resolve(root, file)).href);
 
-export async function runExample({ lang, files, open, answers = [], size, styles }) {
+export async function runExample({ lang, files, open, answers = [], size, styles, net = false, clicks = "", wait = 0 }) {
   const queue = [...answers];
   let out = "";
   if (lang === "portugol") {
@@ -40,7 +41,8 @@ export async function runExample({ lang, files, open, answers = [], size, styles
     if (queue.length) throw new Error(`Sobraram respostas: ${queue.join(", ")}`);
     return { out };
   }
-  if (lang === "html" || lang === "css") return runPage({ files, open, size, styles });
+  if (lang === "html" || lang === "css") return runPage({ files, open, size, styles, net });
+  if (lang === "javascript") return runPage({ files, open, size, styles, net, answers, clicks, wait, script: !/\.html?$/i.test(open) });
   return null; // as outras linguagens entram com as próximas disciplinas
 }
 
@@ -49,6 +51,16 @@ export async function runExample({ lang, files, open, answers = [], size, styles
 const TYPES = { html: "text/html", css: "text/css", js: "text/javascript", svg: "image/svg+xml", txt: "text/plain", json: "application/json" };
 const SITE = "http://aula.vsx/";
 let browser = null;
+
+/** Abre o endereço; às vezes o Chrome trava no primeiro carregamento, então tenta de novo. */
+async function visit(tab, url) {
+  try {
+    await tab.goto(url, { timeout: 20000 });
+  } catch (err) {
+    if (err.name !== "TimeoutError") throw err;
+    await tab.goto(url, { timeout: 180000 });
+  }
+}
 
 /** Fecha o navegador das páginas, quando alguma foi aberta. */
 export async function closeRunners() {
@@ -61,24 +73,65 @@ export async function closeRunners() {
  * páginas), como o Executar do vsx, e devolve o texto que aparece na tela e
  * uma foto dela. Nada de fora da aula carrega: a foto sai sempre igual.
  */
-async function runPage({ files, open, size = "520x325", styles = "" }) {
+async function runPage({ files, open, size = "520x325", styles = "", net = false, answers = [], clicks = "", wait = 0, script = false }) {
   const { launchBrowser } = await import(pathToFileURL(resolve(root, "test/helpers.mjs")).href);
   browser ||= await launchBrowser();
   const [width, height] = size.split("x").map(Number);
+  let page = "";
   const tab = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 });
   const errors = [];
+  const queue = [...answers];
   tab.on("pageerror", (err) => errors.push(err.message));
+  // prompt() pede a próxima resposta da aula; alert() e confirm() só fecham
+  tab.on("dialog", async (dialog) => {
+    if (dialog.type() !== "prompt") return dialog.type() === "confirm" ? dialog.accept() : dialog.dismiss();
+    if (!queue.length) {
+      errors.push("O programa pediu mais respostas do que as da aula (entradas).");
+      return dialog.dismiss();
+    }
+    await dialog.accept(queue.shift());
+  });
+  // o sorteio fica sempre igual (o meio da faixa), para a saída e os testes não mudarem
+  await tab.addInitScript(() => {
+    Math.random = () => 0.5;
+  });
   try {
     await tab.route("**/*", (route) => {
       const url = route.request().url();
-      if (!url.startsWith(SITE)) return route.abort();
+      // de fora, só nas aulas marcadas com "internet: sim" (o Bootstrap, por exemplo)
+      if (!url.startsWith(SITE)) return net ? route.continue() : route.abort();
       const name = decodeURIComponent(url.slice(SITE.length).split(/[?#]/)[0]);
+      // o próprio vsx monta a página do .js sozinho (js/run.js)
+      if (name === "__run.html") return route.fulfill({ status: 200, contentType: "text/html", body: page });
+      if (name === "__vsx/") return route.fulfill({ status: 200, contentType: "text/html", body: "<!DOCTYPE html><title>vsx</title>" });
+      if (name.startsWith("__vsx/")) {
+        const file = resolve(root, name.slice(6));
+        return existsSync(file) ? route.fulfill({ status: 200, contentType: "text/javascript", body: readFileSync(file) }) : route.fulfill({ status: 404, body: "" });
+      }
       if (!(name in files)) return route.fulfill({ status: 404, body: "" });
       route.fulfill({ status: 200, contentType: TYPES[name.split(".").pop()] || "text/plain", body: files[name] });
     });
-    await tab.goto(SITE + open);
+    if (script) {
+      await visit(tab, SITE + "__vsx/");
+      page = await tab.evaluate(async ([path, code]) => {
+        const { Runner } = await import("/__vsx/js/run.js");
+        return Runner.prototype.buildScript.call({ readText: async () => code }, path);
+      }, [open, files[open]]);
+      await visit(tab, SITE + "__run.html");
+    } else await visit(tab, SITE + open);
+    // cliques e teclas da aula: "#botao; #botao; input#nome=Ana; #nome Enter"
+    for (const step of clicks.split(";").map((c) => c.trim()).filter(Boolean)) {
+      const [, sel, text] = /^(.+?)=(.*)$/.exec(step) || [];
+      if (sel) await tab.fill(sel, text);
+      else if (/\s(Enter|Tab|Escape|ArrowUp|ArrowDown|ArrowLeft|ArrowRight|[a-zA-Z0-9])$/.test(step)) {
+        const at = step.lastIndexOf(" ");
+        await tab.press(step.slice(0, at), step.slice(at + 1));
+      } else await tab.click(step);
+    }
+    if (wait) await tab.waitForTimeout(Number(wait));
     await tab.evaluate(() => document.fonts.ready);
-    const out = await tab.evaluate(() => document.body.innerText);
+    const out = await tab.evaluate((console) => (console ? [...document.querySelectorAll("#out .line")].map((l) => (l.classList.contains("ask") ? `${l.dataset.question} ⟦${l.dataset.answer}⟧` : l.classList.contains("error") && l.textContent.startsWith("Erro: ") ? `⟪${l.textContent}⟫` : l.textContent)).join("\n") : document.body.innerText), script);
+    if (queue.length) errors.push(`Sobraram respostas: ${queue.join(", ")}`);
     // o estilo que o CSS tem de dar: "h1 color rgb(46, 52, 119); p.aviso font-size 18px"
     // seletor com espaço vai antes de uma barra: "nav a | color rgb(255, 255, 255)"
     for (const check of styles.split(";").map((c) => c.trim()).filter(Boolean)) {

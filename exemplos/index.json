@@ -990,6 +990,409 @@
           ]
         }
       ]
+    },
+    {
+      "id": "css",
+      "name": "CSS",
+      "ext": "css",
+      "discipline": "Desenvolvimento Web · CSS",
+      "items": [
+        {
+          "name": "Aula 01 · Sintaxe e formas de usar o CSS",
+          "about": "A regra do CSS (seletor, propriedade e valor) e os três jeitos de ligar o estilo à página: inline, interno e externo.",
+          "path": "aulas/css/01-sintaxe",
+          "folder": "CSSAula01",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 1,
+          "roda": "sim",
+          "page": "aulas/css/01-sintaxe.html",
+          "pdf": "aulas/css/01-sintaxe.pdf"
+        },
+        {
+          "name": "Aula 02 · Seletores de elemento, classe, id e universal",
+          "about": "Como escolher quem recebe o estilo: pela tag, pela classe, pelo id ou todos de uma vez.",
+          "path": "aulas/css/02-seletores",
+          "folder": "CSSAula02",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 2,
+          "roda": "sim",
+          "page": "aulas/css/02-seletores.html",
+          "pdf": "aulas/css/02-seletores.pdf"
+        },
+        {
+          "name": "Aula 03 · Seletores combinados e de atributo",
+          "about": "Escolher elementos pela posição (dentro de, filho de, logo depois de) e pelos atributos da tag.",
+          "path": "aulas/css/03-combinados",
+          "folder": "CSSAula03",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 3,
+          "roda": "sim",
+          "page": "aulas/css/03-combinados.html",
+          "pdf": "aulas/css/03-combinados.pdf"
+        },
+        {
+          "name": "Aula 04 · Pseudo-classes e pseudo-elementos",
+          "about": "Estilo para um estado (mouse em cima, campo em uso), para uma posição (o primeiro, os pares) e para uma parte do elemento.",
+          "path": "aulas/css/04-pseudo",
+          "folder": "CSSAula04",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 4,
+          "roda": "sim",
+          "page": "aulas/css/04-pseudo.html",
+          "pdf": "aulas/css/04-pseudo.pdf"
+        },
+        {
+          "name": "Aula 05 · Cascata, herança e especificidade",
+          "about": "Quando duas regras brigam pelo mesmo elemento, quem vence? E por que o filho fica com a cor do pai?",
+          "path": "aulas/css/05-cascata",
+          "folder": "CSSAula05",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 5,
+          "roda": "sim",
+          "page": "aulas/css/05-cascata.html",
+          "pdf": "aulas/css/05-cascata.pdf"
+        },
+        {
+          "name": "Aula 06 · Cores, fundos e imagens de fundo",
+          "about": "Os jeitos de escrever uma cor (nome, hexadecimal, rgb, hsl), a transparência e as imagens de fundo.",
+          "path": "aulas/css/06-cores-fundos",
+          "folder": "CSSAula06",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "img/estrela.svg",
+            "index.html"
+          ],
+          "aula": 6,
+          "roda": "sim",
+          "page": "aulas/css/06-cores-fundos.html",
+          "pdf": "aulas/css/06-cores-fundos.pdf"
+        },
+        {
+          "name": "Aula 07 · Fontes e propriedades de texto",
+          "about": "Família, tamanho, peso e estilo da letra; alinhamento, espaçamento, sublinhado e maiúsculas.",
+          "path": "aulas/css/07-fontes-texto",
+          "folder": "CSSAula07",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 7,
+          "roda": "sim",
+          "page": "aulas/css/07-fontes-texto.html",
+          "pdf": "aulas/css/07-fontes-texto.pdf"
+        },
+        {
+          "name": "Aula 08 · Bordas, sombras e arredondamentos",
+          "about": "Contornos com border, cantos redondos com border-radius e profundidade com box-shadow e text-shadow.",
+          "path": "aulas/css/08-bordas-sombras",
+          "folder": "CSSAula08",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 8,
+          "roda": "sim",
+          "page": "aulas/css/08-bordas-sombras.html",
+          "pdf": "aulas/css/08-bordas-sombras.pdf"
+        },
+        {
+          "name": "Aula 09 · Margens, espaçamentos, largura e altura",
+          "about": "O espaço de fora (margin), o espaço de dentro (padding) e o tamanho da caixa (width, height, min e max).",
+          "path": "aulas/css/09-margens",
+          "folder": "CSSAula09",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 9,
+          "roda": "sim",
+          "page": "aulas/css/09-margens.html",
+          "pdf": "aulas/css/09-margens.pdf"
+        },
+        {
+          "name": "Aula 10 · Box Model, o modelo de caixa",
+          "about": "Todo elemento é uma caixa de quatro camadas. Como o navegador soma o tamanho e por que usar box-sizing.",
+          "path": "aulas/css/10-box-model",
+          "folder": "CSSAula10",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 10,
+          "roda": "sim",
+          "page": "aulas/css/10-box-model.html",
+          "pdf": "aulas/css/10-box-model.pdf"
+        },
+        {
+          "name": "Aula 11 · Display e o fluxo dos elementos",
+          "about": "Bloco, linha e inline-block; como esconder com display none ou visibility hidden.",
+          "path": "aulas/css/11-display",
+          "folder": "CSSAula11",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 11,
+          "roda": "sim",
+          "page": "aulas/css/11-display.html",
+          "pdf": "aulas/css/11-display.pdf"
+        },
+        {
+          "name": "Aula 12 · Position, z-index, overflow, float e clear",
+          "about": "Tirar a caixa do fluxo para prendê-la num canto, na tela ou no topo; empilhar; rolar; e contornar com o texto.",
+          "path": "aulas/css/12-position",
+          "folder": "CSSAula12",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 12,
+          "roda": "sim",
+          "page": "aulas/css/12-position.html",
+          "pdf": "aulas/css/12-position.pdf"
+        },
+        {
+          "name": "Aula 13 · Unidades de medida: px, %, em, rem, vh e vw",
+          "about": "Medidas fixas e relativas: ao pai, à letra e ao tamanho da tela. Qual usar em cada caso.",
+          "path": "aulas/css/13-unidades",
+          "folder": "CSSAula13",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 13,
+          "roda": "sim",
+          "page": "aulas/css/13-unidades.html",
+          "pdf": "aulas/css/13-unidades.pdf"
+        },
+        {
+          "name": "Aula 14 · Flexbox: direção, alinhamento e distribuição",
+          "about": "O pai com display flex arruma os filhos numa linha ou coluna, e escolhe como distribuí-los e alinhá-los.",
+          "path": "aulas/css/14-flexbox",
+          "folder": "CSSAula14",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 14,
+          "roda": "sim",
+          "page": "aulas/css/14-flexbox.html",
+          "pdf": "aulas/css/14-flexbox.pdf"
+        },
+        {
+          "name": "Aula 15 · Flexbox: quebra de linha, tamanho e espaçamento",
+          "about": "Itens que pulam de linha com flex-wrap, espaço com gap e tamanho flexível com flex-grow, flex-shrink e flex-basis.",
+          "path": "aulas/css/15-flex-wrap",
+          "folder": "CSSAula15",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 15,
+          "roda": "sim",
+          "page": "aulas/css/15-flex-wrap.html",
+          "pdf": "aulas/css/15-flex-wrap.pdf"
+        },
+        {
+          "name": "Aula 16 · CSS Grid: linhas, colunas e áreas",
+          "about": "Montar a página numa grade de linhas e colunas, com a unidade fr, repeat() e áreas com nome.",
+          "path": "aulas/css/16-grid",
+          "folder": "CSSAula16",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 16,
+          "roda": "sim",
+          "page": "aulas/css/16-grid.html",
+          "pdf": "aulas/css/16-grid.pdf"
+        },
+        {
+          "name": "Aula 17 · CSS Grid: posicionamento e alinhamento",
+          "about": "Colocar um item numa célula exata, fazê-lo ocupar várias linhas ou colunas e alinhar o conteúdo das células.",
+          "path": "aulas/css/17-grid-posicao",
+          "folder": "CSSAula17",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 17,
+          "roda": "sim",
+          "page": "aulas/css/17-grid-posicao.html",
+          "pdf": "aulas/css/17-grid-posicao.pdf"
+        },
+        {
+          "name": "Aula 18 · Media queries e design responsivo",
+          "about": "A mesma página bem arrumada no celular, no tablet e no computador, com a tag viewport e regras @media.",
+          "path": "aulas/css/18-media-queries",
+          "folder": "CSSAula18",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 18,
+          "roda": "sim",
+          "page": "aulas/css/18-media-queries.html",
+          "pdf": "aulas/css/18-media-queries.pdf"
+        },
+        {
+          "name": "Aula 19 · Mobile First",
+          "about": "Começar o CSS pelo celular e acrescentar regras para telas maiores com min-width.",
+          "path": "aulas/css/19-mobile-first",
+          "folder": "CSSAula19",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "img/quadra.svg",
+            "index.html"
+          ],
+          "aula": 19,
+          "roda": "sim",
+          "page": "aulas/css/19-mobile-first.html",
+          "pdf": "aulas/css/19-mobile-first.pdf"
+        },
+        {
+          "name": "Aula 20 · Variáveis CSS e a função calc()",
+          "about": "Guardar cores e medidas em variáveis para trocar o visual num lugar só, e fazer contas com calc().",
+          "path": "aulas/css/20-variaveis",
+          "folder": "CSSAula20",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 20,
+          "roda": "sim",
+          "page": "aulas/css/20-variaveis.html",
+          "pdf": "aulas/css/20-variaveis.pdf"
+        },
+        {
+          "name": "Aula 21 · Transitions e Transform",
+          "about": "Girar, aumentar, mover e inclinar caixas com transform, e animar mudanças de estilo com transition.",
+          "path": "aulas/css/21-transition-transform",
+          "folder": "CSSAula21",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 21,
+          "roda": "sim",
+          "page": "aulas/css/21-transition-transform.html",
+          "pdf": "aulas/css/21-transition-transform.pdf"
+        },
+        {
+          "name": "Aula 22 · Animações com @keyframes",
+          "about": "Animações que rodam sozinhas: os quadros com @keyframes e o controle com a propriedade animation.",
+          "path": "aulas/css/22-keyframes",
+          "folder": "CSSAula22",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 22,
+          "roda": "sim",
+          "page": "aulas/css/22-keyframes.html",
+          "pdf": "aulas/css/22-keyframes.pdf"
+        },
+        {
+          "name": "Aula 23 · Gradientes e efeitos visuais",
+          "about": "Fundos que passam de uma cor para outra em linha, em círculo ou em volta, e filtros que mudam a imagem.",
+          "path": "aulas/css/23-gradientes",
+          "folder": "CSSAula23",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "img/flor.svg",
+            "index.html"
+          ],
+          "aula": 23,
+          "roda": "sim",
+          "page": "aulas/css/23-gradientes.html",
+          "pdf": "aulas/css/23-gradientes.pdf"
+        },
+        {
+          "name": "Aula 24 · Funções CSS: min(), max() e clamp()",
+          "about": "Medidas que escolhem sozinhas entre vários valores e crescem com a tela, mas dentro de limites.",
+          "path": "aulas/css/24-clamp",
+          "folder": "CSSAula24",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 24,
+          "roda": "sim",
+          "page": "aulas/css/24-clamp.html",
+          "pdf": "aulas/css/24-clamp.pdf"
+        },
+        {
+          "name": "Aula 25 · Organização e reutilização de estilos",
+          "about": "Separar o CSS em partes, criar componentes reutilizáveis, dar bons nomes às classes e não repetir código.",
+          "path": "aulas/css/25-organizacao",
+          "folder": "CSSAula25",
+          "open": "index.html",
+          "files": [
+            "css/base.css",
+            "css/componentes.css",
+            "css/variaveis.css",
+            "index.html"
+          ],
+          "aula": 25,
+          "roda": "sim",
+          "page": "aulas/css/25-organizacao.html",
+          "pdf": "aulas/css/25-organizacao.pdf"
+        },
+        {
+          "name": "Aula 26 · Bootstrap: grid, classes e componentes",
+          "about": "Um framework CSS pronto: o grid de 12 colunas, as classes utilitárias e componentes como cartões, alertas e botões. Precisa de internet.",
+          "path": "aulas/css/26-bootstrap",
+          "folder": "CSSAula26",
+          "open": "index.html",
+          "files": [
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 26,
+          "roda": "sim",
+          "page": "aulas/css/26-bootstrap.html",
+          "pdf": "aulas/css/26-bootstrap.pdf"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,21 @@
+/* herança: o body passa cor e fonte aos filhos */
+body {
+  color: #555555;
+  font-family: sans-serif;
+}
+
+/* cascata: empate, vence a de baixo */
+h1 { color: #2e3477; }
+h1 { color: #0a7a3d; }
+
+/* especificidade: classe vence elemento */
+p { color: #333333; }
+.alerta { color: #e8202a; }
+
+/* id vence classe */
+#principal { color: #7a2ea0; }
+.destaque { color: #e8202a; }
+
+/* !important vence tudo: evite */
+.nota { color: #0a7a3d !important; }
+#final { color: #e8202a; }

@@ -1,0 +1,41 @@
+body {
+  font-family: sans-serif;
+  background: #eef0f7;
+  padding: 16px;
+}
+
+.cartao {
+  background: white;
+  /* largura, estilo e cor */
+  border: 1px solid #c9cee3;
+  border-radius: 12px; /* cantos redondos */
+  /* sombra: x  y  desfoque  cor */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  padding: 16px; /* espaço interno */
+}
+
+.foto {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%; /* vira círculo */
+  border: 3px solid #ffe600;
+  background: #2e3477;
+}
+
+h2 {
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* pílula: raio bem grande e borda tracejada */
+.selo {
+  border: 2px dashed #0a7a3d;
+  border-radius: 999px;
+  padding: 2px 10px;
+  color: #0a7a3d;
+}
+
+/* borda só de um lado */
+.aviso {
+  border-left: 6px solid #e8202a;
+  padding-left: 8px;
+}

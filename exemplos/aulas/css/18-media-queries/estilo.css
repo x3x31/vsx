@@ -1,0 +1,30 @@
+body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+.topo {
+  background: #2e3477;
+  color: white;
+  padding: 8px;
+}
+.topo::after { content: " · tela estreita"; }
+
+.cartoes {
+  display: grid;
+  grid-template-columns: 1fr;  /* 1 coluna */
+  gap: 8px;
+  padding: 8px;
+}
+.cartoes div {
+  background: #e8ebf7;
+  padding: 8px;
+}
+
+/* a partir de 600px de largura */
+@media (min-width: 600px) {
+  .cartoes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .topo::after { content: " · tela larga"; }
+}

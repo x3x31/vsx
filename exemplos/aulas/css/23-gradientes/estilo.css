@@ -1,0 +1,39 @@
+body {
+  font-family: sans-serif;
+  margin: 12px;
+}
+
+/* gradiente em linha: direção, cor, cor */
+.faixa {
+  background: linear-gradient(
+    to right, #2e3477, #e8202a);
+  color: white;
+  padding: 14px;
+}
+
+.linha {
+  display: flex;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+/* gradiente em círculo, do centro para fora */
+.sol {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(#ffe600, #e8202a);
+}
+
+/* gradiente cônico: em volta, como pizza */
+.pizza {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: conic-gradient(
+    #0a7a3d 0% 60%, #ffe600 60% 100%);
+}
+
+/* filtros: mudam a imagem já desenhada */
+.cinza { filter: grayscale(1); }
+.borrada { filter: blur(2px); }

@@ -1,0 +1,34 @@
+/* variáveis: valem na página toda */
+:root {
+  --cor-principal: #2e3477;
+  --cor-destaque: #ffe600;
+  --espaco: 12px;
+  --raio: 8px;
+}
+
+body {
+  font-family: sans-serif;
+  margin: var(--espaco);
+}
+
+.botao {
+  background: var(--cor-principal);
+  color: white;
+  border: 0;
+  padding: var(--espaco);
+  border-radius: var(--raio);
+}
+
+/* calc: conta com unidades diferentes */
+.barra {
+  width: calc(100% - 2 * var(--espaco));
+  height: 10px;
+  margin: var(--espaco) auto;
+  background: var(--cor-destaque);
+}
+
+/* a variável muda só dentro do .verde */
+.verde { --cor-principal: #0a7a3d; }
+
+/* 2º valor: reserva */
+.aviso { color: var(--cor-alerta, #e8202a); }

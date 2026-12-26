@@ -1,0 +1,23 @@
+* { font-family: sans-serif; }
+
+/* pseudo-classes: um estado ou uma posição */
+a:hover { color: #e8202a; }      /* mouse em cima */
+input:focus {                    /* campo em uso */
+  outline: 3px solid #ffe600;
+}
+tr:nth-child(even) {             /* linhas pares */
+  background: #e8ebf7;
+}
+li:first-child { font-weight: bold; }
+li:last-child { color: #888888; }
+
+/* pseudo-elementos: uma parte do elemento */
+p::first-letter {
+  font-size: 28px;
+  color: #2e3477;
+}
+.feito::before {
+  content: "✔ ";
+  color: #0a7a3d;
+}
+input::placeholder { color: #e8202a; }

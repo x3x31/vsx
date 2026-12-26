@@ -1,0 +1,8 @@
+/* ===== VARIÁVEIS: as decisões do visual ===== */
+:root {
+  --cor-principal: #2e3477;
+  --cor-perigo: #e8202a;
+  --cor-fundo: #eef0f7;
+  --espaco: 12px;
+  --raio: 8px;
+}

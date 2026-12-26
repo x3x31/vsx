@@ -51,7 +51,7 @@ test("exemplos: escolhe a linguagem e o tipo, baixa, executa e guarda o banco", 
     await page.click('#examples-list [data-lang="python"]');
     assert.equal(await page.textContent("#examples-title"), "Exemplos de Python");
     await page.click("#btn-examples-back");
-    assert.equal(await page.locator("#examples-list .lang-choice").count(), 10);
+    assert.equal(await page.locator("#examples-list .lang-choice").count(), 11);
     await page.keyboard.press("Escape");
     await page.waitForSelector("#modal-examples", { state: "hidden" });
 

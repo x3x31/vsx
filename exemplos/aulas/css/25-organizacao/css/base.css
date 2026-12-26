@@ -1,0 +1,11 @@
+/* ===== BASE: o padrão das tags ===== */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: var(--espaco);
+  font-family: sans-serif;
+  background: var(--cor-fundo);
+}
+
+h2 { margin: 0 0 6px; }

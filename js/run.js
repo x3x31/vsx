@@ -93,6 +93,8 @@ const CONSOLE = `(() => {
   const out = document.getElementById("out");
   const show = (args) => args.map((a) => {
     if (typeof a === "string") return a;
+    // números, true/false e undefined como o console do navegador (NaN não vira null)
+    if (a === null || (typeof a !== "object" && typeof a !== "function")) return String(a);
     if (a instanceof Error) return a.name + ": " + a.message;
     try { return JSON.stringify(a, null, 2) ?? String(a); } catch { return String(a); }
   }).join(" ");
@@ -102,12 +104,24 @@ const CONSOLE = `(() => {
     el.textContent = text;
     out.append(el);
     document.getElementById("empty").hidden = true;
+    return el;
   };
   for (const kind of ["log", "info", "warn", "error", "debug"]) {
     const original = console[kind].bind(console);
     console[kind] = (...args) => { line(kind, show(args)); original(...args); };
   }
   console.table = (data) => line("log", show([data]));
+  // o que o prompt perguntou e o que a pessoa respondeu ficam no console
+  const ask = window.prompt.bind(window);
+  window.prompt = (question = "", value) => {
+    const answer = ask(question, value);
+    const el = line("ask", question + " " + (answer ?? "(cancelou)"));
+    el.dataset.question = question;
+    el.dataset.answer = answer ?? "(cancelou)";
+    return answer;
+  };
+  const warn = window.alert.bind(window);
+  window.alert = (message = "") => { line("info", "Alerta: " + message); warn(message); };
   console.clear = () => { out.textContent = ""; };
   addEventListener("error", (e) => line("error", "Erro: " + (e.message || e.error) + (e.lineno > VSX_FIRST_LINE - 1 ? " (linha " + (e.lineno - VSX_FIRST_LINE + 1) + ")" : "")));
   addEventListener("unhandledrejection", (e) => line("error", "Erro: " + (e.reason?.message || e.reason)));
@@ -123,6 +137,7 @@ const CONSOLE_PAGE = (title) => `<!DOCTYPE html>
   .warn { color: #ffe600; }
   .error { color: #ff6b73; }
   .info, .debug { color: #3ec1f0; }
+  .ask { color: #c3c8ea; }
   #empty { color: #7a82c4; font-family: system-ui, sans-serif; }
 </style></head>
 <body><h1>Console · ${title}</h1><p id="empty">O programa rodou e não imprimiu nada. Use console.log() para ver valores aqui.</p><div id="out"></div></body></html>`;
