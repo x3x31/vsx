@@ -1,0 +1,151 @@
+/**
+ * Editor expandido e o tamanho da tela.
+ *
+ * O botão que flutua no editor o expande: ele cobre os outros painéis e fica
+ * só a barra superior. O mesmo botão, o Esc nele e o voltar do celular
+ * (js/back.js) devolvem o tamanho de antes.
+ *
+ * O vsx não aumenta nem diminui: a pinça, o toque duplo, o Ctrl+roda e o
+ * Ctrl + / Ctrl - não mudam a página. Com o editor expandido, esses gestos
+ * mudam só o tamanho do código e dos números das linhas, guardado no aparelho.
+ */
+const KEY = "vsx.codeSize";
+const MIN = 10;
+const MAX = 32;
+const NORMAL = 13;
+
+const clamp = (value) => Math.min(MAX, Math.max(MIN, Math.round(value * 2) / 2));
+const distance = (touches) => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+
+export function setupExpand({ button, area, editor, layout }) {
+  const root = document.documentElement;
+  const expanded = () => root.classList.contains("editor-max");
+
+  let size = NORMAL;
+  try {
+    size = clamp(Number(localStorage.getItem(KEY)) || NORMAL);
+  } catch {
+    /* sem armazenamento: vale só nesta visita */
+  }
+
+  let frame = 0;
+  const apply = () => {
+    root.style.setProperty("--code-size", `${size}px`);
+    // o CodeMirror mede a letra de novo para os números e o cursor acompanharem
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => editor.refresh());
+  };
+  const save = () => {
+    try {
+      localStorage.setItem(KEY, String(size));
+    } catch {
+      /* sem armazenamento */
+    }
+  };
+  const resize = (next) => {
+    size = clamp(next);
+    apply();
+  };
+
+  function set(on) {
+    if (on && layout?.isCollapsed("editor")) layout.toggle("editor");
+    root.classList.toggle("editor-max", on);
+    const label = on ? "Voltar ao tamanho normal" : "Expandir o editor";
+    button.title = label;
+    button.setAttribute("aria-label", label);
+    button.setAttribute("aria-pressed", String(on));
+    button.querySelector("use")?.setAttribute("href", on ? "#i-shrink" : "#i-expand");
+    requestAnimationFrame(() => editor.refresh());
+  }
+
+  apply();
+  button.addEventListener("click", () => set(!expanded()));
+  // o voltar do celular chega aqui como Esc
+  button.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !expanded()) return;
+    event.preventDefault();
+    set(false);
+  });
+
+  /* ---------------------------------------------------------------- zoom */
+
+  const onCode = (target) => expanded() && area.contains(target);
+
+  document.addEventListener(
+    "wheel",
+    (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      if (!onCode(event.target)) return;
+      resize(size * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+      save();
+    },
+    { passive: false },
+  );
+
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const step = { "+": 1, "=": 1, "-": -1, _: -1, 0: 0 }[event.key];
+      if (step === undefined) return;
+      event.preventDefault();
+      if (!expanded()) return;
+      resize(step === 0 ? NORMAL : size + step);
+      save();
+    },
+    true,
+  );
+
+  // pinça: no código expandido, muda a letra; no resto, nada
+  let pinch = null;
+  let movedAt = -1;
+  const move = (event) => {
+    if (!pinch || event.touches.length < 2 || event.timeStamp === movedAt) return;
+    movedAt = event.timeStamp; // com dois alvos, o mesmo movimento chega duas vezes
+    event.preventDefault();
+    resize(pinch.size * (distance(event.touches) / pinch.from));
+  };
+  const stop = (event) => {
+    if (!pinch || event.touches.length >= 2) return;
+    for (const target of pinch.targets) {
+      target.removeEventListener("touchmove", move);
+      target.removeEventListener("touchend", stop);
+      target.removeEventListener("touchcancel", stop);
+    }
+    pinch = null;
+    save();
+  };
+  document.addEventListener(
+    "touchstart",
+    (event) => {
+      if (pinch || event.touches.length !== 2 || !onCode(event.target)) return;
+      // sobre o texto, o navegador tomaria o gesto para selecionar: a pinça fica com o vsx
+      event.preventDefault();
+      // a letra nova faz o CodeMirror redesenhar as linhas, e a linha tocada sai da página:
+      // os toques seguintes continuam indo para ela, e não chegam mais ao document
+      const targets = new Set([...event.touches].map((touch) => touch.target));
+      pinch = { from: distance(event.touches), size, targets };
+      for (const target of targets) {
+        target.addEventListener("touchmove", move, { passive: false });
+        target.addEventListener("touchend", stop);
+        target.addEventListener("touchcancel", stop);
+      }
+    },
+    { passive: false },
+  );
+  // a pinça na página não dá zoom
+  document.addEventListener(
+    "touchmove",
+    (event) => {
+      if (event.touches.length > 1) event.preventDefault();
+    },
+    { passive: false },
+  );
+  // o Safari tem os próprios eventos de pinça
+  for (const name of ["gesturestart", "gesturechange", "gestureend"]) {
+    document.addEventListener(name, (event) => event.preventDefault(), { passive: false });
+  }
+
+  return { set, expanded };
+}

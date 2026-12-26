@@ -8,3 +8,6 @@ workspaces/
 docs/video/frames/
 docs/video/erro.png
 docs/video/voz/
+
+# o vídeo original da abertura fica só no computador (a música sai dele: audio/)
+video/

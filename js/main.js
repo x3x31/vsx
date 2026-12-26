@@ -40,6 +40,7 @@ import { Shell } from "./shell.js";
 import { Terminal } from "./terminal.js";
 import { setupViewport } from "./viewport.js";
 import { setupDock } from "./dock.js";
+import { setupExpand } from "./expand.js";
 import { ask, choose, setupDialog } from "./dialog.js";
 import { setupHold } from "./hold.js";
 
@@ -1873,6 +1874,7 @@ function stopStream() {
 /* -------------------------------------------------------------- shortcuts */
 
 const MODALS = [
+  "modal-manual",
   "modal-steps",
   "modal-connect",
   "modal-commit",
@@ -2003,6 +2005,7 @@ async function boot() {
     toggleButton: $("btn-toggle-sidebar"),
     getFile: () => (editor.currentPath ? { path: editor.currentPath, dirty: editor.activeDirty } : null),
   });
+  setupExpand({ button: $("btn-expand"), area: $("editor-area"), editor, layout });
   lockScrollBehindModals();
   setupShortcuts();
   setupDialog();
@@ -2020,10 +2023,18 @@ async function boot() {
     if ($("user-menu").hidden) openUserMenu();
     else closeUserMenu();
   });
+  // o manual abre dentro do vsx, abaixo da barra superior (o link fica para abrir em outra aba)
   $("btn-manual").addEventListener("click", (event) => {
     closeUserMenu();
-    if (stopOffline()) event.preventDefault();
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    if (stopOffline()) return;
+    const frame = $("manual-frame");
+    if (!frame.src) frame.src = $("btn-manual").href;
+    $("modal-manual").hidden = false;
+    $("btn-manual-close").focus();
   });
+  $("btn-manual-close").addEventListener("click", () => ($("modal-manual").hidden = true));
   // páginas de fora do vsx: sem internet, avisa em vez de abrir uma aba com erro
   document.addEventListener("click", (event) => {
     const link = event.target.closest?.('a[target="_blank"]');

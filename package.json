@@ -1,6 +1,6 @@
 {
   "name": "vsx",
-  "version": "2.23.0",
+  "version": "2.24.0",
   "private": true,
   "description": "Ambiente de programação no navegador, pensado para o celular: editor de repositórios do GitHub, terminal no Codespace e IA (OpenCode)",
   "author": "Michel Alves (https://github.com/x3x31)",
@@ -24,6 +24,7 @@
     "js/",
     "icons/",
     "vendor/",
+    "audio/",
     "LICENSE",
     "NOTICE"
   ],

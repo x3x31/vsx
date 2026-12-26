@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-identity="escola">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content, maximum-scale=1, user-scalable=no" />
     <title>vsx — editor de repositórios do GitHub</title>
     <meta
       name="description"
@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.23.0" />
+    <meta name="vsx-version" content="2.24.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -54,94 +54,41 @@
       if (window.vsxReturning) document.getElementById("splash").classList.add("done");
     </script>
 
-    <!-- a abertura: splash, vídeo e splash de novo, enquanto o vsx carrega embaixo. O script fica
-         aqui, e não num módulo, para o vídeo começar antes de tudo. O endereço está em
-         data-video para o sw.js não guardar os 21 MB junto com a interface -->
-    <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Vídeo de abertura" hidden>
-      <video class="intro-video" id="intro-video" playsinline preload="auto" data-video="./video/Homenagem INFV3A 2026 - Padrinho Michel Alves final.mp4"></video>
-      <p class="intro-hint">Vire o celular para ver maior</p>
-      <div class="intro-actions">
-        <button class="btn" id="btn-intro-sound" type="button" hidden>Ativar o som</button>
-        <button class="btn btn-primary" id="btn-intro-skip" type="button">Pular</button>
-      </div>
-    </div>
+    <!-- a abertura: a splash com a música enquanto o vsx carrega; carregado, a música
+         baixa e para (js/identity.js). O script fica aqui, e não num módulo, para a música
+         começar antes de tudo; o endereço vem pelo JavaScript para o sw.js não guardá-la -->
     <script>
       (() => {
-        const intro = document.getElementById("intro");
-        const video = document.getElementById("intro-video");
-        const sound = document.getElementById("btn-intro-sound");
-        // recarregar a página, atualizar ou voltar do GitHub não repete o vídeo
-        let seen = window.vsxReturning;
+        // recarregar a página, atualizar ou voltar do GitHub não repete a abertura;
+        // nos testes automáticos ela também fica de fora
+        let seen = window.vsxReturning || navigator.webdriver;
         try {
-          seen = seen || sessionStorage.getItem("vsx.intro") === "1";
-          sessionStorage.setItem("vsx.intro", "1");
+          seen = seen || sessionStorage.getItem("vsx.opening") === "1";
+          sessionStorage.setItem("vsx.opening", "1");
         } catch {
           /* sem armazenamento: toca a cada abertura */
         }
         if (seen) return;
 
-        // enquanto a abertura roda, quem cuida da splash é este script (js/identity.js espera)
-        window.vsxIntro = true;
-        const splash = document.getElementById("splash");
-        splash.classList.add("playing", "cover");
-        // o vídeo começou: a splash vai para baixo dele, e reaparece no fim
-        const reveal = () => {
-          clearTimeout(slow);
-          splash.classList.remove("cover");
+        document.getElementById("splash").classList.add("playing");
+        const music = new Audio("./audio/abertura.m4a");
+        // o navegador pode não deixar tocar som antes de um toque na página: aí a abertura é muda
+        music.play().catch(() => {});
+        window.vsxOpening = {
+          music,
+          /** Baixa o volume aos poucos, em `ms`, e para. */
+          end(ms) {
+            const from = music.volume;
+            const start = performance.now();
+            const timer = setInterval(() => {
+              const done = Math.min(1, (performance.now() - start) / ms);
+              music.volume = from * (1 - done);
+              if (done < 1) return;
+              clearInterval(timer);
+              music.pause();
+            }, 50);
+          },
         };
-
-        // o que está embaixo carrega, mas não recebe foco nem toque
-        const behind = (on) => {
-          for (const node of document.body.children) if (node !== intro && node.tagName !== "SCRIPT") node.inert = on;
-        };
-        const lock = () => behind(true);
-        const close = (event) => {
-          if (intro.hidden) return;
-          clearTimeout(start);
-          reveal();
-          intro.hidden = true;
-          document.removeEventListener("DOMContentLoaded", lock);
-          behind(false);
-          video.removeAttribute("src"); // para de baixar o que falta
-          video.load();
-          window.vsxIntro = false;
-          // no fim do vídeo a splash aparece de novo; ao pular, o vsx abre direto
-          window.dispatchEvent(new CustomEvent("vsx-intro-end", { detail: { splash: event?.type === "ended" } }));
-        };
-        // sem internet ou sem o vídeo, o vsx abre direto
-        const slow = setTimeout(close, 8000);
-        video.addEventListener("playing", reveal);
-        video.addEventListener("ended", close);
-        video.addEventListener("error", close);
-        document.getElementById("btn-intro-skip").addEventListener("click", close);
-        // o voltar do celular também chega como Esc (js/back.js)
-        document.addEventListener("keydown", (event) => {
-          if (event.key !== "Escape" || intro.hidden) return;
-          event.stopImmediatePropagation();
-          close();
-        }, true);
-        sound.addEventListener("click", () => {
-          video.muted = false;
-          sound.hidden = true;
-          video.play().catch(() => {});
-        });
-
-        intro.hidden = false;
-        document.addEventListener("DOMContentLoaded", lock);
-        video.src = encodeURI(video.dataset.video); // já vai baixando durante a splash
-        // sem um toque na página, o navegador costuma só deixar tocar sem som
-        const play = () =>
-          video.play().catch((err) => {
-            if (intro.hidden || err.name !== "NotAllowedError") return;
-            video.muted = true;
-            sound.hidden = false;
-            video.play().catch(() => {
-              if (intro.hidden) return;
-              video.controls = true;
-              reveal();
-            });
-          });
-        const start = setTimeout(play, 1400);
       })();
     </script>
 
@@ -184,6 +131,8 @@
         <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5 8 4 4-4 4" /><path d="M12 17h7" /></symbol>
         <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z" /></symbol>
         <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></symbol>
+        <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5" /><path d="M20 9V4h-5" /><path d="M4 15v5h5" /><path d="M20 15v5h-5" /></symbol>
+        <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4" /><path d="M15 4v5h5" /><path d="M9 20v-5H4" /><path d="M15 20v-5h5" /></symbol>
         <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></symbol>
         <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></symbol>
         <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11" /><path d="M7.5 11 12 15.5 16.5 11" /><path d="M5 19.5h14" /></symbol>
@@ -201,7 +150,9 @@
           aria-label="Mostrar ou esconder a barra lateral"
           aria-pressed="false"
         >
-          <svg class="i"><use href="#i-sidebar" /></svg>
+          <!-- a logo da identidade atual (vsx ou escola) é o botão da barra lateral -->
+          <svg class="toggle-logo toggle-logo-vsx" viewBox="0 0 280 240" aria-hidden="true"><use href="#logo-vsx" /></svg>
+          <svg class="toggle-logo toggle-logo-escola" viewBox="0 0 280 240" aria-hidden="true"><use href="#logo-escola" /></svg>
         </button>
 
         <div class="brand">
@@ -449,6 +400,10 @@
             </div>
             <!-- flutua no canto de baixo do código; no celular acompanha a parte visível -->
             <div class="editor-float">
+              <!-- cobre os outros painéis; fica só a barra superior (js/expand.js) -->
+              <button class="btn float-button float-round" id="btn-expand" type="button" title="Expandir o editor" aria-label="Expandir o editor" aria-pressed="false">
+                <svg class="i" aria-hidden="true"><use href="#i-expand" /></svg>
+              </button>
               <button class="btn btn-primary float-button" id="btn-run" title="Executar em tela cheia" aria-label="Executar em tela cheia" hidden>
                 <svg class="i" aria-hidden="true"><use href="#i-play" /></svg>
                 <span>Executar</span>
@@ -657,7 +612,7 @@
     </script>
 
     <!-- Linguagens: o que dá para editar e executar (js/languages-screen.js) -->
-    <div class="modal-backdrop" id="modal-languages" role="dialog" aria-modal="true" aria-labelledby="languages-title" hidden>
+    <div class="modal-backdrop under-bar" id="modal-languages" role="dialog" aria-modal="true" aria-labelledby="languages-title" hidden>
       <div class="modal languages-modal">
         <div class="languages-head">
           <h2 id="languages-title">Linguagens</h2>
@@ -671,7 +626,7 @@
     </div>
 
     <!-- Exemplos: projetos para baixar, por linguagem (js/examples-screen.js) -->
-    <div class="modal-backdrop" id="modal-examples" role="dialog" aria-modal="true" aria-labelledby="examples-title" hidden>
+    <div class="modal-backdrop under-bar" id="modal-examples" role="dialog" aria-modal="true" aria-labelledby="examples-title" hidden>
       <div class="modal languages-modal">
         <div class="languages-head">
           <button class="icon-btn" id="btn-examples-back" title="Voltar" aria-label="Voltar para as linguagens" hidden>‹</button>
@@ -680,6 +635,17 @@
         </div>
         <p class="modal-text" id="examples-text"></p>
         <div class="languages-list" id="examples-list"></div>
+      </div>
+    </div>
+
+    <!-- Manual do aluno, dentro do vsx e abaixo da barra superior -->
+    <div class="modal-backdrop under-bar" id="modal-manual" role="dialog" aria-modal="true" aria-labelledby="manual-title" hidden>
+      <div class="modal languages-modal manual-modal">
+        <div class="languages-head">
+          <h2 id="manual-title">Manual do aluno</h2>
+          <button class="icon-btn" id="btn-manual-close" title="Fechar" aria-label="Fechar">×</button>
+        </div>
+        <iframe class="manual-frame" id="manual-frame" title="Manual do aluno"></iframe>
       </div>
     </div>
 

@@ -167,8 +167,8 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) return;
   // as linguagens têm um cache próprio, só de quem instala (js/languages.js)
   if (url.pathname.includes("/vendor/langs/")) return;
-  // o vídeo de abertura vem direto da rede: é grande demais para o cache
-  if (url.pathname.includes("/video/")) return;
+  // a música da abertura vem direto da rede: toca uma vez por visita
+  if (url.pathname.includes("/audio/")) return;
   // o próprio service worker é atualizado pelo navegador
   if (url.pathname.endsWith("/sw.js")) return;
   const scope = new URL(self.registration.scope).pathname;

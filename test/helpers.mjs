@@ -118,14 +118,11 @@ export async function startMockGithub({
  * Serve os arquivos do repositório (index.html, js/, css/, vendor/) — é o
  * que o GitHub Pages publica, em uma origem diferente da ponte e do broker.
  */
-/** O vídeo de abertura fica de fora (404: o vsx abre direto), a não ser com `intro`. */
-export async function startStaticServer(root = ROOT, { intro = false } = {}) {
+export async function startStaticServer(root = ROOT) {
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://127.0.0.1");
     let relative = decodeURIComponent(url.pathname);
     if (relative === "/" || relative === "") relative = "/index.html";
-
-    if (!intro && relative.startsWith("/video/")) return void res.writeHead(404).end();
 
     const target = path.join(root, path.normalize(relative).replace(/^(\.\.[/\\])+/, ""));
     if (!target.startsWith(root)) {

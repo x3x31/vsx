@@ -114,6 +114,20 @@ textarea {
   font-size: 15px;
 }
 
+.toggle-logo {
+  width: 22px;
+  height: 19px;
+}
+
+.toggle-logo-escola,
+html[data-identity="escola"] .toggle-logo-vsx {
+  display: none;
+}
+
+html[data-identity="escola"] .toggle-logo-escola {
+  display: block;
+}
+
 .brand {
   display: flex;
   align-items: baseline;
@@ -2810,6 +2824,46 @@ button.lang-choice:hover {
   }
 }
 
+/* Linguagens, Exemplos e Manual abrem abaixo da barra superior, que continua à vista */
+.modal-backdrop.under-bar {
+  top: var(--top-h, 48px);
+}
+
+.under-bar .modal.languages-modal {
+  max-height: calc(var(--vvh, 100dvh) - var(--top-h, 48px) - 32px);
+}
+
+.modal.manual-modal {
+  width: min(980px, 96vw);
+  height: calc(var(--vvh, 100dvh) - var(--top-h, 48px) - 32px);
+  padding-bottom: 0;
+}
+
+.manual-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #fff;
+}
+
+@media (max-width: 860px) {
+  .under-bar .modal.languages-modal {
+    height: calc(var(--vvh, 100dvh) - var(--top-h, 48px));
+    max-height: none;
+  }
+
+  .modal.manual-modal {
+    width: 100vw;
+    padding: 12px 0 0;
+    gap: 8px;
+  }
+
+  .manual-modal .languages-head {
+    padding: 0 12px;
+  }
+}
+
 .menu-options {
   display: flex;
   flex-direction: column;
@@ -3832,11 +3886,6 @@ html[data-identity="escola"] .splash:not(.done),
   }
 }
 
-/* na abertura, antes do vídeo (.intro) */
-.splash.cover {
-  z-index: 120;
-}
-
 .splash.leaving {
   opacity: 0;
   pointer-events: none;
@@ -3867,55 +3916,6 @@ html[data-identity="escola"] .splash-logo-escola {
 @media (prefers-reduced-motion: reduce) {
   .splash-logo {
     animation: none;
-  }
-}
-
-/* ------------------------------------------------------- vídeo de abertura */
-.intro {
-  position: fixed;
-  inset: 0;
-  z-index: 110; /* por cima da splash */
-  background: #0b0e28;
-}
-
-.intro[hidden],
-.intro [hidden] {
-  display: none;
-}
-
-.intro-video {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.intro-actions {
-  position: absolute;
-  right: calc(16px + env(safe-area-inset-right));
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  display: flex;
-  gap: 10px;
-}
-
-.intro-actions .btn {
-  min-height: 44px;
-  padding-inline: 18px;
-}
-
-.intro-hint {
-  display: none;
-  position: absolute;
-  inset-inline: 0;
-  top: calc(50% + 28.125vw + 18px); /* logo abaixo do vídeo 16:9 */
-  margin: 0;
-  text-align: center;
-  color: #c3c8ea;
-  font-size: 14px;
-}
-
-@media (orientation: portrait) and (pointer: coarse) {
-  .intro-hint {
-    display: block;
   }
 }
 
@@ -3979,6 +3979,7 @@ html[data-identity="escola"] .splash-logo-escola {
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
+  gap: 10px;
   padding: 16px;
   pointer-events: none;
 }
@@ -3997,6 +3998,62 @@ html[data-identity="escola"] .splash-logo-escola {
   font-size: 14px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   pointer-events: auto;
+}
+
+/* expandir: redondo, discreto, ao lado do Executar */
+.float-round {
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.float-round .i {
+  width: 20px;
+  height: 20px;
+}
+
+/* sem arquivo aberto não há o que expandir */
+.editor-area:has(#editor-empty:not([hidden])) .float-round {
+  display: none;
+}
+
+/* ------------------------------------------------------ editor expandido */
+/* cobre os painéis e deixa só a barra superior (js/expand.js) */
+html.editor-max,
+html.editor-max body {
+  overflow: hidden;
+}
+
+html.editor-max .editor-area {
+  position: fixed;
+  inset: var(--top-h, 48px) 0 auto;
+  z-index: 29; /* abaixo da barra superior (30) e dos menus dela */
+  height: calc(var(--vvh, 100dvh) - var(--top-h, 48px) - var(--keys-h, 0px)) !important;
+  min-height: 0 !important;
+  background: var(--bg-editor);
+}
+
+html.editor-max .editor-area .tabbar-toggle,
+html.editor-max .dock,
+html.editor-max .dock-bottom {
+  display: none !important;
+}
+
+/* o nome Editor não amplia nem rola nada enquanto está expandido */
+html.editor-max [data-fill="editor-area"] {
+  pointer-events: none;
+}
+
+/* só aqui o código muda de tamanho (pinça, Ctrl+roda, Ctrl + e Ctrl -) */
+html.editor-max #editor-host .CodeMirror {
+  font-size: var(--code-size, 13px);
+}
+
+/* a página não dá zoom com o toque duplo nem com a pinça */
+html {
+  touch-action: pan-x pan-y;
 }
 
 .editor-area:has(.float-button:not([hidden])) .CodeMirror-lines,
