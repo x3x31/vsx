@@ -59,12 +59,12 @@ O `alt` **descreve** a imagem. Ele aparece quando:
      alt="Marte, o planeta vermelho">
 ```
 ||| >
-| alt | Bom? |
+| Valor do alt | Bom? |
 |---|---|
-| `alt="imagem"` | não: não diz nada |
-| `alt="foto123.jpg"` | não: é o nome do arquivo |
-| `alt="Marte, o planeta vermelho"` | sim: diz o que se vê |
-| `alt=""` | sim, para imagem só **decorativa** |
+| `"imagem"` | não: não diz nada |
+| `"foto123.jpg"` | não: é o nome do arquivo |
+| `"Marte, o planeta vermelho"` | sim: diz o que se vê |
+| `""` (vazio) | sim, para imagem só **decorativa** |
 
 ## Tamanho: width e height
 `width` (largura) e `height` (altura) dizem o tamanho na tela, em **pixels** (os pontinhos da tela). Escreva só o número:

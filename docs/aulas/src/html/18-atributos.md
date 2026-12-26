@@ -37,15 +37,15 @@ A maioria dos atributos é de **uma tag só**: `href` é do `a`, `src` é do `im
 <li class="produto destaque">Camiseta</li>
 <li class="produto">Caneca</li>
 ```
+
+> [!tip] Nomes
+> Sem espaço e sem acento: `produto-destaque`, `menuPrincipal`. O nome diz **o que é**, não a cor (`aviso`, e não `vermelho`).
 |||
 | | `id` | `class` |
 |---|---|---|
 | Quantos na página | **um** só com cada nome | **vários** com o mesmo nome |
 | Quantos por elemento | um | vários, separados por espaço |
 | Para que | link `#topo`, `label for`, achar **um** elemento | o CSS pintar um **grupo** |
-
-> [!tip] Nomes
-> Sem espaço e sem acento: `produto-destaque`, `menuPrincipal`. O nome diz **o que é**, não a cor (`aviso`, e não `vermelho`).
 
 ## title, lang e hidden
 ```html small

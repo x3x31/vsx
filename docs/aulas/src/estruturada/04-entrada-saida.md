@@ -115,10 +115,12 @@ escreva(t.real_para_inteiro(media)) // 7
 ## Juntando texto e número
 Há dois jeitos de montar uma frase com valores:
 
-| Jeito | Exemplo | Mostra |
-|---|---|---|
-| vírgulas no `escreva` | `escreva("Total: ", 6)` | `Total: 6` |
-| `+` entre texto e valor | `"Total: " + 6` | `Total: 6` |
+| Jeito | Exemplo |
+|---|---|
+| vírgulas no `escreva` | `escreva("Total: ", 6)` |
+| `+` entre texto e valor | `"Total: " + 6` |
+
+Os dois mostram `Total: 6`.
 ||| <
 O `+` cria um **novo texto**, que pode ser guardado numa variável `cadeia`:
 

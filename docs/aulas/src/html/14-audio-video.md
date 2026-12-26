@@ -99,7 +99,7 @@ O `<track>` liga um arquivo de **legendas** ao vídeo. O arquivo é **texto**, n
 - `kind="subtitles"`: legenda; `srclang`: o idioma; `default`: já vem ligada.
 
 > [!tip] Acessibilidade
-> Legendas ajudam quem é **surdo**, quem está num lugar barulhento e quem aprende outro idioma.
+> Legendas ajudam quem é **surdo** e quem está num lugar barulhento.
 
 ## Direitos e peso
 - Use só mídia **sua** ou com **licença** que permita (CC0, Creative Commons). Vídeo e música de outras pessoas têm **direitos autorais**.

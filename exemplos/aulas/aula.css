@@ -94,7 +94,7 @@ b { font-weight: 650; }
 }
 code {
   font-family: var(--mono);
-  font-size: 0.9em;
+  font-size: 1em;
   background: #f1f2f9;
   border-radius: 1mm;
   padding: 0 1.2mm;
@@ -179,7 +179,7 @@ ul.check li::before { content: "☐  "; color: var(--accent); }
 .node { flex: 1; min-width: 0; border: 0.35mm solid var(--line); border-radius: 2.4mm; padding: 2mm 3mm; background: #fff; }
 .node h4 { margin: 0 0 0.6mm; font-size: 14pt; color: var(--accent); }
 .node p { margin: 0; font-size: 12.5pt; color: var(--ink); line-height: 1.32; }
-.node code { font-size: 11pt; }
+.node code { font-size: 1em; }
 .node.root { background: var(--navy); border-color: var(--navy); color: #f5f7ff; text-align: center; padding: 2.2mm 3mm; }
 .node.root h4 { display: inline; color: var(--yellow); font-size: 13pt; }
 .node.root p { display: inline; color: #dfe3ff; font-size: 12pt; }

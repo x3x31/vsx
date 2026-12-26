@@ -45,7 +45,7 @@ for (const [id, disc] of Object.entries(DISCIPLINES)) {
       const names = meta.exemplo.split(/\s*\|\s*/);
       const files = Object.fromEntries(names.map((name) => [name, fs.readFileSync(path.join(dir, name), "utf8")]));
       const answers = (meta.entradas || "").split(/\s*\|\s*/).filter(Boolean);
-      const result = await runExample({ lang: disc.lang, files, open: names[0], answers, size: meta.tela });
+      const result = await runExample({ lang: disc.lang, files, open: names[0], answers, size: meta.tela, styles: meta.estilo });
       if (!result) return; // linguagem conferida só no navegador (testes e2e)
       assert.ok(meta.espera, `${file}: falta "espera"`);
       assert.ifError(result.error && !/⟪/.test(result.out) ? result.error : null);

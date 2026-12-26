@@ -24,7 +24,7 @@ Uma **expressão** é uma combinação de valores, variáveis e operadores que o
 | `(p1 + p2) / 2` | número: **aritmética** |
 | `media >= 6.0` | logico: **relacional** |
 | `media >= 6.0 e faltas <= 15` | logico: **lógica** |
-|||
+||| <
 O valor de uma expressão pode ser **guardado**, **mostrado** ou **usado em outra expressão**:
 
 ```portugol
@@ -128,7 +128,7 @@ logico entra = idade >= 16 ou
 | IMC: peso ÷ altura² | `peso / (altura * altura)` |
 | °C para °F | `c * 9.0 / 5 + 32` |
 | 15% de desconto | `preco - preco * 15 / 100.0` |
-|||
+||| <
 > [!goal] A armadilha dos inteiros
 > Com `inteiro c = 25`: `9 / 5 * c + 32` dá **57**, porque `9 / 5` dá 1 (divisão inteira). Já `c * 9 / 5 + 32` dá **77**, e `9.0 / 5 * c + 32` dá **77.0**.
 

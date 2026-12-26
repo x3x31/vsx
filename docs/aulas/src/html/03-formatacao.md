@@ -135,7 +135,7 @@ Química e matemática | `sub` · `sup` | H₂O, x² ;; Comentário | `<!-- … 
 {{tela}}
 
 > [!tip] Experimente
-> Apague o `<!--` e o `-->` da última linha do `body` e execute de novo: o aviso aparece.
+> Apague o `<!--` e o `-->` da última linha e execute: o aviso aparece.
 
 ## O coração do exemplo {.compact}
 {{codigo:9-25 .small}}

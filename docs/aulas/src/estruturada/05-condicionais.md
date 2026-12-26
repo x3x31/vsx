@@ -131,7 +131,7 @@ se (nota >= 6.0) {
 | `se nota > 6.0 {` | `se (nota > 6.0) {` | *Era esperado "("* |
 | `senao` sem `se` antes | `} senao {` logo após o bloco do `se` | *"senao" não foi declarado* |
 | faixas fora de ordem | da mais alta para a mais baixa | nada: o resultado sai errado |
-||| <
+
 > [!goal] O erro que o vsx não acha
 > O último erro da tabela não dá mensagem: o programa roda, mas responde errado. Por isso, **teste com valores nas bordas das faixas**: 9.0, 8.9, 7.0, 6.9…
 

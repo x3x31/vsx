@@ -98,7 +98,7 @@ async function renderLesson(lesson, { label } = {}) {
   let out = null;
   const shots = {};
   if (meta.roda !== "nao") {
-    const result = await runExample({ lang: disc.lang, files: lesson.files, open: lesson.open, answers: list(meta.entradas), size: meta.tela });
+    const result = await runExample({ lang: disc.lang, files: lesson.files, open: lesson.open, answers: list(meta.entradas), size: meta.tela, styles: meta.estilo });
     if (result) {
       out = result.out;
       if (result.shot) shots[lesson.open] = result.shot;
@@ -284,13 +284,19 @@ async function buildProfessor(dir) {
   const problems = [];
   const toc = [];
   const body = [];
-  for (const lesson of all) {
+  for (const lesson of lessons) {
     const slides = await renderLesson(lesson);
     const gFile = path.join(gDir, `${lesson.slug}.md`);
     let gabarito = [];
     if (fs.existsSync(gFile)) {
       const { meta, body: gBody } = parseLesson(fs.readFileSync(gFile, "utf8"));
       // as soluções que rodam no vsx são testadas aqui: "teste: arquivo || resp1; resp2 || o que tem de aparecer"
+      for (const [key, spec] of Object.entries(meta).filter(([key]) => key.startsWith("estilo"))) {
+        const [file, checks] = spec.split(/\s*\|\|\s*/);
+        const result = await runExample({ lang: disc.lang, files: readFolder(path.join(gDir, lesson.slug)), open: file, styles: checks });
+        if (result.error) problems.push(`${lesson.slug} ${key}: ${file}: ${result.error.message}`);
+        else console.log(`✔ estilo ${lesson.slug} · ${file}`);
+      }
       for (const [key, spec] of Object.entries(meta).filter(([key]) => key.startsWith("teste"))) {
         const [file, answers = "", expected = ""] = spec.split(/\s*\|\|\s*/);
         // todos os arquivos da pasta da solução ficam juntos, como no vsx
