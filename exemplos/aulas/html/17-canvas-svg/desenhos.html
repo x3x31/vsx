@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Desenhos</title>
+  </head>
+  <body>
+    <h1>Desenhos</h1>
+
+    <h2>SVG: formas escritas em tags</h2>
+    <svg width="220" height="110" role="img"
+         aria-label="Um quadrado, um sol e uma linha">
+      <rect x="10" y="10" width="70" height="60" fill="#4fb3ff"/>
+      <circle cx="150" cy="40" r="30" fill="#ffe600"/>
+      <line x1="10" y1="90" x2="210" y2="90"
+            stroke="#e8202a" stroke-width="4"/>
+    </svg>
+
+    <h2>Canvas: desenho feito pelo JavaScript</h2>
+    <canvas id="quadro" width="220" height="110">
+      Seu navegador não mostra canvas.
+    </canvas>
+    <script>
+      // pega o "pincel" de 2 dimensões do canvas
+      const pincel = document.getElementById("quadro").getContext("2d");
+      pincel.fillStyle = "#2e3477";       // cor de preenchimento
+      pincel.fillRect(10, 10, 70, 60);    // x, y, largura, altura
+      pincel.beginPath();
+      pincel.arc(150, 40, 30, 0, 2 * Math.PI);  // um círculo
+      pincel.fillStyle = "#1f9d55";
+      pincel.fill();
+      pincel.font = "16px sans-serif";
+      pincel.fillText("Olá, canvas!", 10, 100);
+    </script>
+  </body>
+</html>

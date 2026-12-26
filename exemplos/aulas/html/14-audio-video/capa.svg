@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <rect width="320" height="180" fill="#161a3a"/>
+  <text x="160" y="30" fill="#fff" font-size="16"
+        font-family="sans-serif" text-anchor="middle">Toque para assistir</text>
+  <g fill="#e8202a">
+    <circle cx="160" cy="62" r="15"/>
+    <circle cx="160" cy="122" r="15"/>
+    <circle cx="130" cy="92" r="15"/>
+    <circle cx="190" cy="92" r="15"/>
+  </g>
+  <circle cx="160" cy="92" r="20" fill="#ffe600"/>
+</svg>

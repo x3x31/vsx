@@ -118,7 +118,7 @@ pre .s { color: #ffb4a8; }
 pre .n { color: #c6f0a0; }
 pre .c { color: #9a9fc8; font-style: italic; }
 pre .f { color: #f5f7ff; font-weight: 650; }
-pre .tag { color: var(--yellow); }
+pre .tg { color: var(--yellow); }
 pre .attr { color: var(--sky); }
 pre.term { background: #0b0d1f; color: #d7dbf5; }
 pre.term .in { color: var(--yellow); }
@@ -268,3 +268,24 @@ ul.check li::before { content: "☐  "; color: var(--accent); }
 .scheme:last-child { margin-bottom: 0; }
 pre { tab-size: 4; }
 .memory.tight { gap: 2.5mm; } .memory.tight .cell { width: 23mm; } .memory.tight .val { font-size: 12pt; padding: 2.5mm 0.5mm; }
+
+/* a página aberta no Executar (aulas de HTML e CSS) */
+.tela {
+  margin: 0 0 3mm;
+  border: 0.4mm solid var(--line);
+  border-radius: 2.4mm;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 1mm 3mm rgba(17, 20, 46, 0.12);
+}
+.tela .bar {
+  display: block;
+  background: var(--dark);
+  color: #8a8fc0;
+  font-size: 6pt;
+  letter-spacing: 0.6mm;
+  line-height: 1;
+  padding: 1.4mm 3mm;
+}
+.tela img { display: block; width: 100%; height: auto; }
+.tela.short img { max-height: 62mm; object-fit: cover; object-position: top; }

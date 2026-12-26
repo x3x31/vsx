@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Boletim</title>
+  </head>
+  <body>
+    <!-- border="1": a borda, só até a aula de CSS -->
+    <table border="1">
+      <caption>Boletim · 1º bimestre</caption>
+      <thead>
+        <tr>
+          <th>Aluno</th>
+          <th>Nota 1</th>
+          <th>Nota 2</th>
+          <th>Média</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Ana</td> <td>8,0</td> <td>9,0</td> <td>8,5</td>
+        </tr>
+        <tr>
+          <td>Bruno</td> <td>6,0</td> <td>7,0</td> <td>6,5</td>
+        </tr>
+        <tr>
+          <td>Carla</td>
+          <!-- colspan: a célula ocupa 2 colunas -->
+          <td colspan="2">prova única: 9,0</td>
+          <td>9,0</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3">Média da turma</td>
+          <td>8,0</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <table border="1">
+      <caption>Horário de segunda</caption>
+      <tr> <th>Hora</th> <th>Aula</th> </tr>
+      <!-- rowspan: aula dupla, ocupa 2 linhas -->
+      <tr> <td>7h</td> <td rowspan="2">HTML</td> </tr>
+      <tr> <td>8h</td> </tr>
+      <tr> <td>9h</td> <td>Matemática</td> </tr>
+    </table>
+  </body>
+</html>

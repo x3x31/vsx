@@ -78,14 +78,14 @@ function highlightWords(code, lang) {
 
 function highlightHtml(code) {
   let out = "";
-  const rule = /(<!--[\s\S]*?-->)|(<\/?)([\w-]+)((?:[^>"']|"[^"]*"|'[^']*')*)(\/?>)|([^<]+|<)/g;
+  const rule = /(<!--[\s\S]*?-->)|(<\/?|<!)([\w-]+)((?:[^>"']|"[^"]*"|'[^']*')*)(\/?>)|([^<]+|<)/g;
   for (const [, comment, open, name, attrs, close, text] of code.matchAll(rule)) {
     if (comment) out += `<span class="c">${esc(comment)}</span>`;
     else if (name) {
       const a = attrs.replace(/([\w-:@]+)(=)?("[^"]*"|'[^']*')?/g, (all, n, eq, v) =>
         all.trim() ? `<span class="attr">${esc(n)}</span>${eq || ""}${v ? `<span class="s">${esc(v)}</span>` : ""}` : all,
       );
-      out += `<span class="tag">${esc(open)}${name}</span>${a.replace(/&(?!lt;|gt;|amp;)/g, "&amp;")}<span class="tag">${esc(close)}</span>`;
+      out += `<span class="tg">${esc(open)}${name}</span>${a.replace(/&(?!lt;|gt;|amp;)/g, "&amp;")}<span class="tg">${esc(close)}</span>`;
     } else out += esc(text);
   }
   return out;
@@ -96,7 +96,7 @@ function highlightCss(code) {
   const rule = /(\/\*[\s\S]*?\*\/)|([^{}]+)(\{)|([\w-]+)(\s*:)([^;}]*)|([\s\S])/g;
   for (const [, comment, selector, brace, prop, colon, value, other] of code.matchAll(rule)) {
     if (comment) out += `<span class="c">${esc(comment)}</span>`;
-    else if (selector) out += `<span class="tag">${esc(selector)}</span>${brace}`;
+    else if (selector) out += `<span class="tg">${esc(selector)}</span>${brace}`;
     else if (prop) out += `<span class="attr">${esc(prop)}</span>${esc(colon)}<span class="s">${esc(value)}</span>`;
     else out += esc(other);
   }

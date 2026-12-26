@@ -4,50 +4,279 @@
       "id": "html",
       "name": "HTML",
       "ext": "html",
+      "discipline": "Desenvolvimento Web · HTML e HTML5",
       "items": [
         {
-          "name": "Projeto completo",
-          "about": "Site de duas páginas: textos, tabela, listas, formulário e CSS",
-          "path": "html/projeto",
-          "folder": "ProjetoExemploHTMLCompleto",
-          "open": "index.html",
-          "files": [
-            "index.html",
-            "inscricao.html",
-            "style.css"
-          ]
-        },
-        {
-          "name": "Condicionais",
-          "about": "A página muda conforme o que foi digitado: if, else if, switch e ternário",
-          "path": "html/condicionais",
-          "folder": "ProjetoExemploHTMLCondicionais",
+          "name": "Aula 01 · Estrutura básica de uma página",
+          "about": "DOCTYPE, html, head e body: o esqueleto que toda página HTML precisa ter.",
+          "path": "aulas/html/01-estrutura",
+          "folder": "HTMLAula01",
           "open": "index.html",
           "files": [
             "index.html"
-          ]
+          ],
+          "aula": 1,
+          "roda": "sim",
+          "page": "aulas/html/01-estrutura.html",
+          "pdf": "aulas/html/01-estrutura.pdf"
         },
         {
-          "name": "Laços de repetição",
-          "about": "Listas, tabuada e tabuleiro criados por for, while e do...while",
-          "path": "html/lacos",
-          "folder": "ProjetoExemploHTMLLacos",
-          "open": "index.html",
+          "name": "Aula 02 · Títulos, parágrafos, quebras e divisores",
+          "about": "h1 a h6, p, br e hr: organizar o texto da página em partes que fazem sentido.",
+          "path": "aulas/html/02-textos",
+          "folder": "HTMLAula02",
+          "open": "jornal.html",
           "files": [
-            "index.html"
-          ]
+            "jornal.html"
+          ],
+          "aula": 2,
+          "roda": "sim",
+          "page": "aulas/html/02-textos.html",
+          "pdf": "aulas/html/02-textos.pdf"
         },
         {
-          "name": "Banco de dados",
-          "about": "Agenda num banco SQLite, em banco/contatos.db. Precisa de internet",
-          "path": "html/banco",
-          "folder": "ProjetoExemploHTMLBanco",
+          "name": "Aula 03 · Formatação de textos e comentários",
+          "about": "strong, em, mark, small, del, ins, sub e sup dão sentido a trechos do texto; comentários explicam o código.",
+          "path": "aulas/html/03-formatacao",
+          "folder": "HTMLAula03",
+          "open": "cantina.html",
+          "files": [
+            "cantina.html"
+          ],
+          "aula": 3,
+          "roda": "sim",
+          "page": "aulas/html/03-formatacao.html",
+          "pdf": "aulas/html/03-formatacao.pdf"
+        },
+        {
+          "name": "Aula 04 · Links e navegação",
+          "about": "O elemento a e os atributos href e target: ligar páginas do site, outros sites, partes da página, e-mail e telefone.",
+          "path": "aulas/html/04-links",
+          "folder": "HTMLAula04",
           "open": "index.html",
           "files": [
-            "banco.js",
             "index.html",
-            "style.css"
-          ]
+            "livros.html"
+          ],
+          "aula": 4,
+          "roda": "sim",
+          "page": "aulas/html/04-links.html",
+          "pdf": "aulas/html/04-links.pdf"
+        },
+        {
+          "name": "Aula 05 · Imagens",
+          "about": "O elemento img e os atributos src e alt: mostrar imagens, descrever o que elas mostram e dar legenda.",
+          "path": "aulas/html/05-imagens",
+          "folder": "HTMLAula05",
+          "open": "index.html",
+          "files": [
+            "img/sol.svg",
+            "img/terra.svg",
+            "index.html"
+          ],
+          "aula": 5,
+          "roda": "sim",
+          "page": "aulas/html/05-imagens.html",
+          "pdf": "aulas/html/05-imagens.pdf"
+        },
+        {
+          "name": "Aula 06 · Listas ordenadas e não ordenadas",
+          "about": "ul, ol e li para listas com e sem ordem, listas dentro de listas e a lista de definições dl.",
+          "path": "aulas/html/06-listas",
+          "folder": "HTMLAula06",
+          "open": "receita.html",
+          "files": [
+            "receita.html"
+          ],
+          "aula": 6,
+          "roda": "sim",
+          "page": "aulas/html/06-listas.html",
+          "pdf": "aulas/html/06-listas.pdf"
+        },
+        {
+          "name": "Aula 07 · Tabelas",
+          "about": "table, tr, th e td para dados em linhas e colunas; caption, thead, tbody e tfoot para organizar; colspan e rowspan para juntar células.",
+          "path": "aulas/html/07-tabelas",
+          "folder": "HTMLAula07",
+          "open": "boletim.html",
+          "files": [
+            "boletim.html"
+          ],
+          "aula": 7,
+          "roda": "sim",
+          "page": "aulas/html/07-tabelas.html",
+          "pdf": "aulas/html/07-tabelas.pdf"
+        },
+        {
+          "name": "Aula 08 · Formulários com form, label e input",
+          "about": "Pedir dados a quem visita a página: o formulário, os campos de texto, os rótulos e o botão de enviar.",
+          "path": "aulas/html/08-formularios",
+          "folder": "HTMLAula08",
+          "open": "inscricao.html",
+          "files": [
+            "inscricao.html"
+          ],
+          "aula": 8,
+          "roda": "sim",
+          "page": "aulas/html/08-formularios.html",
+          "pdf": "aulas/html/08-formularios.pdf"
+        },
+        {
+          "name": "Aula 09 · Tipos de campos e atributos do input",
+          "about": "email, password, number, date, range, color, radio, checkbox e outros; value, min, max, checked, readonly e disabled.",
+          "path": "aulas/html/09-campos",
+          "folder": "HTMLAula09",
+          "open": "corrida.html",
+          "files": [
+            "corrida.html"
+          ],
+          "aula": 9,
+          "roda": "sim",
+          "page": "aulas/html/09-campos.html",
+          "pdf": "aulas/html/09-campos.pdf"
+        },
+        {
+          "name": "Aula 10 · Select, option, textarea e button",
+          "about": "Listas de opções, texto de várias linhas, os tipos de botão e o agrupamento de campos com fieldset.",
+          "path": "aulas/html/10-select",
+          "folder": "HTMLAula10",
+          "open": "oficina.html",
+          "files": [
+            "oficina.html"
+          ],
+          "aula": 10,
+          "roda": "sim",
+          "page": "aulas/html/10-select.html",
+          "pdf": "aulas/html/10-select.pdf"
+        },
+        {
+          "name": "Aula 11 · Validação de formulários",
+          "about": "required, minlength, maxlength, min, max, pattern e os tipos de campo fazem o navegador conferir os dados antes de enviar.",
+          "path": "aulas/html/11-validacao",
+          "folder": "HTMLAula11",
+          "open": "biblioteca.html",
+          "files": [
+            "biblioteca.html"
+          ],
+          "aula": 11,
+          "roda": "sim",
+          "page": "aulas/html/11-validacao.html",
+          "pdf": "aulas/html/11-validacao.pdf"
+        },
+        {
+          "name": "Aula 12 · Elementos semânticos",
+          "about": "header, nav, main, section, article, aside e footer dão nome a cada região da página.",
+          "path": "aulas/html/12-semantica",
+          "folder": "HTMLAula12",
+          "open": "noticia.html",
+          "files": [
+            "noticia.html"
+          ],
+          "aula": 12,
+          "roda": "sim",
+          "page": "aulas/html/12-semantica.html",
+          "pdf": "aulas/html/12-semantica.pdf"
+        },
+        {
+          "name": "Aula 13 · Agrupamento com div e span",
+          "about": "As caixas sem significado do HTML; elementos de bloco e elementos em linha.",
+          "path": "aulas/html/13-div-span",
+          "folder": "HTMLAula13",
+          "open": "cartoes.html",
+          "files": [
+            "cartoes.html"
+          ],
+          "aula": 13,
+          "roda": "sim",
+          "page": "aulas/html/13-div-span.html",
+          "pdf": "aulas/html/13-div-span.pdf"
+        },
+        {
+          "name": "Aula 14 · Áudio e vídeo",
+          "about": "Os elementos audio, video, source e track tocam mídia direto na página, com controles, capa e legendas. Precisa de internet.",
+          "path": "aulas/html/14-audio-video",
+          "folder": "HTMLAula14",
+          "open": "midia.html",
+          "files": [
+            "capa.svg",
+            "legendas.vtt",
+            "midia.html"
+          ],
+          "aula": 14,
+          "roda": "sim",
+          "page": "aulas/html/14-audio-video.html",
+          "pdf": "aulas/html/14-audio-video.pdf"
+        },
+        {
+          "name": "Aula 15 · Iframe e incorporação de conteúdo",
+          "about": "O iframe mostra outra página dentro da sua: uma página do seu site, um mapa ou um vídeo de outro site.",
+          "path": "aulas/html/15-iframe",
+          "folder": "HTMLAula15",
+          "open": "index.html",
+          "files": [
+            "cardapio.html",
+            "index.html"
+          ],
+          "aula": 15,
+          "roda": "sim",
+          "page": "aulas/html/15-iframe.html",
+          "pdf": "aulas/html/15-iframe.pdf"
+        },
+        {
+          "name": "Aula 16 · Elementos interativos: details e summary",
+          "about": "Conteúdo que abre e fecha com um toque, sem JavaScript: perguntas frequentes, sanfonas e \"mostrar mais\".",
+          "path": "aulas/html/16-details",
+          "folder": "HTMLAula16",
+          "open": "faq.html",
+          "files": [
+            "faq.html"
+          ],
+          "aula": 16,
+          "roda": "sim",
+          "page": "aulas/html/16-details.html",
+          "pdf": "aulas/html/16-details.pdf"
+        },
+        {
+          "name": "Aula 17 · Canvas e SVG",
+          "about": "Dois jeitos de desenhar na página: SVG, com formas escritas em tags, e canvas, uma tela em que o JavaScript pinta.",
+          "path": "aulas/html/17-canvas-svg",
+          "folder": "HTMLAula17",
+          "open": "desenhos.html",
+          "files": [
+            "desenhos.html"
+          ],
+          "aula": 17,
+          "roda": "sim",
+          "page": "aulas/html/17-canvas-svg.html",
+          "pdf": "aulas/html/17-canvas-svg.pdf"
+        },
+        {
+          "name": "Aula 18 · Atributos globais e data attributes",
+          "about": "id, class, title, lang, hidden, tabindex e contenteditable valem em qualquer tag; data-* guarda dados seus no HTML.",
+          "path": "aulas/html/18-atributos",
+          "folder": "HTMLAula18",
+          "open": "loja.html",
+          "files": [
+            "loja.html"
+          ],
+          "aula": 18,
+          "roda": "sim",
+          "page": "aulas/html/18-atributos.html",
+          "pdf": "aulas/html/18-atributos.pdf"
+        },
+        {
+          "name": "Aula 19 · Acessibilidade e atributos ARIA",
+          "about": "Páginas que todos conseguem usar: com teclado, com leitor de tela, com pouca visão. O HTML certo primeiro; o ARIA quando ele não basta.",
+          "path": "aulas/html/19-acessibilidade",
+          "folder": "HTMLAula19",
+          "open": "inscricao.html",
+          "files": [
+            "inscricao.html"
+          ],
+          "aula": 19,
+          "roda": "sim",
+          "page": "aulas/html/19-acessibilidade.html",
+          "pdf": "aulas/html/19-acessibilidade.pdf"
         }
       ]
     },

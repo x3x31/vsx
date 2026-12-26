@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inscrição na monitoria</title>
+  </head>
+  <body>
+    <!-- link para pular direto ao conteúdo (teclado) -->
+    <a href="#conteudo">Pular para o conteúdo</a>
+
+    <header>
+      <!-- aria-label: o nome do menu para o leitor de tela -->
+      <nav aria-label="Menu principal">
+        <a href="#">Início</a> | <a href="#">Monitores</a>
+      </nav>
+    </header>
+
+    <main id="conteudo">
+      <h1>Inscrição na monitoria</h1>
+      <form>
+        <label for="mat">Matrícula</label>
+        <!-- aria-describedby: liga o campo à dica -->
+        <input id="mat" name="mat" required
+               aria-describedby="dica-mat">
+        <p id="dica-mat">8 números, como 20250123.</p>
+
+        <!-- botão só com ícone: o nome vai no aria-label -->
+        <button type="button" aria-label="Limpar matrícula">
+          <span aria-hidden="true">✕</span>
+        </button>
+        <button type="submit">Inscrever</button>
+      </form>
+
+      <!-- aria-live: o leitor de tela avisa quando muda -->
+      <p aria-live="polite" id="aviso"></p>
+    </main>
+
+    <script>
+      document.getElementById("aviso").textContent =
+        "Vagas abertas: 12";
+    </script>
+  </body>
+</html>

@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 const root = resolve(import.meta.dirname, "../../..");
 const load = (file) => import(pathToFileURL(resolve(root, file)).href);
 
-export async function runExample({ lang, files, open, answers = [] }) {
+export async function runExample({ lang, files, open, answers = [], size }) {
   const queue = [...answers];
   let out = "";
   if (lang === "portugol") {
@@ -40,5 +40,48 @@ export async function runExample({ lang, files, open, answers = [] }) {
     if (queue.length) throw new Error(`Sobraram respostas: ${queue.join(", ")}`);
     return { out };
   }
+  if (lang === "html" || lang === "css") return runPage({ files, open, size });
   return null; // as outras linguagens entram com as próximas disciplinas
+}
+
+/* ------------------------------------------------------------ páginas HTML */
+
+const TYPES = { html: "text/html", css: "text/css", js: "text/javascript", svg: "image/svg+xml", txt: "text/plain", json: "application/json" };
+const SITE = "http://aula.vsx/";
+let browser = null;
+
+/** Fecha o navegador das páginas, quando alguma foi aberta. */
+export async function closeRunners() {
+  await browser?.close();
+  browser = null;
+}
+
+/**
+ * Abre a página no Chrome com os arquivos da aula (CSS, imagens, outras
+ * páginas), como o Executar do vsx, e devolve o texto que aparece na tela e
+ * uma foto dela. Nada de fora da aula carrega: a foto sai sempre igual.
+ */
+async function runPage({ files, open, size = "520x325" }) {
+  const { launchBrowser } = await import(pathToFileURL(resolve(root, "test/helpers.mjs")).href);
+  browser ||= await launchBrowser();
+  const [width, height] = size.split("x").map(Number);
+  const tab = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 });
+  const errors = [];
+  tab.on("pageerror", (err) => errors.push(err.message));
+  try {
+    await tab.route("**/*", (route) => {
+      const url = route.request().url();
+      if (!url.startsWith(SITE)) return route.abort();
+      const name = decodeURIComponent(url.slice(SITE.length).split(/[?#]/)[0]);
+      if (!(name in files)) return route.fulfill({ status: 404, body: "" });
+      route.fulfill({ status: 200, contentType: TYPES[name.split(".").pop()] || "text/plain", body: files[name] });
+    });
+    await tab.goto(SITE + open);
+    await tab.evaluate(() => document.fonts.ready);
+    const out = await tab.evaluate(() => document.body.innerText);
+    const shot = await tab.screenshot({ type: "png" });
+    return { out, shot, error: errors.length ? new Error(errors.join("; ")) : null };
+  } finally {
+    await tab.close();
+  }
 }

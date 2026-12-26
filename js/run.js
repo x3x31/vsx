@@ -5,7 +5,7 @@
  *
  * - .html: a página abre com o CSS, o JS e as imagens do repositório, já com
  *   o que ainda não foi salvo. Links para outras páginas do projeto abrem
- *   dentro da execução.
+ *   dentro da execução, e um iframe com outra página do projeto mostra ela.
  * - .js: o arquivo roda sozinho e a tela mostra o que o console imprime.
  * - .svg: o desenho.
  * - Python, SQL, Portugol e outras: js/languages.js diz quais e guarda os
@@ -36,6 +36,7 @@ const IMAGE_TYPES = {
   ogg: "audio/ogg",
   mp4: "video/mp4",
   webm: "video/webm",
+  vtt: "text/vtt", // legendas de vídeo
 };
 
 /** O armazenamento do navegador tem uns 5 MB para tudo. */
@@ -345,7 +346,7 @@ export class Runner {
     return doc.split("VSX_FIRST_LINE").join(String(first));
   }
 
-  async buildPage(path, generated = null) {
+  async buildPage(path, generated = null, depth = 0) {
     const html = generated ?? (await this.readText(path));
     const page = new DOMParser().parseFromString(html, "text/html");
     const jobs = [];
@@ -392,8 +393,8 @@ export class Runner {
       );
     }
 
-    // imagens, áudio, vídeo e ícone
-    for (const el of page.querySelectorAll("img[src], source[src], audio[src], video[src], video[poster], input[type=image][src], link[rel~=icon][href]")) {
+    // imagens, áudio, vídeo, legendas e ícone
+    for (const el of page.querySelectorAll("img[src], source[src], audio[src], video[src], video[poster], track[src], input[type=image][src], link[rel~=icon][href]")) {
       for (const attr of ["src", "poster", "href"]) {
         const file = el.hasAttribute(attr) && this.resolve(path, el.getAttribute(attr));
         if (file) jobs.push(this.dataUrl(file).then((url) => el.setAttribute(attr, url), () => {}));
@@ -405,6 +406,21 @@ export class Runner {
       const file = this.resolve(path, link.getAttribute("href").split("#")[0]);
       if (file && PAGE.test(file)) link.dataset.vsxPage = file;
       else if (!link.getAttribute("href").startsWith("#") && !link.target) link.target = "_blank";
+    }
+
+    // iframe com outra página do projeto: a página inteira vai no srcdoc
+    for (const frame of depth < 3 ? page.querySelectorAll("iframe[src]") : []) {
+      const file = this.resolve(path, frame.getAttribute("src"));
+      if (!file || !HTML.test(file)) continue;
+      jobs.push(
+        this.buildPage(file, null, depth + 1).then(
+          (doc) => {
+            frame.removeAttribute("src");
+            frame.setAttribute("srcdoc", doc);
+          },
+          () => missing.push(file),
+        ),
+      );
     }
 
     // defer só vale com src: no lugar dele, o script vai para o fim da página
@@ -461,8 +477,9 @@ export class Runner {
 
   async dataUrl(file) {
     const ext = file.split(".").pop().toLowerCase();
-    if (ext === "svg") {
-      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(await this.readText(file))}`;
+    // os que são texto (desenho e legenda) vão como texto
+    if (ext === "svg" || ext === "vtt") {
+      return `data:${IMAGE_TYPES[ext]};charset=utf-8,${encodeURIComponent(await this.readText(file))}`;
     }
     const type = IMAGE_TYPES[ext] || (ext === "woff2" ? "font/woff2" : ext === "woff" ? "font/woff" : ext === "ttf" ? "font/ttf" : "application/octet-stream");
     return `data:${type};base64,${await this.readBase64(file)}`;

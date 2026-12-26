@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Oficinas de férias</title>
+  </head>
+  <body>
+    <h1>Oficinas de férias</h1>
+    <form>
+      <!-- fieldset: um grupo de campos; legend: o título -->
+      <fieldset>
+        <legend>Escolha</legend>
+        <p><label for="oficina">Oficina</label>
+          <!-- select: uma lista de opções -->
+          <select id="oficina" name="oficina">
+            <optgroup label="Tecnologia">
+              <option value="robotica">Robótica</option>
+              <option value="games" selected>Games</option>
+            </optgroup>
+            <optgroup label="Artes">
+              <option value="teatro">Teatro</option>
+              <option value="musica">Música</option>
+            </optgroup>
+          </select></p>
+      </fieldset>
+      <p><label for="motivo">Por que quer participar?</label><br>
+        <!-- textarea: texto de várias linhas -->
+        <textarea id="motivo" name="motivo" rows="3"
+                  cols="30"></textarea></p>
+      <!-- reset: limpa; submit: envia -->
+      <button type="reset">Limpar</button>
+      <button type="submit">Inscrever</button>
+    </form>
+  </body>
+</html>

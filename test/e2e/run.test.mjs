@@ -34,6 +34,7 @@ const FILES = {
   <ul id="lista"></ul>
   <a id="sobre" href="sobre.html">Sobre</a>
   <a id="fora" href="https://example.com/">Fora</a>
+  <iframe id="moldura" src="paginas/moldura.html"></iframe>
   <script src="js/app.js"></script>
 </body>
 </html>
@@ -51,6 +52,7 @@ document.body.dataset.tag = "</script>";
 `,
   "sobre.html": `<!DOCTYPE html><html><head><script src="js/sobre.js" defer></script></head><body><h1 id="titulo">Sobre mim</h1></body></html>`,
   "js/sobre.js": `document.getElementById("titulo").dataset.ok = "1";\n\nnaoExiste();\n`,
+  "paginas/moldura.html": `<!DOCTYPE html><html><head><link rel="stylesheet" href="../css/style.css" /></head><body><h1 id="titulo">Moldura</h1></body></html>`,
   "falta.html": `<!DOCTYPE html><html><body><script src="js/nome-errado.js"></script></body></html>`,
   "calc.js": `const soma = (a, b) => a + b;
 console.log("2 + 3 =", soma(2, 3));
@@ -186,6 +188,7 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
     assert.equal(await frame.locator("#foto").evaluate((img) => img.naturalWidth), 1, "a imagem do repositório carregou");
     assert.match(await frame.locator("body").evaluate((el) => getComputedStyle(el).backgroundImage), /data:image\/png/);
     assert.equal(await frame.locator("#fora").getAttribute("target"), "_blank", "links externos abrem fora");
+    assert.deepEqual(await frame.frameLocator("#moldura").locator("#titulo").evaluate((el) => [el.textContent, getComputedStyle(el).color]), ["Moldura", "rgb(255, 0, 0)"], "iframe com outra página do projeto, com o CSS dela");
 
     // o código do aluno não alcança o vsx
     const isolated = await frame.locator("body").evaluate(() => {

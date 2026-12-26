@@ -16,7 +16,13 @@ const items = languages.flatMap((lang) => lang.items.map((item) => ({ ...item, l
 test("exemplos: a lista confere com as pastas, e todos podem ser executados", () => {
   const listed = [];
   for (const item of items) {
-    assert.deepEqual(fs.readdirSync(path.join(ROOT, item.path)).sort(), item.files, item.path);
+    // os arquivos da pasta, também os das subpastas (img/sol.svg)
+    const folder = path.join(ROOT, item.path);
+    const inFolder = fs
+      .readdirSync(folder, { recursive: true })
+      .map((file) => file.replaceAll("\\", "/"))
+      .filter((file) => fs.statSync(path.join(folder, file)).isFile());
+    assert.deepEqual(inFolder.sort(), item.files, item.path);
     assert.ok(item.files.includes(item.open), item.path);
     assert.ok(languageOf(item.open)?.run, item.path);
     listed.push(...item.files.map((file) => `${item.path}/${file}`));

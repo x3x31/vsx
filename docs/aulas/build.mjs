@@ -18,7 +18,7 @@ import { pathToFileURL } from "node:url";
 import { launchBrowser } from "../../test/helpers.mjs";
 import { DISCIPLINES, two } from "./lib/disciplinas.mjs";
 import { band, cover, highlight, inline, page, parseLesson, slideBody, splitSlides } from "./lib/render.mjs";
-import { runExample } from "./lib/runners.mjs";
+import { closeRunners, runExample } from "./lib/runners.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const args = process.argv.slice(2);
@@ -50,6 +50,8 @@ const range = (text, spec) => {
   const indent = Math.min(...lines.filter((l) => l.trim()).map((l) => /^ */.exec(l)[0].length));
   return lines.map((l) => l.slice(indent)).join("\n");
 };
+/** A foto da página aberta, como o aluno vê ao Executar. */
+const screen = (shot, cls) => `<figure class="tela${cls ? ` ${cls}` : ""}"><span class="bar">● ● ●</span><img src="data:image/png;base64,${shot.toString("base64")}" alt="" /></figure>`;
 const term = (text) => `<pre class="term">${esc(text).replace(/⟦(.*?)⟧/g, '<span class="in">$1</span>').replace(/⟪(.*?)⟫/g, '<span class="err">$1</span>')}</pre>`;
 
 /* ------------------------------------------------------------ ler as aulas */
@@ -72,6 +74,7 @@ const lessons = only.length ? all.filter((l) => only.includes(two(l.number))) : 
 
 /* ------------------------------------------------------------ montar os slides */
 
+const PAGES = ["html", "css"];
 const RODA = { sim: "Roda no vsx", parcial: "Parte fora do vsx", nao: "Fora do vsx" };
 
 function steps(lesson) {
@@ -82,7 +85,9 @@ function steps(lesson) {
     `Leia o código: os comentários explicam cada parte.`,
     meta.roda === "nao"
       ? `Este exemplo não roda no vsx: siga as orientações do professor.`
-      : `Toque em [[▶ Executar]]${list(meta.entradas).length ? " e responda às perguntas" : ""}.`,
+      : PAGES.includes(disc.lang)
+        ? `Toque em [[▶ Executar]]: a página abre em tela cheia. O botão do vsx, no canto, fecha.`
+        : `Toque em [[▶ Executar]]${list(meta.entradas).length ? " e responda às perguntas" : ""}.`,
   ];
   return `<ol class="steps">${items.map((t) => `<li>${inline(t)}</li>`).join("")}</ol>`;
 }
@@ -91,14 +96,17 @@ async function renderLesson(lesson, { label } = {}) {
   const { meta, number } = lesson;
   // o exemplo roda de verdade: a saída do slide é a mesma que o aluno vai ver
   let out = null;
+  const shots = {};
   if (meta.roda !== "nao") {
-    const result = await runExample({ lang: disc.lang, files: lesson.files, open: lesson.open, answers: list(meta.entradas) });
+    const result = await runExample({ lang: disc.lang, files: lesson.files, open: lesson.open, answers: list(meta.entradas), size: meta.tela });
     if (result) {
       out = result.out;
+      if (result.shot) shots[lesson.open] = result.shot;
       if (meta.espera && !new RegExp(meta.espera).test(out.replace(/[⟦⟧⟪⟫]/g, ""))) {
         throw new Error(`${lesson.file}: a saída do exemplo não tem /${meta.espera}/:\n${out}`);
       }
-      if (result.error && !meta.espera) throw new Error(`${lesson.file}: o exemplo deu erro: ${result.error.message}`);
+      // erro só vale quando a aula mostra de propósito (no Portugol, ele aparece na saída)
+      if (result.error && !(meta.espera && /⟪/.test(out))) throw new Error(`${lesson.file}: o exemplo deu erro: ${result.error.message}`);
     }
   }
   const next = all[all.indexOf(lesson) + 1];
@@ -106,8 +114,18 @@ async function renderLesson(lesson, { label } = {}) {
   const made = [];
   const keep = (html) => `\n\n⟨⟨${made.push(html) - 1}⟩⟩\n\n`;
   const put = (html) => html.replace(/(?:<p>)?⟨⟨(\d+)⟩⟩(?:<\/p>)?/g, (whole, n) => made[n]);
+  // as fotos de outras páginas do exemplo: {{tela:outra.html}}
+  for (const [, name] of lesson.body.matchAll(/\{\{tela:([^}\s]+)/g)) {
+    if (!(name in lesson.files)) throw new Error(`${lesson.file}: {{tela}} de um arquivo que não está no exemplo: ${name}`);
+    shots[name] ||= (await runExample({ lang: disc.lang, files: lesson.files, open: name, size: meta.tela })).shot;
+  }
   const fill = (src) =>
     src
+      .replace(/\{\{tela(?::([^}\s]+))?(?:\s+\.(\w+))?\}\}/g, (whole, name, cls) => {
+        const shot = shots[name || lesson.open];
+        if (!shot) throw new Error(`${lesson.file}: {{tela}} sem a página aberta`);
+        return keep(screen(shot, cls));
+      })
       .replace(/\{\{passos\}\}/g, () => keep(steps(lesson)))
       .replace(/\{\{saida(?::([\d-]+))?\}\}/g, (whole, spec) => {
         if (out == null) throw new Error(`${lesson.file}: {{saida}} sem execução`);
@@ -239,10 +257,22 @@ async function buildStudent() {
 
 /* ------------------------------------------------------------ arquivo do professor */
 
+/** Todos os arquivos de uma pasta, também os das subpastas: { "img/sol.svg": "..." }. */
+const readFolder = (folder) =>
+  Object.fromEntries(
+    fs
+      .readdirSync(folder, { recursive: true })
+      .map((name) => name.replaceAll("\\", "/"))
+      .filter((name) => fs.statSync(path.join(folder, name)).isFile())
+      .map((name) => [name, fs.readFileSync(path.join(folder, name), "utf8")]),
+  );
+
 /** O gabarito: {{arquivo:solucao.por}} ou {{arquivo:solucao.por:3-10 .small}} mostra o código da solução. */
-function solutions(src, dir) {
+function solutions(src, dir, shots = {}) {
   const made = [];
-  const text = src.replace(/\{\{arquivo:([^}:\s]+)(?::([\d-]+))?(?:\s+\.(\w+))?\}\}/g, (whole, name, spec, cls) => {
+  const text = src
+    .replace(/\{\{tela:([^}\s]+)(?:\s+\.(\w+))?\}\}/g, (whole, name, cls) => `\n\n⟨⟨${made.push(screen(shots[name], cls)) - 1}⟩⟩\n\n`)
+    .replace(/\{\{arquivo:([^}:\s]+)(?::([\d-]+))?(?:\s+\.(\w+))?\}\}/g, (whole, name, spec, cls) => {
     const code = range(fs.readFileSync(path.join(dir, name), "utf8"), spec);
     return `\n\n⟨⟨${made.push(`<pre${cls ? ` class="${cls}"` : ""}>${highlight(code, path.extname(name).slice(1))}</pre>`) - 1}⟩⟩\n\n`;
   });
@@ -264,18 +294,26 @@ async function buildProfessor(dir) {
       for (const [key, spec] of Object.entries(meta).filter(([key]) => key.startsWith("teste"))) {
         const [file, answers = "", expected = ""] = spec.split(/\s*\|\|\s*/);
         // todos os arquivos da pasta da solução ficam juntos, como no vsx
-        const folder = path.join(gDir, lesson.slug);
-        const files = Object.fromEntries(fs.readdirSync(folder).map((name) => [name, fs.readFileSync(path.join(folder, name), "utf8")]));
+        const files = readFolder(path.join(gDir, lesson.slug));
         const result = await runExample({ lang: disc.lang, files, open: file, answers: answers ? answers.split(/\s*;\s*/) : [] });
         const text = result.out.replace(/[⟦⟧⟪⟫]/g, "");
-        if (!new RegExp(expected).test(text)) problems.push(`${lesson.slug} ${key}: ${file} não mostrou /${expected}/:\n${text}`);
+        // erro de JavaScript na página também conta (no Portugol, o erro esperado aparece na saída)
+        if (result.error && !/⟪/.test(result.out)) problems.push(`${lesson.slug} ${key}: ${file} deu erro: ${result.error.message}`);
+        else if (!new RegExp(expected).test(text)) problems.push(`${lesson.slug} ${key}: ${file} não mostrou /${expected}/:\n${text}`);
         else console.log(`✔ gabarito ${lesson.slug} · ${file}`);
+      }
+      // fotos das páginas da solução: {{tela:arquivo.html}}
+      const shots = {};
+      const folder = path.join(gDir, lesson.slug);
+      for (const [, name] of gBody.matchAll(/\{\{tela:([^}\s]+)/g)) {
+        const files = readFolder(folder);
+        shots[name] ||= (await runExample({ lang: disc.lang, files, open: name, size: meta.tela })).shot;
       }
       gabarito = splitSlides(gBody).map(
         (part) => `<section class="slide ${part.cls}">
   ${band({ discipline: disc.name, number: two(lesson.number), label: `Gabarito · Aula ${two(lesson.number)}`, section: part.kicker || "Gabarito" })}
   <h2>${inline(part.title)}</h2>
-  <div class="body">${solutions(part.src, path.join(gDir, lesson.slug))}</div>
+  <div class="body">${solutions(part.src, folder, shots)}</div>
   <div class="foot"><span>Gabarito · ${esc(disc.name)} · Aula ${two(lesson.number)}</span><span class="pg"></span></div>
 </section>`,
       );
@@ -333,4 +371,5 @@ try {
   }
 } finally {
   await browser?.close();
+  await closeRunners();
 }

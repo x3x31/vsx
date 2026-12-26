@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cartão da biblioteca</title>
+  </head>
+  <body>
+    <h1>Cartão da biblioteca</h1>
+    <form>
+      <!-- required: não pode ficar vazio -->
+      <p><label for="nome">Nome</label>
+         <input id="nome" name="nome" required
+                minlength="3" maxlength="60"></p>
+      <!-- pattern: 8 números; title: a dica -->
+      <p><label for="mat">Matrícula</label>
+         <input id="mat" name="mat" required
+                pattern="[0-9]{8}"
+                title="8 números, sem pontos"></p>
+      <!-- email: confere se tem @ e domínio -->
+      <p><label for="email">E-mail</label>
+         <input type="email" id="email" name="email"
+                required></p>
+      <!-- min e max: de 10 a 99 -->
+      <p><label for="idade">Idade</label>
+         <input type="number" id="idade" name="idade"
+                min="10" max="99"></p>
+      <button type="submit">Pedir cartão</button>
+    </form>
+  </body>
+</html>

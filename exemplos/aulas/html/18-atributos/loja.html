@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lojinha</title>
+  </head>
+  <body>
+    <!-- id: nome único; class: grupo -->
+    <h1 id="topo" class="titulo">Lojinha do grêmio</h1>
+
+    <!-- title: dica ao parar o mouse em cima -->
+    <p title="Vale até sexta">Promoção da semana</p>
+
+    <!-- data-*: dados seus, guardados na tag -->
+    <ul>
+      <li class="produto" data-preco="35">Camiseta</li>
+      <li class="produto" data-preco="20">Caneca</li>
+    </ul>
+    <p id="total"></p>
+
+    <!-- lang: este trecho está em inglês -->
+    <p>Lema: <span lang="en">Keep calm and code</span></p>
+
+    <!-- hidden: escondido -->
+    <p hidden>Este texto não aparece.</p>
+
+    <!-- contenteditable: dá para escrever aqui -->
+    <p contenteditable="true">Toque e escreva um recado.</p>
+
+    <script>
+      // soma os data-preco de todos os produtos
+      let soma = 0;
+      for (const item of document.querySelectorAll(".produto")) {
+        soma += Number(item.dataset.preco);
+      }
+      document.getElementById("total").textContent = "Total: R$ " + soma;
+    </script>
+  </body>
+</html>
