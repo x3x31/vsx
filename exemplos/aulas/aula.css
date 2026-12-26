@@ -78,6 +78,8 @@ h3 { font-size: 16pt; margin: 2.5mm 0 1.5mm; color: var(--accent); }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; align-items: start; }
 .cols.wide-left { grid-template-columns: 1.4fr 1fr; }
 .cols.wide-right { grid-template-columns: 1fr 1.4fr; }
+.cols.wider-left { grid-template-columns: 1.8fr 1fr; }
+.cols.wider-right { grid-template-columns: 1fr 1.8fr; }
 .col { min-width: 0; }
 p { margin: 0 0 2.6mm; }
 ol, ul { margin: 0 0 2.6mm; padding-left: 6.5mm; }

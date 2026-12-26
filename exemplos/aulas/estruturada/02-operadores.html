@@ -32,7 +32,7 @@
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 02</span></div>
   <h2>Ao final desta aula você vai saber</h2>
   <div class="body"><ol class="goals"><li>Usar a <b>atribuição</b> <code>=</code> e ler <code>x = x + 1</code> sem estranhar.</li><li>Fazer contas com os operadores <b>aritméticos</b>, inclusive <b>divisão inteira</b> e <b>resto</b>.</li><li>Comparar valores com os operadores <b>relacionais</b>.</li><li>Juntar condições com <code>e</code>, <code>ou</code> e <code>nao</code>, e encurtar contas com <code>++</code>, <code>--</code>, <code>+=</code>, <code>-=</code>, <code>*=</code> e <code>/=</code>.</li></ol></div>
-  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">2 / 16</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">2 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
@@ -46,14 +46,14 @@ x = x * <span class="n">2</span>        <span class="c">// 6 * 2: x vale 12</spa
 <span class="t">inteiro</span> total
 total = x + <span class="n">3</span>    <span class="c">// total recebe 15</span></pre>
 <div class="memory"><div class="cell"><span class="label">x</span><div class="val">5 → 6 → 12</div><div class="kind">a caixa troca de valor</div></div></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">3 / 16</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">3 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
   <h2>Operadores aritméticos</h2>
   <div class="body"><table><tr><th>Operador</th><th>Faz</th><th>Exemplo</th><th>Resultado</th></tr><tr><td><code>+</code></td><td>soma</td><td><code>17 + 5</code></td><td><code>22</code></td></tr><tr><td><code>-</code></td><td>subtração</td><td><code>17 - 5</code></td><td><code>12</code></td></tr><tr><td><code>*</code></td><td>multiplicação</td><td><code>17 * 5</code></td><td><code>85</code></td></tr><tr><td><code>/</code></td><td>divisão</td><td><code>17 / 5</code> e <code>17 / 5.0</code></td><td><code>3</code> e <code>3.4</code></td></tr><tr><td><code>%</code></td><td><b>módulo</b>: o resto da divisão (só inteiros)</td><td><code>17 % 5</code></td><td><code>2</code></td></tr></table>
 <div class="box tip"><b>O <code>+</code> também junta textos</b><p><code>"Oi, " + nome</code> cola os dois textos. Isso se chama <b>concatenação</b>.</p></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">4 / 16</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">4 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
@@ -65,60 +65,101 @@ total = x + <span class="n">3</span>    <span class="c">// total recebe 15</span
   --
    2        ← 17 % 5 = 2</pre>
 <table><tr><th>Para que serve o módulo</th><th>Exemplo</th></tr><tr><td>saber se é <b>par</b></td><td><code>n % 2 == 0</code></td></tr><tr><td>separar <b>horas e minutos</b></td><td><code>130 / 60</code> = 2 h e <code>130 % 60</code> = 10 min</td></tr><tr><td>pegar o <b>último dígito</b></td><td><code>437 % 10</code> = 7</td></tr></table></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">5 / 16</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">5 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
   <h2>Operadores relacionais</h2>
-  <div class="body"><div class="cols wide-right"><div class="col"><p>Eles <b>comparam</b> dois valores e respondem sempre <code>verdadeiro</code> ou <code>falso</code> (um valor <code>logico</code>).</p>
-<p>O resultado pode ir para uma variável lógica:</p>
-<pre class=""><span class="t">real</span> nota = <span class="n">7.5</span>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Eles <b>comparam</b> dois valores e respondem sempre <code>verdadeiro</code> ou <code>falso</code> (um valor <code>logico</code>).</p>
+<p>Leia cada operador como uma <b>pergunta</b>: <code>17 &gt; 5</code> pergunta <i>"17 é maior que 5?"</i>.</p>
+<p>Também comparam textos: <code>nome == "Ana"</code>.</p></div><div class="col"><table><tr><th>Sinal</th><th>Pergunta</th><th>Exemplo</th><th>Resposta</th></tr><tr><td><code>&gt;</code></td><td>maior?</td><td><code>17 &gt; 5</code></td><td>verdadeiro</td></tr><tr><td><code>&lt;</code></td><td>menor?</td><td><code>17 &lt; 5</code></td><td>falso</td></tr><tr><td><code>&gt;=</code></td><td>maior ou igual?</td><td><code>6 &gt;= 6</code></td><td>verdadeiro</td></tr><tr><td><code>&lt;=</code></td><td>menor ou igual?</td><td><code>7 &lt;= 6</code></td><td>falso</td></tr><tr><td><code>==</code></td><td>igual?</td><td><code>5 == 5</code></td><td>verdadeiro</td></tr><tr><td><code>!=</code></td><td>diferente?</td><td><code>'A' != 'B'</code></td><td>verdadeiro</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">6 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>A comparação vira um valor</h2>
+  <div class="body"><div class="cols"><div class="col"><p>O resultado de uma comparação pode ir para uma <b>variável lógica</b>.</p>
+<p>Na segunda linha, o programa pergunta <i>"nota é maior ou igual a 6.0?"</i> e guarda a resposta em <code>aprovado</code>.</p>
+<p>Depois, <code>aprovado</code> pode ser mostrada com <code>escreva</code> ou usada para decidir algo, como você vai ver na Aula 05.</p></div><div class="col"><pre class=""><span class="t">real</span> nota = <span class="n">7.5</span>
 <span class="t">logico</span> aprovado = nota &gt;= <span class="n">6.0</span>
-<span class="k">escreva</span>(aprovado)   <span class="c">// verdadeiro</span></pre>
-<p>Também comparam textos: <code>nome == "Ana"</code>.</p></div><div class="col"><table><tr><th>Operador</th><th>Pergunta</th><th>Exemplo</th></tr><tr><td><code>&gt;</code></td><td>maior?</td><td><code>17 &gt; 5</code> → verdadeiro</td></tr><tr><td><code>&lt;</code></td><td>menor?</td><td><code>17 &lt; 5</code> → falso</td></tr><tr><td><code>&gt;=</code></td><td>maior ou igual?</td><td><code>6 &gt;= 6</code> → verdadeiro</td></tr><tr><td><code>&lt;=</code></td><td>menor ou igual?</td><td><code>7 &lt;= 6</code> → falso</td></tr><tr><td><code>==</code></td><td>igual?</td><td><code>5 == 5</code> → verdadeiro</td></tr><tr><td><code>!=</code></td><td>diferente?</td><td><code>'A' != 'B'</code> → verdadeiro</td></tr></table></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">6 / 16</span></div>
+<span class="k">escreva</span>(aprovado)
+<span class="c">// mostra: verdadeiro</span></pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">7 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
   <h2>Operadores lógicos: e, ou, nao</h2>
   <div class="body"><div class="cols"><div class="col"><p>Juntam duas respostas <code>logico</code> numa só.</p>
-<ul><li><code>e</code>: verdadeiro só se <b>as duas</b> forem verdadeiras.</li><li><code>ou</code>: verdadeiro se <b>pelo menos uma</b> for verdadeira.</li><li><code>nao</code>: <b>inverte</b> a resposta.</li></ul>
-<pre class=""><span class="t">logico</span> entra = idade &gt;= <span class="n">16</span> <span class="k">e</span> carteirinha
-<span class="t">logico</span> fim_de_semana = dia == <span class="n">1</span> <span class="k">ou</span> dia == <span class="n">7</span>
-<span class="t">logico</span> dia_util = <span class="k">nao</span> fim_de_semana</pre></div><div class="col"><table><tr><th>A</th><th>B</th><th>A <code>e</code> B</th><th>A <code>ou</code> B</th><th><code>nao</code> A</th></tr><tr><td>V</td><td>V</td><td>V</td><td>V</td><td>F</td></tr><tr><td>V</td><td>F</td><td>F</td><td>V</td><td>F</td></tr><tr><td>F</td><td>V</td><td>F</td><td>V</td><td>V</td></tr><tr><td>F</td><td>F</td><td>F</td><td>F</td><td>V</td></tr></table>
-<p class="muted small">Esta é a <b>tabela-verdade</b>: todas as combinações possíveis. V = verdadeiro, F = falso.</p></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">7 / 16</span></div>
+<ul><li><code>e</code>: verdadeiro só se <b>as duas</b> forem verdadeiras.</li><li><code>ou</code>: verdadeiro se <b>pelo menos uma</b> for verdadeira.</li><li><code>nao</code>: <b>inverte</b> a resposta.</li></ul></div><div class="col"><table><tr><th>A</th><th>B</th><th>A <code>e</code> B</th><th>A <code>ou</code> B</th><th><code>nao</code> A</th></tr><tr><td>V</td><td>V</td><td>V</td><td>V</td><td>F</td></tr><tr><td>V</td><td>F</td><td>F</td><td>V</td><td>F</td></tr><tr><td>F</td><td>V</td><td>F</td><td>V</td><td>V</td></tr><tr><td>F</td><td>F</td><td>F</td><td>F</td><td>V</td></tr></table>
+<p class="muted">Esta é a <b>tabela-verdade</b>: todas as combinações possíveis. V = verdadeiro, F = falso.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">8 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Operadores lógicos no código</h2>
+  <div class="body"><div class="cols"><div class="col"><p><code>entra</code> só é verdadeiro se a pessoa tiver 16 anos ou mais <b>e</b> tiver carteirinha.</p>
+<p><code>fim_de_semana</code> é verdadeiro no domingo (dia 1) <b>ou</b> no sábado (dia 7).</p>
+<p><code>dia_util</code> é o <b>contrário</b> de <code>fim_de_semana</code>.</p></div><div class="col"><pre class=""><span class="t">logico</span> entra =
+  idade &gt;= <span class="n">16</span> <span class="k">e</span> carteirinha
+
+<span class="t">logico</span> fim_de_semana =
+  dia == <span class="n">1</span> <span class="k">ou</span> dia == <span class="n">7</span>
+
+<span class="t">logico</span> dia_util =
+  <span class="k">nao</span> fim_de_semana</pre>
+<p class="muted">A conta pode continuar na linha de baixo: o Portugol lê as duas como uma só.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">9 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
   <h2>Atribuição especial: contas mais curtas</h2>
-  <div class="body"><div class="cols"><div class="col"><p>Quando a conta usa <b>a própria variável</b>, dá para escrever mais curto. Somar 1 se chama <b>incremento</b> (<code>++</code>); tirar 1, <b>decremento</b> (<code>--</code>).</p>
-<table><tr><th>Curto</th><th>É o mesmo que</th><th>Se <code>p</code> valia 10</th></tr><tr><td><code>p++</code></td><td><code>p = p + 1</code></td><td><code>11</code></td></tr><tr><td><code>p--</code></td><td><code>p = p - 1</code></td><td><code>9</code></td></tr><tr><td><code>p += 5</code></td><td><code>p = p + 5</code></td><td><code>15</code></td></tr><tr><td><code>p -= 3</code></td><td><code>p = p - 3</code></td><td><code>7</code></td></tr><tr><td><code>p *= 2</code></td><td><code>p = p * 2</code></td><td><code>20</code></td></tr><tr><td><code>p /= 2</code></td><td><code>p = p / 2</code></td><td><code>5</code></td></tr></table></div><div class="col"><p>São muito usados em <b>contadores</b> e <b>placares</b>:</p>
-<pre class=""><span class="t">inteiro</span> gols = <span class="n">0</span>
+  <div class="body"><div class="cols"><div class="col"><p>Quando a conta usa <b>a própria variável</b>, dá para escrever mais curto.</p>
+<p>Somar 1 se chama <b>incremento</b> (<code>++</code>); tirar 1, <b>decremento</b> (<code>--</code>).</p>
+<p>Leia <code>p += 5</code> como <i>"p recebe p mais 5"</i>: o sinal da conta vem antes do <code>=</code>.</p></div><div class="col"><table><tr><th>Curto</th><th>É o mesmo que</th><th>Se <code>p</code> valia 10</th></tr><tr><td><code>p++</code></td><td><code>p = p + 1</code></td><td><code>11</code></td></tr><tr><td><code>p--</code></td><td><code>p = p - 1</code></td><td><code>9</code></td></tr><tr><td><code>p += 5</code></td><td><code>p = p + 5</code></td><td><code>15</code></td></tr><tr><td><code>p -= 3</code></td><td><code>p = p - 3</code></td><td><code>7</code></td></tr><tr><td><code>p *= 2</code></td><td><code>p = p * 2</code></td><td><code>20</code></td></tr><tr><td><code>p /= 2</code></td><td><code>p = p / 2</code></td><td><code>5</code></td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">10 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Contadores e placares</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A atribuição especial é muito usada em <b>contadores</b> e <b>placares</b>: valores que vão mudando aos poucos.</p>
+<p>O placar <code>gols</code> começa em 0 e ganha 1 a cada gol com <code>++</code>.</p>
+<p>O <code>saldo</code> perde dinheiro com <code>-=</code> e ganha com <code>+=</code>. Cada linha usa o valor que a anterior deixou.</p></div><div class="col"><pre class=""><span class="t">inteiro</span> gols = <span class="n">0</span>
 gols++           <span class="c">// marcou: 1</span>
 gols++           <span class="c">// marcou de novo: 2</span>
 
 <span class="t">real</span> saldo = <span class="n">100.0</span>
 saldo -= <span class="n">25.5</span>    <span class="c">// gastou: 74.5</span>
 saldo += <span class="n">10.0</span>    <span class="c">// recebeu: 84.5</span></pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">8 / 16</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">11 / 23</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 02</span></div>
-  <h2>Palavras da aula</h2>
-  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Operador</b></td><td>símbolo que faz uma operação: <code>+</code>, <code>&gt;</code>, <code>e</code>…</td></tr><tr><td><b>Operando</b></td><td>cada valor que o operador usa: em <code>a + b</code>, <code>a</code> e <code>b</code></td></tr><tr><td><b>Atribuição</b></td><td>guardar um valor numa variável com <code>=</code> (lê-se "recebe")</td></tr><tr><td><b>Divisão inteira</b></td><td>divisão entre inteiros que descarta a parte decimal: <code>17 / 5</code> = 3</td></tr><tr><td><b>Módulo</b></td><td>o operador <code>%</code>: o resto da divisão inteira, <code>17 % 5</code> = 2</td></tr><tr><td><b>Operador relacional</b></td><td>compara dois valores e responde verdadeiro ou falso: <code>&gt;</code>, <code>==</code>…</td></tr><tr><td><b>Operador lógico</b></td><td>junta respostas lógicas: <code>e</code>, <code>ou</code>, <code>nao</code></td></tr><tr><td><b>Tabela-verdade</b></td><td>tabela com todas as combinações de verdadeiro e falso de uma operação lógica</td></tr><tr><td><b>Incremento / decremento</b></td><td>somar 1 (<code>++</code>) / tirar 1 (<code>--</code>) de uma variável</td></tr><tr><td><b>Concatenação</b></td><td>juntar textos com <code>+</code>: <code>"Oi, " + nome</code></td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">9 / 16</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Operador</b></td><td>símbolo que faz uma operação: <code>+</code>, <code>&gt;</code>, <code>e</code>…</td></tr><tr><td><b>Operando</b></td><td>cada valor que o operador usa: em <code>a + b</code>, <code>a</code> e <code>b</code></td></tr><tr><td><b>Atribuição</b></td><td>guardar um valor numa variável com <code>=</code> (lê-se "recebe")</td></tr><tr><td><b>Divisão inteira</b></td><td>divisão entre inteiros que descarta a parte decimal: <code>17 / 5</code> = 3</td></tr><tr><td><b>Módulo</b></td><td>o operador <code>%</code>: o resto da divisão inteira, <code>17 % 5</code> = 2</td></tr></table></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">12 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 02</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Operador relacional</b></td><td>compara dois valores e responde verdadeiro ou falso: <code>&gt;</code>, <code>==</code>…</td></tr><tr><td><b>Operador lógico</b></td><td>junta respostas lógicas: <code>e</code>, <code>ou</code>, <code>nao</code></td></tr><tr><td><b>Tabela-verdade</b></td><td>tabela com todas as combinações de verdadeiro e falso de uma operação lógica</td></tr><tr><td><b>Incremento / decremento</b></td><td>somar 1 (<code>++</code>) / tirar 1 (<code>--</code>) de uma variável</td></tr><tr><td><b>Concatenação</b></td><td>juntar textos com <code>+</code>: <code>"Oi, " + nome</code></td></tr></table></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">13 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 02</span></div>
-  <h2>A aula em um slide</h2>
-  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Operadores</h4> <p>· transformam valores em novos valores</p></div></div><div class="srow"><div class="node"><h4>Atribuição</h4><p><code>=</code> calcula a direita e guarda na esquerda</p><p><code>x = x + 1</code></p></div><div class="node"><h4>Atribuição especial</h4><p>encurta a conta com a própria variável</p><p><code>p++</code> <code>p += 5</code> <code>p *= 2</code></p></div></div><div class="srow"><div class="node"><h4>Aritméticos</h4><p>dão um <b>número</b></p><p><code>+ - * /</code> e <code>%</code> (módulo)</p></div><div class="node"><h4>Relacionais</h4><p>dão <code>verdadeiro</code> ou <code>falso</code></p><p><code>&gt; &lt; &gt;= &lt;= == !=</code></p></div><div class="node"><h4>Lógicos</h4><p>juntam respostas lógicas</p><p><code>e</code> <code>ou</code> <code>nao</code></p></div></div><div class="shead">Cuidados</div><div class="srow"><div class="node"><h4>inteiro / inteiro</h4><p>descarta a parte decimal</p><p><code>17 / 5</code> = 3</p></div><div class="node"><h4>real na conta</h4><p>resultado real</p><p><code>17 / 5.0</code> = 3.4</p></div><div class="node"><h4>= ou ==</h4><p><code>=</code> guarda · <code>==</code> compara</p><p><code>nota == 10</code></p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">10 / 16</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Operadores</h4> <p>· transformam valores em novos valores</p></div></div><div class="srow"><div class="node"><h4>Atribuição</h4><p><code>=</code> calcula a direita e guarda na esquerda</p><p><code>x = x + 1</code></p></div><div class="node"><h4>Atribuição especial</h4><p>encurta a conta com a própria variável</p><p><code>p++</code> <code>p += 5</code> <code>p *= 2</code></p></div></div><div class="srow"><div class="node"><h4>Aritméticos</h4><p>dão um <b>número</b></p><p><code>+ - * /</code> e <code>%</code> (módulo)</p></div><div class="node"><h4>Relacionais</h4><p>dão <code>verdadeiro</code> ou <code>falso</code></p><p><code>&gt; &lt; &gt;= &lt;= == !=</code></p></div><div class="node"><h4>Lógicos</h4><p>juntam respostas lógicas</p><p><code>e</code> <code>ou</code> <code>nao</code></p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">14 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 02</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns com operadores</p></div></div><div class="srow"><div class="node"><h4>inteiro / inteiro</h4><p>descarta a parte decimal</p><p><code>17 / 5</code> = 3</p></div><div class="node"><h4>real na conta</h4><p>resultado real</p><p><code>17 / 5.0</code> = 3.4</p></div><div class="node"><h4>= ou ==</h4><p><code>=</code> guarda · <code>==</code> compara</p><p><code>nota == 10</code></p></div></div><div class="srow"><div class="node"><h4>Ordem</h4><p><code>*</code> <code>/</code> <code>%</code> vêm antes de <code>+</code> <code>-</code></p><p><code>2 + 3 * 4</code> = 14</p></div><div class="node"><h4>e · ou</h4><p><code>e</code> exige as duas · <code>ou</code> basta uma</p><p><code>V e F</code> = F · <code>V ou F</code> = V</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">15 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
   <h2>Abra e rode o exemplo</h2>
-  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 02</b> ou abra <b>Portugol</b>, e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula02</b> vem para Local e <code>operadores.por</code> abre no Editor.</li><li>Leia o código: os comentários explicam cada parte.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol></div><div class="col"><pre class="term">Primeiro número inteiro: <span class="in">17</span>
+  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 02</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula02</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol></div><div class="col"><pre class="term">Primeiro número inteiro: <span class="in">17</span>
 Segundo número inteiro: <span class="in">5</span>
 
 --- Aritméticos ---
@@ -126,46 +167,57 @@ Segundo número inteiro: <span class="in">5</span>
 17 - 5 = 12
 17 * 5 = 85
 17 / 5 = 3 (inteira)
-17 % 5 = 2 (resto)
-
---- Relacionais ---
-17 &gt; 5  é verdadeiro
-17 == 5 é falso
-17 != 5 é verdadeiro</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">11 / 16</span></div>
+17 % 5 = 2 (resto)</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">16 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
-  <h2>O que aparece na tela</h2>
-  <div class="body"><div class="cols"><div class="col"><pre class="term">
+  <h2>O que aparece na tela (1/2)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre class="term">--- Relacionais ---
+17 &gt; 5  é verdadeiro
+17 == 5 é falso
+17 != 5 é verdadeiro
+
 --- Lógicos ---
 Os dois são positivos? verdadeiro
 Algum deles é par? falso
-Nenhum é par? verdadeiro
-
-Placar final: 25 pontos</pre></div><div class="col"><div class="box tip"><b>Rode de novo com outros números</b><p>Tente <b>20</b> e <b>4</b>: o resto vira 0 e os dois são pares. Depois tente <b>-3</b> e <b>2</b>: veja o que muda nos lógicos.</p></div>
-<div class="box goal"><b>E se o segundo número for 0?</b><p>Divisão por zero não existe na matemática, e o programa para com erro. Nas próximas aulas, você vai aprender a evitar isso com <code>se</code>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">12 / 16</span></div>
+Nenhum é par? verdadeiro</pre></div><div class="col"><p>Os <b>relacionais</b> respondem <code>verdadeiro</code> ou <code>falso</code>: 17 é maior que 5, mas não é igual a 5.</p>
+<p>Nos <b>lógicos</b>, os dois números são positivos, então <code>e</code> dá verdadeiro. Nenhum é par, então <code>ou</code> dá falso, e <code>nao</code> inverte para verdadeiro.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">17 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
-  <h2>O coração do exemplo</h2>
-  <div class="body"><div class="cols wide-left"><div class="col"><pre class="small"><span class="c">// ARITMÉTICOS: fazem contas</span>
+  <h2>O que aparece na tela (2/2)</h2>
+  <div class="body"><div class="cols"><div class="col"><pre class="term">Placar final: 25 pontos</pre>
+<p>O placar começou em 10 e mudou com <code>+=</code>, <code>-=</code>, <code>*=</code> e <code>++</code>: 10 + 5 = 15, − 3 = 12, × 2 = 24, + 1 = <b>25</b>.</p></div><div class="col"><div class="box tip"><b>Rode de novo com outros números</b><p>Tente <b>20</b> e <b>4</b>: o resto vira 0 e os dois são pares. Depois tente <b>-3</b> e <b>2</b>: veja o que muda nos lógicos.</p></div>
+<div class="box goal"><b>E se o segundo número for 0?</b><p>Divisão por zero não existe na matemática, e o programa para com erro. Nas próximas aulas, você vai aprender a evitar isso com <code>se</code>.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">18 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (1/2)</h2>
+  <div class="body"><pre><span class="c">// ARITMÉTICOS: fazem contas</span>
 <span class="k">escreva</span>(<span class="s">"\n--- Aritméticos ---\n"</span>)
 <span class="k">escreva</span>(a, <span class="s">" + "</span>, b, <span class="s">" = "</span>, a + b, <span class="s">"\n"</span>)
 <span class="k">escreva</span>(a, <span class="s">" - "</span>, b, <span class="s">" = "</span>, a - b, <span class="s">"\n"</span>)
 <span class="k">escreva</span>(a, <span class="s">" * "</span>, b, <span class="s">" = "</span>, a * b, <span class="s">"\n"</span>)
 <span class="k">escreva</span>(a, <span class="s">" / "</span>, b, <span class="s">" = "</span>, a / b, <span class="s">" (inteira)\n"</span>)
-<span class="k">escreva</span>(a, <span class="s">" % "</span>, b, <span class="s">" = "</span>, a % b, <span class="s">" (resto)\n"</span>)</pre>
-<pre class="small"><span class="c">// LÓGICOS: juntam respostas lógicas</span>
+<span class="k">escreva</span>(a, <span class="s">" % "</span>, b, <span class="s">" = "</span>, a % b, <span class="s">" (resto)\n"</span>)</pre></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (2/2)</h2>
+  <div class="body"><pre><span class="c">// LÓGICOS: juntam respostas lógicas</span>
 <span class="t">logico</span> positivos = a &gt; <span class="n">0</span> <span class="k">e</span> b &gt; <span class="n">0</span>
-<span class="t">logico</span> algum_par = a % <span class="n">2</span> == <span class="n">0</span> <span class="k">ou</span> b % <span class="n">2</span> == <span class="n">0</span></pre></div><div class="col"><pre class="small"><span class="c">// ATRIBUIÇÃO ESPECIAL: usa o próprio valor</span>
+<span class="t">logico</span> algum_par = a % <span class="n">2</span> == <span class="n">0</span> <span class="k">ou</span> b % <span class="n">2</span> == <span class="n">0</span></pre>
+<pre><span class="c">// ATRIBUIÇÃO ESPECIAL: usa o próprio valor</span>
 <span class="t">inteiro</span> pontos = <span class="n">10</span>
 pontos += <span class="n">5</span>   <span class="c">// pontos = pontos + 5</span>
 pontos -= <span class="n">3</span>   <span class="c">// pontos = pontos - 3</span>
 pontos *= <span class="n">2</span>   <span class="c">// pontos = pontos * 2</span>
-pontos++      <span class="c">// pontos = pontos + 1</span></pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">13 / 16</span></div>
+pontos++      <span class="c">// pontos = pontos + 1</span></pre></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">20 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 02</span></div>
@@ -173,7 +225,7 @@ pontos++      <span class="c">// pontos = pontos + 1</span></pre></div></div></d
   <div class="body"><div class="cols"><div class="col"><p>Considere <code>inteiro a = 10</code>, <code>inteiro b = 3</code> e <code>logico ok = verdadeiro</code>. Escreva o resultado.</p>
 <div class="fill"><div>a) <code>a + b * 2</code></div><div class="blank"></div><div>b) <code>a / b</code></div><div class="blank"></div><div>c) <code>a % b</code></div><div class="blank"></div><div>d) <code>a / 4.0</code></div><div class="blank"></div><div>e) <code>a &gt; b e b &gt; 5</code></div><div class="blank"></div><div>f) <code>a &gt; b ou b &gt; 5</code></div><div class="blank"></div><div>g) <code>nao ok</code></div><div class="blank"></div><div>h) <code>a % 2 == 0</code></div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Confira no vsx</b><p>Depois de responder no caderno, escreva um programa com <code>escreva(a + b * 2)</code> e as outras expressões para conferir cada resposta.</p></div>
 <div class="box note"><b>Atenção na letra a</b><p>Multiplicação vem <b>antes</b> da soma, como na matemática. Na Aula 03 você vai ver a ordem completa dos operadores.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">14 / 16</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">21 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 02</span></div>
@@ -185,7 +237,7 @@ Passou de 3 horas? verdadeiro
 Com o bônus: 230 minutos</pre>
 <p class="muted small">Um jeito possível de a tela ficar.</p>
 <div class="box tip"><b>Dica</b><p>As horas são <code>minutos / 60</code>; o que sobra, <code>minutos % 60</code>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">15 / 16</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">22 / 23</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 02</span></div>
@@ -201,7 +253,7 @@ x -= <span class="n">2</span> * x
 <span class="k">escreva</span>(x)</pre></div><div class="col"><h3>Antes de entregar, confira</h3>
 <ul class="check"><li>Usei <code>/</code> e <code>%</code> com inteiros quando queria parte inteira e resto?</li><li>Coloquei pelo menos um real na conta quando queria casas decimais?</li><li>Usei <code>==</code> para comparar e <code>=</code> para guardar?</li></ul>
 <div class="box goal"><b>Próxima aula</b><p>Aula 03 · Expressões e precedência de operadores</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">16 / 16</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 02</span><span class="pg">23 / 23</span></div>
 </section>
 <script>
   // o slide (254 mm) encolhe para caber na largura da tela

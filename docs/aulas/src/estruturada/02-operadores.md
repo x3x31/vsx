@@ -70,24 +70,32 @@ O operador `%` se chama **módulo**: ele devolve o **resto**, o que sobra na div
 ## Operadores relacionais
 Eles **comparam** dois valores e respondem sempre `verdadeiro` ou `falso` (um valor `logico`).
 
-O resultado pode ir para uma variável lógica:
+Leia cada operador como uma **pergunta**: `17 > 5` pergunta *"17 é maior que 5?"*.
 
+Também comparam textos: `nome == "Ana"`.
+||| >>
+| Sinal | Pergunta | Exemplo | Resposta |
+|---|---|---|---|
+| `>` | maior? | `17 > 5` | verdadeiro |
+| `<` | menor? | `17 < 5` | falso |
+| `>=` | maior ou igual? | `6 >= 6` | verdadeiro |
+| `<=` | menor ou igual? | `7 <= 6` | falso |
+| `==` | igual? | `5 == 5` | verdadeiro |
+| `!=` | diferente? | `'A' != 'B'` | verdadeiro |
+
+## A comparação vira um valor
+O resultado de uma comparação pode ir para uma **variável lógica**.
+
+Na segunda linha, o programa pergunta *"nota é maior ou igual a 6.0?"* e guarda a resposta em `aprovado`.
+
+Depois, `aprovado` pode ser mostrada com `escreva` ou usada para decidir algo, como você vai ver na Aula 05.
+|||
 ```portugol
 real nota = 7.5
 logico aprovado = nota >= 6.0
-escreva(aprovado)   // verdadeiro
+escreva(aprovado)
+// mostra: verdadeiro
 ```
-
-Também comparam textos: `nome == "Ana"`.
-||| >
-| Operador | Pergunta | Exemplo |
-|---|---|---|
-| `>` | maior? | `17 > 5` → verdadeiro |
-| `<` | menor? | `17 < 5` → falso |
-| `>=` | maior ou igual? | `6 >= 6` → verdadeiro |
-| `<=` | menor ou igual? | `7 <= 6` → falso |
-| `==` | igual? | `5 == 5` → verdadeiro |
-| `!=` | diferente? | `'A' != 'B'` → verdadeiro |
 
 ## Operadores lógicos: e, ou, nao
 Juntam duas respostas `logico` numa só.
@@ -95,12 +103,6 @@ Juntam duas respostas `logico` numa só.
 - `e`: verdadeiro só se **as duas** forem verdadeiras.
 - `ou`: verdadeiro se **pelo menos uma** for verdadeira.
 - `nao`: **inverte** a resposta.
-
-```portugol
-logico entra = idade >= 16 e carteirinha
-logico fim_de_semana = dia == 1 ou dia == 7
-logico dia_util = nao fim_de_semana
-```
 |||
 | A | B | A `e` B | A `ou` B | `nao` A |
 |---|---|---|---|---|
@@ -109,11 +111,35 @@ logico dia_util = nao fim_de_semana
 | F | V | F | V | V |
 | F | F | F | F | V |
 
-<p class="muted small">Esta é a <b>tabela-verdade</b>: todas as combinações possíveis. V = verdadeiro, F = falso.</p>
+<p class="muted">Esta é a <b>tabela-verdade</b>: todas as combinações possíveis. V = verdadeiro, F = falso.</p>
+
+## Operadores lógicos no código
+`entra` só é verdadeiro se a pessoa tiver 16 anos ou mais **e** tiver carteirinha.
+
+`fim_de_semana` é verdadeiro no domingo (dia 1) **ou** no sábado (dia 7).
+
+`dia_util` é o **contrário** de `fim_de_semana`.
+|||
+```portugol
+logico entra =
+  idade >= 16 e carteirinha
+
+logico fim_de_semana =
+  dia == 1 ou dia == 7
+
+logico dia_util =
+  nao fim_de_semana
+```
+
+<p class="muted">A conta pode continuar na linha de baixo: o Portugol lê as duas como uma só.</p>
 
 ## Atribuição especial: contas mais curtas
-Quando a conta usa **a própria variável**, dá para escrever mais curto. Somar 1 se chama **incremento** (`++`); tirar 1, **decremento** (`--`).
+Quando a conta usa **a própria variável**, dá para escrever mais curto.
 
+Somar 1 se chama **incremento** (`++`); tirar 1, **decremento** (`--`).
+
+Leia `p += 5` como *"p recebe p mais 5"*: o sinal da conta vem antes do `=`.
+|||
 | Curto | É o mesmo que | Se `p` valia 10 |
 |---|---|---|
 | `p++` | `p = p + 1` | `11` |
@@ -122,9 +148,14 @@ Quando a conta usa **a própria variável**, dá para escrever mais curto. Somar
 | `p -= 3` | `p = p - 3` | `7` |
 | `p *= 2` | `p = p * 2` | `20` |
 | `p /= 2` | `p = p / 2` | `5` |
-|||
-São muito usados em **contadores** e **placares**:
 
+## Contadores e placares
+A atribuição especial é muito usada em **contadores** e **placares**: valores que vão mudando aos poucos.
+
+O placar `gols` começa em 0 e ganha 1 a cada gol com `++`.
+
+O `saldo` perde dinheiro com `-=` e ganha com `+=`. Cada linha usa o valor que a anterior deixou.
+||| >
 ```portugol
 inteiro gols = 0
 gols++           // marcou: 1
@@ -136,7 +167,7 @@ saldo += 10.0    // recebeu: 84.5
 ```
 
 # Vocabulário
-## Palavras da aula {.compact}
+## Palavras da aula (1/2) {.compact}
 | Termo | O que quer dizer |
 |---|---|
 | **Operador** | símbolo que faz uma operação: `+`, `>`, `e`… |
@@ -144,6 +175,10 @@ saldo += 10.0    // recebeu: 84.5
 | **Atribuição** | guardar um valor numa variável com `=` (lê-se "recebe") |
 | **Divisão inteira** | divisão entre inteiros que descarta a parte decimal: `17 / 5` = 3 |
 | **Módulo** | o operador `%`: o resto da divisão inteira, `17 % 5` = 2 |
+
+## Palavras da aula (2/2) {.compact}
+| Termo | O que quer dizer |
+|---|---|
 | **Operador relacional** | compara dois valores e responde verdadeiro ou falso: `>`, `==`… |
 | **Operador lógico** | junta respostas lógicas: `e`, `ou`, `nao` |
 | **Tabela-verdade** | tabela com todas as combinações de verdadeiro e falso de uma operação lógica |
@@ -151,23 +186,37 @@ saldo += 10.0    // recebeu: 84.5
 | **Concatenação** | juntar textos com `+`: `"Oi, " + nome` |
 
 # Resumo esquematizado
-## A aula em um slide
+## A aula em um slide (1/2)
 ```scheme
 = Operadores | transformam valores em novos valores
 Atribuição | `=` calcula a direita e guarda na esquerda | `x = x + 1` ;; Atribuição especial | encurta a conta com a própria variável | `p++` `p += 5` `p *= 2`
 Aritméticos | dão um **número** | `+ - * /` e `%` (módulo) ;; Relacionais | dão `verdadeiro` ou `falso` | `> < >= <= == !=` ;; Lógicos | juntam respostas lógicas | `e` `ou` `nao`
-# Cuidados
+```
+
+## A aula em um slide (2/2)
+```scheme
+= Cuidados | os enganos mais comuns com operadores
 inteiro / inteiro | descarta a parte decimal | `17 / 5` = 3 ;; real na conta | resultado real | `17 / 5.0` = 3.4 ;; = ou == | `=` guarda · `==` compara | `nota == 10`
+Ordem | `*` `/` `%` vêm antes de `+` `-` | `2 + 3 * 4` = 14 ;; e · ou | `e` exige as duas · `ou` basta uma | `V e F` = F · `V ou F` = V
 ```
 
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
 |||
-{{saida:1-14}}
+{{saida:1-9}}
 
-## O que aparece na tela
-{{saida:15-21}}
+## O que aparece na tela (1/2)
+{{saida:11-19}}
+||| <
+Os **relacionais** respondem `verdadeiro` ou `falso`: 17 é maior que 5, mas não é igual a 5.
+
+Nos **lógicos**, os dois números são positivos, então `e` dá verdadeiro. Nenhum é par, então `ou` dá falso, e `nao` inverte para verdadeiro.
+
+## O que aparece na tela (2/2)
+{{saida:21}}
+
+O placar começou em 10 e mudou com `+=`, `-=`, `*=` e `++`: 10 + 5 = 15, − 3 = 12, × 2 = 24, + 1 = **25**.
 |||
 > [!tip] Rode de novo com outros números
 > Tente **20** e **4**: o resto vira 0 e os dois são pares. Depois tente **-3** e **2**: veja o que muda nos lógicos.
@@ -175,11 +224,12 @@ inteiro / inteiro | descarta a parte decimal | `17 / 5` = 3 ;; real na conta | r
 > [!goal] E se o segundo número for 0?
 > Divisão por zero não existe na matemática, e o programa para com erro. Nas próximas aulas, você vai aprender a evitar isso com `se`.
 
-## O coração do exemplo
-{{codigo:11-17 .small}}
-{{codigo:25-27 .small}}
-||| <
-{{codigo:33-38 .small}}
+## O coração do exemplo (1/2)
+{{codigo:11-17}}
+
+## O coração do exemplo (2/2)
+{{codigo:25-27}}
+{{codigo:33-38}}
 
 # Exercício
 ## Parte 1 · Calcule sem o computador

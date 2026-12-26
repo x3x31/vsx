@@ -32,67 +32,108 @@ Achou | devolve o **índice** | `12` ;; Não achou | devolve **−1** | índice 
 ## Pesquisa sequencial
 A **pesquisa sequencial** (ou **linear**) olha as posições **uma por uma**, do começo ao fim, até achar.
 
-```portugol small
-funcao inteiro sequencial(inteiro v[], inteiro n,
-                          inteiro alvo) {
+A função devolve a **posição** onde achou, ou **−1** se o valor não está no vetor.
+
+> [!tip] O retorne dentro do laço
+> Ao achar, o `retorne i` encerra a função na hora: não perde tempo olhando o resto.
+||| >
+```portugol
+funcao inteiro sequencial(
+    inteiro v[], inteiro n,
+    inteiro alvo) {
   para (inteiro i = 0; i < n; i++) {
     se (v[i] == alvo) {
-      retorne i     // achou: para aqui
+      // achou: para aqui
+      retorne i
     }
   }
-  retorne -1        // olhou tudo e não achou
+  // olhou tudo e não achou
+  retorne -1
 }
 ```
-|||
+
+## Sequencial: vantagem e desvantagem
 **Vantagem:** funciona em **qualquer** vetor, ordenado ou não.
 
 **Desvantagem:** no pior caso, olha **todos** os elementos. Com 1 milhão de elementos, até 1 milhão de comparações.
 
-> [!tip] O retorne dentro do laço
-> Ao achar, o `retorne i` encerra a função na hora: não perde tempo olhando o resto.
+Ao lado, procurando **46**: foram 9 comparações até achar.
+|||
+```term
+v: 3 8 12 15 21 27 33 40 46
+olha v[0] = 3
+olha v[1] = 8
+…
+olha v[7] = 40
+olha v[8] = 46 → achou!
+```
 
 ## Pesquisa binária: a ideia
 Pense em procurar uma palavra no **dicionário**: você abre no meio, vê se a palavra vem antes ou depois e **descarta metade**.
 
 A **pesquisa binária** faz isso num vetor **ordenado**: olha o elemento do **meio** e descarta a metade onde o valor não pode estar.
 |||
-Procurando **71** em 16 números ordenados:
+Um vetor ordenado com 16 números:
 
-```term small
-3 8 12 15 21 27 33 40 46 52 58 63 71 77 84 90
-olha v[7]  = 40 → 71 é maior: vai à direita
-olha v[11] = 63 → maior: direita
-olha v[13] = 77 → menor: esquerda
-olha v[12] = 71 → achou!
+```term
+3 8 12 15 21 27 33 40
+46 52 58 63 71 77 84 90
 ```
 
 > [!goal] Só com vetor ordenado
 > Num vetor desordenado, descartar metade pode jogar fora justamente o valor procurado.
 
+## Binária passo a passo
+Procurando **71** no vetor de 16 números:
+
+1. o meio é `v[7]` = 40; 71 é **maior**, então vai à direita;
+2. `v[11]` = 63: maior, direita de novo;
+3. `v[13]` = 77: **menor**, esquerda;
+4. `v[12]` = 71: **achou!**
+
+O trecho caiu de 16 para 8, 4, 2 e 1 elemento.
+||| >
+```term
+olha v[7]  = 40 → maior: direita
+olha v[11] = 63 → maior: direita
+olha v[13] = 77 → menor: esquerda
+olha v[12] = 71 → achou!
+```
+
 ## Pesquisa binária: o código
 Duas variáveis marcam o **trecho** onde o valor ainda pode estar: `ini` e `fim`. A cada volta, o trecho cai pela **metade**.
 
-```portugol small
+`(ini + fim) / 2` é uma **divisão inteira**: o meio é sempre um índice.
+||| >
+```portugol
 inteiro ini = 0, fim = n - 1
 enquanto (ini <= fim) {
   inteiro meio = (ini + fim) / 2
   se (v[meio] == alvo) {
     retorne meio
   } senao se (v[meio] < alvo) {
-    ini = meio + 1    // metade da direita
+    ini = meio + 1  // direita
   } senao {
-    fim = meio - 1    // metade da esquerda
+    fim = meio - 1  // esquerda
   }
 }
 retorne -1
 ```
-|||
-`(ini + fim) / 2` é uma **divisão inteira**: o meio é sempre um índice.
 
-Quando `ini` passa de `fim`, o trecho ficou **vazio**: o valor não está no vetor.
+## Quando o trecho fica vazio
+Quando `ini` passa de `fim`, o trecho ficou **vazio**: o valor não está no vetor, e a função devolve −1.
 
 > [!tip] Faça o teste de mesa
 > Anote `ini`, `fim` e `meio` a cada volta. É o jeito mais seguro de entender (e de achar erros).
+|||
+Teste de mesa procurando **71**:
+
+| ini | fim | meio | v[meio] |
+|---|---|---|---|
+| 0 | 15 | 7 | 40 |
+| 8 | 15 | 11 | 63 |
+| 12 | 15 | 13 | 77 |
+| 12 | 12 | 12 | 71 ✔ |
 
 ## Quantos passos?
 | Elementos | Sequencial (pior caso) | Binária (pior caso) |
@@ -133,14 +174,25 @@ Achou | retorna o índice na hora | `retorne meio` ;; Não achou | trecho vazio 
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
-|||
-{{saida}}
+||| >
+{{saida:1-2}}
+
+A sequencial olhou as posições de 0 a 12, uma por uma: 13 passos até achar o 71.
+
+## O que aparece na tela
+A binária olhou só **4** posições: cada uma descartou metade do que sobrava.
 
 > [!tip] Experimente
 > Procure 3 (o primeiro), 90 (o último) e 50 (que não existe). Em qual caso a sequencial ganha?
+||| >
+{{saida:3-8}}
 
-## O coração do exemplo
-{{codigo:19-35 .small}}
+## O coração do exemplo (1/2)
+{{codigo:19-31}}
+
+## O coração do exemplo (2/2)
+{{codigo:32-34}}
+{{codigo:35-35}}
 
 # Exercício
 ## Parte 1 · Teste de mesa da binária
@@ -152,7 +204,7 @@ valor:  4  9 13 18 25 31 37 42 50 61
 ```
 
 Preencha cada volta: `ini`, `fim`, `meio`, `v[meio]` e a decisão.
-|||
+||| <
 - a) 1ª volta: `meio` e `v[meio]` ___
 - b) a decisão da 1ª volta ___
 - c) 2ª volta: `meio` e `v[meio]` ___
@@ -181,14 +233,15 @@ Nome: ⟦fim⟧
 ## Binária com nomes
 Refaça a busca da Parte 2 como **pesquisa binária**. Para comparar textos em ordem alfabética, use a função abaixo, que devolve um número negativo, zero ou positivo:
 
-```portugol small
-funcao inteiro comparar(cadeia a, cadeia b)
+```portugol
+funcao inteiro comparar(
+    cadeia a, cadeia b)
 ```
+
+Mostre também quantos passos cada busca levou.
 |||
 > [!tip] Como comparar
 > Percorra os dois textos com `t.obter_caracter` e compare os caracteres: `'a' < 'b'` é verdadeiro. O primeiro caracter diferente decide.
-
-Mostre também quantos passos cada busca levou.
 
 ```term
 Nome: ⟦Helena⟧

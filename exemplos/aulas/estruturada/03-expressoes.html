@@ -32,7 +32,7 @@
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 03</span></div>
   <h2>Ao final desta aula você vai saber</h2>
   <div class="body"><ol class="goals"><li>Reconhecer uma <b>expressão</b> e o tipo do valor que ela produz.</li><li>Aplicar a <b>ordem de precedência</b> dos operadores do Portugol.</li><li>Usar <b>parênteses</b> para mudar a ordem e deixar a conta clara.</li><li>Passar <b>fórmulas da matemática</b> para o código sem cair em armadilhas.</li></ol></div>
-  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">2 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">2 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
@@ -43,7 +43,7 @@
 <span class="k">escreva</span>(media * <span class="n">10</span>)
 <span class="t">logico</span> ok = media &gt;= <span class="n">6.0</span></pre>
 <div class="box tip"><b>Operando e operador</b><p>Em <code>p1 + p2</code>, <code>p1</code> e <code>p2</code> são os <b>operandos</b>; <code>+</code> é o <b>operador</b>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">3 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">3 / 17</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
@@ -51,72 +51,82 @@
   <div class="body"><div class="cols"><div class="col"><p>Numa expressão com vários operadores, o computador segue uma <b>ordem fixa</b>, chamada <b>precedência</b>, de cima para baixo:</p>
 <table><tr><th>Ordem</th><th>Operadores</th></tr><tr><td>1º</td><td><code>( )</code> parênteses</td></tr><tr><td>2º</td><td><code>nao</code> e o sinal de negativo <code>-x</code></td></tr><tr><td>3º</td><td><code>*</code> <code>/</code> <code>%</code></td></tr><tr><td>4º</td><td><code>+</code> <code>-</code></td></tr><tr><td>5º</td><td><code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code></td></tr><tr><td>6º</td><td><code>==</code> <code>!=</code></td></tr><tr><td>7º</td><td><code>e</code></td></tr><tr><td>8º</td><td><code>ou</code></td></tr></table></div><div class="col"><div class="box goal"><b>Empate: da esquerda para a direita</b><p>Essa regra se chama <b>associatividade</b>: operadores do <b>mesmo nível</b> são resolvidos na ordem em que aparecem: <code>20 - 6 - 4</code> é <code>(20 - 6) - 4</code> = <b>10</b>, não 18.</p></div>
 <div class="box note"><b>É a mesma regra da matemática</b><p>Multiplicação e divisão antes de soma e subtração. O que a matemática não tem são os relacionais e os lógicos, que ficam sempre <b>por último</b>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">4 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">4 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
   <h2>Resolvendo passo a passo</h2>
   <div class="body"><div class="cols"><div class="col"><p>Resolva sempre <b>uma operação por vez</b>, reescrevendo a expressão:</p>
 <pre class="term">2 + 3 * 4 - 10 / 5
-2 + <span class="in">12</span> - 10 / 5      * primeiro
-2 + 12 - <span class="in">2</span>           depois /
-<span class="in">14</span> - 2               + e -: da esquerda
+2 + <span class="in">12</span> - 10 / 5   * primeiro
+2 + 12 - <span class="in">2</span>   depois /
+<span class="in">14</span> - 2   + e -: da esquerda
 <span class="in">12</span></pre></div><div class="col"><p>Com parênteses, a ordem muda:</p>
 <pre class="term">(2 + 3) * 4
-<span class="in">5</span> * 4                os parênteses primeiro
+<span class="in">5</span> * 4    os parênteses primeiro
 <span class="in">20</span></pre>
 <div class="box tip"><b>Faça como no caderno</b><p>Sublinhe a operação da vez, resolva e reescreva. É assim que se confere uma expressão sem errar.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">5 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">5 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
   <h2>Parênteses mudam o resultado</h2>
-  <div class="body"><div class="cols"><div class="col"><p>A média de três notas <b>sem parênteses</b> fica errada:</p>
-<pre class=""><span class="t">real</span> errada = p1 + p2 + trab / <span class="n">3</span>
-<span class="t">real</span> certa = (p1 + p2 + trab) / <span class="n">3</span></pre>
-<p>Com notas 7, 8 e 9: a errada faz <code>7 + 8 + 3</code> = <b>18.0</b>; a certa faz <code>24 / 3</code> = <b>8.0</b>.</p></div><div class="col"><p>Na <b>média ponderada</b>, cada nota tem um peso. Provas com peso 2 e trabalho com peso 1:</p>
-<pre class=""><span class="t">real</span> p = (p1 * <span class="n">2</span> + p2 * <span class="n">2</span> + trab) / <span class="n">5</span></pre>
-<p>O <code>*</code> já vem antes do <code>+</code>, então não precisa de parênteses nos pesos; mas a soma toda precisa, para dividir só no fim.</p>
+  <div class="body"><div class="cols"><div class="col"><p>A média de três notas <b>sem parênteses</b> fica errada: a divisão vem antes da soma, então só <code>trab</code> é dividido por 3.</p>
+<p>Com notas 7, 8 e 9: a errada faz <code>7 + 8 + 3</code> = <b>18.0</b>; a certa faz <code>24 / 3</code> = <b>8.0</b>.</p></div><div class="col"><pre class=""><span class="t">real</span> errada =
+  p1 + p2 + trab / <span class="n">3</span>
+
+<span class="t">real</span> certa =
+  (p1 + p2 + trab) / <span class="n">3</span></pre>
 <div class="box tip"><b>Na dúvida, use parênteses</b><p>Parênteses a mais não atrapalham e deixam a conta mais fácil de ler.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">6 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">6 / 17</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Média ponderada</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Na <b>média ponderada</b>, cada nota tem um peso. Aqui, as provas têm peso 2 e o trabalho, peso 1. Os pesos somam 2 + 2 + 1 = <b>5</b>.</p>
+<p>O <code>*</code> já vem antes do <code>+</code>, então não precisa de parênteses nos pesos; mas a soma toda precisa, para dividir só no fim.</p></div><div class="col"><pre class=""><span class="t">real</span> p =
+  (p1 * <span class="n">2</span> + p2 * <span class="n">2</span> + trab) / <span class="n">5</span></pre>
+<p>Com notas 7, 8 e 9: <code>(14 + 16 + 9) / 5</code> = <code>39 / 5</code> = <b>7.8</b>.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">7 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
   <h2>Expressões lógicas: e antes de ou</h2>
   <div class="body"><div class="cols"><div class="col"><p>O <code>e</code> é resolvido <b>antes</b> do <code>ou</code>, como a multiplicação antes da soma:</p>
 <pre class="term">verdadeiro ou falso e falso
-verdadeiro ou <span class="in">falso</span>        e primeiro
-<span class="in">verdadeiro</span></pre></div><div class="col"><p>Quando a regra mistura <code>e</code> e <code>ou</code>, escreva os parênteses para mostrar o que você quer:</p>
-<pre class=""><span class="c">// entra quem tem 16 anos ou mais,</span>
-<span class="c">// ou quem tem menos de 12 acompanhado</span>
+verdadeiro ou <span class="in">falso</span>  e primeiro
+<span class="in">verdadeiro</span></pre>
+<div class="box note"><b>Uma expressão pode continuar na linha de baixo</b><p>O Portugol junta as linhas até a expressão terminar.</p></div></div><div class="col"><p>Quando a regra mistura <code>e</code> e <code>ou</code>, escreva os parênteses para mostrar o que você quer:</p>
+<pre class=""><span class="c">// entra quem tem 16 ou mais</span>
+<span class="c">// ou quem tem menos de 12 anos</span>
+<span class="c">// e está acompanhado</span>
 <span class="t">logico</span> entra = idade &gt;= <span class="n">16</span> <span class="k">ou</span>
-  (idade &lt; <span class="n">12</span> <span class="k">e</span> acompanhado)</pre>
-<div class="box note"><b>Uma expressão pode continuar na linha de baixo</b><p>O Portugol junta as linhas até a expressão terminar.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">7 / 15</span></div>
+  (idade &lt; <span class="n">12</span> <span class="k">e</span> acompanhado)</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">8 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
   <h2>Da matemática para o Portugol</h2>
   <div class="body"><div class="cols wide-left"><div class="col"><table><tr><th>Na matemática</th><th>No Portugol</th></tr><tr><td>média de a e b</td><td><code>(a + b) / 2</code></td></tr><tr><td>b² − 4ac</td><td><code>b * b - 4 * a * c</code></td></tr><tr><td>IMC: peso ÷ altura²</td><td><code>peso / (altura * altura)</code></td></tr><tr><td>°C para °F</td><td><code>c * 9.0 / 5 + 32</code></td></tr><tr><td>15% de desconto</td><td><code>preco - preco * 15 / 100.0</code></td></tr></table></div><div class="col"><div class="box goal"><b>A armadilha dos inteiros</b><p>Com <code>inteiro c = 25</code>: <code>9 / 5 * c + 32</code> dá <b>57</b>, porque <code>9 / 5</code> dá 1 (divisão inteira). Já <code>c * 9 / 5 + 32</code> dá <b>77</b>, e <code>9.0 / 5 * c + 32</code> dá <b>77.0</b>.</p></div>
 <div class="box tip"><b>Regra prática</b><p>Quando a fórmula tem divisão, coloque um número <b>real</b> (com ponto) na conta, ou use variáveis <code>real</code>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">8 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">9 / 17</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 03</span></div>
   <h2>Palavras da aula</h2>
   <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Expressão</b></td><td>combinação de valores, variáveis e operadores que resulta em um único valor</td></tr><tr><td><b>Avaliar</b></td><td>resolver uma expressão até chegar ao valor final</td></tr><tr><td><b>Precedência</b></td><td>a ordem em que os operadores são resolvidos: <code>*</code> antes de <code>+</code></td></tr><tr><td><b>Associatividade</b></td><td>a regra para operadores do mesmo nível: da esquerda para a direita</td></tr><tr><td><b>Operador unário</b></td><td>operador que usa um só operando: <code>nao ok</code>, <code>-x</code></td></tr><tr><td><b>Operador binário</b></td><td>operador que usa dois operandos: <code>a + b</code>, <code>a &gt; b</code></td></tr><tr><td><b>Expressão aritmética</b></td><td>dá um número: <code>(a + b) / 2</code></td></tr><tr><td><b>Expressão relacional / lógica</b></td><td>dá verdadeiro ou falso: <code>nota &gt;= 6.0 e faltas &lt;= 15</code></td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">9 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">10 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 03</span></div>
   <h2>A aula em um slide</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Expressão</h4> <p>· valores + variáveis + operadores que viram <b>um único valor</b></p></div></div><div class="srow"><div class="node"><h4>1º <code>( )</code></h4></div><span class="sto">→</span><div class="node"><h4>2º <code>nao</code> e <code>-x</code></h4></div><span class="sto">→</span><div class="node"><h4>3º <code>* / %</code></h4></div><span class="sto">→</span><div class="node"><h4>4º <code>+ -</code></h4></div><span class="sto">→</span><div class="node"><h4>5º <code>&gt; &lt; &gt;= &lt;=</code></h4></div><span class="sto">→</span><div class="node"><h4>6º <code>== !=</code></h4></div><span class="sto">→</span><div class="node"><h4>7º <code>e</code></h4></div><span class="sto">→</span><div class="node"><h4>8º <code>ou</code></h4></div></div><div class="srow"><div class="node"><h4>Mesmo nível</h4><p>da esquerda para a direita</p><p><code>20 - 6 - 4</code> = 10</p></div><div class="node"><h4>Parênteses</h4><p>mudam a ordem e deixam claro</p><p><code>(p1 + p2 + trab) / 3</code></p></div><div class="node"><h4>Inteiros</h4><p>divisão inteira corta a parte decimal</p><p><code>9 / 5</code> = 1</p></div></div><div class="srow"><div class="node"><h4>Passo a passo</h4><p>uma operação por vez, reescrevendo a expressão</p></div><div class="node"><h4>Lógicas</h4><p><code>e</code> antes de <code>ou</code>: use parênteses ao misturar</p><p><code>a ou (b e c)</code></p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">10 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">11 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
   <h2>Abra e rode o exemplo</h2>
-  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 03</b> ou abra <b>Portugol</b>, e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula03</b> vem para Local e <code>expressoes.por</code> abre no Editor.</li><li>Leia o código: os comentários explicam cada parte.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol></div><div class="col"><pre class="term">Nota da prova 1: <span class="in">7</span>
+  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 03</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula03</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol></div><div class="col"><pre class="term">Nota da prova 1: <span class="in">7</span>
 Nota da prova 2: <span class="in">8</span>
 Nota do trabalho: <span class="in">9</span>
 Faltas: <span class="in">4</span>
@@ -127,45 +137,50 @@ Média ponderada: 7.8
 
 Aprovado? verdadeiro
 Recuperação? falso</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">11 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">12 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
-  <h2>O coração do exemplo</h2>
-  <div class="body"><pre class="small"><span class="c">// SEM parênteses: a divisão vem antes da soma</span>
+  <h2>O coração do exemplo (1/2)</h2>
+  <div class="body"><pre><span class="c">// SEM parênteses: a divisão vem antes da soma</span>
 <span class="t">real</span> errada = p1 + p2 + trab / <span class="n">3</span>
 <span class="c">// COM parênteses: primeiro soma, depois divide</span>
 <span class="t">real</span> simples = (p1 + p2 + trab) / <span class="n">3</span>
 <span class="c">// peso 2 nas provas: * vem antes de +</span>
-<span class="t">real</span> ponderada = (p1 * <span class="n">2</span> + p2 * <span class="n">2</span> + trab) / <span class="n">5</span></pre>
-<pre class="small"><span class="c">// e vem antes de ou; parênteses deixam claro</span>
+<span class="t">real</span> ponderada = (p1 * <span class="n">2</span> + p2 * <span class="n">2</span> + trab) / <span class="n">5</span></pre></div>
+  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">13 / 17</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (2/2)</h2>
+  <div class="body"><pre><span class="c">// e vem antes de ou; parênteses deixam claro</span>
 <span class="t">logico</span> aprovado = ponderada &gt;= <span class="n">6.0</span> <span class="k">e</span> faltas &lt;= <span class="n">15</span>
 <span class="t">logico</span> faixa = ponderada &gt;= <span class="n">4.0</span> <span class="k">e</span> ponderada &lt; <span class="n">6.0</span>
 <span class="t">logico</span> recup = faixa <span class="k">e</span> faltas &lt;= <span class="n">15</span></pre>
 <div class="box tip"><b>Experimente</b><p>Troque <code>(p1 + p2 + trab) / 3</code> por <code>p1 + p2 + trab / 3</code> e rode de novo com as mesmas notas: o resultado muda.</p></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">12 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">14 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 03</span></div>
   <h2>Parte 1 · Resolva passo a passo</h2>
   <div class="body"><p>Com <code>inteiro a = 8</code> e <code>inteiro b = 3</code>, resolva no caderno, uma operação por vez, e escreva o resultado.</p>
 <div class="fill"><div>a) <code>a + b * 2 - 1</code></div><div class="blank"></div><div>b) <code>(a + b) * 2 - 1</code></div><div class="blank"></div><div>c) <code>a / b * b</code></div><div class="blank"></div><div>d) <code>a % b + a / b</code></div><div class="blank"></div><div>e) <code>a - b - 2</code></div><div class="blank"></div><div>f) <code>a &gt; b e b &gt; 4 ou a == 8</code></div><div class="blank"></div><div>g) <code>nao (a &gt; b)</code></div><div class="blank"></div><div>h) <code>a &gt; b ou b &gt; 4 e a == 1</code></div><div class="blank"></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">13 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">15 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 03</span></div>
   <h2>Parte 2 · Conversor e IMC</h2>
   <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>conversor.por</code>. O programa deve:</p>
-<ol><li>ler uma temperatura em <b>Celsius</b> e mostrar em <b>Fahrenheit</b> (<code>C × 9 ÷ 5 + 32</code>) e em <b>Kelvin</b> (<code>C + 273.15</code>);</li><li>ler o <b>peso</b> (kg) e a <b>altura</b> (m) e mostrar o <b>IMC</b> (<code>peso ÷ altura²</code>);</li><li>guardar numa variável <code>logico</code> se o IMC está na faixa <b>normal</b>: de 18.5 até menos de 25.</li></ol></div><div class="col"><pre class="term">Temperatura em Celsius: <span class="in">25</span>
+<ol><li>ler uma temperatura em <b>Celsius</b> e mostrar em <b>Fahrenheit</b> (<code>C × 9 ÷ 5 + 32</code>) e em <b>Kelvin</b> (<code>C + 273.15</code>);</li><li>ler o <b>peso</b> (kg) e a <b>altura</b> (m) e mostrar o <b>IMC</b> (<code>peso ÷ altura²</code>);</li><li>guardar numa variável <code>logico</code> se o IMC está na faixa <b>normal</b>: de 18.5 até menos de 25.</li></ol>
+<p>Ao lado, um jeito possível de a tela ficar.</p></div><div class="col"><pre class="term">Temperatura em Celsius: <span class="in">25</span>
 Fahrenheit: 77.0
 Kelvin: 298.15
 Peso (kg): <span class="in">70</span>
 Altura (m): <span class="in">1.75</span>
 IMC: 22.857142857142858
 Faixa normal? verdadeiro</pre>
-<p class="muted small">Um jeito possível de a tela ficar.</p>
 <div class="box tip"><b>Dica</b><p>Use variáveis <code>real</code> e confira cada fórmula com uma conta que você sabe de cabeça: 0 °C são 32 °F.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">14 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">16 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 03</span></div>
@@ -174,7 +189,7 @@ Faixa normal? verdadeiro</pre>
 <table><tr><th>Expressão</th><th>Tem que dar</th></tr><tr><td><code>10 - 4 - 2</code></td><td>8</td></tr><tr><td><code>2 + 3 * 4 + 1</code></td><td>25</td></tr><tr><td><code>20 / 2 + 3 * 2</code></td><td>26</td></tr><tr><td><code>1 + 2 * 3 - 4</code></td><td>5</td></tr></table></div><div class="col"><h3>Antes de entregar, confira</h3>
 <ul class="check"><li>Resolvi uma operação por vez, reescrevendo a expressão?</li><li>Usei parênteses quando a fórmula tinha soma antes da divisão?</li><li>Ao misturar <code>e</code> e <code>ou</code>, deixei a ordem clara com parênteses?</li></ul>
 <div class="box goal"><b>Próxima aula</b><p>Aula 04 · Comandos de entrada, saída e conversão de tipos</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">15 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 03</span><span class="pg">17 / 17</span></div>
 </section>
 <script>
   // o slide (254 mm) encolhe para caber na largura da tela

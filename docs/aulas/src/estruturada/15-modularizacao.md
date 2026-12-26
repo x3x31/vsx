@@ -46,9 +46,7 @@ Cada módulo deve fazer **uma coisa só**, e o nome deve dizer qual. Se é difí
 > Um módulo pequeno é fácil de testar sozinho: chame `media` com notas conhecidas e confira o resultado.
 
 ## inicio(): o roteiro do programa
-Com os módulos prontos, `inicio()` fica parecendo um **índice**: só organiza as chamadas.
-
-```portugol small
+```portugol
 funcao inicio() {
   inteiro op = -1
   enquanto (op != 0) {
@@ -61,23 +59,51 @@ funcao inicio() {
   }
 }
 ```
-|||
+||| <
+Com os módulos prontos, `inicio()` fica parecendo um **índice**: só organiza as chamadas.
+
 Esse é o padrão de **programa com menu**: um **laço** que mostra as opções, lê a escolha e chama o módulo certo, até a opção de sair.
 
-> [!tip] Menu como função
-> `menu()` mostra, lê e **retorna** a opção. O laço fica limpo: `op = menu()`.
+## Menu como função
+`menu()` mostra, lê e **retorna** a opção. O laço fica limpo: `op = menu()`.
 
 > [!note] Opção inválida
 > O `caso contrario` avisa quando a pessoa digita algo fora do menu.
+|||
+```portugol
+funcao inteiro menu() {
+  inteiro op
+  escreva("\n1 Notas  2 Média",
+    "  3 Aprovados  0 Sair\n")
+  escreva("Opção: ")
+  leia(op)
+  retorne op
+}
+```
 
 ## Boas práticas de organização
 ```scheme
+= Organizar | seis hábitos que deixam o programa fácil de ler
 Nomes claros | verbos para procedimentos, resultados para funções | `listar()` · `media()` ;; Constantes | números fixos com nome | `const real MINIMA = 6.0` ;; Seções | comentários que agrupam os módulos | `// ---- cálculos ----`
 Parâmetros | dados entram por parâmetro, não por global | `media(notas)` ;; Pequenos | uma tela de código, no máximo | quebrar o que crescer ;; Reaproveitar | um módulo, várias chamadas | `listar` em vários lugares
 ```
 
+## Cuidado com globais
 > [!goal] Cuidado com globais
 > Se os dados ficam em variáveis globais, qualquer módulo pode alterá-los e um erro pode estar em qualquer lugar. Passe os dados por **parâmetro**. A recompensa: fica fácil ler, corrigir, testar e dividir o trabalho com colegas.
+|||
+```portugol
+// ruim: a média lê a global
+funcao real media() {
+  // usa notas de fora
+}
+
+// bom: os dados entram
+funcao real media(
+    real notas[]) {
+  // usa o parâmetro
+}
+```
 
 # Vocabulário
 ## Palavras da aula {.compact}
@@ -103,18 +129,24 @@ Principal | `inicio()` só organiza | `op = menu()` + `escolha` ;; Dados | por p
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
-|||
-{{saida:2-12}}
+||| >
+{{saida:2-8}}
+
+## O que aparece na tela
+{{saida:10-12}}
 
 Depois teste as opções 3, uma inválida e 0.
+||| <
+A cada volta do laço, o menu aparece de novo: a opção 1 chamou `listar` e a 2 chamou `media`.
 
 > [!tip] Experimente
 > Mude a constante `MINIMA` para 7.0: só a opção 3 muda, e você mexeu numa linha só.
 
-## O coração do exemplo
-{{codigo:23-29 .small}}
-||| >
-{{codigo:43-54 .small}}
+## O coração do exemplo (1/2)
+{{codigo:23-29}}
+
+## O coração do exemplo (2/2)
+{{codigo:43-54}}
 
 # Exercício
 ## Parte 1 · Planeje os módulos {.compact}

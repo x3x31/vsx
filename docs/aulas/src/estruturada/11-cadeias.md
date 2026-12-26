@@ -24,7 +24,8 @@ Um **caracter** é **um símbolo só**, entre **aspas simples**.
 ```portugol
 cadeia nome = "Ana Souza"
 caracter turma = 'B'
-cadeia vazia = ""        // cadeia sem nada
+// cadeia sem nada:
+cadeia vazia = ""
 ```
 |||
 Cada caracter da cadeia tem uma **posição**, que começa em **0**, como no vetor:
@@ -43,7 +44,7 @@ cadeia completo = nome + " " + sobre
 escreva(completo)   // Ana Souza
 cadeia cod = "Turma " + 3  // Turma 3
 ```
-|||
+||| <
 Para **comparar** textos, use `==` e `!=`:
 
 ```portugol
@@ -68,29 +69,39 @@ Uma **biblioteca** é um pacote de funções prontas. Inclua no começo do progr
 | `t.posicao_texto(p, txt, 0)` | onde `p` aparece; `-1` se não aparece |
 | `t.extrair_subtexto(txt, i, f)` | o pedaço de `i` até antes de `f` |
 
-## Procurar e extrair
+## Procurar um trecho
 `t.posicao_texto(procurado, texto, inicio)` devolve a **posição** onde o trecho começa, procurando a partir de `inicio`. Se não achar, devolve **−1**.
 
+Contando do zero: `a` = 0, `n` = 1, `a` = 2, `@` = **3**.
+||| >
 ```portugol
 cadeia email = "ana@escola.com"
-inteiro a = t.posicao_texto("@", email, 0)
+inteiro a =
+  t.posicao_texto("@", email, 0)
 // a vale 3
 ```
-|||
-`t.extrair_subtexto(texto, inicio, fim)` recorta do `inicio` até **antes** do `fim`:
 
-```portugol
-t.extrair_subtexto(email, 0, a)      // ana
-t.extrair_subtexto(email, a + 1, 14)
-// escola.com
-```
+## Extrair um pedaço
+`t.extrair_subtexto(texto, inicio, fim)` recorta do `inicio` até **antes** do `fim`.
+
+Do 0 até antes do 3 sai `ana`; do 4 (depois do `@`) até o fim sai `escola.com`.
 
 > [!tip] Sempre confira o −1
 > Antes de recortar, teste `se (a >= 0)`: o trecho pode não existir.
+||| >
+```portugol
+// ana
+t.extrair_subtexto(email, 0, a)
+
+// escola.com
+t.extrair_subtexto(email, a + 1, 14)
+```
 
 ## Percorrer letra por letra
-Com `t.numero_caracteres` e `t.obter_caracter`, um `para` passa por **cada caracter**, como num vetor:
+Com `t.numero_caracteres` e `t.obter_caracter`, um `para` passa por **cada caracter**, como num vetor.
 
+Repare: `obter_caracter` devolve um **caracter**, então a comparação é com **aspas simples**: `'a'`.
+||| >
 ```portugol
 cadeia p = "banana"
 inteiro qtd = 0
@@ -101,14 +112,20 @@ para (inteiro i = 0; i < 6; i++) {
 }
 // qtd vale 3
 ```
-|||
-Repare: `obter_caracter` devolve um **caracter**, então a comparação é com **aspas simples**: `'a'`.
 
-> [!note] Trocar em vez de contar
-> `t.substituir("banana", "a", "4")` devolve `"b4n4n4"`. A cadeia original **não muda**: guarde o resultado numa variável.
+## Trocar em vez de contar
+`t.substituir` troca **todas** as vezes que um trecho aparece. A cadeia original **não muda**: guarde o resultado numa variável.
 
 > [!tip] Texto para número
 > A biblioteca **Tipos** converte: `cadeia_para_inteiro("42", 10)`.
+|||
+```portugol
+cadeia p = "banana"
+cadeia nova =
+  t.substituir(p, "a", "4")
+// nova: "b4n4n4"
+// p continua "banana"
+```
 
 # Vocabulário
 ## Palavras da aula {.compact}
@@ -134,16 +151,17 @@ Recortar | do início até antes do fim | `t.extrair_subtexto(txt, 0, a)` ;; Per
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
-|||
+||| >
 {{saida}}
 
 > [!tip] Experimente
 > Digite um e-mail sem `@` e um nome sem sobrenome. O programa trata os dois casos.
 
-## O coração do exemplo
-{{codigo:19-23 .small}}
-|||
-{{codigo:27-35 .small}}
+## O coração do exemplo (1/2)
+{{codigo:19-23}}
+
+## O coração do exemplo (2/2)
+{{codigo:27-35}}
 
 # Exercício
 ## Parte 1 · Qual o resultado? {.compact}

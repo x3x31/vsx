@@ -32,25 +32,30 @@
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 20</span></div>
   <h2>Ao final desta aula você vai saber</h2>
   <div class="body"><ol class="goals"><li>Usar um vetor com um <b>contador</b> como uma <b>lista</b> que cresce e diminui.</li><li>Montar uma <b>pilha</b>: o último a entrar é o primeiro a sair.</li><li>Montar uma <b>fila</b>: o primeiro a entrar é o primeiro a sair.</li><li>Tratar os casos de estrutura <b>cheia</b> e <b>vazia</b>.</li></ol></div>
-  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">2 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">2 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
   <h2>Vetor + contador = lista</h2>
-  <div class="body"><div class="cols"><div class="col"><p>O vetor tem tamanho <b>fixo</b>, mas nem sempre está cheio. Com uma variável que conta <b>quantos</b> elementos estão em uso, ele vira uma <b>lista</b>:</p>
-<pre class="small"><span class="k">const</span> <span class="t">inteiro</span> MAX = <span class="n">10</span>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O vetor tem tamanho <b>fixo</b>, mas nem sempre está cheio. Com uma variável que conta <b>quantos</b> elementos estão em uso, ele vira uma <b>lista</b>.</p>
+<p>Com <code>qtd = 2</code>, só as posições <b>0 e 1</b> valem. As outras ainda estão livres.</p></div><div class="col"><div class="memory tight"><div class="cell"><span class="label">[0]</span><div class="val">Ana</div></div><div class="cell"><span class="label">[1]</span><div class="val">Bia</div></div><div class="cell"><span class="label">[2]</span><div class="val">–</div></div><div class="cell"><span class="label">[3]</span><div class="val">–</div></div></div>
+<pre class=""><span class="k">const</span> <span class="t">inteiro</span> MAX = <span class="n">10</span>
 <span class="t">cadeia</span> lista[MAX]
-<span class="t">inteiro</span> qtd = <span class="n">0</span>          <span class="c">// começa vazia</span>
+<span class="t">inteiro</span> qtd = <span class="n">0</span>  <span class="c">// começa vazia</span>
 
-lista[qtd] = <span class="s">"Ana"</span>       <span class="c">// insere no fim</span>
-qtd++</pre></div><div class="col"><div class="memory tight"><div class="cell"><span class="label">[0]</span><div class="val">Ana</div></div><div class="cell"><span class="label">[1]</span><div class="val">Bia</div></div><div class="cell"><span class="label">[2]</span><div class="val">–</div></div><div class="cell"><span class="label">[3]</span><div class="val">–</div></div></div>
-<p>Com <code>qtd = 2</code>, só as posições <b>0 e 1</b> valem. As outras ainda estão livres.</p>
-<div class="box tip"><b>Remover do meio</b><p>Para tirar o elemento da posição <code>p</code>, cada um depois dele <b>anda uma casa</b> para a esquerda, e <code>qtd</code> diminui.</p></div>
-<pre class="small"><span class="k">para</span> (<span class="t">inteiro</span> i = p; i &lt; qtd - <span class="n">1</span>; i++) {
+lista[qtd] = <span class="s">"Ana"</span>  <span class="c">// insere no fim</span>
+qtd++</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">3 / 18</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Remover do meio</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para tirar o elemento da posição <code>p</code>, cada um depois dele <b>anda uma casa</b> para a esquerda, e <code>qtd</code> diminui.</p>
+<p>Removendo a posição 0 de <code>[Ana, Bia]</code>: <code>Bia</code> vai para a posição 0 e <code>qtd</code> vira 1.</p></div><div class="col"><pre class=""><span class="k">para</span> (<span class="t">inteiro</span> i = p; i &lt; qtd - <span class="n">1</span>; i++) {
   lista[i] = lista[i + <span class="n">1</span>]
 }
 qtd--</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">3 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">4 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
@@ -63,13 +68,13 @@ topo++
 topo--
 valor = p[topo]</pre></div><div class="col"><div class="scheme"><div class="shead">Onde aparecem pilhas</div><div class="srow"><div class="node"><h4>Desfazer</h4><p>Ctrl+Z desfaz a última ação</p></div><div class="node"><h4>Voltar</h4><p>o botão voltar do navegador</p></div><div class="node"><h4>Chamadas</h4><p>a pilha de chamadas da aula 16</p></div></div></div>
 <div class="box goal"><b>Pilha vazia</b><p>Desempilhar com <code>topo == 0</code> daria índice −1. Sempre confira antes.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">4 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">5 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
   <h2>Fila: o primeiro sai primeiro</h2>
-  <div class="body"><div class="cols"><div class="col"><p>Uma <b>fila</b> entra pelo <b>fim</b> e sai pelo <b>começo</b>, como a fila do lanche. Em inglês, <b>FIFO</b> (<i>first in, first out</i>).</p>
-<pre class="small"><span class="c">// enfileirar: no fim</span>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma <b>fila</b> entra pelo <b>fim</b> e sai pelo <b>começo</b>, como a fila do lanche. Em inglês, <b>FIFO</b> (<i>first in, first out</i>).</p>
+<p>Quem sai é sempre <code>f[0]</code>; depois, todos andam uma casa.</p></div><div class="col"><pre class=""><span class="c">// enfileirar: no fim</span>
 f[qtd] = valor
 qtd++
 <span class="c">// desenfileirar: sai f[0], todos andam</span>
@@ -77,87 +82,109 @@ primeiro = f[<span class="n">0</span>]
 <span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; qtd - <span class="n">1</span>; i++) {
   f[i] = f[i + <span class="n">1</span>]
 }
-qtd--</pre></div><div class="col"><div class="scheme"><div class="shead">Onde aparecem filas</div><div class="srow"><div class="node"><h4>Impressora</h4><p>os documentos saem na ordem de envio</p></div><div class="node"><h4>Senhas</h4><p>caixas, suporte, lanchonete</p></div><div class="node"><h4>Mensagens</h4><p>entregues na ordem em que chegaram</p></div></div></div>
-<div class="box note"><b>Andar a fila</b><p>Mover todos a cada saída é simples, mas trabalhoso em filas grandes. Há versões mais rápidas, que guardam onde a fila começa.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">5 / 14</span></div>
+qtd--</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">6 / 18</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Onde aparecem filas</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Filas</h4> <p>· quem chega primeiro é atendido primeiro</p></div></div><div class="srow"><div class="node"><h4>Impressora</h4><p>os documentos saem na ordem de envio</p></div><div class="node"><h4>Senhas</h4><p>caixas, suporte, lanchonete</p></div><div class="node"><h4>Mensagens</h4><p>entregues na ordem em que chegaram</p></div></div></div>
+<div class="box note"><b>Andar a fila</b><p>Mover todos a cada saída é simples, mas trabalhoso em filas grandes. Há versões mais rápidas, que guardam onde a fila começa.</p></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">7 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
   <h2>Cheia e vazia</h2>
   <div class="body"><div class="cols"><div class="col"><p>Toda estrutura em vetor tem dois limites, que o programa precisa <b>conferir antes</b> de operar:</p>
-<table><tr><th>Situação</th><th>Teste</th><th>O que fazer</th></tr><tr><td><b>Cheia</b></td><td><code>qtd == MAX</code></td><td>recusar a entrada</td></tr><tr><td><b>Vazia</b></td><td><code>qtd == 0</code></td><td>não há o que tirar</td></tr></table></div><div class="col"><pre class="small"><span class="k">funcao</span> enfileirar(<span class="t">cadeia</span> f[], <span class="t">inteiro</span> &amp;qtd,
-                  <span class="t">cadeia</span> nome) {
+<table><tr><th>Situação</th><th>Teste</th><th>O que fazer</th></tr><tr><td><b>Cheia</b></td><td><code>qtd == MAX</code></td><td>recusar a entrada</td></tr><tr><td><b>Vazia</b></td><td><code>qtd == 0</code></td><td>não há o que tirar</td></tr></table>
+<p>O contador vai por <b>referência</b> (<code>&amp;qtd</code>): a função precisa mudar o original.</p></div><div class="col"><pre class=""><span class="k">funcao</span> enfileirar(<span class="t">cadeia</span> f[],
+    <span class="t">inteiro</span> &amp;qtd, <span class="t">cadeia</span> nome) {
   <span class="k">se</span> (qtd == MAX) {
     <span class="k">escreva</span>(<span class="s">"Fila cheia!\n"</span>)
   } <span class="k">senao</span> {
     f[qtd] = nome
     qtd++
   }
-}</pre>
-<p>O contador vai por <b>referência</b> (<code>&amp;qtd</code>): a função precisa mudar o original.</p></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">6 / 14</span></div>
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">8 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
   <h2>Comparando as três</h2>
   <div class="body"><div class="cols"><div class="col"><table><tr><th></th><th>Lista</th><th>Pilha</th><th>Fila</th></tr><tr><td>Entra</td><td>em qualquer posição</td><td>no topo</td><td>no fim</td></tr><tr><td>Sai</td><td>de qualquer posição</td><td>do topo</td><td>do começo</td></tr><tr><td>Regra</td><td>livre</td><td>LIFO</td><td>FIFO</td></tr><tr><td>Controle</td><td><code>qtd</code></td><td><code>topo</code></td><td><code>qtd</code> (e o começo)</td></tr></table></div><div class="col"><div class="box tip"><b>As três são vetores</b><p>A diferença está nas <b>regras</b> de entrada e saída, escritas como funções. Quem usa a pilha só chama <code>empilhar</code> e <code>desempilhar</code>.</p></div>
 <div class="box note"><b>Estruturas de dados</b><p>Listas, pilhas e filas são <b>estruturas de dados</b>: jeitos organizados de guardar e acessar informações.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">7 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">9 / 18</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 20</span></div>
   <h2>Palavras da aula</h2>
   <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Estrutura de dados</b></td><td>jeito organizado de guardar e acessar dados</td></tr><tr><td><b>Lista</b></td><td>elementos em sequência; entra e sai de qualquer posição</td></tr><tr><td><b>Pilha</b> (LIFO)</td><td>o último a entrar é o primeiro a sair; mexe só no topo</td></tr><tr><td><b>Fila</b> (FIFO)</td><td>o primeiro a entrar é o primeiro a sair</td></tr><tr><td><b>Topo</b></td><td>a ponta da pilha onde se empilha e desempilha</td></tr><tr><td><b>Empilhar / desempilhar</b></td><td>pôr no topo / tirar do topo (em inglês, <i>push</i> e <i>pop</i>)</td></tr><tr><td><b>Enfileirar / desenfileirar</b></td><td>entrar no fim / sair do começo da fila</td></tr><tr><td><b>Cheia / vazia</b></td><td>sem espaço para entrar / sem nada para sair</td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">8 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">10 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 20</span></div>
   <h2>A aula em um slide</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Estruturas em vetor</h4> <p>· vetor + <b>contador</b> + <b>regras</b> de entrada e saída</p></div></div><div class="srow"><div class="node"><h4>Lista</h4><p>entra e sai de qualquer posição</p><p><code>qtd</code> e deslocamento</p></div><div class="node"><h4>Pilha · LIFO</h4><p>último a entrar sai primeiro</p><p><code>p[topo] = x</code> · <code>topo--</code></p></div><div class="node"><h4>Fila · FIFO</h4><p>entra no fim, sai do começo</p><p><code>f[qtd] = x</code> · sai <code>f[0]</code></p></div></div><div class="srow"><div class="node"><h4>Cheia</h4><p>recusar entrada</p><p><code>qtd == MAX</code></p></div><div class="node"><h4>Vazia</h4><p>não há o que tirar</p><p><code>qtd == 0</code></p></div><div class="node"><h4>Funções</h4><p>o contador por referência</p><p><code>enfileirar(f, &amp;qtd, x)</code></p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">9 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">11 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
   <h2>Abra e rode o exemplo</h2>
-  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 20</b> ou abra <b>Portugol</b>, e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula20</b> vem para Local e <code>atendimento.por</code> abre no Editor.</li><li>Leia o código: os comentários explicam cada parte.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol></div><div class="col"><pre class="term">&gt; <span class="in">Ana</span>
+  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 20</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula20</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol></div><div class="col"><pre class="term">&gt; <span class="in">Ana</span>
 Fila: [Ana]
 &gt; <span class="in">Bruno</span>
 Fila: [Ana, Bruno]
 &gt; <span class="in">-</span>
 Atendido: Ana
-Fila: [Bruno]
-&gt; <span class="in">Carla</span>
+Fila: [Bruno]</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">12 / 18</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O que aparece na tela</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Cada <code>-</code> atende quem está no <b>começo</b> da fila: primeiro Ana, depois Bruno. Quem chegou por último espera mais.</p>
+<div class="box tip"><b>Experimente</b><p>Digite <code>-</code> com a fila vazia. E coloque 11 nomes seguidos.</p></div></div><div class="col"><pre class="term">&gt; <span class="in">Carla</span>
 Fila: [Bruno, Carla]
 &gt; <span class="in">-</span>
 Atendido: Bruno
 Fila: [Carla]
-&gt; <span class="in">fim</span></pre>
-<div class="box tip"><b>Experimente</b><p>Digite <code>-</code> com a fila vazia. E coloque 11 nomes seguidos.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">10 / 14</span></div>
+&gt; <span class="in">fim</span></pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">13 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
-  <h2>O coração do exemplo</h2>
-  <div class="body"><div class="cols wide-left"><div class="col"><pre class="small"><span class="k">funcao</span> <span class="t">cadeia</span> desenfileirar(<span class="t">cadeia</span> f[], <span class="t">inteiro</span> &amp;qtd) {
+  <h2>O coração do exemplo (1/2)</h2>
+  <div class="body"><pre><span class="k">funcao</span> <span class="t">cadeia</span> desenfileirar(<span class="t">cadeia</span> f[], <span class="t">inteiro</span> &amp;qtd) {
   <span class="t">cadeia</span> primeiro = f[<span class="n">0</span>]
   <span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; qtd - <span class="n">1</span>; i++) {
     f[i] = f[i + <span class="n">1</span>]       <span class="c">// todos andam uma posição</span>
   }
   qtd--
   <span class="k">retorne</span> primeiro
-}</pre></div><div class="col"><pre class="small"><span class="k">enquanto</span> (topo &gt; <span class="n">0</span>) {
+}</pre></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">14 / 18</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (2/2)</h2>
+  <div class="body"><pre><span class="k">enquanto</span> (topo &gt; <span class="n">0</span>) {
   topo--   <span class="c">// desempilha: sai o do topo</span>
   <span class="k">escreva</span>(<span class="s">"  "</span>, historico[topo], <span class="s">"\n"</span>)
 }</pre>
-<p>A <b>fila</b> atende na ordem de chegada; o <b>histórico</b> é uma <b>pilha</b>: mostra primeiro quem foi atendido por último.</p></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">11 / 14</span></div>
+<p>A <b>fila</b> atende na ordem de chegada; o <b>histórico</b> é uma <b>pilha</b>: mostra primeiro quem foi atendido por último.</p></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">15 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 20</span></div>
   <h2>Parte 1 · Acompanhe as operações</h2>
   <div class="body"><div class="cols"><div class="col"><p>Começando <b>vazias</b>, uma pilha <code>P</code> e uma fila <code>F</code> recebem a mesma sequência:</p>
-<pre class="term small">entra 5, entra 8, entra 2, sai, entra 7, sai</pre></div><div class="col"><div class="fill"><div>a) o 1º valor que sai da pilha</div><div class="blank"></div><div>b) o 2º valor que sai da pilha</div><div class="blank"></div><div>c) o que sobra na pilha (de baixo para cima)</div><div class="blank"></div><div>d) o 1º valor que sai da fila</div><div class="blank"></div><div>e) o 2º valor que sai da fila</div><div class="blank"></div><div>f) o que sobra na fila (do começo ao fim)</div><div class="blank"></div></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">12 / 14</span></div>
+<pre class="term">entra 5
+entra 8
+entra 2
+sai
+entra 7
+sai</pre></div><div class="col"><div class="fill"><div>a) o 1º valor que sai da pilha</div><div class="blank"></div><div>b) o 2º valor que sai da pilha</div><div class="blank"></div><div>c) o que sobra na pilha (de baixo para cima)</div><div class="blank"></div><div>d) o 1º valor que sai da fila</div><div class="blank"></div><div>e) o 2º valor que sai da fila</div><div class="blank"></div><div>f) o que sobra na fila (do começo ao fim)</div><div class="blank"></div></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">16 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 20</span></div>
@@ -172,7 +199,7 @@ Desfeito: não
 &gt; <span class="in">fim</span>
 Eu gosto de programar</pre>
 <div class="box tip"><b>A frase</b><p>Para mostrar, percorra a pilha de <b>baixo</b> (<code>0</code>) até o <b>topo</b>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">13 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">17 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 20</span></div>
@@ -184,7 +211,7 @@ Expressão: <span class="in">(a + b]</span>
 Não equilibrada.</pre>
 <div class="box tip"><b>No fim</b><p>A pilha também precisa terminar <b>vazia</b>: <code>((a)</code> sobra um <code>(</code>.</p></div>
 <div class="box goal"><b>Próxima aula</b><p>Aula 21 · Tratamento de erros e validação</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">14 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 20</span><span class="pg">18 / 18</span></div>
 </section>
 <script>
   // o slide (254 mm) encolhe para caber na largura da tela

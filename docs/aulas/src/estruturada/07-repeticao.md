@@ -20,7 +20,7 @@ espera: 7 x 10 = 70[\s\S]*3\.\.\. 2\.\.\. 1\.\.\. já![\s\S]*tentativa 2
 Para mostrar a tabuada do 7, você escreveria **10 linhas quase iguais**. E se fossem 1000?
 
 Um **laço de repetição** (ou **loop**) executa o mesmo bloco **várias vezes**. Cada volta do laço se chama **iteração**.
-|||
+||| >
 ```portugol
 // sem laço: repetitivo
 escreva(7 * 1, "\n")
@@ -43,10 +43,11 @@ O `para` tem **três partes**, separadas por `;`:
 
 ```portugol
 para (inteiro i = 1; i <= 10; i++) {
-  escreva(n, " x ", i, " = ", n * i, "\n")
+  escreva(n, " x ", i, " = ",
+          n * i, "\n")
 }
 ```
-|||
+||| <
 ```scheme
 1 · início | `i = 1`, só uma vez -> 2 · condição | `i <= 10`? Se falsa, acaba
 v
@@ -101,7 +102,8 @@ Um **laço infinito** nunca termina: a condição **nunca fica falsa**. O progra
 inteiro i = 1
 enquanto (i <= 10) {
   escreva(i, "\n")
-  // falta o i++: i vale 1 para sempre
+  // falta o i++:
+  // i vale 1 para sempre
 }
 ```
 |||
@@ -151,16 +153,24 @@ Laço infinito | a condição nunca fica falsa | lembre de mudar a variável ;; 
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
-
-Na senha, digite primeiro algo errado e depois **vsx123**.
 |||
-{{saida}}
+{{saida:1-11}}
 
-## O coração do exemplo
-{{codigo:9-11 .small}}
-{{codigo:14-18 .small}}
+## O que aparece na tela
+O começo é a **tabuada**: o `para` repetiu a mesma linha 10 vezes, só mudando o `i`.
+
+Depois vem a **contagem regressiva**, feita com `enquanto`, de 3 até 1, toda na mesma linha.
+
+Na senha, digite primeiro algo errado e depois **vsx123**: o `faca enquanto` pergunta de novo até acertar.
 |||
-{{codigo:24-28 .small}}
+{{saida:12-15}}
+
+## O coração do exemplo (1/2)
+{{codigo:9-11}}
+{{codigo:14-18}}
+
+## O coração do exemplo (2/2)
+{{codigo:24-28}}
 
 > [!tip] Experimente
 > Troque `i++` por `i += 2` e veja só as linhas ímpares da tabuada.

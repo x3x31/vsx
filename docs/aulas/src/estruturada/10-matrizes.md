@@ -33,11 +33,15 @@ Linha | o **primeiro** índice | `sala[0]` é a 1ª fila ;; Coluna | o **segundo
 Primeiro o número de **linhas**, depois o de **colunas**:
 
 ```portugol
-inteiro m[2][3]      // 2 linhas, 3 colunas
-caracter sala[3][5]  // 15 lugares
+// 2 linhas, 3 colunas
+inteiro m[2][3]
+// 15 lugares
+caracter sala[3][5]
 real notas[2][4] = {
-  {7.0, 8.5, 6.0, 9.0},  // linha 0
-  {5.5, 6.0, 7.5, 8.0}   // linha 1
+  // linha 0
+  {7.0, 8.5, 6.0, 9.0},
+  // linha 1
+  {5.5, 6.0, 7.5, 8.0}
 }
 ```
 |||
@@ -58,7 +62,7 @@ notas[1][3]        // 8.0
 notas[1][0] = 6.5  // muda a célula
 sala[f - 1][c - 1] = 'X'
 ```
-|||
+||| <
 Numa matriz `[3][5]`, as linhas vão de **0 a 2** e as colunas de **0 a 4**.
 
 <div class="memory tight"><div class="cell"><span class="label">[0][0]</span><div class="val">.</div></div><div class="cell"><span class="label">[0][1]</span><div class="val">.</div></div><div class="cell"><span class="label">[0][2]</span><div class="val">X</div></div><div class="cell"><span class="label">[0][3]</span><div class="val">.</div></div></div>
@@ -69,15 +73,24 @@ Numa matriz `[3][5]`, as linhas vão de **0 a 2** e as colunas de **0 a 4**.
 ## Laços aninhados
 Para percorrer a tabela, um `para` anda pelas **linhas** e, **dentro** dele, outro anda pelas **colunas**. São **laços aninhados**.
 
+O `para` de dentro ficou em duas linhas para caber: o Portugol lê as duas como uma só.
+||| >>
 ```portugol
 para (inteiro f = 0; f < FILAS; f++) {
-  para (inteiro c = 0; c < CADEIRAS; c++) {
+  para (inteiro c = 0;
+        c < CADEIRAS; c++) {
     sala[f][c] = '.'
   }
 }
 ```
-|||
-Para cada linha `f`, o laço de dentro passa por **todas** as colunas. Ordem das células visitadas:
+
+## A ordem das células
+Para cada linha `f`, o laço de dentro passa por **todas** as colunas. Só depois o de fora avança para a próxima linha.
+
+> [!tip] Mostrar como tabela
+> Escreva `"\n"` depois do laço de dentro: cada linha da matriz vira uma linha na tela.
+||| >
+Ordem das células visitadas:
 
 ```term
 [0][0] [0][1] [0][2] [0][3] [0][4]
@@ -85,12 +98,14 @@ Para cada linha `f`, o laço de dentro passa por **todas** as colunas. Ordem das
 [2][0] [2][1] … [2][4]
 ```
 
-> [!tip] Mostrar como tabela
-> Escreva `"\n"` depois do laço de dentro: cada linha da matriz vira uma linha na tela.
-
 ## Somando linhas e colunas
 Muitas perguntas sobre tabelas são **totais**: total de cada linha, de cada coluna, ou de tudo.
 
+O **acumulador** `soma` zera a cada linha, porque é declarado **dentro** do primeiro laço.
+
+> [!note] Tamanho da matriz
+> A biblioteca Util tem `u.numero_linhas(m)` e `u.numero_colunas(m)`.
+||| >
 ```portugol
 para (inteiro a = 0; a < 2; a++) {
   real soma = 0.0
@@ -100,14 +115,21 @@ para (inteiro a = 0; a < 2; a++) {
   escreva("Média: ", soma / 4, "\n")
 }
 ```
-|||
-O **acumulador** `soma` zera a cada linha, porque é declarado **dentro** do primeiro laço.
 
-> [!note] Tamanho da matriz
-> A biblioteca Util tem `u.numero_linhas(m)` e `u.numero_colunas(m)`.
+## Total de uma coluna
+Para somar uma **coluna**, troque a ordem: o laço de **fora** anda nas colunas e o de **dentro**, nas linhas.
 
-> [!tip] Total de uma coluna
-> Troque a ordem: o laço de **fora** nas colunas e o de **dentro** nas linhas.
+Agora `soma` zera a cada **coluna** e junta os valores de cima para baixo.
+||| >
+```portugol
+para (inteiro b = 0; b < 4; b++) {
+  real soma = 0.0
+  para (inteiro a = 0; a < 2; a++) {
+    soma += notas[a][b]
+  }
+  escreva("Total: ", soma, "\n")
+}
+```
 
 # Vocabulário
 ## Palavras da aula {.compact}
@@ -139,11 +161,12 @@ Totais | acumulador zerado a cada linha | `soma += m[a][b]` ;; Tamanho | bibliot
 > [!tip] Experimente
 > Reserve a fila 1, cadeira 3: ela já está vendida. Como o programa poderia avisar isso?
 
-## O coração do exemplo
-{{codigo:11-15 .small}}
-{{codigo:24-25 .small}}
-|||
-{{codigo:30-39 .small}}
+## O coração do exemplo (1/2)
+{{codigo:11-15}}
+{{codigo:24-25}}
+
+## O coração do exemplo (2/2)
+{{codigo:30-39}}
 
 # Exercício
 ## Parte 1 · Acompanhe a matriz
@@ -159,7 +182,7 @@ para (inteiro i = 0; i < 3; i++) {
 }
 m[2][0] = m[0][2] * 10
 ```
-|||
+||| <
 - a) `m[1][2]` ___
 - b) `m[2][1]` ___
 - c) valor final de `s` ___
@@ -189,7 +212,8 @@ Vendedor 1: 50
 …
 Semana 1: 36
 …
-Total geral: 144 · Campeão: vendedor 3
+Total geral: 144
+Campeão: vendedor 3
 ```
 
 # Desafio

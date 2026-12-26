@@ -20,8 +20,9 @@ espera: Situação: reprovado[\s\S]*Conceito: B[\s\S]*reprovado por faltas
 Até agora, os programas executavam **todas as linhas, de cima para baixo**. Com uma **estrutura condicional**, o programa **desvia**: executa um trecho só se uma **condição** for verdadeira.
 
 A **condição** é uma expressão **lógica**, como as da Aula 02: `nota >= 6.0`, `idade < 18 e autorizado`.
-|||
+
 O trecho controlado pelo `se` fica entre chaves `{ }`: é um **bloco de código**.
+|||
 
 ```portugol
 se (condição) {
@@ -43,16 +44,16 @@ se (nota == 10.0) {
 }
 escreva("Fim\n")
 ```
-|||
+
+> [!note] Os parênteses são obrigatórios
+> `se (nota == 10.0)`: sem eles, o vsx avisa *Era esperado "("*.
+||| <
 ```scheme
 = Condição | `nota == 10.0`
 verdadeiro | roda o bloco: mostra "Parabéns" ;; falso | pula o bloco
 v
 Continua | `escreva("Fim\n")` roda nos dois casos
 ```
-
-> [!note] Os parênteses são obrigatórios
-> `se (nota == 10.0)`: sem eles, o vsx avisa *Era esperado "("*.
 
 ## se…senao: um caminho ou o outro
 Com `senao`, há um bloco para o **verdadeiro** e outro para o **falso**. **Sempre um dos dois roda**, nunca os dois.
@@ -64,7 +65,7 @@ se (numero % 2 == 0) {
   escreva("Ímpar\n")
 }
 ```
-|||
+||| >
 ```portugol
 se (nota >= 6.0 e faltas <= 25) {
   escreva("Aprovado\n")
@@ -98,17 +99,25 @@ se (nota >= 9.0) {
 }
 ```
 
-## Condição composta ou se dentro de se
+## Condição composta
 **Condição composta**: junte as perguntas com `e`/`ou` num só `se`.
 
+No exemplo, a pessoa precisa ter **16 anos ou mais** e, ao mesmo tempo, **menos de 18**. Com 15 ou com 18, a condição dá falso e o bloco não roda.
+|||
 ```portugol
 se (idade >= 16 e idade < 18) {
   escreva("Voto opcional\n")
 }
 ```
 
+## se dentro de se
 **Se aninhado**: um `se` dentro do bloco de outro, quando a segunda pergunta **só faz sentido** depois da primeira.
-|||
+
+Aqui, as faltas só são conferidas para quem **passou na nota**.
+
+> [!tip] Escolha o mais fácil de ler
+> Muitos níveis de `se` dentro de `se` confundem. Se der para escrever com `e`, prefira.
+||| >
 ```portugol
 se (nota >= 6.0) {
   se (faltas > 25) {
@@ -120,9 +129,6 @@ se (nota >= 6.0) {
   escreva("Reprovado por nota\n")
 }
 ```
-
-> [!tip] Escolha o mais fácil de ler
-> Muitos níveis de `se` dentro de `se` confundem. Se der para escrever com `e`, prefira.
 
 ## Erros comuns {.compact}
 | Erro | Certo | O vsx avisa |
@@ -168,10 +174,11 @@ Composta | `e` / `ou` num só `se` | `se (idade >= 16 e idade < 18)` ;; Aninhado
 > [!tip] Rode de novo
 > Teste nota **10** com **2** faltas e nota **3.5** com **0** faltas: veja quais blocos rodam em cada caso.
 
-## O coração do exemplo
-{{codigo:17-22 .small}}
-|||
-{{codigo:24-36 .small}}
+## O coração do exemplo (1/2)
+{{codigo:17-22}}
+
+## O coração do exemplo (2/2)
+{{codigo:24-36}}
 
 # Exercício
 ## Parte 1 · O que aparece na tela?

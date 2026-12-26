@@ -32,12 +32,12 @@
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 07</span></div>
   <h2>Ao final desta aula você vai saber</h2>
   <div class="body"><ol class="goals"><li>Explicar o que é um <b>laço de repetição</b> e uma <b>iteração</b>.</li><li>Usar <code>para</code> quando se sabe <b>quantas vezes</b> repetir.</li><li>Usar <code>enquanto</code> quando a repetição depende de uma <b>condição</b>.</li><li>Usar <code>faca…enquanto</code> quando o bloco precisa rodar <b>pelo menos uma vez</b>, e evitar o <b>laço infinito</b>.</li></ol></div>
-  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">2 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">2 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
   <h2>Por que repetir?</h2>
-  <div class="body"><div class="cols"><div class="col"><p>Para mostrar a tabuada do 7, você escreveria <b>10 linhas quase iguais</b>. E se fossem 1000?</p>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Para mostrar a tabuada do 7, você escreveria <b>10 linhas quase iguais</b>. E se fossem 1000?</p>
 <p>Um <b>laço de repetição</b> (ou <b>loop</b>) executa o mesmo bloco <b>várias vezes</b>. Cada volta do laço se chama <b>iteração</b>.</p></div><div class="col"><pre class=""><span class="c">// sem laço: repetitivo</span>
 <span class="k">escreva</span>(<span class="n">7</span> * <span class="n">1</span>, <span class="s">"\n"</span>)
 <span class="k">escreva</span>(<span class="n">7</span> * <span class="n">2</span>, <span class="s">"\n"</span>)
@@ -48,18 +48,19 @@
 <span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">1</span>; i &lt;= <span class="n">10</span>; i++) {
   <span class="k">escreva</span>(<span class="n">7</span> * i, <span class="s">"\n"</span>)
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">3 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">3 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
   <h2>para: um número certo de vezes</h2>
-  <div class="body"><div class="cols"><div class="col"><p>O <code>para</code> tem <b>três partes</b>, separadas por <code>;</code>:</p>
+  <div class="body"><div class="cols wide-left"><div class="col"><p>O <code>para</code> tem <b>três partes</b>, separadas por <code>;</code>:</p>
 <ol><li><b>início</b>: cria e inicia o contador, <code>inteiro i = 1</code>;</li><li><b>condição</b>: repete enquanto for verdade, <code>i &lt;= 10</code>;</li><li><b>passo</b>: muda o contador a cada volta, <code>i++</code>.</li></ol>
 <pre class=""><span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">1</span>; i &lt;= <span class="n">10</span>; i++) {
-  <span class="k">escreva</span>(n, <span class="s">" x "</span>, i, <span class="s">" = "</span>, n * i, <span class="s">"\n"</span>)
+  <span class="k">escreva</span>(n, <span class="s">" x "</span>, i, <span class="s">" = "</span>,
+          n * i, <span class="s">"\n"</span>)
 }</pre></div><div class="col"><div class="scheme"><div class="srow"><div class="node"><h4>1 · início</h4><p><code>i = 1</code>, só uma vez</p></div><span class="sto">→</span><div class="node"><h4>2 · condição</h4><p><code>i &lt;= 10</code>? Se falsa, acaba</p></div></div><div class="sarrow">▼</div><div class="srow"><div class="node"><h4>3 · bloco</h4><p>mostra uma linha</p></div><span class="sto">→</span><div class="node"><h4>4 · passo</h4><p><code>i++</code>, volta ao 2</p></div></div></div>
 <div class="box tip"><b>Contando de outro jeito</b><p>De 10 a 1: <code>i = 10; i &gt;= 1; i--</code>. De 2 em 2: <code>i += 2</code>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">4 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">4 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
@@ -73,7 +74,7 @@
 <span class="k">escreva</span>(<span class="s">"já!\n"</span>)</pre>
 <pre class="term">3... 2... 1... já!</pre>
 <div class="box goal"><b>Algo dentro precisa mudar</b><p>Sem o <code>conta--</code>, a condição nunca fica falsa.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">5 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">5 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
@@ -86,7 +87,7 @@
 } <span class="k">enquanto</span> (senha != <span class="s">"vsx123"</span>)
 <span class="k">escreva</span>(<span class="s">"Entrou!\n"</span>)</pre>
 <div class="box note"><b>Repare no fim</b><p>A condição fica <b>depois</b> do bloco, e repete enquanto ela for <b>verdadeira</b>: enquanto a senha for diferente.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">6 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">6 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
@@ -95,36 +96,36 @@
 <pre class=""><span class="t">inteiro</span> i = <span class="n">1</span>
 <span class="k">enquanto</span> (i &lt;= <span class="n">10</span>) {
   <span class="k">escreva</span>(i, <span class="s">"\n"</span>)
-  <span class="c">// falta o i++: i vale 1 para sempre</span>
+  <span class="c">// falta o i++:</span>
+  <span class="c">// i vale 1 para sempre</span>
 }</pre></div><div class="col"><p><b>Causas comuns:</b></p>
 <ul><li>esquecer de mudar a variável da condição;</li><li>mudar na direção errada: <code>i--</code> quando devia ser <code>i++</code>;</li><li>condição que é sempre verdadeira: <code>enquanto (i &gt;= 0)</code> com <code>i</code> crescendo.</li></ul>
 <div class="box tip"><b>No vsx</b><p>Se o programa não parar, toque no botão de <b>parar</b> da execução e corrija o laço.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">7 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">7 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
   <h2>Qual laço usar?</h2>
   <div class="body"><div class="cols"><div class="col"><table><tr><th>Situação</th><th>Laço</th></tr><tr><td>sei <b>quantas vezes</b>: 10 linhas, 50 alunos</td><td><code>para</code></td></tr><tr><td>repete <b>enquanto</b> algo valer, pode ser zero vezes</td><td><code>enquanto</code></td></tr><tr><td>precisa rodar <b>pelo menos uma vez</b>: menu, validação</td><td><code>faca…enquanto</code></td></tr></table></div><div class="col"><div class="box note"><b>Todos fazem tudo</b><p>Qualquer laço pode ser escrito com qualquer um dos três. A escolha certa deixa o código <b>mais curto e mais claro</b>.</p></div>
 <div class="box tip"><b>pare também sai do laço</b><p>O comando <code>pare</code>, da Aula 06, também <b>interrompe</b> um laço na hora.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">8 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">8 / 17</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 07</span></div>
   <h2>Palavras da aula</h2>
   <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Laço de repetição</b> (loop)</td><td>estrutura que executa o mesmo bloco várias vezes</td></tr><tr><td><b>Iteração</b></td><td>cada volta do laço</td></tr><tr><td><b>Contador</b></td><td>variável que conta as voltas: o <code>i</code> do <code>para</code></td></tr><tr><td><b>Condição de parada</b></td><td>a condição que, quando fica falsa, encerra o laço</td></tr><tr><td><b>Pré-teste</b></td><td>testa antes de cada volta: <code>para</code> e <code>enquanto</code></td></tr><tr><td><b>Pós-teste</b></td><td>testa depois da volta: <code>faca…enquanto</code></td></tr><tr><td><b>Laço infinito</b></td><td>laço cuja condição nunca fica falsa</td></tr><tr><td><b>Validação</b></td><td>conferir se um dado digitado é aceitável, pedindo de novo se não for</td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">9 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">9 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 07</span></div>
   <h2>A aula em um slide</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Laço de repetição</h4> <p>· executa o mesmo bloco várias vezes; cada volta é uma <b>iteração</b></p></div></div><div class="srow"><div class="node"><h4><code>para</code></h4><p>sei quantas vezes</p><p><code>para (inteiro i = 1; i &lt;= 10; i++)</code></p></div><div class="node"><h4><code>enquanto</code></h4><p>testa <b>antes</b>; pode rodar 0 vezes</p><p><code>enquanto (conta &gt; 0)</code></p></div><div class="node"><h4><code>faca … enquanto</code></h4><p>testa <b>depois</b>; roda pelo menos 1 vez</p><p>menu, senha, validação</p></div></div><div class="srow"><div class="node"><h4>Laço infinito</h4><p>a condição nunca fica falsa</p><p>lembre de mudar a variável</p></div><div class="node"><h4><code>pare</code></h4><p>sai do laço na hora</p><p>também vale no <code>escolha</code></p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">10 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">10 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
   <h2>Abra e rode o exemplo</h2>
-  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 07</b> ou abra <b>Portugol</b>, e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula07</b> vem para Local e <code>repeticao.por</code> abre no Editor.</li><li>Leia o código: os comentários explicam cada parte.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol>
-<p>Na senha, digite primeiro algo errado e depois <b>vsx123</b>.</p></div><div class="col"><pre class="term">Tabuada de qual número? <span class="in">7</span>
+  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 07</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula07</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol></div><div class="col"><pre class="term">Tabuada de qual número? <span class="in">7</span>
 7 x 1 = 7
 7 x 2 = 14
 7 x 3 = 21
@@ -134,37 +135,50 @@
 7 x 7 = 49
 7 x 8 = 56
 7 x 9 = 63
-7 x 10 = 70
-3... 2... 1... já!
-Senha: <span class="in">abc</span>
-Senha: <span class="in">vsx123</span>
-Entrou na tentativa 2</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">11 / 15</span></div>
+7 x 10 = 70</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">11 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
-  <h2>O coração do exemplo</h2>
-  <div class="body"><div class="cols"><div class="col"><pre class="small"><span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">1</span>; i &lt;= <span class="n">10</span>; i++) {
+  <h2>O que aparece na tela</h2>
+  <div class="body"><div class="cols"><div class="col"><p>O começo é a <b>tabuada</b>: o <code>para</code> repetiu a mesma linha 10 vezes, só mudando o <code>i</code>.</p>
+<p>Depois vem a <b>contagem regressiva</b>, feita com <code>enquanto</code>, de 3 até 1, toda na mesma linha.</p>
+<p>Na senha, digite primeiro algo errado e depois <b>vsx123</b>: o <code>faca enquanto</code> pergunta de novo até acertar.</p></div><div class="col"><pre class="term">3... 2... 1... já!
+Senha: <span class="in">abc</span>
+Senha: <span class="in">vsx123</span>
+Entrou na tentativa 2</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">12 / 17</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (1/2)</h2>
+  <div class="body"><pre><span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">1</span>; i &lt;= <span class="n">10</span>; i++) {
   <span class="k">escreva</span>(n, <span class="s">" x "</span>, i, <span class="s">" = "</span>, n * i, <span class="s">"\n"</span>)
 }</pre>
-<pre class="small"><span class="t">inteiro</span> conta = <span class="n">3</span>
+<pre><span class="t">inteiro</span> conta = <span class="n">3</span>
 <span class="k">enquanto</span> (conta &gt; <span class="n">0</span>) {
   <span class="k">escreva</span>(conta, <span class="s">"... "</span>)
   conta--
-}</pre></div><div class="col"><pre class="small"><span class="k">faca</span> {
+}</pre></div>
+  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">13 / 17</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (2/2)</h2>
+  <div class="body"><pre><span class="k">faca</span> {
   <span class="k">escreva</span>(<span class="s">"Senha: "</span>)
   <span class="k">leia</span>(senha)
   tentativas++
 } <span class="k">enquanto</span> (senha != <span class="s">"vsx123"</span>)</pre>
-<div class="box tip"><b>Experimente</b><p>Troque <code>i++</code> por <code>i += 2</code> e veja só as linhas ímpares da tabuada.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">12 / 15</span></div>
+<div class="box tip"><b>Experimente</b><p>Troque <code>i++</code> por <code>i += 2</code> e veja só as linhas ímpares da tabuada.</p></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">14 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 07</span></div>
   <h2>Parte 1 · Quantas vezes roda?</h2>
   <div class="body"><p>Diga <b>o que aparece</b> em cada trecho.</p>
 <div class="fill"><div>a) <code>para (inteiro i = 1; i &lt;= 5; i++) { escreva(i) }</code></div><div class="blank"></div><div>b) <code>para (inteiro i = 10; i &gt; 0; i -= 3) { escreva(i, " ") }</code></div><div class="blank"></div><div>c) <code>inteiro x = 5</code> e <code>enquanto (x &lt; 5) { escreva(x) x++ }</code></div><div class="blank"></div><div>d) <code>inteiro x = 5</code> e <code>faca { escreva(x) x++ } enquanto (x &lt; 5)</code></div><div class="blank"></div><div>e) <code>para (inteiro i = 0; i &lt; 3; i++) { escreva("oi ") }</code></div><div class="blank"></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">13 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">15 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 07</span></div>
@@ -177,7 +191,7 @@ Nota do aluno 1: <span class="in">8</span>
 Nota do aluno 2: <span class="in">6</span>
 Média da turma: 7.0</pre>
 <div class="box tip"><b>Some as notas</b><p>Crie <code>real soma = 0.0</code> antes do laço e faça <code>soma += nota</code> a cada volta.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">14 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">16 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 07</span></div>
@@ -190,7 +204,7 @@ Palpite: <span class="in">25</span>
 Palpite: <span class="in">37</span>
 Acertou em 3 tentativas!</pre>
 <div class="box goal"><b>Próxima aula</b><p>Aula 08 · Contadores, acumuladores e laços aninhados</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">15 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 07</span><span class="pg">17 / 17</span></div>
 </section>
 <script>
   // o slide (254 mm) encolhe para caber na largura da tela

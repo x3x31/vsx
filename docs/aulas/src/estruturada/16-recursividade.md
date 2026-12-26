@@ -37,33 +37,49 @@ Toda função recursiva precisa de duas partes:
 
 - o **caso base**: um caso tão simples que a resposta é direta, **sem** chamar de novo;
 - o **passo recursivo**: a chamada com um problema **menor**, que se aproxima do caso base.
-|||
+||| >
 ```portugol
 funcao inteiro fatorial(inteiro n) {
   se (n <= 1) {
-    retorne 1          // caso base
+    // caso base
+    retorne 1
   }
-  retorne n * fatorial(n - 1) // passo
+  // passo recursivo
+  retorne n * fatorial(n - 1)
 }
 ```
 
+## Sem caso base, não para
+Aqui falta o `se` do caso base: `sem_fim(3)` chama `sem_fim(2)`, que chama `sem_fim(1)`, `sem_fim(0)`, `sem_fim(-1)`… sem nunca parar.
+
 > [!goal] Sem caso base, não para
 > Se a função nunca chega ao caso base, chama a si mesma para sempre. O vsx interrompe e avisa: *A função chama a si mesma sem parar*.
+||| >
+```portugol
+funcao inteiro sem_fim(inteiro n) {
+  // falta o caso base!
+  retorne n * sem_fim(n - 1)
+}
+```
 
 ## A pilha de chamadas
-Cada chamada **espera** a próxima terminar. As chamadas se empilham na **ida** e se resolvem de trás para a frente na **volta**:
+Cada chamada **espera** a próxima terminar. As chamadas se empilham na **ida** e se resolvem de trás para a frente na **volta**.
 
+O recuo mostra o **nível**: quanto mais para a direita, mais fundo na pilha.
+||| >
 ```term
 fatorial(4) = 4 * fatorial(3)
   fatorial(3) = 3 * fatorial(2)
     fatorial(2) = 2 * fatorial(1)
-      fatorial(1) = 1      ← caso base
+      fatorial(1) = 1  ← caso base
     volta: 2
   volta: 6
 volta: 24
 ```
-|||
+
+## Ida, caso base e volta
 ```scheme
+= Recursão | três momentos
 Ida | cada chamada abre outra, com `n` menor ;; Caso base | `fatorial(1)` responde **1** direto ;; Volta | cada uma multiplica e devolve
 ```
 
@@ -71,9 +87,11 @@ Ida | cada chamada abre outra, com `n` menor ;; Caso base | `fatorial(1)` respon
 > **Pilha** é uma estrutura em que o último a entrar é o primeiro a sair, como uma pilha de pratos. A aula 20 volta a ela.
 
 ## Recursão ou laço?
-Muitos problemas podem ser resolvidos **com laço** (forma **iterativa**) ou **com recursão**:
+Muitos problemas podem ser resolvidos **com laço** (forma **iterativa**) ou **com recursão**.
 
-```portugol small
+A função ao lado calcula o mesmo fatorial **sem recursão**: o `para` multiplica `r` por 2, 3, 4… até `n`.
+||| >
+```portugol
 funcao inteiro fat_laco(inteiro n) {
   inteiro r = 1
   para (inteiro i = 2; i <= n; i++) {
@@ -82,18 +100,27 @@ funcao inteiro fat_laco(inteiro n) {
   retorne r
 }
 ```
-|||
+
+## Laço × recursão
+> [!tip] Quando usar
+> Quando o problema **se define** por uma versão menor dele: fatorial, potência, pastas dentro de pastas, Torre de Hanói.
+||| >
 | | Laço | Recursão |
 |---|---|---|
 | Ideia | repetir passos | reduzir o problema |
 | Memória | pouca | uma chamada por nível |
 | Brilha em | contagens, somas | árvores, divisões ao meio, labirintos |
 
-> [!tip] Quando usar
-> Quando o problema **se define** por uma versão menor dele: fatorial, potência, pastas dentro de pastas, Torre de Hanói.
-
 ## Outros exemplos recursivos
-```portugol small
+Em todos, as perguntas de sempre:
+
+1. Qual é o **caso base**?
+2. A chamada recursiva **diminui** o problema?
+3. Ela **chega** ao caso base em algum momento?
+
+Na `soma`, o caso base é `n == 0`; cada chamada usa `n - 1`.
+|||
+```portugol
 // soma de 1 até n
 funcao inteiro soma(inteiro n) {
   se (n == 0) { retorne 0 }
@@ -101,8 +128,19 @@ funcao inteiro soma(inteiro n) {
 }
 ```
 
-```portugol small
-// contagem regressiva (procedimento)
+> [!goal] Cuidado com negativos
+> `soma(-1)` vai para −2, −3… e nunca chega a 0. Um caso base `n <= 0` protege a função.
+
+## Um procedimento recursivo
+Um **procedimento** também pode ser recursivo: `contar` escreve o número e chama a si mesmo com `n - 1`.
+
+O caso base é `n == 0`: aí ele escreve *Já!* e não chama mais.
+
+`contar(3)` mostra: `3… 2… 1… Já!`
+|||
+```portugol
+// contagem regressiva
+// (procedimento)
 funcao contar(inteiro n) {
   se (n == 0) {
     escreva("Já!\n")
@@ -112,15 +150,6 @@ funcao contar(inteiro n) {
   }
 }
 ```
-|||
-Em todos, as perguntas de sempre:
-
-1. Qual é o **caso base**?
-2. A chamada recursiva **diminui** o problema?
-3. Ela **chega** ao caso base em algum momento?
-
-> [!goal] Cuidado com negativos
-> `soma(-1)` vai para −2, −3… e nunca chega a 0. Um caso base `n <= 0` protege a função.
 
 # Vocabulário
 ## Palavras da aula {.compact}
@@ -146,16 +175,28 @@ Laço ou recursão? | os dois resolvem muitos problemas | recursão: problemas q
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
-|||
-{{saida}}
+||| >
+{{saida:1-6}}
+
+## O que aparece na tela
+Na **ida**, cada linha abre uma chamada mais funda, até `fatorial(1)`.
+
+Na **volta**, as chamadas terminam de baixo para cima, e cada uma devolve o resultado para a de cima.
 
 > [!tip] Experimente
 > Rode com 1, depois com 6. Quantos níveis de recuo aparecem?
+||| >
+{{saida:7-11}}
 
-## O coração do exemplo
-{{codigo:12-23}}
+## O coração do exemplo (1/2)
+{{codigo:11-16}}
 
-O parâmetro `nivel` serve só para o **recuo**. A linha do **passo** só termina depois que a chamada de dentro volta: por isso o `volta:` aparece de baixo para cima.
+O parâmetro `nivel` serve só para o **recuo**: cada nível escreve alguns espaços a mais antes da linha.
+
+## O coração do exemplo (2/2)
+{{codigo:17-21}}
+
+A linha do **passo** só termina depois que a chamada de dentro volta: por isso o `volta:` aparece de baixo para cima.
 
 # Exercício
 ## Parte 1 · Acompanhe a recursão
@@ -210,7 +251,19 @@ Mova o disco 1 de C para B
 Total: 7 movimentos
 ```
 
+## Torre de Hanói: a ideia
 > [!tip] A ideia recursiva
 > Para mover `n` discos de A para C: mova `n − 1` de A para B, mova o disco `n` de A para C, e mova os `n − 1` de B para C.
 
+O caso base é **1 disco**: é só movê-lo direto.
+
 {{proxima}}
+|||
+```term
+hanoi(3, A → C)
+  hanoi(2, A → B)
+  disco 3 de A para C
+  hanoi(2, B → C)
+```
+
+<p class="muted">Cada <code>hanoi(2)</code> se resolve do mesmo jeito, com <code>hanoi(1)</code>.</p>

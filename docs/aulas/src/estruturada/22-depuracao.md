@@ -20,6 +20,9 @@ espera: \[rastro\] a=3 b=9 c=5 m=5[\s\S]*✘ maior\(3, 9, 5\): esperado 9, obtid
 **Depurar** (em inglês, *debug*) é encontrar a **causa** de um erro e corrigi-la. O erro em si se chama **bug**.
 
 Depurar não é tentar mudanças ao acaso: é um **método**.
+
+> [!note] Por que "bug"?
+> *Bug* é "inseto" em inglês: em 1947, uma mariposa presa num computador causou uma falha.
 |||
 ```scheme
 Reproduzir | achar uma entrada que **sempre** causa o erro
@@ -29,42 +32,54 @@ v
 Corrigir | mudar só o necessário e **testar de novo**
 ```
 
-> [!note] Por que "bug"?
-> *Bug* é "inseto" em inglês: em 1947, uma mariposa presa num computador causou uma falha.
-
 ## Primeira pista: a mensagem
 Nos erros de **sintaxe** e de **execução**, o vsx diz **o que** aconteceu e **em que linha**. Leia com calma: a mensagem costuma dizer a solução.
 
+> [!goal] Um erro de cada vez
+> Corrija o **primeiro** erro e rode de novo. Um erro pode causar vários avisos depois dele.
+||| >
 | Mensagem do vsx | O que fazer |
 |---|---|
 | *Para comparar, use "=="* | trocar `=` por `==` no `se` |
 | *"soma" não foi declarado* | declarar ou corrigir o nome |
 | *A posição 4 não existe em "notas"* | rever o limite do laço |
 | *Divisão por zero.* | conferir o divisor antes |
-|||
+
+## A linha nem sempre é a culpada
 > [!tip] A linha nem sempre é a culpada
 > A linha indicada é onde o problema **apareceu**. A causa pode estar antes: um índice calculado errado lá em cima, por exemplo.
 
-> [!goal] Um erro de cada vez
-> Corrija o **primeiro** erro e rode de novo. Um erro pode causar vários avisos depois dele.
+Ao lado, o vsx aponta o `escreva`, mas o erro nasceu antes: o último índice deveria ser `TAM - 1`.
+||| >
+```portugol
+const inteiro TAM = 4
+real notas[TAM]
+inteiro ultimo = TAM  // a causa
+// o vsx aponta esta linha:
+escreva(notas[ultimo])
+```
 
 ## Rastros com escreva
 Erros de **lógica** não têm mensagem. Para ver **por dentro**, coloque `escreva` que mostram os valores no meio do caminho: são os **rastros**.
 
-```portugol small
+Com uma constante `RASTREAR`, os rastros ligam e desligam numa linha só.
+||| >
+```portugol
 se (RASTREAR) {
-  escreva("[rastro] a=", a, " m=", m, "\n")
+  escreva("[rastro] a=", a,
+          " m=", m, "\n")
 }
 ```
 
-Com uma constante `RASTREAR`, os rastros ligam e desligam numa linha só.
-|||
-```term small
+## Lendo o rastro
+O rastro mostra que `m` virou 5 depois de ter sido 9: o erro está na comparação com `c`.
+
+Sem o rastro, você só veria o resultado errado, sem saber **onde** ele nasceu.
+||| >>
+```term
     [rastro] a=3 b=9 c=5 m=5
 ✘ maior(3, 9, 5): esperado 9, obtido 5
 ```
-
-O rastro mostra que `m` virou 5 depois de ter sido 9: o erro está na comparação com `c`.
 
 > [!fora] Depurador passo a passo
 > O Portugol Studio tem um **depurador**: roda uma linha por vez e para nos **pontos de parada**. O vsx não tem; nele, use rastros e teste de mesa.
@@ -75,7 +90,11 @@ Um **caso de teste** é uma entrada com a **saída esperada**, decidida **antes*
 ```scheme
 Comum | o caso típico | `maior(1, 2, 3)` → 3 ;; Posições | o maior em cada lugar | 1º, 2º e 3º ;; Limites | zero, negativos, iguais | `maior(5, 5, 5)` → 5
 ```
-|||
+
+## Casos para maior(a, b, c)
+> [!tip] O caso que pega
+> O erro do exemplo só aparece quando o maior está no **meio** e `c` é maior que `a`. Testar só `1, 2, 3` não acharia.
+||| >
 | Caso | Esperado | Por quê |
 |---|---|---|
 | `maior(9, 2, 3)` | 9 | maior no 1º |
@@ -83,31 +102,38 @@ Comum | o caso típico | `maior(1, 2, 3)` → 3 ;; Posições | o maior em cada 
 | `maior(1, 2, 3)` | 3 | maior no 3º |
 | `maior(-4, -1, -9)` | −1 | negativos |
 
-> [!tip] O caso que pega
-> O erro do exemplo só aparece quando o maior está no **meio** e `c` é maior que `a`. Testar só `1, 2, 3` não acharia.
-
 ## O programa que testa a si mesmo
-Em vez de conferir na mão, escreva um procedimento que **compara** o obtido com o esperado e avisa:
+Em vez de conferir na mão, escreva um procedimento que **compara** o obtido com o esperado e avisa.
 
-```portugol small
-funcao conferir(cadeia caso, inteiro obtido,
-                inteiro esperado) {
+São **testes automáticos**: a cada mudança no código, rode os testes e veja se algo quebrou.
+||| >>
+```portugol
+funcao conferir(
+    cadeia caso, inteiro obtido,
+    inteiro esperado) {
   se (obtido == esperado) {
     escreva("✔ ", caso, "\n")
   } senao {
-    escreva("✘ ", caso, ": esperado ", esperado)
+    escreva("✘ ", caso,
+      ": esperado ", esperado)
     escreva(", obtido ", obtido, "\n")
   }
 }
 ```
-|||
-São **testes automáticos**: a cada mudança no código, rode os testes e veja se algo quebrou.
 
+## Testes que avisam
 > [!note] Regressão
 > Quando uma correção estraga outra parte que funcionava, é uma **regressão**. Os testes automáticos pegam na hora.
 
 > [!tip] Profissionais fazem assim
 > Em empresas, o código só entra no sistema depois de passar por centenas de testes automáticos.
+||| >>
+```term
+✔ maior(9, 2, 3)
+✘ maior(3, 9, 5): esperado 9, obtido 5
+✔ maior(1, 2, 3)
+✔ maior(-4, -1, -9)
+```
 
 # Vocabulário
 ## Palavras da aula {.compact}
@@ -133,15 +159,22 @@ Casos de teste | entrada + esperado, **antes** de rodar | comum, posições, lim
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
-|||
-{{saida}}
+||| >>
+{{saida:1-4}}
+
+## O que aparece na tela
+O 3º caso falhou: o rastro mostra `m=5`, mas o maior era 9.
 
 > [!tip] Sua vez
 > Corrija a linha do erro (`c > a` deve ser `c > m`), rode e veja **Falhas: 0**. Depois mude `RASTREAR` para `falso`.
+||| >>
+{{saida:5-9}}
 
-## O coração do exemplo
-{{codigo:7-15 .small}}
-{{codigo:32-34 .small}}
+## O coração do exemplo (1/2)
+{{codigo:7-15}}
+
+## O coração do exemplo (2/2)
+{{codigo:32-34}}
 
 # Exercício
 ## Parte 1 · Ache o erro
@@ -155,7 +188,7 @@ funcao inteiro soma_ate(inteiro n) {
   retorne s
 }
 ```
-|||
+||| <
 - a) `soma_ate(3)` deveria dar ___
 - b) mas dá ___
 - c) a linha do erro ___
@@ -171,7 +204,10 @@ Crie no vsx o arquivo `testar.por` com as funções:
 3. o procedimento `conferir` do exemplo.
 
 Escreva **pelo menos 6 casos de teste**, incluindo limites, e mostre o total de falhas.
-|||
+
+> [!tip] Lógico vira inteiro
+> Para conferir um `logico`, compare com uma expressão: `conferir("bissexto(1900)", bissexto(1900) == falso …)`, ou crie um `conferir_logico`.
+||| <
 ```term
 ✔ absoluto(-5)
 ✔ absoluto(0)
@@ -182,14 +218,9 @@ Escreva **pelo menos 6 casos de teste**, incluindo limites, e mostre o total de 
 Falhas: 0
 ```
 
-> [!tip] Lógico vira inteiro
-> Para conferir um `logico`, compare com uma expressão: `conferir("bissexto(1900)", bissexto(1900) == falso …)`, ou crie um `conferir_logico`.
-
 # Desafio
 ## Caça aos bugs
-O programa abaixo deveria mostrar a **média** e **quantos** valores ficaram acima dela. Ele tem **3 erros**. Use rastros e testes para encontrá-los.
-
-```portugol small
+```portugol
 real v[4] = {6.0, 8.0, 5.0, 9.0}
 real soma = 0.0
 inteiro acima
@@ -201,7 +232,10 @@ para (inteiro i = 0; i < 4; i++) {
   se (v[i] > media) { acima = acima + 1 }
 }
 ```
-|||
+||| <<
+O programa deveria mostrar a **média** e **quantos** valores ficaram acima dela. Ele tem **3 erros**. Use rastros e testes para encontrá-los.
+
+## Caça aos bugs: pistas
 Esperado:
 
 ```term
@@ -213,3 +247,10 @@ Acima: 2
 > Um erro é de **execução**, um é de **lógica** e um pode passar despercebido no vsx, mas não em outras linguagens.
 
 {{proxima}}
+|||
+Comece com um rastro dentro do primeiro laço e confira cada volta:
+
+```portugol
+escreva("[rastro] i=", i,
+        " soma=", soma, "\n")
+```

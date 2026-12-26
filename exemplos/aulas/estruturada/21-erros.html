@@ -32,66 +32,89 @@
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 21</span></div>
   <h2>Ao final desta aula você vai saber</h2>
   <div class="body"><ol class="goals"><li>Diferenciar erros de <b>sintaxe</b>, de <b>execução</b> e de <b>lógica</b>.</li><li><b>Validar</b> a entrada: repetir a pergunta até a resposta ser válida.</li><li><b>Prevenir</b> erros de execução, como a divisão por zero.</li><li>Avisar o erro pelo <b>retorno</b> de uma função, com mensagens claras.</li></ol></div>
-  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">2 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">2 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 21</span></div>
   <h2>Três tipos de erro</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node"><h4>Sintaxe</h4><p>o código está <b>mal escrito</b>; o vsx aponta <b>antes</b> de rodar: <i>Era esperado "("</i></p><p><code>se nota &gt; 6 {</code></p></div><div class="node"><h4>Execução</h4><p>o código roda, mas <b>para</b> no meio; o vsx avisa: <i>Divisão por zero.</i></p><p><code>10 / 0</code> · <code>v[5]</code> num vetor de 5</p></div><div class="node"><h4>Lógica</h4><p>roda até o fim, mas o <b>resultado</b> está errado; <b>nenhum aviso</b>: só testando</p><p><code>media = a + b / 2</code></p></div></div></div>
-<div class="box note"><b>Tratamento de erros</b><p><b>Tratar</b> um erro é prever que ele pode acontecer e decidir o que fazer, em vez de deixar o programa parar.</p></div>
-<div class="box goal"><b>O Portugol não tem "try"</b><p>Outras linguagens têm comandos para "capturar" erros. Em Portugol, o caminho é <b>prevenir</b>: conferir antes de fazer.</p></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">3 / 14</span></div>
+<div class="box note"><b>Tratamento de erros</b><p><b>Tratar</b> um erro é prever que ele pode acontecer e decidir o que fazer, em vez de deixar o programa parar.</p></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">3 / 18</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 21</span></div>
+  <h2>Prevenir em vez de capturar</h2>
+  <div class="body"><div class="cols"><div class="col"><div class="box goal"><b>O Portugol não tem "try"</b><p>Outras linguagens têm comandos para "capturar" erros. Em Portugol, o caminho é <b>prevenir</b>: conferir antes de fazer.</p></div>
+<p>Ao lado, o <code>se</code> confere o divisor <b>antes</b> da conta: a divisão por zero nunca acontece.</p></div><div class="col"><pre class=""><span class="k">se</span> (b != <span class="n">0</span>) {
+  <span class="k">escreva</span>(a / b)
+} <span class="k">senao</span> {
+  <span class="k">escreva</span>(<span class="s">"Divisão por zero!"</span>)
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">4 / 18</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 21</span></div>
   <h2>Erros de execução comuns</h2>
   <div class="body"><table><tr><th>Situação</th><th>Aviso do vsx</th><th>Como prevenir</th></tr><tr><td>texto onde se espera número</td><td><i>Era esperado um número, mas foi digitado "abc"</i></td><td>ler como <code>cadeia</code> e conferir</td></tr><tr><td>divisão por zero</td><td><i>Divisão por zero.</i></td><td><code>se (b != 0)</code> antes de dividir</td></tr><tr><td>posição fora do vetor</td><td><i>A posição 5 não existe em "v"</i></td><td><code>se (i &gt;= 0 e i &lt; TAM)</code></td></tr><tr><td>arquivo que não existe</td><td><i>O arquivo "x.txt" não existe.</i></td><td><code>a.arquivo_existe(nome)</code></td></tr></table>
 <div class="box tip"><b>Programação defensiva</b><p>Programar <b>desconfiando</b> dos dados: a pessoa pode digitar "cem", apertar Enter sem nada ou escrever 30 horas num dia. Toda entrada pode vir errada, todo divisor pode ser zero, todo índice pode sair da faixa.</p></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">4 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">5 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 21</span></div>
   <h2>Validação de entrada</h2>
-  <div class="body"><div class="cols"><div class="col"><p><b>Validar</b> é conferir se a resposta faz sentido <b>antes</b> de usá-la. O padrão é um laço que <b>repete a pergunta</b> até a resposta ser válida:</p>
-<pre class="small"><span class="t">real</span> nota = -<span class="n">1.0</span>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Validar</b> é conferir se a resposta faz sentido <b>antes</b> de usá-la. O padrão é um laço que <b>repete a pergunta</b> até a resposta ser válida.</p>
+<p>A nota começa em −1, um valor inválido, para o laço rodar pelo menos uma vez.</p></div><div class="col"><pre class=""><span class="t">real</span> nota = -<span class="n">1.0</span>
 <span class="k">enquanto</span> (nota &lt; <span class="n">0</span> <span class="k">ou</span> nota &gt; <span class="n">10</span>) {
   <span class="k">escreva</span>(<span class="s">"Nota (0 a 10): "</span>)
   <span class="k">leia</span>(nota)
   <span class="k">se</span> (nota &lt; <span class="n">0</span> <span class="k">ou</span> nota &gt; <span class="n">10</span>) {
     <span class="k">escreva</span>(<span class="s">"Nota inválida.\n"</span>)
   }
-}</pre></div><div class="col"><p>Para aceitar <b>qualquer</b> texto sem o programa parar, leia como <code>cadeia</code> e confira com a biblioteca <b>Tipos</b>:</p>
-<pre class="small"><span class="k">inclua</span> <span class="k">biblioteca</span> Tipos --&gt; tp
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">6 / 18</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 21</span></div>
+  <h2>Ler como texto e conferir</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Para aceitar <b>qualquer</b> texto sem o programa parar, leia como <code>cadeia</code> e confira com a biblioteca <b>Tipos</b>: <code>cadeia_e_inteiro</code> diz se o texto é um número inteiro.</p>
+<div class="box tip"><b>Mensagem que ajuda</b><p>"Inválido" não ensina nada. Diga <b>o que</b> se espera: <i>Precisa estar entre 0 e 24.</i></p></div></div><div class="col"><pre class=""><span class="k">inclua</span> <span class="k">biblioteca</span> Tipos --&gt; tp
 <span class="t">cadeia</span> txt
 <span class="k">leia</span>(txt)
 <span class="k">se</span> (tp.cadeia_e_inteiro(txt, <span class="n">10</span>)) {
-  <span class="t">inteiro</span> n = tp.cadeia_para_inteiro(txt, <span class="n">10</span>)
-}</pre>
-<div class="box tip"><b>Mensagem que ajuda</b><p>"Inválido" não ensina nada. Diga <b>o que</b> se espera: <i>Precisa estar entre 0 e 24.</i></p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">5 / 14</span></div>
+  <span class="t">inteiro</span> n =
+    tp.cadeia_para_inteiro(txt, <span class="n">10</span>)
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">7 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 21</span></div>
   <h2>Avisar pelo retorno</h2>
-  <div class="body"><div class="cols"><div class="col"><p>Uma função que pode falhar deve <b>avisar</b> quem chamou, em vez de escrever na tela ou parar o programa. Dois jeitos comuns:</p>
-<pre class="small"><span class="c">// 1. retorno lógico + resultado por referência</span>
-<span class="k">funcao</span> <span class="t">logico</span> dividir(<span class="t">inteiro</span> a, <span class="t">inteiro</span> b,
-                      <span class="t">real</span> &amp;res) {
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma função que pode falhar deve <b>avisar</b> quem chamou, em vez de escrever na tela ou parar o programa.</p>
+<p>O 1º jeito: a função devolve <code>verdadeiro</code> ou <code>falso</code> (deu certo ou não) e entrega o resultado <b>por referência</b>, em <code>res</code>.</p></div><div class="col"><pre class=""><span class="c">// 1. retorno lógico</span>
+<span class="c">// + resultado por referência</span>
+<span class="k">funcao</span> <span class="t">logico</span> dividir(<span class="t">inteiro</span> a,
+    <span class="t">inteiro</span> b, <span class="t">real</span> &amp;res) {
   <span class="k">se</span> (b == <span class="n">0</span>) { <span class="k">retorne</span> <span class="n">falso</span> }
   res = a * <span class="n">1.0</span> / b
   <span class="k">retorne</span> <span class="n">verdadeiro</span>
-}</pre></div><div class="col"><pre class="small"><span class="c">// 2. um valor especial que indica erro</span>
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">8 / 18</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 21</span></div>
+  <h2>Valor especial e quem decide</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O 2º jeito: um <b>valor especial</b> indica o erro, como o −1 da pesquisa.</p>
+<pre class=""><span class="c">// 2. valor especial</span>
 <span class="k">funcao</span> <span class="t">inteiro</span> buscar(…) {
   …
   <span class="k">retorne</span> -<span class="n">1</span>   <span class="c">// não achou</span>
-}</pre>
-<p>Quem chama <b>decide</b> o que fazer:</p>
-<pre class="small"><span class="k">se</span> (dividir(p, h, ritmo)) {
+}</pre></div><div class="col"><p>Quem chama <b>decide</b> o que fazer:</p>
+<pre class=""><span class="k">se</span> (dividir(p, h, ritmo)) {
   <span class="k">escreva</span>(<span class="s">"Ritmo: "</span>, ritmo)
 } <span class="k">senao</span> {
   <span class="k">escreva</span>(<span class="s">"Sem horas, sem ritmo."</span>)
 }</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">6 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">9 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 21</span></div>
@@ -99,24 +122,24 @@
   <div class="body"><div class="cols"><div class="col"><p>Erros de <b>lógica</b> só aparecem testando. Escolha entradas que <b>forçam</b> o programa:</p>
 <div class="scheme"><div class="srow"><div class="node"><h4>Limites</h4><p>o menor e o maior aceitos</p><p>0 e 24 horas</p></div><div class="node"><h4>Fora da faixa</h4><p>um pouco abaixo e acima</p><p>−1 e 25</p></div><div class="node"><h4>Formato errado</h4><p>texto, vazio, decimal</p><p><code>cem</code>, <code>""</code>, <code>7.5</code></p></div></div></div></div><div class="col"><div class="box tip"><b>Teste de mesa</b><p>Para cada caso, anote o que <b>deveria</b> acontecer e compare com o que aconteceu.</p></div>
 <div class="box note"><b>Próxima aula</b><p>Depuração e testes ganham uma aula própria: como encontrar o erro quando ele aparece.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">7 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">10 / 18</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 21</span></div>
   <h2>Palavras da aula</h2>
   <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Erro de sintaxe</b></td><td>código mal escrito; o vsx avisa antes de rodar</td></tr><tr><td><b>Erro de execução</b></td><td>o programa para no meio (divisão por zero, índice inválido)</td></tr><tr><td><b>Erro de lógica</b></td><td>o programa roda, mas o resultado está errado</td></tr><tr><td><b>Validação</b></td><td>conferir se um dado é aceitável antes de usá-lo</td></tr><tr><td><b>Tratamento de erros</b></td><td>prever o erro e decidir o que fazer em vez de parar</td></tr><tr><td><b>Programação defensiva</b></td><td>escrever o código desconfiando dos dados</td></tr><tr><td><b>Valor de erro</b></td><td>retorno especial que avisa a falha, como −1 ou <code>falso</code></td></tr><tr><td><b>Caso-limite</b></td><td>entrada na borda do permitido, como 0 ou o máximo</td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">8 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">11 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 21</span></div>
   <h2>A aula em um slide</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Tratamento de erros</h4> <p>· <b>prever</b> e <b>prevenir</b>, em vez de deixar parar</p></div></div><div class="srow"><div class="node"><h4>Tipos</h4><p>sintaxe · execução · lógica</p><p>só o de lógica não dá aviso</p></div><div class="node"><h4>Validar</h4><p>repetir até a resposta servir</p><p><code>enquanto (nota &lt; 0 ou nota &gt; 10)</code></p></div><div class="node"><h4>Prevenir</h4><p>conferir antes de fazer</p><p><code>se (b != 0)</code> · <code>arquivo_existe</code></p></div></div><div class="srow"><div class="node"><h4>Ler como texto</h4><p>aceita tudo e confere</p><p><code>tp.cadeia_e_inteiro(txt, 10)</code></p></div><div class="node"><h4>Avisar</h4><p>retorno lógico ou valor de erro</p><p><code>retorne falso</code> · <code>retorne -1</code></p></div><div class="node"><h4>Testar</h4><p>limites, fora da faixa, formato</p><p>0, 24, −1, <code>cem</code></p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">9 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">12 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 21</span></div>
   <h2>Abra e rode o exemplo</h2>
-  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 21</b> ou abra <b>Portugol</b>, e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula21</b> vem para Local e <code>validacao.por</code> abre no Editor.</li><li>Leia o código: os comentários explicam cada parte.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol></div><div class="col"><pre class="term">Peças produzidas: <span class="in">cem</span>
+  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 21</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula21</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol></div><div class="col"><pre class="term">Peças produzidas: <span class="in">cem</span>
   Digite só números inteiros.
 Peças produzidas: <span class="in">120</span>
 Horas trabalhadas: <span class="in">30</span>
@@ -124,12 +147,12 @@ Horas trabalhadas: <span class="in">30</span>
 Horas trabalhadas: <span class="in">8</span>
 Ritmo: 15.0 peças por hora</pre>
 <div class="box tip"><b>Experimente</b><p>Responda 0 horas. E troque <code>leia(txt)</code> por um <code>inteiro</code>: digite "cem" e veja o programa parar.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">10 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">13 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 21</span></div>
-  <h2>O coração do exemplo</h2>
-  <div class="body"><pre class="small"><span class="k">enquanto</span> (<span class="n">verdadeiro</span>) {
+  <h2>O coração do exemplo (1/2)</h2>
+  <div class="body"><pre><span class="k">enquanto</span> (<span class="n">verdadeiro</span>) {
   <span class="t">cadeia</span> txt
   <span class="k">escreva</span>(pergunta)
   <span class="k">leia</span>(txt)
@@ -141,17 +164,22 @@ Ritmo: 15.0 peças por hora</pre>
       <span class="k">retorne</span> n               <span class="c">// válido: sai da função</span>
     }
     <span class="k">escreva</span>(<span class="s">"  Precisa estar entre "</span>, min, <span class="s">" e "</span>, max, <span class="s">".\n"</span>)
-  }
-}</pre>
+  }</pre></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">14 / 18</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 21</span></div>
+  <h2>O coração do exemplo (2/2)</h2>
+  <div class="body"><pre>}</pre>
 <p>O <code>enquanto (verdadeiro)</code> repete para sempre; o <code>retorne n</code> é a <b>única saída</b>, e só acontece com um número válido.</p></div>
-  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">11 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">15 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 21</span></div>
   <h2>Parte 1 · Que tipo de erro?</h2>
   <div class="body"><div class="cols"><div class="col"><p>Escreva <b>sintaxe</b>, <b>execução</b> ou <b>lógica</b>:</p>
 <div class="fill"><div>a) <code>escreva("Olá"</code></div><div class="blank"></div><div>b) <code>inteiro v[3]</code> e depois <code>v[3] = 1</code></div><div class="blank"></div><div>c) <code>media = n1 + n2 / 2</code></div><div class="blank"></div><div>d) <code>leia(idade)</code> e a pessoa digita <code>doze</code></div><div class="blank"></div><div>e) <code>se (x = 5) { … }</code></div><div class="blank"></div></div></div><div class="col"><div class="fill"><div>f) <code>para (inteiro i = 1; i &lt; 10; i++)</code> para mostrar de 1 a 10</div><div class="blank"></div><div>g) <code>total / qtd</code> com <code>qtd</code> igual a 0</div><div class="blank"></div><div>h) <code>escreva(soma)</code> sem ter declarado <code>soma</code></div><div class="blank"></div><div>i) aprovação com <code>nota &gt; 6</code> quando a regra é "6 ou mais"</div><div class="blank"></div></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">12 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">16 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 21</span></div>
@@ -165,12 +193,12 @@ Nota 2: <span class="in">7.5</span>
 Nota 3: <span class="in">6</span>
 Média: 7.17</pre>
 <div class="box tip"><b>Números com decimais</b><p><code>tp.cadeia_e_real(txt)</code> e <code>tp.cadeia_para_real(txt)</code>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">13 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">17 / 18</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 21</span></div>
   <h2>Data válida, com motivo</h2>
-  <div class="body"><div class="cols"><div class="col"><p>Crie <code>inteiro validar_data(inteiro d, inteiro m, inteiro a)</code> que devolve um <b>código</b>: 0 = válida, 1 = mês inválido, 2 = dia inválido para o mês.</p>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Crie <code>inteiro validar_data(inteiro d, inteiro m, inteiro a)</code> que devolve um <b>código</b>: 0 = válida, 1 = mês inválido, 2 = dia inválido para o mês.</p>
 <p>Considere meses de 30 e 31 dias e <b>fevereiro</b> com 29 dias em ano <b>bissexto</b> (aula 06). Mostre uma mensagem para cada código.</p></div><div class="col"><pre class="term">Data: <span class="in">29</span> <span class="in">2</span> <span class="in">2026</span>
 Dia inválido: o mês 2 de 2026 tem 28 dias.
 Data: <span class="in">29</span> <span class="in">2</span> <span class="in">2028</span>
@@ -178,7 +206,7 @@ Data: <span class="in">29</span> <span class="in">2</span> <span class="in">2028
 Data: <span class="in">10</span> <span class="in">13</span> <span class="in">2026</span>
 Mês inválido.</pre>
 <div class="box goal"><b>Próxima aula</b><p>Aula 22 · Depuração e testes</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">14 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 21</span><span class="pg">18 / 18</span></div>
 </section>
 <script>
   // o slide (254 mm) encolhe para caber na largura da tela

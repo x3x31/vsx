@@ -24,8 +24,19 @@ Sintaxe | o código está **mal escrito**; o vsx aponta **antes** de rodar: *Era
 > [!note] Tratamento de erros
 > **Tratar** um erro é prever que ele pode acontecer e decidir o que fazer, em vez de deixar o programa parar.
 
+## Prevenir em vez de capturar
 > [!goal] O Portugol não tem "try"
 > Outras linguagens têm comandos para "capturar" erros. Em Portugol, o caminho é **prevenir**: conferir antes de fazer.
+
+Ao lado, o `se` confere o divisor **antes** da conta: a divisão por zero nunca acontece.
+|||
+```portugol
+se (b != 0) {
+  escreva(a / b)
+} senao {
+  escreva("Divisão por zero!")
+}
+```
 
 ## Erros de execução comuns {.compact}
 | Situação | Aviso do vsx | Como prevenir |
@@ -39,9 +50,11 @@ Sintaxe | o código está **mal escrito**; o vsx aponta **antes** de rodar: *Era
 > Programar **desconfiando** dos dados: a pessoa pode digitar "cem", apertar Enter sem nada ou escrever 30 horas num dia. Toda entrada pode vir errada, todo divisor pode ser zero, todo índice pode sair da faixa.
 
 ## Validação de entrada
-**Validar** é conferir se a resposta faz sentido **antes** de usá-la. O padrão é um laço que **repete a pergunta** até a resposta ser válida:
+**Validar** é conferir se a resposta faz sentido **antes** de usá-la. O padrão é um laço que **repete a pergunta** até a resposta ser válida.
 
-```portugol small
+A nota começa em −1, um valor inválido, para o laço rodar pelo menos uma vez.
+||| >
+```portugol
 real nota = -1.0
 enquanto (nota < 0 ou nota > 10) {
   escreva("Nota (0 a 10): ")
@@ -51,45 +64,53 @@ enquanto (nota < 0 ou nota > 10) {
   }
 }
 ```
-|||
-Para aceitar **qualquer** texto sem o programa parar, leia como `cadeia` e confira com a biblioteca **Tipos**:
 
-```portugol small
+## Ler como texto e conferir
+Para aceitar **qualquer** texto sem o programa parar, leia como `cadeia` e confira com a biblioteca **Tipos**: `cadeia_e_inteiro` diz se o texto é um número inteiro.
+
+> [!tip] Mensagem que ajuda
+> "Inválido" não ensina nada. Diga **o que** se espera: *Precisa estar entre 0 e 24.*
+||| >
+```portugol
 inclua biblioteca Tipos --> tp
 cadeia txt
 leia(txt)
 se (tp.cadeia_e_inteiro(txt, 10)) {
-  inteiro n = tp.cadeia_para_inteiro(txt, 10)
+  inteiro n =
+    tp.cadeia_para_inteiro(txt, 10)
 }
 ```
 
-> [!tip] Mensagem que ajuda
-> "Inválido" não ensina nada. Diga **o que** se espera: *Precisa estar entre 0 e 24.*
-
 ## Avisar pelo retorno
-Uma função que pode falhar deve **avisar** quem chamou, em vez de escrever na tela ou parar o programa. Dois jeitos comuns:
+Uma função que pode falhar deve **avisar** quem chamou, em vez de escrever na tela ou parar o programa.
 
-```portugol small
-// 1. retorno lógico + resultado por referência
-funcao logico dividir(inteiro a, inteiro b,
-                      real &res) {
+O 1º jeito: a função devolve `verdadeiro` ou `falso` (deu certo ou não) e entrega o resultado **por referência**, em `res`.
+||| >
+```portugol
+// 1. retorno lógico
+// + resultado por referência
+funcao logico dividir(inteiro a,
+    inteiro b, real &res) {
   se (b == 0) { retorne falso }
   res = a * 1.0 / b
   retorne verdadeiro
 }
 ```
-|||
-```portugol small
-// 2. um valor especial que indica erro
+
+## Valor especial e quem decide
+O 2º jeito: um **valor especial** indica o erro, como o −1 da pesquisa.
+
+```portugol
+// 2. valor especial
 funcao inteiro buscar(…) {
   …
   retorne -1   // não achou
 }
 ```
-
+||| >
 Quem chama **decide** o que fazer:
 
-```portugol small
+```portugol
 se (dividir(p, h, ritmo)) {
   escreva("Ritmo: ", ritmo)
 } senao {
@@ -140,8 +161,11 @@ Ler como texto | aceita tudo e confere | `tp.cadeia_e_inteiro(txt, 10)` ;; Avisa
 > [!tip] Experimente
 > Responda 0 horas. E troque `leia(txt)` por um `inteiro`: digite "cem" e veja o programa parar.
 
-## O coração do exemplo
-{{codigo:8-21 .small}}
+## O coração do exemplo (1/2)
+{{codigo:8-20}}
+
+## O coração do exemplo (2/2)
+{{codigo:21-21}}
 
 O `enquanto (verdadeiro)` repete para sempre; o `retorne n` é a **única saída**, e só acontece com um número válido.
 
@@ -182,7 +206,7 @@ Média: 7.17
 Crie `inteiro validar_data(inteiro d, inteiro m, inteiro a)` que devolve um **código**: 0 = válida, 1 = mês inválido, 2 = dia inválido para o mês.
 
 Considere meses de 30 e 31 dias e **fevereiro** com 29 dias em ano **bissexto** (aula 06). Mostre uma mensagem para cada código.
-|||
+||| >>
 ```term
 Data: ⟦29⟧ ⟦2⟧ ⟦2026⟧
 Dia inválido: o mês 2 de 2026 tem 28 dias.

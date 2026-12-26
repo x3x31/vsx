@@ -21,9 +21,6 @@ Dois programas que resolvem o mesmo problema podem levar **milissegundos** ou **
 
 **Complexidade** é a medida de **como o trabalho cresce** quando a entrada cresce. A entrada tem um tamanho, que se chama **n**: quantos elementos no vetor, quantos alunos, quantos números.
 |||
-> [!note] Por que não medir em segundos?
-> O tempo muda de aparelho para aparelho. O número de **passos** (comparações, trocas, voltas de laço) não muda.
-
 ```scheme
 Entrada | o tamanho **n**
 v
@@ -32,31 +29,57 @@ v
 Complexidade | como os passos **crescem** quando **n** cresce
 ```
 
-## Contando passos
-Conte as operações que mais se repetem, como as voltas de laço:
+## Passos, não segundos
+> [!note] Por que não medir em segundos?
+> O tempo muda de aparelho para aparelho. O número de **passos** (comparações, trocas, voltas de laço) não muda.
 
-```portugol small
+Por isso a complexidade conta **passos**: o mesmo programa, com a mesma entrada, dá o mesmo número de passos em qualquer aparelho.
+|||
+```term
+celular antigo:  3 segundos
+computador novo: 0,1 segundo
+nos dois:        1 000 passos
+```
+
+## Contando passos
+Para medir a complexidade, conte as operações que mais se repetem, como as **voltas de laço**.
+
+Neste trecho, o laço dá **uma volta por elemento**: com 10 elementos, 10 voltas; com 1 000, 1 000 voltas. O trabalho cresce **junto com n**.
+||| >
+```portugol
 // n voltas: cresce junto com n
 para (inteiro i = 0; i < n; i++) {
   soma += v[i]
 }
+```
 
+## Laço dentro de laço
+Aqui, para **cada** volta do laço de fora, o de dentro dá **n** voltas: são **n × n** voltas no total.
+
+O trecho procura valores repetidos: compara cada elemento com todos os outros.
+||| >
+```portugol
 // n × n voltas: laço dentro de laço
 para (inteiro i = 0; i < n; i++) {
   para (inteiro j = 0; j < n; j++) {
-    se (v[i] == v[j] e i != j) { rep++ }
+    se (v[i] == v[j] e i != j) {
+      rep++
+    }
   }
 }
 ```
+
+## Notação O
+> [!tip] Notação O
+> Escrevemos **O(n)** e **O(n²)**, lido "ó de n" e "ó de n ao quadrado". O "O" quer dizer **ordem de crescimento**: o que importa é a forma, não o número exato.
+
+Repare na tabela: quando **n** fica 10 vezes maior, o 1º trecho fica 10 vezes mais longo; o 2º, **100 vezes**.
 |||
 | n | 1º trecho | 2º trecho |
 |---|---|---|
 | 10 | 10 | 100 |
 | 100 | 100 | 10 000 |
 | 1 000 | 1 000 | 1 000 000 |
-
-> [!tip] Notação O
-> Escrevemos **O(n)** e **O(n²)**, lido "ó de n" e "ó de n ao quadrado". O "O" quer dizer **ordem de crescimento**: o que importa é a forma, não o número exato.
 
 ## As ordens mais comuns
 ```scheme
@@ -138,10 +161,11 @@ O(n²) | laço dentro de laço | bolha, seleção ;; Pior caso | a garantia | é
 > [!tip] Experimente
 > Rode com 10, 100, 1000 e 3000. Qual linha cresce mais rápido? Com 3000, o programa demora um pouco: são 9 milhões de passos.
 
-## O coração do exemplo
-{{codigo:11-18 .small}}
-|||
-{{codigo:30-38 .small}}
+## O coração do exemplo (1/2)
+{{codigo:11-18}}
+
+## O coração do exemplo (2/2)
+{{codigo:30-38}}
 
 A primeira **divide** `n` ao meio a cada volta; a segunda roda `n` voltas para **cada** uma das `n` voltas de fora.
 

@@ -27,8 +27,9 @@ senao se (op == 2) { … }
 senao se (op == 3) { … }
 senao { … }
 ```
+
+A **estrutura de seleção** `escolha`, ao lado, compara **uma variável** com cada **caso** e vai direto ao que combinar.
 |||
-A **estrutura de seleção** `escolha` compara **uma variável** com cada **caso** e vai direto ao que combinar:
 
 ```portugol
 escolha (op) {
@@ -64,8 +65,9 @@ pare | sai do `escolha` e continua o programa
 Sem o `pare`, o programa **continua no caso de baixo**, mesmo que ele não combine. Isso se chama **passagem direta** (em inglês, *fall-through*).
 
 Quase sempre é um **erro**: esquecer o `pare` faz dois blocos rodarem.
+
+Mas a passagem direta é útil para **juntar casos** que fazem a mesma coisa: escreva os casos seguidos, sem comandos entre eles, como ao lado.
 |||
-Mas a passagem direta é útil para **juntar casos** que fazem a mesma coisa: escreva os casos seguidos, sem comandos entre eles.
 
 ```portugol
 escolha (tamanho) {
@@ -87,6 +89,8 @@ O `caso contrario` é como o `senao` final: roda quando **nenhum** caso combinou
 
 > [!tip] Sempre que puder, use
 > Mesmo quando você acha que todos os valores estão cobertos, quem usa o programa pode digitar outra coisa.
+
+Vários `caso` podem ficar **na mesma linha**: o Portugol não liga para a quebra de linha entre eles.
 |||
 ```portugol
 escolha (dia) {
@@ -94,11 +98,8 @@ escolha (dia) {
   caso 7:
     escreva("Fim de semana\n")
     pare
-  caso 2:
-  caso 3:
-  caso 4:
-  caso 5:
-  caso 6:
+  caso 2: caso 3: caso 4:
+  caso 5: caso 6:
     escreva("Dia útil\n")
     pare
   caso contrario:
@@ -151,15 +152,14 @@ Casos juntos | `caso 'G':` `caso 'g':` | o mesmo bloco para os dois ;; Tipos | `
 > [!tip] Rode de novo
 > Escolha **9** no cardápio e veja o `caso contrario`. Depois escolha **3** com tamanho **p**.
 
-## O coração do exemplo
-{{codigo:16-24 .small}}
-|||
-{{codigo:41-50 .small}}
+## O coração do exemplo (1/2)
+{{codigo:16-24}}
+
+## O coração do exemplo (2/2)
+{{codigo:41-50}}
 
 # Exercício
 ## Parte 1 · Falta o pare
-O programador esqueceu um `pare`. Para cada valor de `n`, escreva o que aparece.
-
 ```portugol
 escolha (n) {
   caso 1:
@@ -175,6 +175,8 @@ escolha (n) {
 }
 ```
 |||
+O programador esqueceu um `pare`. Para cada valor de `n`, escreva o que aparece.
+
 - a) `n = 1` ___
 - b) `n = 2` ___
 - c) `n = 3` ___

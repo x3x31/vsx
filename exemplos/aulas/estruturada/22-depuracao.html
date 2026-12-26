@@ -32,93 +32,129 @@
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 22</span></div>
   <h2>Ao final desta aula você vai saber</h2>
   <div class="body"><ol class="goals"><li><b>Ler</b> a mensagem de erro e ir direto à linha indicada.</li><li><b>Depurar</b> com rastros (<code>escreva</code>) e teste de mesa.</li><li>Escrever <b>casos de teste</b>: entrada e saída esperada.</li><li>Fazer o programa <b>testar a si mesmo</b> e mostrar as falhas.</li></ol></div>
-  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">2 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">2 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
   <h2>Depurar é investigar</h2>
   <div class="body"><div class="cols"><div class="col"><p><b>Depurar</b> (em inglês, <i>debug</i>) é encontrar a <b>causa</b> de um erro e corrigi-la. O erro em si se chama <b>bug</b>.</p>
-<p>Depurar não é tentar mudanças ao acaso: é um <b>método</b>.</p></div><div class="col"><div class="scheme"><div class="srow"><div class="node"><h4>Reproduzir</h4><p>achar uma entrada que <b>sempre</b> causa o erro</p></div></div><div class="sarrow">▼</div><div class="srow"><div class="node"><h4>Localizar</h4><p>descobrir <b>em que linha</b> o valor fica errado</p></div></div><div class="sarrow">▼</div><div class="srow"><div class="node"><h4>Corrigir</h4><p>mudar só o necessário e <b>testar de novo</b></p></div></div></div>
-<div class="box note"><b>Por que "bug"?</b><p><i>Bug</i> é "inseto" em inglês: em 1947, uma mariposa presa num computador causou uma falha.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">3 / 14</span></div>
+<p>Depurar não é tentar mudanças ao acaso: é um <b>método</b>.</p>
+<div class="box note"><b>Por que "bug"?</b><p><i>Bug</i> é "inseto" em inglês: em 1947, uma mariposa presa num computador causou uma falha.</p></div></div><div class="col"><div class="scheme"><div class="srow"><div class="node"><h4>Reproduzir</h4><p>achar uma entrada que <b>sempre</b> causa o erro</p></div></div><div class="sarrow">▼</div><div class="srow"><div class="node"><h4>Localizar</h4><p>descobrir <b>em que linha</b> o valor fica errado</p></div></div><div class="sarrow">▼</div><div class="srow"><div class="node"><h4>Corrigir</h4><p>mudar só o necessário e <b>testar de novo</b></p></div></div></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">3 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
   <h2>Primeira pista: a mensagem</h2>
-  <div class="body"><div class="cols"><div class="col"><p>Nos erros de <b>sintaxe</b> e de <b>execução</b>, o vsx diz <b>o que</b> aconteceu e <b>em que linha</b>. Leia com calma: a mensagem costuma dizer a solução.</p>
-<table><tr><th>Mensagem do vsx</th><th>O que fazer</th></tr><tr><td><i>Para comparar, use "=="</i></td><td>trocar <code>=</code> por <code>==</code> no <code>se</code></td></tr><tr><td><i>"soma" não foi declarado</i></td><td>declarar ou corrigir o nome</td></tr><tr><td><i>A posição 4 não existe em "notas"</i></td><td>rever o limite do laço</td></tr><tr><td><i>Divisão por zero.</i></td><td>conferir o divisor antes</td></tr></table></div><div class="col"><div class="box tip"><b>A linha nem sempre é a culpada</b><p>A linha indicada é onde o problema <b>apareceu</b>. A causa pode estar antes: um índice calculado errado lá em cima, por exemplo.</p></div>
-<div class="box goal"><b>Um erro de cada vez</b><p>Corrija o <b>primeiro</b> erro e rode de novo. Um erro pode causar vários avisos depois dele.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">4 / 14</span></div>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Nos erros de <b>sintaxe</b> e de <b>execução</b>, o vsx diz <b>o que</b> aconteceu e <b>em que linha</b>. Leia com calma: a mensagem costuma dizer a solução.</p>
+<div class="box goal"><b>Um erro de cada vez</b><p>Corrija o <b>primeiro</b> erro e rode de novo. Um erro pode causar vários avisos depois dele.</p></div></div><div class="col"><table><tr><th>Mensagem do vsx</th><th>O que fazer</th></tr><tr><td><i>Para comparar, use "=="</i></td><td>trocar <code>=</code> por <code>==</code> no <code>se</code></td></tr><tr><td><i>"soma" não foi declarado</i></td><td>declarar ou corrigir o nome</td></tr><tr><td><i>A posição 4 não existe em "notas"</i></td><td>rever o limite do laço</td></tr><tr><td><i>Divisão por zero.</i></td><td>conferir o divisor antes</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">4 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>A linha nem sempre é a culpada</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><div class="box tip"><b>A linha nem sempre é a culpada</b><p>A linha indicada é onde o problema <b>apareceu</b>. A causa pode estar antes: um índice calculado errado lá em cima, por exemplo.</p></div>
+<p>Ao lado, o vsx aponta o <code>escreva</code>, mas o erro nasceu antes: o último índice deveria ser <code>TAM - 1</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> <span class="t">inteiro</span> TAM = <span class="n">4</span>
+<span class="t">real</span> notas[TAM]
+<span class="t">inteiro</span> ultimo = TAM  <span class="c">// a causa</span>
+<span class="c">// o vsx aponta esta linha:</span>
+<span class="k">escreva</span>(notas[ultimo])</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">5 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
   <h2>Rastros com escreva</h2>
-  <div class="body"><div class="cols"><div class="col"><p>Erros de <b>lógica</b> não têm mensagem. Para ver <b>por dentro</b>, coloque <code>escreva</code> que mostram os valores no meio do caminho: são os <b>rastros</b>.</p>
-<pre class="small"><span class="k">se</span> (RASTREAR) {
-  <span class="k">escreva</span>(<span class="s">"[rastro] a="</span>, a, <span class="s">" m="</span>, m, <span class="s">"\n"</span>)
-}</pre>
-<p>Com uma constante <code>RASTREAR</code>, os rastros ligam e desligam numa linha só.</p></div><div class="col"><pre class="term small">    [rastro] a=3 b=9 c=5 m=5
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Erros de <b>lógica</b> não têm mensagem. Para ver <b>por dentro</b>, coloque <code>escreva</code> que mostram os valores no meio do caminho: são os <b>rastros</b>.</p>
+<p>Com uma constante <code>RASTREAR</code>, os rastros ligam e desligam numa linha só.</p></div><div class="col"><pre class=""><span class="k">se</span> (RASTREAR) {
+  <span class="k">escreva</span>(<span class="s">"[rastro] a="</span>, a,
+          <span class="s">" m="</span>, m, <span class="s">"\n"</span>)
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">6 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>Lendo o rastro</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O rastro mostra que <code>m</code> virou 5 depois de ter sido 9: o erro está na comparação com <code>c</code>.</p>
+<p>Sem o rastro, você só veria o resultado errado, sem saber <b>onde</b> ele nasceu.</p></div><div class="col"><pre class="term">    [rastro] a=3 b=9 c=5 m=5
 ✘ maior(3, 9, 5): esperado 9, obtido 5</pre>
-<p>O rastro mostra que <code>m</code> virou 5 depois de ter sido 9: o erro está na comparação com <code>c</code>.</p>
 <div class="box fora"><b>Depurador passo a passo</b><p>O Portugol Studio tem um <b>depurador</b>: roda uma linha por vez e para nos <b>pontos de parada</b>. O vsx não tem; nele, use rastros e teste de mesa.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">5 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">7 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
   <h2>Casos de teste</h2>
-  <div class="body"><div class="cols"><div class="col"><p>Um <b>caso de teste</b> é uma entrada com a <b>saída esperada</b>, decidida <b>antes</b> de rodar. Bons casos cobrem:</p>
-<div class="scheme"><div class="srow"><div class="node"><h4>Comum</h4><p>o caso típico</p><p><code>maior(1, 2, 3)</code> → 3</p></div><div class="node"><h4>Posições</h4><p>o maior em cada lugar</p><p>1º, 2º e 3º</p></div><div class="node"><h4>Limites</h4><p>zero, negativos, iguais</p><p><code>maior(5, 5, 5)</code> → 5</p></div></div></div></div><div class="col"><table><tr><th>Caso</th><th>Esperado</th><th>Por quê</th></tr><tr><td><code>maior(9, 2, 3)</code></td><td>9</td><td>maior no 1º</td></tr><tr><td><code>maior(3, 9, 5)</code></td><td>9</td><td>maior no 2º, <code>c</code> &gt; <code>a</code></td></tr><tr><td><code>maior(1, 2, 3)</code></td><td>3</td><td>maior no 3º</td></tr><tr><td><code>maior(-4, -1, -9)</code></td><td>−1</td><td>negativos</td></tr></table>
-<div class="box tip"><b>O caso que pega</b><p>O erro do exemplo só aparece quando o maior está no <b>meio</b> e <code>c</code> é maior que <code>a</code>. Testar só <code>1, 2, 3</code> não acharia.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">6 / 14</span></div>
+  <div class="body"><p>Um <b>caso de teste</b> é uma entrada com a <b>saída esperada</b>, decidida <b>antes</b> de rodar. Bons casos cobrem:</p>
+<div class="scheme"><div class="srow"><div class="node"><h4>Comum</h4><p>o caso típico</p><p><code>maior(1, 2, 3)</code> → 3</p></div><div class="node"><h4>Posições</h4><p>o maior em cada lugar</p><p>1º, 2º e 3º</p></div><div class="node"><h4>Limites</h4><p>zero, negativos, iguais</p><p><code>maior(5, 5, 5)</code> → 5</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">8 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>Casos para maior(a, b, c)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><div class="box tip"><b>O caso que pega</b><p>O erro do exemplo só aparece quando o maior está no <b>meio</b> e <code>c</code> é maior que <code>a</code>. Testar só <code>1, 2, 3</code> não acharia.</p></div></div><div class="col"><table><tr><th>Caso</th><th>Esperado</th><th>Por quê</th></tr><tr><td><code>maior(9, 2, 3)</code></td><td>9</td><td>maior no 1º</td></tr><tr><td><code>maior(3, 9, 5)</code></td><td>9</td><td>maior no 2º, <code>c</code> &gt; <code>a</code></td></tr><tr><td><code>maior(1, 2, 3)</code></td><td>3</td><td>maior no 3º</td></tr><tr><td><code>maior(-4, -1, -9)</code></td><td>−1</td><td>negativos</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">9 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
   <h2>O programa que testa a si mesmo</h2>
-  <div class="body"><div class="cols"><div class="col"><p>Em vez de conferir na mão, escreva um procedimento que <b>compara</b> o obtido com o esperado e avisa:</p>
-<pre class="small"><span class="k">funcao</span> conferir(<span class="t">cadeia</span> <span class="k">caso</span>, <span class="t">inteiro</span> obtido,
-                <span class="t">inteiro</span> esperado) {
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Em vez de conferir na mão, escreva um procedimento que <b>compara</b> o obtido com o esperado e avisa.</p>
+<p>São <b>testes automáticos</b>: a cada mudança no código, rode os testes e veja se algo quebrou.</p></div><div class="col"><pre class=""><span class="k">funcao</span> conferir(
+    <span class="t">cadeia</span> <span class="k">caso</span>, <span class="t">inteiro</span> obtido,
+    <span class="t">inteiro</span> esperado) {
   <span class="k">se</span> (obtido == esperado) {
     <span class="k">escreva</span>(<span class="s">"✔ "</span>, <span class="k">caso</span>, <span class="s">"\n"</span>)
   } <span class="k">senao</span> {
-    <span class="k">escreva</span>(<span class="s">"✘ "</span>, <span class="k">caso</span>, <span class="s">": esperado "</span>, esperado)
+    <span class="k">escreva</span>(<span class="s">"✘ "</span>, <span class="k">caso</span>,
+      <span class="s">": esperado "</span>, esperado)
     <span class="k">escreva</span>(<span class="s">", obtido "</span>, obtido, <span class="s">"\n"</span>)
   }
-}</pre></div><div class="col"><p>São <b>testes automáticos</b>: a cada mudança no código, rode os testes e veja se algo quebrou.</p>
-<div class="box note"><b>Regressão</b><p>Quando uma correção estraga outra parte que funcionava, é uma <b>regressão</b>. Os testes automáticos pegam na hora.</p></div>
-<div class="box tip"><b>Profissionais fazem assim</b><p>Em empresas, o código só entra no sistema depois de passar por centenas de testes automáticos.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">7 / 14</span></div>
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">10 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>Testes que avisam</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><div class="box note"><b>Regressão</b><p>Quando uma correção estraga outra parte que funcionava, é uma <b>regressão</b>. Os testes automáticos pegam na hora.</p></div>
+<div class="box tip"><b>Profissionais fazem assim</b><p>Em empresas, o código só entra no sistema depois de passar por centenas de testes automáticos.</p></div></div><div class="col"><pre class="term">✔ maior(9, 2, 3)
+✘ maior(3, 9, 5): esperado 9, obtido 5
+✔ maior(1, 2, 3)
+✔ maior(-4, -1, -9)</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">11 / 21</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 22</span></div>
   <h2>Palavras da aula</h2>
   <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Bug</b></td><td>um erro no programa</td></tr><tr><td><b>Depurar</b> (debug)</td><td>encontrar a causa de um erro e corrigi-la</td></tr><tr><td><b>Rastro</b></td><td><code>escreva</code> temporário que mostra valores durante a execução</td></tr><tr><td><b>Depurador</b></td><td>ferramenta que roda o programa linha por linha</td></tr><tr><td><b>Ponto de parada</b> (breakpoint)</td><td>linha onde o depurador pausa o programa</td></tr><tr><td><b>Caso de teste</b></td><td>entrada com a saída esperada, decidida antes de rodar</td></tr><tr><td><b>Teste automático</b></td><td>código que confere outro código e aponta as falhas</td></tr><tr><td><b>Regressão</b></td><td>uma correção que estraga o que já funcionava</td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">8 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">12 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 22</span></div>
   <h2>A aula em um slide</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Depuração e testes</h4> <p>· achar a <b>causa</b> com método e <b>provar</b> que funciona</p></div></div><div class="srow"><div class="node"><h4>Mensagem</h4><p>o que houve e em que linha</p><p>corrigir o primeiro erro</p></div><div class="node"><h4>Rastros</h4><p><code>escreva</code> com os valores do meio</p><p>constante <code>RASTREAR</code></p></div><div class="node"><h4>Teste de mesa</h4><p>anotar cada variável, linha a linha</p><p>no papel</p></div></div><div class="srow"><div class="node"><h4>Casos de teste</h4><p>entrada + esperado, <b>antes</b> de rodar</p><p>comum, posições, limites</p></div><div class="node"><h4>Automáticos</h4><p>o programa confere a si mesmo</p><p><code>conferir(caso, obtido, esperado)</code></p></div><div class="node"><h4>Fora do vsx</h4><p>depurador e pontos de parada</p><p>Portugol Studio</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">9 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">13 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
   <h2>Abra e rode o exemplo</h2>
-  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 22</b> ou abra <b>Portugol</b>, e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula22</b> vem para Local e <code>testes.por</code> abre no Editor.</li><li>Leia o código: os comentários explicam cada parte.</li><li>Toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">    [rastro] a=1 b=2 c=3 m=3
+  <div class="body"><div class="cols wider-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 22</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula22</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">    [rastro] a=1 b=2 c=3 m=3
 ✔ maior(1, 2, 3)
     [rastro] a=9 b=2 c=3 m=9
-✔ maior(9, 2, 3)
-    [rastro] a=3 b=9 c=5 m=5
-✘ maior(3, 9, 5): esperado 9, obtido 5
-✔ eh_par com 10, 7 e 0
-
-Falhas: 1</pre>
-<div class="box tip"><b>Sua vez</b><p>Corrija a linha do erro (<code>c &gt; a</code> deve ser <code>c &gt; m</code>), rode e veja <b>Falhas: 0</b>. Depois mude <code>RASTREAR</code> para <code>falso</code>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">10 / 14</span></div>
+✔ maior(9, 2, 3)</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">14 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
-  <h2>O coração do exemplo</h2>
-  <div class="body"><pre class="small"><span class="k">funcao</span> <span class="t">inteiro</span> maior(<span class="t">inteiro</span> a, <span class="t">inteiro</span> b, <span class="t">inteiro</span> c) {
+  <h2>O que aparece na tela</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O 3º caso falhou: o rastro mostra <code>m=5</code>, mas o maior era 9.</p>
+<div class="box tip"><b>Sua vez</b><p>Corrija a linha do erro (<code>c &gt; a</code> deve ser <code>c &gt; m</code>), rode e veja <b>Falhas: 0</b>. Depois mude <code>RASTREAR</code> para <code>falso</code>.</p></div></div><div class="col"><pre class="term">    [rastro] a=3 b=9 c=5 m=5
+✘ maior(3, 9, 5): esperado 9, obtido 5
+✔ eh_par com 10, 7 e 0
+
+Falhas: 1</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">15 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
+  <h2>O coração do exemplo (1/2)</h2>
+  <div class="body"><pre><span class="k">funcao</span> <span class="t">inteiro</span> maior(<span class="t">inteiro</span> a, <span class="t">inteiro</span> b, <span class="t">inteiro</span> c) {
   <span class="t">inteiro</span> m = a
   <span class="k">se</span> (b &gt; m) { m = b }
   <span class="k">se</span> (c &gt; a) { m = c }      <span class="c">// ERRO de lógica: compara com a</span>
@@ -126,16 +162,21 @@ Falhas: 1</pre>
     <span class="k">escreva</span>(<span class="s">"    [rastro] a="</span>, a, <span class="s">" b="</span>, b, <span class="s">" c="</span>, c, <span class="s">" m="</span>, m, <span class="s">"\n"</span>)
   }
   <span class="k">retorne</span> m
-}</pre>
-<pre class="small">conferir(<span class="s">"maior(1, 2, 3)"</span>, maior(<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>), <span class="n">3</span>)
+}</pre></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">16 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
+  <h2>O coração do exemplo (2/2)</h2>
+  <div class="body"><pre>conferir(<span class="s">"maior(1, 2, 3)"</span>, maior(<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>), <span class="n">3</span>)
 conferir(<span class="s">"maior(9, 2, 3)"</span>, maior(<span class="n">9</span>, <span class="n">2</span>, <span class="n">3</span>), <span class="n">9</span>)
 conferir(<span class="s">"maior(3, 9, 5)"</span>, maior(<span class="n">3</span>, <span class="n">9</span>, <span class="n">5</span>), <span class="n">9</span>)</pre></div>
-  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">11 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">17 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 22</span></div>
   <h2>Parte 1 · Ache o erro</h2>
-  <div class="body"><div class="cols"><div class="col"><pre class="small"><span class="c">// deveria somar de 1 até n</span>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre class="small"><span class="c">// deveria somar de 1 até n</span>
 <span class="k">funcao</span> <span class="t">inteiro</span> soma_ate(<span class="t">inteiro</span> n) {
   <span class="t">inteiro</span> s = <span class="n">0</span>
   <span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">1</span>; i &lt; n; i++) {
@@ -143,28 +184,27 @@ conferir(<span class="s">"maior(3, 9, 5)"</span>, maior(<span class="n">3</span>
   }
   <span class="k">retorne</span> s
 }</pre></div><div class="col"><div class="fill"><div>a) <code>soma_ate(3)</code> deveria dar</div><div class="blank"></div><div>b) mas dá</div><div class="blank"></div><div>c) a linha do erro</div><div class="blank"></div><div>d) a correção</div><div class="blank"></div><div>e) um caso que <b>não</b> revela o erro</div><div class="blank"></div><div>f) um caso-limite para testar</div><div class="blank"></div></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">12 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">18 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 22</span></div>
   <h2>Parte 2 · Escreva os testes</h2>
-  <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>testar.por</code> com as funções:</p>
+  <div class="body"><div class="cols wide-left"><div class="col"><p>Crie no vsx o arquivo <code>testar.por</code> com as funções:</p>
 <ol><li><code>inteiro absoluto(inteiro n)</code>: o valor sem sinal;</li><li><code>logico bissexto(inteiro ano)</code>;</li><li>o procedimento <code>conferir</code> do exemplo.</li></ol>
-<p>Escreva <b>pelo menos 6 casos de teste</b>, incluindo limites, e mostre o total de falhas.</p></div><div class="col"><pre class="term">✔ absoluto(-5)
+<p>Escreva <b>pelo menos 6 casos de teste</b>, incluindo limites, e mostre o total de falhas.</p>
+<div class="box tip"><b>Lógico vira inteiro</b><p>Para conferir um <code>logico</code>, compare com uma expressão: <code>conferir("bissexto(1900)", bissexto(1900) == falso …)</code>, ou crie um <code>conferir_logico</code>.</p></div></div><div class="col"><pre class="term">✔ absoluto(-5)
 ✔ absoluto(0)
 ✔ absoluto(7)
 ✔ bissexto(2024)
 ✔ bissexto(1900)
 ✔ bissexto(2000)
-Falhas: 0</pre>
-<div class="box tip"><b>Lógico vira inteiro</b><p>Para conferir um <code>logico</code>, compare com uma expressão: <code>conferir("bissexto(1900)", bissexto(1900) == falso …)</code>, ou crie um <code>conferir_logico</code>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">13 / 14</span></div>
+Falhas: 0</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">19 / 21</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 22</span></div>
   <h2>Caça aos bugs</h2>
-  <div class="body"><div class="cols"><div class="col"><p>O programa abaixo deveria mostrar a <b>média</b> e <b>quantos</b> valores ficaram acima dela. Ele tem <b>3 erros</b>. Use rastros e testes para encontrá-los.</p>
-<pre class="small"><span class="t">real</span> v[<span class="n">4</span>] = {<span class="n">6.0</span>, <span class="n">8.0</span>, <span class="n">5.0</span>, <span class="n">9.0</span>}
+  <div class="body"><div class="cols wider-left"><div class="col"><pre class=""><span class="t">real</span> v[<span class="n">4</span>] = {<span class="n">6.0</span>, <span class="n">8.0</span>, <span class="n">5.0</span>, <span class="n">9.0</span>}
 <span class="t">real</span> soma = <span class="n">0.0</span>
 <span class="t">inteiro</span> acima
 <span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt;= <span class="n">4</span>; i++) {
@@ -173,12 +213,20 @@ Falhas: 0</pre>
 <span class="t">real</span> media = soma / <span class="n">3</span>
 <span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; <span class="n">4</span>; i++) {
   <span class="k">se</span> (v[i] &gt; media) { acima = acima + <span class="n">1</span> }
-}</pre></div><div class="col"><p>Esperado:</p>
+}</pre></div><div class="col"><p>O programa deveria mostrar a <b>média</b> e <b>quantos</b> valores ficaram acima dela. Ele tem <b>3 erros</b>. Use rastros e testes para encontrá-los.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">20 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 22</span></div>
+  <h2>Caça aos bugs: pistas</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Esperado:</p>
 <pre class="term">Média: 7.0
 Acima: 2</pre>
 <div class="box tip"><b>Dica</b><p>Um erro é de <b>execução</b>, um é de <b>lógica</b> e um pode passar despercebido no vsx, mas não em outras linguagens.</p></div>
-<div class="box goal"><b>Próxima aula</b><p>Aula 23 · Noções de complexidade de algoritmos</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">14 / 14</span></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 23 · Noções de complexidade de algoritmos</p></div></div><div class="col"><p>Comece com um rastro dentro do primeiro laço e confira cada volta:</p>
+<pre class=""><span class="k">escreva</span>(<span class="s">"[rastro] i="</span>, i,
+        <span class="s">" soma="</span>, soma, <span class="s">"\n"</span>)</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 22</span><span class="pg">21 / 21</span></div>
 </section>
 <script>
   // o slide (254 mm) encolhe para caber na largura da tela

@@ -61,9 +61,9 @@ Resolva sempre **uma operação por vez**, reescrevendo a expressão:
 
 ```term
 2 + 3 * 4 - 10 / 5
-2 + ⟦12⟧ - 10 / 5      * primeiro
-2 + 12 - ⟦2⟧           depois /
-⟦14⟧ - 2               + e -: da esquerda
+2 + ⟦12⟧ - 10 / 5   * primeiro
+2 + 12 - ⟦2⟧   depois /
+⟦14⟧ - 2   + e -: da esquerda
 ⟦12⟧
 ```
 |||
@@ -71,7 +71,7 @@ Com parênteses, a ordem muda:
 
 ```term
 (2 + 3) * 4
-⟦5⟧ * 4                os parênteses primeiro
+⟦5⟧ * 4    os parênteses primeiro
 ⟦20⟧
 ```
 
@@ -79,46 +79,54 @@ Com parênteses, a ordem muda:
 > Sublinhe a operação da vez, resolva e reescreva. É assim que se confere uma expressão sem errar.
 
 ## Parênteses mudam o resultado
-A média de três notas **sem parênteses** fica errada:
-
-```portugol
-real errada = p1 + p2 + trab / 3
-real certa = (p1 + p2 + trab) / 3
-```
+A média de três notas **sem parênteses** fica errada: a divisão vem antes da soma, então só `trab` é dividido por 3.
 
 Com notas 7, 8 e 9: a errada faz `7 + 8 + 3` = **18.0**; a certa faz `24 / 3` = **8.0**.
 |||
-Na **média ponderada**, cada nota tem um peso. Provas com peso 2 e trabalho com peso 1:
-
 ```portugol
-real p = (p1 * 2 + p2 * 2 + trab) / 5
-```
+real errada =
+  p1 + p2 + trab / 3
 
-O `*` já vem antes do `+`, então não precisa de parênteses nos pesos; mas a soma toda precisa, para dividir só no fim.
+real certa =
+  (p1 + p2 + trab) / 3
+```
 
 > [!tip] Na dúvida, use parênteses
 > Parênteses a mais não atrapalham e deixam a conta mais fácil de ler.
+
+## Média ponderada
+Na **média ponderada**, cada nota tem um peso. Aqui, as provas têm peso 2 e o trabalho, peso 1. Os pesos somam 2 + 2 + 1 = **5**.
+
+O `*` já vem antes do `+`, então não precisa de parênteses nos pesos; mas a soma toda precisa, para dividir só no fim.
+|||
+```portugol
+real p =
+  (p1 * 2 + p2 * 2 + trab) / 5
+```
+
+Com notas 7, 8 e 9: `(14 + 16 + 9) / 5` = `39 / 5` = **7.8**.
 
 ## Expressões lógicas: e antes de ou
 O `e` é resolvido **antes** do `ou`, como a multiplicação antes da soma:
 
 ```term
 verdadeiro ou falso e falso
-verdadeiro ou ⟦falso⟧        e primeiro
+verdadeiro ou ⟦falso⟧  e primeiro
 ⟦verdadeiro⟧
-```
-|||
-Quando a regra mistura `e` e `ou`, escreva os parênteses para mostrar o que você quer:
-
-```portugol
-// entra quem tem 16 anos ou mais,
-// ou quem tem menos de 12 acompanhado
-logico entra = idade >= 16 ou
-  (idade < 12 e acompanhado)
 ```
 
 > [!note] Uma expressão pode continuar na linha de baixo
 > O Portugol junta as linhas até a expressão terminar.
+|||
+Quando a regra mistura `e` e `ou`, escreva os parênteses para mostrar o que você quer:
+
+```portugol
+// entra quem tem 16 ou mais
+// ou quem tem menos de 12 anos
+// e está acompanhado
+logico entra = idade >= 16 ou
+  (idade < 12 e acompanhado)
+```
 
 ## Da matemática para o Portugol
 | Na matemática | No Portugol |
@@ -163,9 +171,11 @@ Passo a passo | uma operação por vez, reescrevendo a expressão ;; Lógicas | 
 |||
 {{saida}}
 
-## O coração do exemplo
-{{codigo:16-21 .small}}
-{{codigo:27-30 .small}}
+## O coração do exemplo (1/2)
+{{codigo:16-21}}
+
+## O coração do exemplo (2/2)
+{{codigo:27-30}}
 
 > [!tip] Experimente
 > Troque `(p1 + p2 + trab) / 3` por `p1 + p2 + trab / 3` e rode de novo com as mesmas notas: o resultado muda.
@@ -189,6 +199,8 @@ Crie no vsx o arquivo `conversor.por`. O programa deve:
 1. ler uma temperatura em **Celsius** e mostrar em **Fahrenheit** (`C × 9 ÷ 5 + 32`) e em **Kelvin** (`C + 273.15`);
 2. ler o **peso** (kg) e a **altura** (m) e mostrar o **IMC** (`peso ÷ altura²`);
 3. guardar numa variável `logico` se o IMC está na faixa **normal**: de 18.5 até menos de 25.
+
+Ao lado, um jeito possível de a tela ficar.
 |||
 ```term
 Temperatura em Celsius: ⟦25⟧
@@ -199,7 +211,6 @@ Altura (m): ⟦1.75⟧
 IMC: 22.857142857142858
 Faixa normal? verdadeiro
 ```
-<p class="muted small">Um jeito possível de a tela ficar.</p>
 
 > [!tip] Dica
 > Use variáveis `real` e confira cada fórmula com uma conta que você sabe de cabeça: 0 °C são 32 °F.

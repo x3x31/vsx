@@ -20,7 +20,7 @@ espera: Média da turma: 7\.0[\s\S]*Ana: 8\.0[\s\S]*Carla: 9\.5[\s\S]*Bruno: 6\.
 Para guardar as notas de 4 alunos, você criaria 4 variáveis: `n1`, `n2`, `n3`, `n4`. E para 40 alunos?
 
 Pior: para saber **quem ficou acima da média**, é preciso **guardar todas** as notas primeiro, calcular a média e só depois comparar.
-|||
+||| >
 Um **vetor** (ou **array**) é **uma variável com várias posições**, todas do **mesmo tipo**:
 
 <div class="memory tight"><div class="cell"><span class="label">notas[0]</span><div class="val">8.0</div></div><div class="cell"><span class="label">notas[1]</span><div class="val">4.5</div></div><div class="cell"><span class="label">notas[2]</span><div class="val">9.5</div></div><div class="cell"><span class="label">notas[3]</span><div class="val">6.0</div></div></div>
@@ -31,12 +31,17 @@ Cada posição tem um número, o **índice**, e funciona como uma variável comu
 O **tamanho** vai entre colchetes `[ ]` e **não muda** depois.
 
 ```portugol
-real notas[4]      // 4 posições, valem 0.0
-inteiro gols[10]   // 10 posições, valem 0
-cadeia nomes[3] = {"Ana", "Bruno", "Carla"}
-real precos[] = {5.0, 6.5, 7.0} // tam. 3
+// 4 posições, valem 0.0
+real notas[4]
+// 10 posições, valem 0
+inteiro gols[10]
+// já nasce com valores
+cadeia nomes[3] =
+  {"Ana", "Bruno", "Carla"}
+// tamanho 3, contado pelos valores
+real precos[] = {5.0, 6.5, 7.0}
 ```
-|||
+||| <
 > [!tip] Use uma constante para o tamanho
 > `const inteiro TAM = 4` e depois `real notas[TAM]`. Para mudar o tamanho, basta trocar um número.
 
@@ -47,10 +52,14 @@ real precos[] = {5.0, 6.5, 7.0} // tam. 3
 A **primeira** posição é a **0**. Num vetor de tamanho 4, os índices vão de **0 a 3**.
 
 ```portugol
-notas[0] = 8.0      // guarda na 1ª posição
-escreva(notas[2])   // mostra a 3ª
-notas[1] += 1       // muda a 2ª
-leia(notas[3])      // lê direto na 4ª
+// guarda na 1ª posição
+notas[0] = 8.0
+// mostra a 3ª
+escreva(notas[2])
+// muda a 2ª
+notas[1] += 1
+// lê direto na 4ª
+leia(notas[3])
 ```
 |||
 O índice pode ser uma **variável** ou uma **expressão**: `notas[i]`, `notas[i + 1]`, `notas[TAM - 1]` (a última).
@@ -61,14 +70,22 @@ O índice pode ser uma **variável** ou uma **expressão**: `notas[i]`, `notas[i
 ## Percorrendo um vetor
 **Percorrer** é passar por todas as posições, uma de cada vez. O `para` é perfeito: o contador vira o índice.
 
+Na 1ª volta, `i` vale 0 e o `leia` guarda em `notas[0]`; na última, `i` vale `TAM - 1`.
+
+> [!tip] Repare no limite
+> `i < TAM`, e não `i <= TAM`: o último índice é `TAM - 1`.
+||| >
 ```portugol
 para (inteiro i = 0; i < TAM; i++) {
   leia(notas[i])
 }
 ```
-|||
-Depois, outro laço **consulta** o que foi guardado:
 
+## Consultando o vetor
+Depois, outro laço **consulta** o que foi guardado: as notas continuam no vetor.
+
+Para cada posição `i`, o programa compara a nota com a média. Se for maior, mostra o nome que está **na mesma posição** do vetor `nomes`.
+||| >
 ```portugol
 para (inteiro i = 0; i < TAM; i++) {
   se (notas[i] > media) {
@@ -77,28 +94,32 @@ para (inteiro i = 0; i < TAM; i++) {
 }
 ```
 
-> [!tip] Repare no limite
-> `i < TAM`, e não `i <= TAM`: o último índice é `TAM - 1`.
-
-## Vetores paralelos e tamanho
+## Vetores paralelos
 **Vetores paralelos** guardam dados que se correspondem pelo **mesmo índice**: `nomes[2]` e `notas[2]` são da mesma aluna.
-
-```portugol
-cadeia nomes[3] = {"Ana", "Bruno", "Carla"}
-real notas[3] = {8.0, 4.5, 9.5}
-// mostra Carla: 9.5
-escreva(nomes[2], ": ", notas[2])
-```
-|||
-Para saber o **tamanho** de um vetor, use a biblioteca **Util**:
-
-```portugol
-inclua biblioteca Util --> u
-escreva(u.numero_elementos(notas)) // 3
-```
 
 > [!note] Mesmo tipo
 > Um vetor guarda **um tipo só**. Por isso nome e nota ficam em dois vetores.
+||| >
+```portugol
+cadeia nomes[3] =
+  {"Ana", "Bruno", "Carla"}
+real notas[3] = {8.0, 4.5, 9.5}
+
+// mostra Carla: 9.5
+escreva(nomes[2], ": ", notas[2])
+```
+
+## Tamanho de um vetor
+Para saber o **tamanho** de um vetor, use a biblioteca **Util**: a função `numero_elementos` conta as posições.
+
+Ela ajuda quando o vetor nasce com valores e o tamanho não foi escrito, como em `real precos[] = {5.0, 6.5, 7.0}`.
+||| >
+```portugol
+inclua biblioteca Util --> u
+
+// mostra 3
+escreva(u.numero_elementos(notas))
+```
 
 # Vocabulário
 ## Palavras da aula {.compact}
@@ -125,16 +146,24 @@ Paralelos | mesmo índice, dados ligados | `nomes[i]` e `notas[i]` ;; Tamanho | 
 ## Abra e rode o exemplo
 {{passos}}
 |||
-{{saida}}
+{{saida:1-6}}
+
+## O que aparece na tela
+{{saida:7-11}}
+|||
+Depois de guardar as quatro notas, o programa ainda **lembra** de todas: por isso consegue listar quem ficou acima da média.
+
+A última linha mostra uma posição **alterada**: `notas[1] = 6.0` trocou a nota do Bruno.
 
 > [!tip] Experimente errar
 > Troque `i < TAM` por `i <= TAM` e rode: o vsx mostra o erro de posição que não existe.
 
-## O coração do exemplo
-{{codigo:8-9 .small}}
-{{codigo:12-16 .small}}
-|||
-{{codigo:22-26 .small}}
+## O coração do exemplo (1/2)
+{{codigo:8-9}}
+{{codigo:12-16}}
+
+## O coração do exemplo (2/2)
+{{codigo:22-26}}
 
 # Exercício
 ## Parte 1 · Acompanhe o vetor
@@ -146,7 +175,7 @@ para (inteiro i = 1; i < 5; i += 2) {
   v[i] = 0
 }
 ```
-|||
+||| <
 Depois do trecho, qual o valor de:
 
 - a) `v[0]` ___
@@ -163,7 +192,7 @@ Crie no vsx o arquivo `temperaturas.por`. O programa deve:
 2. mostrar a **média** da semana;
 3. mostrar **quantos dias** ficaram acima da média e **quais** (pelo número do dia);
 4. mostrar as temperaturas **de trás para a frente**.
-|||
+||| >
 ```term
 Dia 1: ⟦30⟧
 …

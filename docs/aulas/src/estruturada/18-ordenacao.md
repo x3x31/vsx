@@ -29,10 +29,12 @@ Dados ordenados são mais fáceis de usar:
 Antes | `29 10 14 37 13 5` -> ordenar | crescente -> Depois | `5 10 13 14 29 37`
 ```
 
-> [!note] Tudo é troca
-> Os métodos simples usam a mesma peça: **comparar** dois elementos e **trocar** quando estão fora de ordem. A troca usa a variável auxiliar da aula 09.
+## Tudo é troca
+Os métodos simples usam a mesma peça: **comparar** dois elementos e **trocar** quando estão fora de ordem. A troca usa a variável auxiliar da aula 09.
 
-```portugol small
+`aux` guarda o valor de `v[a]` antes de ele ser apagado; depois, esse valor vai para `v[b]`.
+|||
+```portugol
 inteiro aux = v[a]
 v[a] = v[b]
 v[b] = aux
@@ -59,7 +61,9 @@ Primeira passada em `29 10 14 37 13 5`:
 ## Método da bolha: o código
 Dois laços **aninhados**: o de fora conta as passadas, o de dentro compara os vizinhos.
 
-```portugol small
+`i < n - p`: a cada passada, o fim do vetor já está pronto e não precisa ser comparado.
+||| >>
+```portugol
 para (inteiro p = 1; p < n; p++) {
   para (inteiro i = 0; i < n - p; i++) {
     se (v[i] > v[i + 1]) {
@@ -68,39 +72,54 @@ para (inteiro p = 1; p < n; p++) {
   }
 }
 ```
-|||
-`i < n - p`: a cada passada, o fim do vetor já está pronto e não precisa ser comparado.
 
+## Bolha: limite e ordem
 > [!goal] Cuidado com o limite
 > Com `i < n`, o `v[i + 1]` da última volta sai do vetor: *A posição 6 não existe…*
 
 > [!tip] Decrescente
 > Troque `>` por `<` na comparação. Só isso.
+|||
+```portugol
+// decrescente: < no lugar de >
+se (v[i] < v[i + 1]) {
+  trocar(v, i, i + 1)
+}
+```
 
 ## Método da seleção
 A **seleção** procura o **menor** elemento e o coloca na **primeira** posição. Depois procura o menor do resto e coloca na segunda. E assim por diante.
 
-```portugol small
+> [!note] Poucas trocas
+> A seleção faz no máximo **uma troca por passada**. A bolha pode trocar muito mais.
+||| >>
+```portugol
 para (inteiro i = 0; i < n - 1; i++) {
   inteiro menor = i
   para (inteiro j = i + 1; j < n; j++) {
-    se (v[j] < v[menor]) { menor = j }
+    se (v[j] < v[menor]) {
+      menor = j
+    }
   }
   trocar(v, i, menor)
 }
 ```
-|||
-```term small
-29 10 14 37 13 5    menor: 5  → troca com 29
- 5 10 14 37 13 29   menor: 10 → já está no lugar
- 5 10 14 37 13 29   menor: 13 → troca com 14
- 5 10 13 37 14 29   menor: 14 → troca com 37
- 5 10 13 14 37 29   menor: 29 → troca com 37
+
+## Seleção passo a passo
+A cada passada, o **menor do resto** vai para a próxima posição.
+
+Na 2ª passada, o menor do resto já é o 10, que está no lugar: não há troca.
+
+Depois de 5 passadas, as 6 posições estão em ordem.
+||| >
+```term
+29 10 14 37 13 5  → 5 troca com 29
+ 5 10 14 37 13 29 → 10 fica
+ 5 10 14 37 13 29 → 13 troca com 14
+ 5 10 13 37 14 29 → 14 troca com 37
+ 5 10 13 14 37 29 → 29 troca com 37
  5 10 13 14 29 37
 ```
-
-> [!note] Poucas trocas
-> A seleção faz no máximo **uma troca por passada**. A bolha pode trocar muito mais.
 
 ## Comparando e ordenando paralelos
 | | Bolha | Seleção |
@@ -147,13 +166,21 @@ Decrescente | inverte a comparação | `>` vira `<` ;; Paralelos | troca nos **d
 ## Abra e rode o exemplo
 {{passos}}
 |||
-{{saida}}
+{{saida:1-6}}
+
+## O que aparece na tela
+Cada passada leva o **maior** número que sobrou para o fim: primeiro o 37, depois o 29, e assim por diante.
 
 > [!tip] Experimente
 > Digite 1 2 3 4 5 6, já em ordem. Quantas trocas?
+||| >
+{{saida:7-13}}
 
-## O coração do exemplo
-{{codigo:20-33}}
+## O coração do exemplo (1/2)
+{{codigo:20-32}}
+
+## O coração do exemplo (2/2)
+{{codigo:33-33}}
 
 # Exercício
 ## Parte 1 · Teste de mesa
@@ -169,10 +196,12 @@ Ordene `{7, 3, 9, 1}` em ordem crescente. Escreva o vetor ao fim de cada passada
 ## Parte 2 · Ranking do campeonato
 Crie no vsx o arquivo `ranking.por` com dois vetores paralelos:
 
-```portugol small
-cadeia times[5] = {"Leões", "Águias", "Tubarões",
-                   "Lobos", "Falcões"}
-inteiro pontos[5] = {12, 18, 9, 18, 15}
+```portugol
+cadeia times[5] = {
+  "Leões", "Águias", "Tubarões",
+  "Lobos", "Falcões"}
+inteiro pontos[5] =
+  {12, 18, 9, 18, 15}
 ```
 
 Ordene pela pontuação, do **maior** para o **menor**, com o método da **seleção**, e mostre a classificação.

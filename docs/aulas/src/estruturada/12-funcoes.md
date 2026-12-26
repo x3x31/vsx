@@ -59,17 +59,19 @@ funcao real fahrenheit(real c) {
   retorne c * 9 / 5 + 32
 }
 ```
+
+> [!goal] Sempre retorne
+> Uma função que termina sem `retorne` dá erro no vsx: *A função "x" terminou sem um "retorne"*.
 |||
 A chamada **vira o valor** devolvido. Por isso ela pode ir numa conta, numa variável ou num `escreva`:
 
 ```portugol
-real f = fahrenheit(25.0)  // 77.0
-escreva(fahrenheit(0.0))   // 32.0
+// f vale 77.0
+real f = fahrenheit(25.0)
+// mostra 32.0
+escreva(fahrenheit(0.0))
 se (fahrenheit(c) > 100) { … }
 ```
-
-> [!goal] Sempre retorne
-> Uma função que termina sem `retorne` dá erro no vsx: *A função "x" terminou sem um "retorne"*.
 
 ## Parâmetros: a entrada da sub-rotina
 Os **parâmetros** são variáveis que a sub-rotina **recebe** entre os parênteses. Cada um tem **tipo** e **nome**:
@@ -81,16 +83,16 @@ funcao titulo(cadeia texto) {
   linha()
 }
 ```
-|||
+
+> [!note] Próxima aula
+> Parâmetros, argumentos e retorno ganham uma aula só para eles, com vários parâmetros e tipos.
+||| <
 Na chamada, você passa os **argumentos**, os valores de verdade:
 
 ```portugol
 titulo("Conversor")
 titulo("Fim")
 ```
-
-> [!note] Próxima aula
-> Parâmetros, argumentos e retorno ganham uma aula só para eles, com vários parâmetros e tipos.
 
 > [!goal] Na quantidade certa
 > `titulo()` sem argumento dá erro: *"titulo" recebe 1 valor(es), mas aqui tem 0*.
@@ -135,11 +137,12 @@ Parâmetros | o que a sub-rotina recebe | `(cadeia texto)` ;; Fluxo | desvia, ex
 > [!tip] Experimente
 > Chame `titulo("Até logo")` no fim de `inicio()`. Uma linha a mais, três linhas na tela.
 
-## O coração do exemplo
-{{codigo:6-8 .small}}
-{{codigo:17-19 .small}}
-|||
-{{codigo:36-38 .small}}
+## O coração do exemplo (1/2)
+{{codigo:6-8}}
+{{codigo:17-19}}
+
+## O coração do exemplo (2/2)
+{{codigo:36-38}}
 
 O procedimento `linha()` é chamado **4 vezes**: duas por `titulo` e mais duas em `inicio`.
 
@@ -159,7 +162,7 @@ funcao inicio() {
   aviso("fim")
 }
 ```
-|||
+||| <
 - a) valor de `a` ___
 - b) 1ª linha na tela ___
 - c) 2ª linha na tela ___
@@ -194,7 +197,8 @@ Crie a função `logico primo(inteiro n)` e use-a para mostrar todos os primos d
 |||
 ```term
 Primos até 50:
-2 3 5 7 11 13 17 19 23 29 31 37 41 43 47
+2 3 5 7 11 13 17 19 23
+29 31 37 41 43 47
 ```
 
 > [!tip] Divisível

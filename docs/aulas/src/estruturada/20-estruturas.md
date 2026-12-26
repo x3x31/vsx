@@ -17,25 +17,27 @@ espera: Fila: \[Ana, Bruno\][\s\S]*Atendido: Ana[\s\S]*Fila: \[Bruno, Carla\][\s
 
 # Explicação
 ## Vetor + contador = lista
-O vetor tem tamanho **fixo**, mas nem sempre está cheio. Com uma variável que conta **quantos** elementos estão em uso, ele vira uma **lista**:
-
-```portugol small
-const inteiro MAX = 10
-cadeia lista[MAX]
-inteiro qtd = 0          // começa vazia
-
-lista[qtd] = "Ana"       // insere no fim
-qtd++
-```
-|||
-<div class="memory tight"><div class="cell"><span class="label">[0]</span><div class="val">Ana</div></div><div class="cell"><span class="label">[1]</span><div class="val">Bia</div></div><div class="cell"><span class="label">[2]</span><div class="val">–</div></div><div class="cell"><span class="label">[3]</span><div class="val">–</div></div></div>
+O vetor tem tamanho **fixo**, mas nem sempre está cheio. Com uma variável que conta **quantos** elementos estão em uso, ele vira uma **lista**.
 
 Com `qtd = 2`, só as posições **0 e 1** valem. As outras ainda estão livres.
+||| >
+<div class="memory tight"><div class="cell"><span class="label">[0]</span><div class="val">Ana</div></div><div class="cell"><span class="label">[1]</span><div class="val">Bia</div></div><div class="cell"><span class="label">[2]</span><div class="val">–</div></div><div class="cell"><span class="label">[3]</span><div class="val">–</div></div></div>
 
-> [!tip] Remover do meio
-> Para tirar o elemento da posição `p`, cada um depois dele **anda uma casa** para a esquerda, e `qtd` diminui.
+```portugol
+const inteiro MAX = 10
+cadeia lista[MAX]
+inteiro qtd = 0  // começa vazia
 
-```portugol small
+lista[qtd] = "Ana"  // insere no fim
+qtd++
+```
+
+## Remover do meio
+Para tirar o elemento da posição `p`, cada um depois dele **anda uma casa** para a esquerda, e `qtd` diminui.
+
+Removendo a posição 0 de `[Ana, Bia]`: `Bia` vai para a posição 0 e `qtd` vira 1.
+||| >>
+```portugol
 para (inteiro i = p; i < qtd - 1; i++) {
   lista[i] = lista[i + 1]
 }
@@ -65,7 +67,9 @@ Desfazer | Ctrl+Z desfaz a última ação ;; Voltar | o botão voltar do navegad
 ## Fila: o primeiro sai primeiro
 Uma **fila** entra pelo **fim** e sai pelo **começo**, como a fila do lanche. Em inglês, **FIFO** (*first in, first out*).
 
-```portugol small
+Quem sai é sempre `f[0]`; depois, todos andam uma casa.
+||| >>
+```portugol
 // enfileirar: no fim
 f[qtd] = valor
 qtd++
@@ -76,9 +80,10 @@ para (inteiro i = 0; i < qtd - 1; i++) {
 }
 qtd--
 ```
-|||
+
+## Onde aparecem filas
 ```scheme
-# Onde aparecem filas
+= Filas | quem chega primeiro é atendido primeiro
 Impressora | os documentos saem na ordem de envio ;; Senhas | caixas, suporte, lanchonete ;; Mensagens | entregues na ordem em que chegaram
 ```
 
@@ -92,10 +97,12 @@ Toda estrutura em vetor tem dois limites, que o programa precisa **conferir ante
 |---|---|---|
 | **Cheia** | `qtd == MAX` | recusar a entrada |
 | **Vazia** | `qtd == 0` | não há o que tirar |
+
+O contador vai por **referência** (`&qtd`): a função precisa mudar o original.
 |||
-```portugol small
-funcao enfileirar(cadeia f[], inteiro &qtd,
-                  cadeia nome) {
+```portugol
+funcao enfileirar(cadeia f[],
+    inteiro &qtd, cadeia nome) {
   se (qtd == MAX) {
     escreva("Fila cheia!\n")
   } senao {
@@ -104,8 +111,6 @@ funcao enfileirar(cadeia f[], inteiro &qtd,
   }
 }
 ```
-
-O contador vai por **referência** (`&qtd`): a função precisa mudar o original.
 
 ## Comparando as três
 | | Lista | Pilha | Fila |
@@ -146,15 +151,21 @@ Cheia | recusar entrada | `qtd == MAX` ;; Vazia | não há o que tirar | `qtd ==
 ## Abra e rode o exemplo
 {{passos}}
 |||
-{{saida:3-15}}
+{{saida:3-9}}
+
+## O que aparece na tela
+Cada `-` atende quem está no **começo** da fila: primeiro Ana, depois Bruno. Quem chegou por último espera mais.
 
 > [!tip] Experimente
 > Digite `-` com a fila vazia. E coloque 11 nomes seguidos.
+|||
+{{saida:10-15}}
 
-## O coração do exemplo
-{{codigo:16-23 .small}}
-||| <
-{{codigo:63-66 .small}}
+## O coração do exemplo (1/2)
+{{codigo:16-23}}
+
+## O coração do exemplo (2/2)
+{{codigo:63-66}}
 
 A **fila** atende na ordem de chegada; o **histórico** é uma **pilha**: mostra primeiro quem foi atendido por último.
 
@@ -162,8 +173,13 @@ A **fila** atende na ordem de chegada; o **histórico** é uma **pilha**: mostra
 ## Parte 1 · Acompanhe as operações
 Começando **vazias**, uma pilha `P` e uma fila `F` recebem a mesma sequência:
 
-```term small
-entra 5, entra 8, entra 2, sai, entra 7, sai
+```term
+entra 5
+entra 8
+entra 2
+sai
+entra 7
+sai
 ```
 |||
 - a) o 1º valor que sai da pilha ___

@@ -32,36 +32,45 @@
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 04</span></div>
   <h2>Ao final desta aula você vai saber</h2>
   <div class="body"><ol class="goals"><li>Mostrar textos e valores com <code>escreva</code>, usando <code>\n</code> e <code>\t</code>.</li><li>Receber dados com <code>leia</code>, um ou vários de uma vez.</li><li>Converter tipos com a biblioteca <b>Tipos</b>: texto para número e número para texto.</li><li><b>Arredondar</b> e <b>cortar</b> casas decimais com segurança.</li></ol></div>
-  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">2 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">2 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
   <h2>Saída: o comando escreva</h2>
   <div class="body"><div class="cols"><div class="col"><p><code>escreva</code> mostra na tela tudo o que estiver entre os parênteses, <b>separado por vírgulas</b>: textos, variáveis e expressões.</p>
-<p>Ele <b>não pula linha sozinho</b>. Para isso existem os caracteres especiais:</p>
-<table><tr><th>Escreva</th><th>Faz</th></tr><tr><td><code>\n</code></td><td>pula para a linha de baixo</td></tr><tr><td><code>\t</code></td><td>avança até a próxima coluna (tabulação)</td></tr><tr><td><code>\"</code></td><td>mostra uma aspa dentro do texto</td></tr></table></div><div class="col"><pre class=""><span class="k">escreva</span>(<span class="s">"Olá, "</span>, nome, <span class="s">"!\n"</span>)
+<p>Ele <b>não pula linha sozinho</b>: quem pula é o <code>\n</code> no fim do texto.</p>
+<div class="box tip"><b>limpa()</b><p>O comando <code>limpa()</code> apaga tudo o que já está na tela.</p></div></div><div class="col"><pre class=""><span class="k">escreva</span>(<span class="s">"Olá, "</span>, nome, <span class="s">"!\n"</span>)
 <span class="k">escreva</span>(<span class="s">"Dobro: "</span>, n * <span class="n">2</span>, <span class="s">"\n"</span>)
 <span class="k">escreva</span>(<span class="s">"Nome\tNota\n"</span>)
 <span class="k">escreva</span>(<span class="s">"Ana\t9.5\n"</span>)</pre>
 <pre class="term">Olá, Ana!
 Dobro: 14
 Nome    Nota
-Ana     9.5</pre>
-<div class="box tip"><b>limpa()</b><p>O comando <code>limpa()</code> apaga tudo o que já está na tela.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">3 / 15</span></div>
+Ana     9.5</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">3 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Caracteres especiais</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Alguns caracteres não dá para digitar direto dentro do texto. Para eles usamos a <b>barra invertida</b> <code>\</code>: ela avisa que a letra seguinte é especial.</p>
+<p>Essa combinação se chama <b>caractere de escape</b>. O <code>n</code> vem de <i>new line</i> (linha nova) e o <code>t</code>, de <i>tab</i> (tabulação).</p>
+<p>Sem o <code>\</code>, a aspa terminaria o texto antes da hora.</p></div><div class="col"><table><tr><th>Escreva</th><th>Faz</th></tr><tr><td><code>\n</code></td><td>pula para a linha de baixo</td></tr><tr><td><code>\t</code></td><td>avança até a próxima coluna (tabulação)</td></tr><tr><td><code>\"</code></td><td>mostra uma aspa dentro do texto</td></tr></table>
+<pre class=""><span class="k">escreva</span>(<span class="s">"Ela disse \"oi\""</span>)</pre>
+<pre class="term">Ela disse "oi"</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">4 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
   <h2>Entrada: o comando leia</h2>
   <div class="body"><div class="cols"><div class="col"><p><code>leia</code> <b>para o programa</b> e espera a pessoa digitar e confirmar. O que foi digitado vai para a variável.</p>
 <p>Sempre <b>escreva a pergunta antes</b>: quem usa o programa precisa saber o que digitar.</p>
-<p>Um <code>leia</code> pode receber <b>várias variáveis</b>: cada uma recebe uma resposta, na ordem.</p></div><div class="col"><pre class=""><span class="t">inteiro</span> qtd
+<p>Um <code>leia</code> pode receber <b>várias variáveis</b>: cada uma recebe uma resposta, na ordem.</p>
+<div class="box note"><b>Em <code>cadeia</code>, entra a linha inteira</b><p><code>leia(nome)</code> com <code>cadeia</code> guarda o texto todo, com espaços: <code>Ana Souza</code>.</p></div></div><div class="col"><pre class=""><span class="t">inteiro</span> qtd
 <span class="t">real</span> preco
 <span class="k">escreva</span>(<span class="s">"Quantidade e preço: "</span>)
 <span class="k">leia</span>(qtd, preco)</pre>
-<div class="box goal"><b>O tipo da variável é conferido</b><p>Se a variável é <code>inteiro</code> e a pessoa digita <code>abc</code>, o vsx avisa: <i>Era esperado um número</i>. Para <code>real</code>, use <b>ponto</b>: <code>4.5</code>.</p></div>
-<div class="box note"><b>Em <code>cadeia</code>, entra a linha inteira</b><p><code>leia(nome)</code> com <code>cadeia</code> guarda o texto todo, com espaços: <code>Ana Souza</code>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">4 / 15</span></div>
+<div class="box goal"><b>O tipo da variável é conferido</b><p>Se a variável é <code>inteiro</code> e a pessoa digita <code>abc</code>, o vsx avisa: <i>Era esperado um número</i>. Para <code>real</code>, use <b>ponto</b>: <code>4.5</code>.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">5 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
@@ -71,7 +80,7 @@ Ana     9.5</pre>
 <pre class=""><span class="t">cadeia</span> cupom_txt = <span class="s">"15"</span>
 <span class="c">// cupom_txt * 2 → erro: é texto</span></pre>
 <div class="box goal"><b>Cuidado: real em inteiro</b><p>Guardar um <code>real</code> num <code>inteiro</code> perde a parte decimal sem avisar: <code>inteiro x = 3.7</code> guarda <b>3</b>. Quando quiser isso, deixe claro com <code>real_para_inteiro</code>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">5 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">6 / 20</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
@@ -79,47 +88,68 @@ Ana     9.5</pre>
   <div class="body"><p>Uma <b>biblioteca</b> é um conjunto de funções prontas. Para usar, inclua no começo do programa com um <b>apelido</b>: <code>inclua biblioteca Tipos --&gt; t</code>. Depois chame com o apelido e um ponto: <code>t.cadeia_para_inteiro(...)</code>.</p>
 <table><tr><th>Função</th><th>Converte</th><th>Exemplo → resultado</th></tr><tr><td><code>cadeia_para_inteiro(txt, 10)</code></td><td>texto em inteiro</td><td><code>("16", 10)</code> → <code>16</code></td></tr><tr><td><code>cadeia_para_real(txt)</code></td><td>texto em real</td><td><code>("7.5")</code> → <code>7.5</code></td></tr><tr><td><code>inteiro_para_cadeia(n, 10)</code></td><td>inteiro em texto</td><td><code>(300, 10)</code> → <code>"300"</code></td></tr><tr><td><code>real_para_inteiro(r)</code></td><td>corta os decimais</td><td><code>(7.9)</code> → <code>7</code></td></tr><tr><td><code>cadeia_e_inteiro(txt, 10)</code></td><td>confere se é inteiro</td><td><code>("12a", 10)</code> → <code>falso</code></td></tr></table>
 <p class="muted small">O 10 é a <b>base</b> do número: base 10 são os números decimais, os do dia a dia.</p></div>
-  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">6 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">7 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
   <h2>Arredondar ou cortar?</h2>
-  <div class="body"><div class="cols wide-left"><div class="col"><table><tr><th>Operação</th><th>Como</th><th>7.86666 vira</th></tr><tr><td>arredondar com 2 casas</td><td><code>mat.arredondar(x, 2)</code></td><td><code>7.87</code></td></tr><tr><td>arredondar sem casas</td><td><code>mat.arredondar(x, 0)</code></td><td><code>8.0</code></td></tr><tr><td>cortar os decimais</td><td><code>t.real_para_inteiro(x)</code></td><td><code>7</code></td></tr></table></div><div class="col"><pre class="small"><span class="k">inclua</span> <span class="k">biblioteca</span> Matematica --&gt; mat
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Arredondar</b> aproxima para o valor mais perto: 7.86666 fica 7.87 com duas casas, ou 8.0 sem casas.</p>
+<p><b>Cortar</b> (truncar) joga fora as casas decimais sem olhar para elas: 7.86666 vira 7.</p></div><div class="col"><table><tr><th>Operação</th><th>Como</th><th>7.86666 vira</th></tr><tr><td>arredondar com 2 casas</td><td><code>mat.arredondar(x, 2)</code></td><td><code>7.87</code></td></tr><tr><td>arredondar sem casas</td><td><code>mat.arredondar(x, 0)</code></td><td><code>8.0</code></td></tr><tr><td>cortar os decimais</td><td><code>t.real_para_inteiro(x)</code></td><td><code>7</code></td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">8 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Arredondar e cortar no código</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>mat.arredondar</code> vem da biblioteca <b>Matematica</b>; <code>t.real_para_inteiro</code>, da biblioteca <b>Tipos</b>. As duas linhas <code>inclua</code> trazem essas bibliotecas, com os apelidos <code>mat</code> e <code>t</code>.</p>
+<div class="box tip"><b>Arredonde só na hora de mostrar</b><p>Faça as contas com o valor completo e arredonde no <code>escreva</code>: assim os erros de arredondamento não se acumulam.</p></div></div><div class="col"><pre class=""><span class="k">inclua</span> <span class="k">biblioteca</span> Matematica --&gt; mat
 <span class="k">inclua</span> <span class="k">biblioteca</span> Tipos --&gt; t
 
 <span class="t">real</span> media = <span class="n">7.86666</span>
-<span class="k">escreva</span>(mat.arredondar(media, <span class="n">2</span>))  <span class="c">// 7.87</span>
-<span class="k">escreva</span>(t.real_para_inteiro(media)) <span class="c">// 7</span></pre>
-<div class="box tip"><b>Arredonde só na hora de mostrar</b><p>Faça as contas com o valor completo e arredonde no <code>escreva</code>: assim os erros de arredondamento não se acumulam.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">7 / 15</span></div>
+<span class="c">// mostra 7.87</span>
+<span class="k">escreva</span>(mat.arredondar(media, <span class="n">2</span>))
+<span class="c">// mostra 7</span>
+<span class="k">escreva</span>(t.real_para_inteiro(media))</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">9 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
   <h2>Juntando texto e número</h2>
-  <div class="body"><div class="cols wide-left"><div class="col"><p>Há dois jeitos de montar uma frase com valores:</p>
+  <div class="body"><div class="cols"><div class="col"><p>Há dois jeitos de montar uma frase com valores:</p>
 <table><tr><th>Jeito</th><th>Exemplo</th></tr><tr><td>vírgulas no <code>escreva</code></td><td><code>escreva("Total: ", 6)</code></td></tr><tr><td><code>+</code> entre texto e valor</td><td><code>"Total: " + 6</code></td></tr></table>
 <p>Os dois mostram <code>Total: 6</code>.</p></div><div class="col"><p>O <code>+</code> cria um <b>novo texto</b>, que pode ser guardado numa variável <code>cadeia</code>:</p>
 <pre class=""><span class="t">cadeia</span> pedido = <span class="s">"PED-"</span> + <span class="n">300</span>
 <span class="k">escreva</span>(pedido)      <span class="c">// PED-300</span></pre>
 <div class="box goal"><b>Atenção à ordem</b><p><code>"Soma: " + 2 + 3</code> dá <code>Soma: 23</code>: o texto vem primeiro e o resto é colado. Use parênteses: <code>"Soma: " + (2 + 3)</code> dá <code>Soma: 5</code>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">8 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">10 / 20</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 04</span></div>
-  <h2>Palavras da aula</h2>
-  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Entrada</b></td><td>dado que vem de fora para o programa, como o que se digita (<code>leia</code>)</td></tr><tr><td><b>Saída</b></td><td>o que o programa mostra (<code>escreva</code>)</td></tr><tr><td><b>Caractere de escape</b></td><td>combinação com <code>\</code> que vira um efeito: <code>\n</code> pula linha, <code>\t</code> tabula</td></tr><tr><td><b>Biblioteca</b></td><td>conjunto de funções prontas, incluído com <code>inclua biblioteca</code></td></tr><tr><td><b>Função</b></td><td>comando com nome que recebe valores e devolve um resultado: <code>t.real_para_inteiro(7.9)</code></td></tr><tr><td><b>Conversão implícita</b></td><td>feita sozinha pela linguagem: inteiro vira real numa conta</td></tr><tr><td><b>Conversão explícita</b></td><td>pedida pelo programador, com uma função de conversão</td></tr><tr><td><b>Truncar</b></td><td>cortar as casas decimais sem arredondar: 7.9 vira 7</td></tr><tr><td><b>Arredondar</b></td><td>aproximar para o valor mais próximo: 7.86 com 1 casa vira 7.9</td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">9 / 15</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Entrada</b></td><td>dado que vem de fora para o programa, como o que se digita (<code>leia</code>)</td></tr><tr><td><b>Saída</b></td><td>o que o programa mostra (<code>escreva</code>)</td></tr><tr><td><b>Caractere de escape</b></td><td>combinação com <code>\</code> que vira um efeito: <code>\n</code> pula linha, <code>\t</code> tabula</td></tr><tr><td><b>Biblioteca</b></td><td>conjunto de funções prontas, incluído com <code>inclua biblioteca</code></td></tr><tr><td><b>Função</b></td><td>comando com nome que recebe valores e devolve um resultado: <code>t.real_para_inteiro(7.9)</code></td></tr></table></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">11 / 20</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 04</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Conversão implícita</b></td><td>feita sozinha pela linguagem: inteiro vira real numa conta</td></tr><tr><td><b>Conversão explícita</b></td><td>pedida pelo programador, com uma função de conversão</td></tr><tr><td><b>Truncar</b></td><td>cortar as casas decimais sem arredondar: 7.9 vira 7</td></tr><tr><td><b>Arredondar</b></td><td>aproximar para o valor mais próximo: 7.86 com 1 casa vira 7.9</td></tr></table></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">12 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 04</span></div>
-  <h2>A aula em um slide</h2>
-  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Entrada → processamento → saída</h4> <p>· o caminho de todo programa</p></div></div><div class="srow"><div class="node"><h4>Entrada</h4><p><code>leia(a, b)</code> espera a pessoa digitar; o tipo é conferido</p><p>pergunte antes com <code>escreva</code></p></div><span class="sto">→</span><div class="node"><h4>Processamento</h4><p>contas e <b>conversões</b></p><p><code>t.cadeia_para_inteiro(txt, 10)</code></p></div><span class="sto">→</span><div class="node"><h4>Saída</h4><p><code>escreva</code> com vírgulas</p><p><code>\n</code> pula linha · <code>\t</code> alinha</p></div></div><div class="srow"><div class="node"><h4>Automática</h4><p>inteiro vira real sozinho</p><p><code>real total = qtd * preco</code></p></div><div class="node"><h4>Biblioteca Tipos</h4><p>texto ↔ número</p><p><code>inclua biblioteca Tipos --&gt; t</code></p></div><div class="node"><h4>Arredondar × cortar</h4><p><code>mat.arredondar(x, 2)</code> · <code>t.real_para_inteiro(x)</code></p><p>7.87 · 7</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">10 / 15</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Entrada → processamento → saída</h4> <p>· o caminho de todo programa</p></div></div><div class="srow"><div class="node"><h4>Entrada</h4><p><code>leia(a, b)</code> espera a pessoa digitar; o tipo é conferido</p><p>pergunte antes com <code>escreva</code></p></div><span class="sto">→</span><div class="node"><h4>Processamento</h4><p>contas e <b>conversões</b> de tipo</p><p><code>total = qtd * preco</code></p></div><span class="sto">→</span><div class="node"><h4>Saída</h4><p><code>escreva</code> com vírgulas</p><p><code>\n</code> pula linha · <code>\t</code> alinha</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">13 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 04</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Conversões</h4> <p>· mudar o tipo de um valor</p></div></div><div class="srow"><div class="node"><h4>Automática</h4><p>inteiro vira real sozinho</p><p><code>real total = qtd * preco</code></p></div><div class="node"><h4>Biblioteca Tipos</h4><p>texto ↔ número</p><p><code>inclua biblioteca Tipos --&gt; t</code></p></div></div><div class="srow"><div class="node"><h4>Texto para número</h4><p><code>t.cadeia_para_inteiro(txt, 10)</code></p></div><div class="node"><h4>Arredondar × cortar</h4><p><code>mat.arredondar(x, 2)</code> · <code>t.real_para_inteiro(x)</code></p><p>7.87 · 7</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">14 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
   <h2>Abra e rode o exemplo</h2>
-  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 04</b> ou abra <b>Portugol</b>, e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula04</b> vem para Local e <code>recibo.por</code> abre no Editor.</li><li>Leia o código: os comentários explicam cada parte.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol>
+  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 04</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula04</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol>
 <p class="muted small">Em "Quantidade e preço", digite um, confirme e digite o outro.</p></div><div class="col"><pre class="term">Nome do cliente: <span class="in">Ana</span>
 Quantidade e preço: <span class="in">3</span>
 <span class="in">4.5</span>
@@ -132,30 +162,35 @@ Total:		R$ 13.5
 Desconto:	15%
 A pagar:	R$ 11.48
 Pedido:		PED-300</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">11 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">15 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
-  <h2>O coração do exemplo</h2>
-  <div class="body"><pre class="small"><span class="c">// CONVERSÃO: o cupom chegou como texto</span>
+  <h2>O coração do exemplo (1/2)</h2>
+  <div class="body"><pre><span class="c">// CONVERSÃO: o cupom chegou como texto</span>
 <span class="t">inteiro</span> desconto = t.cadeia_para_inteiro(cupom_txt, <span class="n">10</span>)
 <span class="t">real</span> total = qtd * preco    <span class="c">// inteiro vira real</span>
-<span class="t">real</span> final = total - total * desconto / <span class="n">100.0</span></pre>
-<pre class="small"><span class="c">// SAÍDA: \n pula linha, \t alinha em colunas</span>
+<span class="t">real</span> final = total - total * desconto / <span class="n">100.0</span></pre></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">16 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (2/2)</h2>
+  <div class="body"><pre><span class="c">// SAÍDA: \n pula linha, \t alinha em colunas</span>
 <span class="k">escreva</span>(<span class="s">"\n======= RECIBO =======\n"</span>)
 <span class="k">escreva</span>(<span class="s">"Cliente:\t"</span>, cliente, <span class="s">"\n"</span>)
 <span class="k">escreva</span>(<span class="s">"Itens:\t\t"</span>, qtd, <span class="s">" x R$ "</span>, preco, <span class="s">"\n"</span>)
 <span class="k">escreva</span>(<span class="s">"Total:\t\tR$ "</span>, total, <span class="s">"\n"</span>)
 <span class="k">escreva</span>(<span class="s">"Desconto:\t"</span>, desconto, <span class="s">"%\n"</span>)
 <span class="k">escreva</span>(<span class="s">"A pagar:\tR$ "</span>, mat.arredondar(final, <span class="n">2</span>), <span class="s">"\n"</span>)</pre></div>
-  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">12 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">17 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 04</span></div>
   <h2>Parte 1 · Qual é o resultado?</h2>
   <div class="body"><p>Escreva o que aparece na tela ou o valor de cada expressão.</p>
 <div class="fill"><div>a) <code>escreva("A", "\n", "B")</code> (quantas linhas?)</div><div class="blank"></div><div>b) <code>t.cadeia_para_inteiro("42", 10) + 8</code></div><div class="blank"></div><div>c) <code>"42" + 8</code></div><div class="blank"></div><div>d) <code>t.real_para_inteiro(9.99)</code></div><div class="blank"></div><div>e) <code>mat.arredondar(9.99, 1)</code></div><div class="blank"></div><div>f) <code>t.cadeia_e_inteiro("3.5", 10)</code></div><div class="blank"></div><div>g) <code>"Total: " + 2 * 5</code></div><div class="blank"></div><div>h) <code>"Total: " + 2 + 5</code></div><div class="blank"></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">13 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">18 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 04</span></div>
@@ -171,7 +206,7 @@ Aluno:  Bia
 Idade:  16 anos
 Média:  8.3</pre>
 <p class="muted small">Um jeito possível de a tela ficar.</p></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">14 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">19 / 20</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 04</span></div>
@@ -182,7 +217,7 @@ Média:  8.3</pre>
 <div class="box tip"><b>Cuidado com o real</b><p><code>7.85 * 100</code> pode dar <code>784.9999…</code>. Arredonde antes de cortar: <code>mat.arredondar(valor * 100, 0)</code>, depois <code>t.real_para_inteiro</code>.</p></div></div><div class="col"><h3>Antes de entregar, confira</h3>
 <ul class="check"><li>Toda pergunta aparece antes do <code>leia</code>?</li><li>Incluí as bibliotecas que usei?</li><li>Testei com <code>0.05</code> e <code>12.5</code>?</li></ul>
 <div class="box goal"><b>Próxima aula</b><p>Aula 05 · Estruturas condicionais: se, senao e senao se</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">15 / 15</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 04</span><span class="pg">20 / 20</span></div>
 </section>
 <script>
   // o slide (254 mm) encolhe para caber na largura da tela

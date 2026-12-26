@@ -32,7 +32,7 @@
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 10</span></div>
   <h2>Ao final desta aula você vai saber</h2>
   <div class="body"><ol class="goals"><li>Explicar o que é uma <b>matriz</b> e quando ela é melhor que um vetor.</li><li>Declarar matrizes com <b>linhas</b> e <b>colunas</b>.</li><li>Acessar uma posição pelos <b>dois índices</b>: <code>m[linha][coluna]</code>.</li><li>Percorrer uma matriz com <b>laços aninhados</b>, um dentro do outro.</li></ol></div>
-  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">2 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">2 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
@@ -40,80 +40,103 @@
   <div class="body"><div class="cols"><div class="col"><p>Um vetor é uma <b>fila</b> de valores. Mas muitos dados são <b>tabelas</b>: lugares de uma sala, notas por bimestre, um tabuleiro.</p>
 <p>Uma <b>matriz</b> é um vetor com <b>duas dimensões</b>: <b>linhas</b> e <b>colunas</b>. Cada posição é uma <b>célula</b>.</p></div><div class="col"><div class="scheme"><div class="srow"><div class="node root"><h4>sala[3][5]</h4> <p>· 3 linhas (filas) × 5 colunas (cadeiras) = 15 posições</p></div></div><div class="srow"><div class="node"><h4>Linha</h4><p>o <b>primeiro</b> índice</p><p><code>sala[0]</code> é a 1ª fila</p></div><div class="node"><h4>Coluna</h4><p>o <b>segundo</b> índice</p><p><code>sala[0][2]</code> é a 3ª cadeira</p></div></div></div>
 <div class="box note"><b>Mesmo tipo</b><p>Como no vetor, todas as posições têm <b>o mesmo tipo</b>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">3 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">3 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
   <h2>Declarando uma matriz</h2>
   <div class="body"><div class="cols"><div class="col"><p>Primeiro o número de <b>linhas</b>, depois o de <b>colunas</b>:</p>
-<pre class=""><span class="t">inteiro</span> m[<span class="n">2</span>][<span class="n">3</span>]      <span class="c">// 2 linhas, 3 colunas</span>
-<span class="t">caracter</span> sala[<span class="n">3</span>][<span class="n">5</span>]  <span class="c">// 15 lugares</span>
+<pre class=""><span class="c">// 2 linhas, 3 colunas</span>
+<span class="t">inteiro</span> m[<span class="n">2</span>][<span class="n">3</span>]
+<span class="c">// 15 lugares</span>
+<span class="t">caracter</span> sala[<span class="n">3</span>][<span class="n">5</span>]
 <span class="t">real</span> notas[<span class="n">2</span>][<span class="n">4</span>] = {
-  {<span class="n">7.0</span>, <span class="n">8.5</span>, <span class="n">6.0</span>, <span class="n">9.0</span>},  <span class="c">// linha 0</span>
-  {<span class="n">5.5</span>, <span class="n">6.0</span>, <span class="n">7.5</span>, <span class="n">8.0</span>}   <span class="c">// linha 1</span>
+  <span class="c">// linha 0</span>
+  {<span class="n">7.0</span>, <span class="n">8.5</span>, <span class="n">6.0</span>, <span class="n">9.0</span>},
+  <span class="c">// linha 1</span>
+  {<span class="n">5.5</span>, <span class="n">6.0</span>, <span class="n">7.5</span>, <span class="n">8.0</span>}
 }</pre></div><div class="col"><p>Na inicialização, cada <b>linha</b> vai entre suas próprias chaves <code>{ }</code>.</p>
 <div class="box tip"><b>Constantes de novo</b><p><code>const inteiro FILAS = 3</code> e <code>CADEIRAS = 5</code> deixam claro o que cada índice quer dizer.</p></div>
 <div class="box note"><b>Sem valores</b><p>Como no vetor, a matriz começa com <b>zeros</b> ou textos vazios.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">4 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">4 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
   <h2>Dois índices: linha e coluna</h2>
-  <div class="body"><div class="cols"><div class="col"><p><code>m[linha][coluna]</code>: os dois começam em <b>0</b>.</p>
+  <div class="body"><div class="cols wide-left"><div class="col"><p><code>m[linha][coluna]</code>: os dois começam em <b>0</b>.</p>
 <pre class="">notas[<span class="n">0</span>][<span class="n">0</span>]        <span class="c">// 7.0</span>
 notas[<span class="n">1</span>][<span class="n">3</span>]        <span class="c">// 8.0</span>
 notas[<span class="n">1</span>][<span class="n">0</span>] = <span class="n">6.5</span>  <span class="c">// muda a célula</span>
 sala[f - <span class="n">1</span>][c - <span class="n">1</span>] = <span class="s">'X'</span></pre></div><div class="col"><p>Numa matriz <code>[3][5]</code>, as linhas vão de <b>0 a 2</b> e as colunas de <b>0 a 4</b>.</p>
 <div class="memory tight"><div class="cell"><span class="label">[0][0]</span><div class="val">.</div></div><div class="cell"><span class="label">[0][1]</span><div class="val">.</div></div><div class="cell"><span class="label">[0][2]</span><div class="val">X</div></div><div class="cell"><span class="label">[0][3]</span><div class="val">.</div></div></div>
 <div class="box goal"><b>Fora da matriz</b><p><code>sala[3][0]</code> não existe: o vsx avisa <i>A posição 3 não existe em "sala" (vai de 0 a 2)</i>.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">5 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">5 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
   <h2>Laços aninhados</h2>
-  <div class="body"><div class="cols"><div class="col"><p>Para percorrer a tabela, um <code>para</code> anda pelas <b>linhas</b> e, <b>dentro</b> dele, outro anda pelas <b>colunas</b>. São <b>laços aninhados</b>.</p>
-<pre class=""><span class="k">para</span> (<span class="t">inteiro</span> f = <span class="n">0</span>; f &lt; FILAS; f++) {
-  <span class="k">para</span> (<span class="t">inteiro</span> c = <span class="n">0</span>; c &lt; CADEIRAS; c++) {
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para percorrer a tabela, um <code>para</code> anda pelas <b>linhas</b> e, <b>dentro</b> dele, outro anda pelas <b>colunas</b>. São <b>laços aninhados</b>.</p>
+<p>O <code>para</code> de dentro ficou em duas linhas para caber: o Portugol lê as duas como uma só.</p></div><div class="col"><pre class=""><span class="k">para</span> (<span class="t">inteiro</span> f = <span class="n">0</span>; f &lt; FILAS; f++) {
+  <span class="k">para</span> (<span class="t">inteiro</span> c = <span class="n">0</span>;
+        c &lt; CADEIRAS; c++) {
     sala[f][c] = <span class="s">'.'</span>
   }
-}</pre></div><div class="col"><p>Para cada linha <code>f</code>, o laço de dentro passa por <b>todas</b> as colunas. Ordem das células visitadas:</p>
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">6 / 17</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>A ordem das células</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Para cada linha <code>f</code>, o laço de dentro passa por <b>todas</b> as colunas. Só depois o de fora avança para a próxima linha.</p>
+<div class="box tip"><b>Mostrar como tabela</b><p>Escreva <code>"\n"</code> depois do laço de dentro: cada linha da matriz vira uma linha na tela.</p></div></div><div class="col"><p>Ordem das células visitadas:</p>
 <pre class="term">[0][0] [0][1] [0][2] [0][3] [0][4]
 [1][0] [1][1] … [1][4]
-[2][0] [2][1] … [2][4]</pre>
-<div class="box tip"><b>Mostrar como tabela</b><p>Escreva <code>"\n"</code> depois do laço de dentro: cada linha da matriz vira uma linha na tela.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">6 / 14</span></div>
+[2][0] [2][1] … [2][4]</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">7 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
   <h2>Somando linhas e colunas</h2>
-  <div class="body"><div class="cols"><div class="col"><p>Muitas perguntas sobre tabelas são <b>totais</b>: total de cada linha, de cada coluna, ou de tudo.</p>
-<pre class=""><span class="k">para</span> (<span class="t">inteiro</span> a = <span class="n">0</span>; a &lt; <span class="n">2</span>; a++) {
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Muitas perguntas sobre tabelas são <b>totais</b>: total de cada linha, de cada coluna, ou de tudo.</p>
+<p>O <b>acumulador</b> <code>soma</code> zera a cada linha, porque é declarado <b>dentro</b> do primeiro laço.</p>
+<div class="box note"><b>Tamanho da matriz</b><p>A biblioteca Util tem <code>u.numero_linhas(m)</code> e <code>u.numero_colunas(m)</code>.</p></div></div><div class="col"><pre class=""><span class="k">para</span> (<span class="t">inteiro</span> a = <span class="n">0</span>; a &lt; <span class="n">2</span>; a++) {
   <span class="t">real</span> soma = <span class="n">0.0</span>
   <span class="k">para</span> (<span class="t">inteiro</span> b = <span class="n">0</span>; b &lt; <span class="n">4</span>; b++) {
     soma += notas[a][b]
   }
   <span class="k">escreva</span>(<span class="s">"Média: "</span>, soma / <span class="n">4</span>, <span class="s">"\n"</span>)
-}</pre></div><div class="col"><p>O <b>acumulador</b> <code>soma</code> zera a cada linha, porque é declarado <b>dentro</b> do primeiro laço.</p>
-<div class="box note"><b>Tamanho da matriz</b><p>A biblioteca Util tem <code>u.numero_linhas(m)</code> e <code>u.numero_colunas(m)</code>.</p></div>
-<div class="box tip"><b>Total de uma coluna</b><p>Troque a ordem: o laço de <b>fora</b> nas colunas e o de <b>dentro</b> nas linhas.</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">7 / 14</span></div>
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">8 / 17</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Total de uma coluna</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Para somar uma <b>coluna</b>, troque a ordem: o laço de <b>fora</b> anda nas colunas e o de <b>dentro</b>, nas linhas.</p>
+<p>Agora <code>soma</code> zera a cada <b>coluna</b> e junta os valores de cima para baixo.</p></div><div class="col"><pre class=""><span class="k">para</span> (<span class="t">inteiro</span> b = <span class="n">0</span>; b &lt; <span class="n">4</span>; b++) {
+  <span class="t">real</span> soma = <span class="n">0.0</span>
+  <span class="k">para</span> (<span class="t">inteiro</span> a = <span class="n">0</span>; a &lt; <span class="n">2</span>; a++) {
+    soma += notas[a][b]
+  }
+  <span class="k">escreva</span>(<span class="s">"Total: "</span>, soma, <span class="s">"\n"</span>)
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">9 / 17</span></div>
 </section>
 <section class="slide compact">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 10</span></div>
   <h2>Palavras da aula</h2>
   <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Matriz</b></td><td>vetor com duas dimensões: linhas e colunas</td></tr><tr><td><b>Dimensão</b></td><td>cada "direção" da estrutura; o vetor tem 1, a matriz tem 2</td></tr><tr><td><b>Linha</b></td><td>o primeiro índice: <code>m[linha][…]</code></td></tr><tr><td><b>Coluna</b></td><td>o segundo índice: <code>m[…][coluna]</code></td></tr><tr><td><b>Célula</b></td><td>uma posição da matriz, encontrada por linha e coluna</td></tr><tr><td><b>Laços aninhados</b></td><td>um laço dentro do outro; o de dentro roda inteiro a cada volta do de fora</td></tr><tr><td><b>Inicialização</b></td><td>dar valores na declaração, uma <code>{ }</code> por linha</td></tr><tr><td><b>Tabuleiro, grade</b></td><td>exemplos comuns de matriz: jogos, mapas, planilhas</td></tr></table></div>
-  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">8 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">10 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 10</span></div>
   <h2>A aula em um slide</h2>
   <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Matriz</h4> <p>· <b>tabela</b> de valores do mesmo tipo: linhas × colunas</p></div></div><div class="srow"><div class="node"><h4>Declarar</h4><p>linhas, depois colunas</p><p><code>caracter sala[3][5]</code> · <code>{ {…}, {…} }</code></p></div><div class="node"><h4>Acessar</h4><p>dois índices, ambos a partir de <b>0</b></p><p><code>sala[linha][coluna]</code></p></div><div class="node"><h4>Percorrer</h4><p>laços <b>aninhados</b></p><p><code>para</code> das linhas › <code>para</code> das colunas</p></div></div><div class="srow"><div class="node"><h4>Totais</h4><p>acumulador zerado a cada linha</p><p><code>soma += m[a][b]</code></p></div><div class="node"><h4>Tamanho</h4><p>biblioteca Util</p><p><code>u.numero_linhas(m)</code> · <code>u.numero_colunas(m)</code></p></div><div class="node"><h4>Cuidado</h4><p>linha ou coluna fora da faixa</p><p><code>sala[3][0]</code> em <code>[3][5]</code></p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">9 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">11 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
   <h2>Abra e rode o exemplo</h2>
-  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 10</b> ou abra <b>Portugol</b>, e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula10</b> vem para Local e <code>sala.por</code> abre no Editor.</li><li>Leia o código: os comentários explicam cada parte.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol></div><div class="col"><pre class="term">Fila (1 a 3): <span class="in">2</span>
+  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 10</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula10</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol></div><div class="col"><pre class="term">Fila (1 a 3): <span class="in">2</span>
 Cadeira (1 a 5): <span class="in">3</span>
 
     1 2 3 4 5
@@ -122,18 +145,24 @@ F2  . . X . .
 F3  . . . . X 
 Lugares livres: 12</pre>
 <div class="box tip"><b>Experimente</b><p>Reserve a fila 1, cadeira 3: ela já está vendida. Como o programa poderia avisar isso?</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">10 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">12 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
-  <h2>O coração do exemplo</h2>
-  <div class="body"><div class="cols"><div class="col"><pre class="small"><span class="k">para</span> (<span class="t">inteiro</span> f = <span class="n">0</span>; f &lt; FILAS; f++) {
+  <h2>O coração do exemplo (1/2)</h2>
+  <div class="body"><pre><span class="k">para</span> (<span class="t">inteiro</span> f = <span class="n">0</span>; f &lt; FILAS; f++) {
   <span class="k">para</span> (<span class="t">inteiro</span> c = <span class="n">0</span>; c &lt; CADEIRAS; c++) {
     sala[f][c] = <span class="s">'.'</span>
   }
 }</pre>
-<pre class="small"><span class="c">// quem usa conta de 1; o índice começa em 0</span>
-sala[fila - <span class="n">1</span>][cadeira - <span class="n">1</span>] = <span class="s">'X'</span></pre></div><div class="col"><pre class="small"><span class="k">para</span> (<span class="t">inteiro</span> f = <span class="n">0</span>; f &lt; FILAS; f++) {
+<pre><span class="c">// quem usa conta de 1; o índice começa em 0</span>
+sala[fila - <span class="n">1</span>][cadeira - <span class="n">1</span>] = <span class="s">'X'</span></pre></div>
+  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">13 / 17</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (2/2)</h2>
+  <div class="body"><pre><span class="k">para</span> (<span class="t">inteiro</span> f = <span class="n">0</span>; f &lt; FILAS; f++) {
   <span class="k">escreva</span>(<span class="s">"F"</span>, f + <span class="n">1</span>, <span class="s">"  "</span>)
   <span class="k">para</span> (<span class="t">inteiro</span> c = <span class="n">0</span>; c &lt; CADEIRAS; c++) {
     <span class="k">escreva</span>(sala[f][c], <span class="s">" "</span>)
@@ -142,13 +171,13 @@ sala[fila - <span class="n">1</span>][cadeira - <span class="n">1</span>] = <spa
     }
   }
   <span class="k">escreva</span>(<span class="s">"\n"</span>)
-}</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">11 / 14</span></div>
+}</pre></div>
+  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">14 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 10</span></div>
   <h2>Parte 1 · Acompanhe a matriz</h2>
-  <div class="body"><div class="cols"><div class="col"><pre class=""><span class="t">inteiro</span> m[<span class="n">3</span>][<span class="n">3</span>] = {
+  <div class="body"><div class="cols wide-left"><div class="col"><pre class=""><span class="t">inteiro</span> m[<span class="n">3</span>][<span class="n">3</span>] = {
   {<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>},
   {<span class="n">4</span>, <span class="n">5</span>, <span class="n">6</span>},
   {<span class="n">7</span>, <span class="n">8</span>, <span class="n">9</span>}
@@ -158,7 +187,7 @@ sala[fila - <span class="n">1</span>][cadeira - <span class="n">1</span>] = <spa
   s += m[i][i]
 }
 m[<span class="n">2</span>][<span class="n">0</span>] = m[<span class="n">0</span>][<span class="n">2</span>] * <span class="n">10</span></pre></div><div class="col"><div class="fill"><div>a) <code>m[1][2]</code></div><div class="blank"></div><div>b) <code>m[2][1]</code></div><div class="blank"></div><div>c) valor final de <code>s</code></div><div class="blank"></div><div>d) valor final de <code>m[2][0]</code></div><div class="blank"></div><div>e) quantas células tem <code>m</code>?</div><div class="blank"></div><div>f) qual o índice da última célula?</div><div class="blank"></div></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">12 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">15 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 10</span></div>
@@ -174,8 +203,9 @@ m[<span class="n">2</span>][<span class="n">0</span>] = m[<span class="n">0</spa
 …
 Semana 1: 36
 …
-Total geral: 144 · Campeão: vendedor 3</pre></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">13 / 14</span></div>
+Total geral: 144
+Campeão: vendedor 3</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">16 / 17</span></div>
 </section>
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 10</span></div>
@@ -188,7 +218,7 @@ Transposta:
 3 6 9</pre>
 <div class="box tip"><b>Sem outra matriz</b><p>Para mostrar a transposta, basta trocar os índices: escreva <code>m[c][l]</code> em vez de <code>m[l][c]</code>.</p></div>
 <div class="box goal"><b>Próxima aula</b><p>Aula 11 · Manipulação de cadeias</p></div></div></div></div>
-  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">14 / 14</span></div>
+  <div class="foot"><span>Programação Estruturada · Aula 10</span><span class="pg">17 / 17</span></div>
 </section>
 <script>
   // o slide (254 mm) encolhe para caber na largura da tela

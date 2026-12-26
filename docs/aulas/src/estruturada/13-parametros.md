@@ -22,50 +22,75 @@ São dois lados da mesma conversa:
 - o **parâmetro** é a variável **declarada** na função, com tipo e nome;
 - o **argumento** é o **valor** que vai na chamada.
 
-```portugol small
-// preco e qtd são PARÂMETROS
-funcao real subtotal(real preco, inteiro qtd) {
-  retorne preco * qtd
-}
-```
+Na chamada, cada argumento é **copiado** para o parâmetro da mesma posição: `preco` recebe 35.5 e `qtd` recebe 3.
 |||
 ```portugol
+// preco e qtd são PARÂMETROS
+funcao real subtotal(
+    real preco, inteiro qtd) {
+  retorne preco * qtd
+}
+
 // 35.5 e 3 são ARGUMENTOS
 real s = subtotal(35.5, 3)
+```
 
+## Argumentos: valores ou expressões
+Um argumento pode ser uma **expressão**: o vsx calcula primeiro e só depois copia o resultado para o parâmetro.
+
+Se `preco` vale 10.0 e `qtd` vale 2, a chamada ao lado vira `subtotal(20.0, 3)`.
+
+> [!note] Nomes independentes
+> O argumento não precisa ter o mesmo nome do parâmetro. Pode até ser um número direto.
+||| >
+```portugol
 // argumentos podem ser expressões
 s = subtotal(preco * 2, qtd + 1)
 ```
 
-Na chamada, cada argumento é **copiado** para o parâmetro da mesma posição: `preco` recebe 35.5 e `qtd` recebe 3.
-
-> [!note] Nomes independentes
-> O argumento não precisa ter o mesmo nome do parâmetro. Pode até ser um número direto.
-
 ## Ordem e tipo importam
 Os argumentos casam com os parâmetros **pela posição**: o 1º com o 1º, o 2º com o 2º.
 
-```portugol small
-funcao real com_desconto(real valor, real pct) {
-  retorne valor - valor * pct / 100
-}
-com_desconto(200.0, 10.0)  // 180.0
-com_desconto(10.0, 200.0)  // -10.0 !
-```
-|||
-Trocar a ordem **não dá erro** quando os tipos combinam, mas o resultado sai **errado**.
-
-> [!goal] O vsx confere tipo e quantidade
-> `subtotal(2.5, "a")` dá erro: *"subtotal", valor 2: era esperado um valor inteiro, mas este é cadeia*. E argumentos a mais ou a menos também param o programa.
+Trocar a ordem **não dá erro** quando os tipos combinam, mas o resultado sai **errado**: na segunda chamada, o desconto virou 200%.
 
 > [!tip] Nomes que explicam
 > `com_desconto(valor, pct)` deixa claro o que vai em cada posição.
+||| >
+```portugol
+funcao real com_desconto(
+    real valor, real pct) {
+  retorne valor - valor * pct / 100
+}
+
+// 180.0
+com_desconto(200.0, 10.0)
+// -10.0 !
+com_desconto(10.0, 200.0)
+```
+
+## O vsx confere tipo e quantidade
+Quando o **tipo** não combina ou falta argumento, o programa nem começa: o vsx mostra o erro antes.
+
+> [!goal] O vsx confere tipo e quantidade
+> `subtotal(2.5, "a")` dá erro: *"subtotal", valor 2: era esperado um valor inteiro, mas este é cadeia*. E argumentos a mais ou a menos também param o programa.
+||| >
+```portugol
+// erro: o 2º valor devia ser inteiro
+subtotal(2.5, "a")
+
+// erro: falta um argumento
+subtotal(2.5)
+```
 
 ## O retorno pode ser de qualquer tipo
 O tipo escrito antes do nome é o **tipo do retorno**. Pode ser `inteiro`, `real`, `cadeia`, `caracter` ou `logico`.
 
+> [!note] Um valor só
+> Uma função devolve **um** valor. Para devolver mais de um, a próxima aula mostra a passagem por **referência**.
+||| >
 ```portugol
-funcao logico frete_gratis(real valor) {
+funcao logico frete_gratis(
+    real valor) {
   retorne valor >= 100.0
 }
 funcao cadeia faixa(inteiro idade) {
@@ -73,29 +98,34 @@ funcao cadeia faixa(inteiro idade) {
   retorne "maior"
 }
 ```
-|||
-Uma função **lógica** encaixa direto no `se`, e a leitura fica quase em português:
 
+## Função lógica no se
+Uma função **lógica** encaixa direto no `se`, e a leitura fica quase em português: *"se frete grátis do total..."*.
+
+`frete_gratis(total)` já é `verdadeiro` ou `falso`: não precisa escrever `== verdadeiro`.
+|||
 ```portugol
 se (frete_gratis(total)) {
   escreva("Frete grátis!")
 }
 ```
 
-> [!note] Um valor só
-> Uma função devolve **um** valor. Para devolver mais de um, a próxima aula mostra a passagem por **referência**.
-
 ## Combinando funções
-A chamada **vira o valor** devolvido. Então ela pode ser o **argumento** de outra chamada:
-
-```portugol small
-real v = com_desconto(subtotal(35.5, 3), 10.0)
-```
+A chamada **vira o valor** devolvido. Então ela pode ser o **argumento** de outra chamada.
 
 O vsx resolve **de dentro para fora**: primeiro `subtotal` (106.5), depois `com_desconto(106.5, 10.0)` (95.85).
 |||
-Uma função também pode **chamar outra** por dentro:
+```portugol
+real v = com_desconto(
+    subtotal(35.5, 3), 10.0)
+```
 
+## Uma função chama outra
+Uma função também pode **chamar outra** por dentro: `total` usa `frete_gratis` para decidir se soma o frete.
+
+> [!tip] Funções pequenas
+> Cada função com **uma** tarefa: fica fácil testar e reaproveitar.
+|||
 ```portugol
 funcao real total(real valor) {
   se (frete_gratis(valor)) {
@@ -105,23 +135,24 @@ funcao real total(real valor) {
 }
 ```
 
-> [!tip] Funções pequenas
-> Cada função com **uma** tarefa: fica fácil testar e reaproveitar.
-
 ## Procedimento com parâmetros
-Procedimentos também recebem parâmetros. O `mostrar` do exemplo padroniza todas as linhas de valor:
+Procedimentos também recebem parâmetros. O `mostrar` do exemplo padroniza todas as linhas de valor.
 
+Cada chamada passa um **rótulo** e um **valor**, e o procedimento escreve os dois sempre do mesmo jeito.
+||| >>
 ```portugol
-funcao mostrar(cadeia rotulo, real valor) {
+funcao mostrar(
+    cadeia rotulo, real valor) {
   escreva(rotulo, ": R$ ")
   escreva(m.arredondar(valor, 2), "\n")
 }
 mostrar("Subtotal", 106.5)
 mostrar("Total", 110.85)
 ```
-|||
+
+## Função ou procedimento?
 ```scheme
-# Função ou procedimento?
+= Função ou procedimento? | a diferença está no retorno
 Função | devolve um valor: a chamada vai numa conta, variável ou `se` | `real v = total(x)` ;; Procedimento | só faz a tarefa: a chamada fica sozinha na linha | `mostrar(r, x)`
 ```
 
@@ -129,12 +160,16 @@ Função | devolve um valor: a chamada vai numa conta, variável ou `se` | `real
 > `real v = mostrar(…)` não faz sentido: procedimento não devolve nada.
 
 # Vocabulário
-## Palavras da aula {.compact}
+## Palavras da aula (1/2) {.compact}
 | Termo | O que quer dizer |
 |---|---|
 | **Parâmetro** | variável declarada na função, entre os parênteses, com tipo e nome |
 | **Argumento** | valor passado na chamada; casa com o parâmetro pela posição |
 | **Assinatura** | nome, parâmetros e tipo de retorno: `real subtotal(real preco, inteiro qtd)` |
+
+## Palavras da aula (2/2) {.compact}
+| Termo | O que quer dizer |
+|---|---|
 | **Retorno** | o valor devolvido com `retorne`; o tipo vem antes do nome da função |
 | **Tipo de retorno** | `inteiro`, `real`, `cadeia`, `caracter`, `logico` ou nenhum (procedimento) |
 | **Chamada aninhada** | uma chamada como argumento de outra: `f(g(x))` |
@@ -158,24 +193,27 @@ Combinar | chamada dentro de chamada | `com_desconto(subtotal(p, q), 10.0)` ;; P
 > [!tip] Experimente
 > Troque a ordem em `com_desconto(cupom, …)` e veja o resultado absurdo. Depois teste uma compra abaixo de R$ 100.
 
-## O coração do exemplo
-{{codigo:12-14 .small}}
-{{codigo:43 .small}}
+## O coração do exemplo (1/2)
+{{codigo:12-14}}
+{{codigo:43-43}}
+
+## O coração do exemplo (2/2)
+{{codigo:22-27}}
 
 A última linha chama `subtotal` **dentro** de `com_desconto`.
-||| <
-{{codigo:22-27 .small}}
 
 `total` chama `frete_gratis` por dentro: funções pequenas, combinadas.
 
 # Exercício
 ## Parte 1 · Qual o resultado?
 ```portugol small
-funcao inteiro maior(inteiro a, inteiro b) {
+funcao inteiro maior(
+    inteiro a, inteiro b) {
   se (a > b) { retorne a }
   retorne b
 }
-funcao inteiro diferenca(inteiro a, inteiro b) {
+funcao inteiro diferenca(
+    inteiro a, inteiro b) {
   retorne a - b
 }
 funcao logico par(inteiro n) {

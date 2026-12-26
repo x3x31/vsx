@@ -22,7 +22,10 @@ Um **contador** é uma variável que **soma 1** cada vez que algo acontece.
 1. **Antes** do laço, começa em `0`;
 2. **dentro**, faz `contador++` quando o fato acontece;
 3. **depois** do laço, tem a resposta.
-|||
+
+> [!goal] Inicie fora do laço
+> Se o `= 0` ficar **dentro** do laço, o contador volta a zero a cada volta.
+||| >
 ```portugol
 inteiro aprovados = 0
 para (inteiro i = 1; i <= 5; i++) {
@@ -34,16 +37,13 @@ para (inteiro i = 1; i <= 5; i++) {
 escreva(aprovados, " aprovados\n")
 ```
 
-> [!goal] Inicie fora do laço
-> Se o `= 0` ficar **dentro** do laço, o contador volta a zero a cada volta.
-
 ## Acumulador: quanto ao todo?
 Um **acumulador** é uma variável que **soma um valor** a cada volta: o total de vendas, a soma das notas.
 
 Ele também começa em `0` antes do laço e cresce com `+=`.
 
 Com o total e a quantidade, a **média** sai **depois** do laço: `total / quantidade`.
-|||
+||| >
 ```portugol
 real total = 0.0
 para (inteiro d = 1; d <= 3; d++) {
@@ -53,6 +53,13 @@ para (inteiro d = 1; d <= 3; d++) {
 escreva("Média: ", total / 3, "\n")
 ```
 
+## O acumulador volta a volta
+Suponha que as vendas digitadas foram **80**, **150** e **120**.
+
+A cada volta, `total` recebe **ele mesmo mais a venda**: o valor antigo não se perde, só cresce.
+
+No fim, a média é `350.0 / 3`, cerca de **116.67**.
+|||
 | Volta | venda | total |
 |---|---|---|
 | antes | | 0.0 |
@@ -64,7 +71,7 @@ escreva("Média: ", total / 3, "\n")
 Para achar o **maior**, guarde o maior visto até agora e compare cada novo valor com ele.
 
 Comece com um valor que **qualquer dado vai superar**, ou com o **primeiro valor lido**.
-|||
+||| >
 ```portugol
 real maior = 0.0
 para (inteiro d = 1; d <= 3; d++) {
@@ -82,7 +89,10 @@ para (inteiro d = 1; d <= 3; d++) {
 Um **laço aninhado** é um laço **dentro de outro**. Para **cada volta** do laço de fora, o de dentro roda **inteiro**.
 
 O total de repetições é a **multiplicação**: 2 voltas fora × 3 dentro = **6** vezes.
-|||
+
+> [!note] Linhas e colunas
+> O laço de fora costuma fazer as **linhas**; o de dentro, as **colunas**.
+||| >
 ```portugol
 para (inteiro t = 1; t <= 2; t++) {
   para (inteiro h = 1; h <= 3; h++) {
@@ -97,9 +107,6 @@ T1-H1  T1-H2  T1-H3
 T2-H1  T2-H2  T2-H3
 ```
 
-> [!note] Linhas e colunas
-> O laço de fora costuma fazer as **linhas**; o de dentro, as **colunas**.
-
 ## Desenhando com laços aninhados
 O laço de dentro pode depender do contador de fora. Aqui, a linha `l` tem `l` asteriscos:
 
@@ -111,7 +118,7 @@ para (inteiro l = 1; l <= 4; l++) {
   escreva("\n")
 }
 ```
-|||
+||| <
 ```term
 *
 **
@@ -146,19 +153,20 @@ Laço aninhado | o de dentro roda inteiro a cada volta do de fora | total = volt
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
-|||
+||| >
 {{saida}}
 
-## O coração do exemplo
-{{codigo:7-9 .small}}
-{{codigo:14-20 .small}}
-|||
-{{codigo:29-34 .small}}
+## O coração do exemplo (1/3)
+{{codigo:7-9}}
+
+## O coração do exemplo (2/3)
+{{codigo:14-20}}
+
+## O coração do exemplo (3/3)
+{{codigo:29-34}}
 
 # Exercício
 ## Parte 1 · Teste de mesa
-Faça a tabela no caderno e diga o valor final de `a`, `s` e `m`, e quantas vezes `x` foi mostrado.
-
 ```portugol
 inteiro a = 0, s = 0, m = 0
 para (inteiro i = 1; i <= 4; i++) {
@@ -171,7 +179,17 @@ para (inteiro i = 1; i <= 4; i++) {
   }
 }
 ```
-|||
+||| <
+Faça a tabela no caderno e diga o valor final de `a`, `s` e `m`.
+
+- a) valor final de `a` ___
+- b) valor final de `s` ___
+- c) valor final de `m` ___
+
+> [!tip] Monte o teste de mesa
+> Uma coluna para `i`, `a`, `s` e `m`, e uma linha para cada volta do laço.
+
+## Parte 1 · Quantos x?
 ```portugol
 para (inteiro i = 1; i <= 3; i++) {
   para (inteiro j = 1; j <= 4; j++) {
@@ -179,11 +197,13 @@ para (inteiro i = 1; i <= 3; i++) {
   }
 }
 ```
+||| <
+Agora conte quantas vezes `x` foi mostrado.
 
-- a) valor final de `a` ___
-- b) valor final de `s` ___
-- c) valor final de `m` ___
 - d) quantos `x` ___
+
+> [!tip] Lembre da multiplicação
+> Para cada volta do laço de fora, o de dentro roda **inteiro**.
 
 ## Parte 2 · Estatísticas da turma
 Crie no vsx o arquivo `estatistica.por`. Leia as notas de **5 alunos** e mostre:
@@ -216,7 +236,7 @@ Use **dois laços aninhados** para mostrar a tabuada do **1 ao 9**, um número p
 ```
 
 Depois, mude para mostrar só a **metade de baixo**: a linha `l` vai só até a coluna `l`.
-|||
+||| <
 ### Antes de entregar, confira
 - [ ] Contadores e acumuladores começam **antes** do laço?
 - [ ] A média é calculada **depois** do laço?

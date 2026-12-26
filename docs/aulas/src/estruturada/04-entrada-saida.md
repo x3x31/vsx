@@ -19,13 +19,10 @@ espera: A pagar:\s+R\$ 11\.48[\s\S]*PED-300
 ## Saída: o comando escreva
 `escreva` mostra na tela tudo o que estiver entre os parênteses, **separado por vírgulas**: textos, variáveis e expressões.
 
-Ele **não pula linha sozinho**. Para isso existem os caracteres especiais:
+Ele **não pula linha sozinho**: quem pula é o `\n` no fim do texto.
 
-| Escreva | Faz |
-|---|---|
-| `\n` | pula para a linha de baixo |
-| `\t` | avança até a próxima coluna (tabulação) |
-| `\"` | mostra uma aspa dentro do texto |
+> [!tip] limpa()
+> O comando `limpa()` apaga tudo o que já está na tela.
 |||
 ```portugol
 escreva("Olá, ", nome, "!\n")
@@ -41,8 +38,26 @@ Nome    Nota
 Ana     9.5
 ```
 
-> [!tip] limpa()
-> O comando `limpa()` apaga tudo o que já está na tela.
+## Caracteres especiais
+Alguns caracteres não dá para digitar direto dentro do texto. Para eles usamos a **barra invertida** `\`: ela avisa que a letra seguinte é especial.
+
+Essa combinação se chama **caractere de escape**. O `n` vem de *new line* (linha nova) e o `t`, de *tab* (tabulação).
+
+Sem o `\`, a aspa terminaria o texto antes da hora.
+|||
+| Escreva | Faz |
+|---|---|
+| `\n` | pula para a linha de baixo |
+| `\t` | avança até a próxima coluna (tabulação) |
+| `\"` | mostra uma aspa dentro do texto |
+
+```portugol
+escreva("Ela disse \"oi\"")
+```
+
+```term
+Ela disse "oi"
+```
 
 ## Entrada: o comando leia
 `leia` **para o programa** e espera a pessoa digitar e confirmar. O que foi digitado vai para a variável.
@@ -50,6 +65,9 @@ Ana     9.5
 Sempre **escreva a pergunta antes**: quem usa o programa precisa saber o que digitar.
 
 Um `leia` pode receber **várias variáveis**: cada uma recebe uma resposta, na ordem.
+
+> [!note] Em `cadeia`, entra a linha inteira
+> `leia(nome)` com `cadeia` guarda o texto todo, com espaços: `Ana Souza`.
 |||
 ```portugol
 inteiro qtd
@@ -60,9 +78,6 @@ leia(qtd, preco)
 
 > [!goal] O tipo da variável é conferido
 > Se a variável é `inteiro` e a pessoa digita `abc`, o vsx avisa: *Era esperado um número*. Para `real`, use **ponto**: `4.5`.
-
-> [!note] Em `cadeia`, entra a linha inteira
-> `leia(nome)` com `cadeia` guarda o texto todo, com espaços: `Ana Souza`.
 
 ## Conversão de tipos
 Às vezes o dado chega num tipo e você precisa dele em outro.
@@ -94,23 +109,32 @@ Uma **biblioteca** é um conjunto de funções prontas. Para usar, inclua no com
 <p class="muted small">O 10 é a <b>base</b> do número: base 10 são os números decimais, os do dia a dia.</p>
 
 ## Arredondar ou cortar?
+**Arredondar** aproxima para o valor mais perto: 7.86666 fica 7.87 com duas casas, ou 8.0 sem casas.
+
+**Cortar** (truncar) joga fora as casas decimais sem olhar para elas: 7.86666 vira 7.
+||| >>
 | Operação | Como | 7.86666 vira |
 |---|---|---|
 | arredondar com 2 casas | `mat.arredondar(x, 2)` | `7.87` |
 | arredondar sem casas | `mat.arredondar(x, 0)` | `8.0` |
 | cortar os decimais | `t.real_para_inteiro(x)` | `7` |
-||| <
-```portugol small
+
+## Arredondar e cortar no código
+`mat.arredondar` vem da biblioteca **Matematica**; `t.real_para_inteiro`, da biblioteca **Tipos**. As duas linhas `inclua` trazem essas bibliotecas, com os apelidos `mat` e `t`.
+
+> [!tip] Arredonde só na hora de mostrar
+> Faça as contas com o valor completo e arredonde no `escreva`: assim os erros de arredondamento não se acumulam.
+||| >
+```portugol
 inclua biblioteca Matematica --> mat
 inclua biblioteca Tipos --> t
 
 real media = 7.86666
-escreva(mat.arredondar(media, 2))  // 7.87
-escreva(t.real_para_inteiro(media)) // 7
+// mostra 7.87
+escreva(mat.arredondar(media, 2))
+// mostra 7
+escreva(t.real_para_inteiro(media))
 ```
-
-> [!tip] Arredonde só na hora de mostrar
-> Faça as contas com o valor completo e arredonde no `escreva`: assim os erros de arredondamento não se acumulam.
 
 ## Juntando texto e número
 Há dois jeitos de montar uma frase com valores:
@@ -121,7 +145,7 @@ Há dois jeitos de montar uma frase com valores:
 | `+` entre texto e valor | `"Total: " + 6` |
 
 Os dois mostram `Total: 6`.
-||| <
+|||
 O `+` cria um **novo texto**, que pode ser guardado numa variável `cadeia`:
 
 ```portugol
@@ -133,7 +157,7 @@ escreva(pedido)      // PED-300
 > `"Soma: " + 2 + 3` dá `Soma: 23`: o texto vem primeiro e o resto é colado. Use parênteses: `"Soma: " + (2 + 3)` dá `Soma: 5`.
 
 # Vocabulário
-## Palavras da aula {.compact}
+## Palavras da aula (1/2) {.compact}
 | Termo | O que quer dizer |
 |---|---|
 | **Entrada** | dado que vem de fora para o programa, como o que se digita (`leia`) |
@@ -141,17 +165,27 @@ escreva(pedido)      // PED-300
 | **Caractere de escape** | combinação com `\` que vira um efeito: `\n` pula linha, `\t` tabula |
 | **Biblioteca** | conjunto de funções prontas, incluído com `inclua biblioteca` |
 | **Função** | comando com nome que recebe valores e devolve um resultado: `t.real_para_inteiro(7.9)` |
+
+## Palavras da aula (2/2) {.compact}
+| Termo | O que quer dizer |
+|---|---|
 | **Conversão implícita** | feita sozinha pela linguagem: inteiro vira real numa conta |
 | **Conversão explícita** | pedida pelo programador, com uma função de conversão |
 | **Truncar** | cortar as casas decimais sem arredondar: 7.9 vira 7 |
 | **Arredondar** | aproximar para o valor mais próximo: 7.86 com 1 casa vira 7.9 |
 
 # Resumo esquematizado
-## A aula em um slide
+## A aula em um slide (1/2)
 ```scheme
 = Entrada → processamento → saída | o caminho de todo programa
-Entrada | `leia(a, b)` espera a pessoa digitar; o tipo é conferido | pergunte antes com `escreva` -> Processamento | contas e **conversões** | `t.cadeia_para_inteiro(txt, 10)` -> Saída | `escreva` com vírgulas | `\n` pula linha · `\t` alinha
-Automática | inteiro vira real sozinho | `real total = qtd * preco` ;; Biblioteca Tipos | texto ↔ número | `inclua biblioteca Tipos --> t` ;; Arredondar × cortar | `mat.arredondar(x, 2)` · `t.real_para_inteiro(x)` | 7.87 · 7
+Entrada | `leia(a, b)` espera a pessoa digitar; o tipo é conferido | pergunte antes com `escreva` -> Processamento | contas e **conversões** de tipo | `total = qtd * preco` -> Saída | `escreva` com vírgulas | `\n` pula linha · `\t` alinha
+```
+
+## A aula em um slide (2/2)
+```scheme
+= Conversões | mudar o tipo de um valor
+Automática | inteiro vira real sozinho | `real total = qtd * preco` ;; Biblioteca Tipos | texto ↔ número | `inclua biblioteca Tipos --> t`
+Texto para número | `t.cadeia_para_inteiro(txt, 10)` ;; Arredondar × cortar | `mat.arredondar(x, 2)` · `t.real_para_inteiro(x)` | 7.87 · 7
 ```
 
 # No vsx
@@ -162,9 +196,11 @@ Automática | inteiro vira real sozinho | `real total = qtd * preco` ;; Bibliote
 |||
 {{saida}}
 
-## O coração do exemplo
-{{codigo:20-23 .small}}
-{{codigo:25-31 .small}}
+## O coração do exemplo (1/2)
+{{codigo:20-23}}
+
+## O coração do exemplo (2/2)
+{{codigo:25-31}}
 
 # Exercício
 ## Parte 1 · Qual é o resultado?

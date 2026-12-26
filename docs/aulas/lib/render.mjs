@@ -6,7 +6,7 @@
  *
  *   # Explicação            muda a seção (vai no rótulo vermelho dos slides seguintes)
  *   ## Título {.classe}     começa um slide
- *   |||                     divide o slide em duas colunas (||| < ou ||| > alarga um lado)
+ *   |||                     divide o slide em duas colunas (||| < ou ||| > alarga um lado; << ou >> alarga mais)
  *   > [!tip] Título         caixa (tip, fora, goal, note); as linhas seguintes com ">" são o texto
  *   ```portugol             código com cores (```term: saída do Terminal; ```scheme: resumo)
  *   - item ___              linha para o aluno responder (___ = resposta em branco)
@@ -274,11 +274,11 @@ export function splitSlides(body) {
 }
 
 export function slideBody(src, ctx) {
-  const at = src.split("\n").findIndex((l) => /^\|\|\|\s*[<>]?\s*$/.test(l.trim()));
+  const at = src.split("\n").findIndex((l) => /^\|\|\|\s*(<<?|>>?)?\s*$/.test(l.trim()));
   if (at < 0) return blocks(src, ctx);
   const lines = src.split("\n");
   const mark = lines[at].trim();
-  const wide = mark.endsWith("<") ? " wide-left" : mark.endsWith(">") ? " wide-right" : "";
+  const wide = mark.endsWith("<<") ? " wider-left" : mark.endsWith(">>") ? " wider-right" : mark.endsWith("<") ? " wide-left" : mark.endsWith(">") ? " wide-right" : "";
   return `<div class="cols${wide}"><div class="col">${blocks(lines.slice(0, at).join("\n"), ctx)}</div><div class="col">${blocks(lines.slice(at + 1).join("\n"), ctx)}</div></div>`;
 }
 

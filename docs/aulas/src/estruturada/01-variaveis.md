@@ -39,12 +39,15 @@ O valor também pode vir do teclado, com `leia(idade)`.
 ```portugol
 tipo nome
 
-inteiro idade          // sem valor
-real altura = 1.75     // já com valor
-inteiro faltas, aulas  // várias juntas
+// sem valor
+inteiro idade
+// já com valor
+real altura = 1.75
+// várias juntas
+inteiro faltas, aulas
 
-idade = 16             // recebe 16
-leia(altura)           // vem do teclado
+idade = 16    // recebe 16
+leia(altura)  // do teclado
 ```
 
 ## Os tipos primitivos
@@ -70,14 +73,16 @@ Por costume, o nome da constante vai em **MAIÚSCULAS**.
 ||| >
 ```portugol
 const real MEDIA_MINIMA = 6.0
-const cadeia ESCOLA = "Escola Técnica vsx"
+const cadeia ESCOLA =
+  "Escola Técnica vsx"
 ```
 
 Se o programa tentar mudar uma constante, ele para com erro:
 
 ```term
 MEDIA_MINIMA = 7.0
-⟪"MEDIA_MINIMA" é uma constante e não pode mudar.⟫
+⟪"MEDIA_MINIMA" é uma constante⟫
+⟪e não pode mudar.⟫
 ```
 
 ## Regras para dar nomes
@@ -108,23 +113,40 @@ O nome de uma variável ou constante se chama **identificador**.
 | **Identificador** | o nome de uma variável, constante ou função |
 
 # Resumo esquematizado
-## A aula em um slide
+## A aula em um slide (1/2)
 ```scheme
 = Dado | informação que o programa guarda na memória enquanto roda
 Variável | o valor **pode mudar** durante o programa | `inteiro idade = 16` ;; Constante | o valor **nunca muda**: usa `const` e já nasce com valor | `const real PI = 3.14`
 types inteiro | sem vírgula | `16` ;; real | com casas decimais | `1.75` ;; caracter | um símbolo | `'B'` ;; cadeia | texto | `"Ana"` ;; logico | sim ou não | `falso`
+```
+
+## A aula em um slide (2/2)
+```scheme
+= Usar uma variável | sempre nesta ordem
 1 · Declarar | `real altura` -> 2 · Dar valor | `altura = 1.75` ou `leia(altura)` -> 3 · Usar | `escreva(altura)`
+# Cuidados
+Nomes | começam com letra, sem espaço nem acento | `nota_final` ;; Número real | usa ponto, não vírgula | `4.50` ;; Aspas | duplas no texto, simples no caracter | `"Ana"` `'B'`
 ```
 
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
 |||
-{{saida}}
+{{saida:1-5}}
 
-## O coração do exemplo
-{{codigo:4-14 .small}}
+## O que aparece na tela
+{{saida:7-14}}
 |||
+O programa guardou cada resposta numa variável e, depois, mostrou todas juntas na **ficha**.
+
+**Bolsista** não foi perguntado: o valor veio direto no código, com `bolsista = verdadeiro`.
+
+A última linha mostra uma variável **mudando**: `idade = idade + 1` trocou 16 por 17.
+
+## O coração do exemplo (1/2)
+{{codigo:4-14}}
+
+## O coração do exemplo (2/2)
 {{codigo:26-27}}
 {{codigo:37-38}}
 
@@ -167,9 +189,7 @@ Produto ....: Coxinha
 
 # Desafio
 ## Caça aos erros
-O programa tem **5 erros**. Copie para o vsx, toque em [[▶ Executar]] e corrija **um por vez**: o vsx mostra a linha de cada um. Anote a linha, o erro e a correção.
-
-```portugol small
+```portugol
 programa {
   const inteiro ANO = 2026
 
@@ -183,7 +203,9 @@ programa {
   }
 }
 ```
-|||
+||| >
+O programa tem **5 erros**. Copie para o vsx, toque em [[▶ Executar]] e corrija **um por vez**: o vsx mostra a linha de cada um. Anote a linha, o erro e a correção.
+
 ### Antes de entregar, confira
 - [ ] Cada dado está no tipo certo?
 - [ ] Os números reais usam ponto?
