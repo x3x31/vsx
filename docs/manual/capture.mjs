@@ -460,6 +460,13 @@ try {
   });
   await shot("07-editor");
 
+  /* 24. editor expandido, com a letra maior */
+  await page.click("#btn-expand");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Control+Equal");
+  await shot("24-editor-expandido");
+  await page.keyboard.press("Control+Digit0");
+  await page.click("#btn-expand");
+
   /* 8. publicar */
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.click("#btn-repo-settings");

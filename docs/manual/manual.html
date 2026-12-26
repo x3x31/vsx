@@ -479,7 +479,7 @@
     <span class="callout down" style="left: 15.4%; --y: 36mm">9</span>
   </div>
   <ul class="legend cols">
-    <li><span class="n">1</span><span><b>Painel lateral.</b> Mostra ou esconde as listas.</span></li>
+    <li><span class="n">1</span><span><b>Logo do vsx.</b> Mostra ou esconde as listas.</span></li>
     <li><span class="n">5</span><span><b>Salvar.</b> Fica laranja quando há algo para salvar.</span></li>
     <li><span class="n">2</span><span><b>Codespace.</b> Liga e desliga o terminal na nuvem. Verde é ligado.</span></li>
     <li><span class="n">6</span><span><b>Sincronizar.</b> Traz as mudanças que estão no GitHub.</span></li>
@@ -558,6 +558,27 @@
   <div class="folio"><span>Manual do aluno · vsx</span><span>10</span></div>
 </section>
 
+<!-- editor expandido -->
+<section class="page">
+  <p class="kicker">MAIS ESPAÇO</p>
+  <h2>Editor expandido</h2>
+  <div class="split">
+    <div class="text">
+      <p>Para escrever com mais espaço, toque no <b>botão redondo</b> ao lado do <b>Executar</b>, embaixo à direita do código. O editor cobre os outros painéis, e só a barra de cima continua à vista.</p>
+      <ul>
+        <li><b>Letra maior ou menor:</b> faça o movimento de pinça com dois dedos sobre o código. Os números das linhas acompanham.</li>
+        <li><b>No computador:</b> <span class="mono">Ctrl</span> + roda do mouse, ou <span class="mono">Ctrl +</span> e <span class="mono">Ctrl −</span>. <span class="mono">Ctrl 0</span> volta ao tamanho normal.</li>
+        <li>O tamanho escolhido fica guardado no aparelho e volta na próxima vez que você expandir.</li>
+        <li><b>Para voltar,</b> toque de novo no botão, agora com os cantos para dentro, ou use o voltar do celular.</li>
+      </ul>
+    </div>
+    <figure class="phone big"><img src="img/24-editor-expandido.png" alt="O editor expandido, com a letra do código maior" /></figure>
+  </div>
+  <div class="tip"><b>A tela não aumenta.</b> Fora do editor expandido, a pinça e o toque duplo não mudam o tamanho do vsx. Assim, nada sai do lugar sem querer.</div>
+  <div class="tip"><b>Sem arquivo aberto,</b> o botão não aparece: abra um arquivo primeiro.</div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>11</span></div>
+</section>
+
 <!-- executar e linguagens -->
 <section class="page">
   <p class="kicker">TESTE NA HORA</p>
@@ -577,7 +598,7 @@
   </div>
   <div class="tip"><b>O botão não aparece?</b> Com o Codespace ligado, ele some nos repositórios, porque o terminal executa por você. No Local, aparece sempre. Arquivos de dados, como <span class="mono">.json</span>, não executam.</div>
   <div class="tip warn"><b>Ainda não salvou?</b> Executar não salva o código. Quando gostar do resultado, toque em <b>Salvar</b>.</div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>11</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>12</span></div>
 </section>
 
 <!-- linguagens -->
@@ -602,7 +623,7 @@
     <tr><th>Para instalar</th><td>Python (6 MB), SQL (400 KB), TypeScript e React (100 KB), Lua (100 KB), PHP (3 MB) e Ruby (7 MB)</td></tr>
     <tr><th>No terminal do Codespace</th><td>Java, C, C++, C#, Go e Rust</td></tr>
   </table>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>12</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>13</span></div>
 </section>
 
 <!-- exemplos -->
@@ -627,7 +648,7 @@
     <li><b>Banco de dados:</b> guardar e buscar informações. Só o VisuAlg não tem este.</li>
   </ul>
   <div class="tip"><b>Estrague sem medo.</b> Mude um número, apague uma linha, veja o que acontece. Se quiser o original, baixe de novo: ele vem numa pasta nova, sem mexer na sua.</div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>13</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>14</span></div>
 </section>
 
 <!-- banco de dados -->
@@ -650,7 +671,7 @@
   <pre>CREATE TABLE alunos (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, nota REAL);
 INSERT INTO alunos (nome, nota) VALUES ('Ana', 9.5), ('Bruno', 7);
 SELECT * FROM alunos WHERE nota &gt;= 8;</pre>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>14</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>15</span></div>
 </section>
 
 <!-- tabelas do banco -->
@@ -680,7 +701,7 @@ SELECT * FROM alunos WHERE nota &gt;= 8;</pre>
     <li><i style="color:var(--orange)">&#xea90;</i><span><b>O tipo do campo:</b> número, texto, data…</span></li>
   </ul>
   <div class="tip"><b>Usou BEGIN?</b> As mudanças só são guardadas no projeto depois do <span class="mono">COMMIT</span>. Para desistir delas, execute <span class="mono">ROLLBACK</span>.</div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>15</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>16</span></div>
 </section>
 
 <!-- 9. commit -->
@@ -701,7 +722,7 @@ SELECT * FROM alunos WHERE nota &gt;= 8;</pre>
     </div>
     <figure class="phone big"><img src="img/14-enviar.png" alt="Janela de enviar alterações" /></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>16</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>17</span></div>
 </section>
 
 <!-- 10. publicar -->
@@ -723,7 +744,7 @@ SELECT * FROM alunos WHERE nota &gt;= 8;</pre>
     </div>
     <figure class="phone big"><img src="img/08-publicar.png" alt="Janela de publicar no GitHub Pages" /></figure>
   </div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>17</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>18</span></div>
 </section>
 
 <!-- 11. terminal -->
@@ -752,7 +773,7 @@ SELECT * FROM alunos WHERE nota &gt;= 8;</pre>
     <tr><td><code>node script.js</code></td><td>Roda um programa em JavaScript</td></tr>
     <tr><td><code>npm install</code></td><td>Instala o que um projeto JavaScript precisa</td></tr>
   </table>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>18</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>19</span></div>
 </section>
 
 <!-- 12. opencode -->
@@ -779,7 +800,7 @@ SELECT * FROM alunos WHERE nota &gt;= 8;</pre>
     <li><b>Peça para explicar:</b> "Explique linha por linha o que o script.js faz."</li>
     <li><b>Aprenda junto:</b> "Me dê uma dica para eu mesmo corrigir, sem me dar a resposta."</li>
   </ul>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>19</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>20</span></div>
 </section>
 
 <!-- vibe coding -->
@@ -807,7 +828,7 @@ SELECT * FROM alunos WHERE nota &gt;= 8;</pre>
     <li><b>Confira o que a IA pede para executar.</b> Se não entender um comando, recuse e pergunte.</li>
   </ul>
   <div class="tip warn"><b>Em atividades da escola,</b> siga o combinado com o professor sobre o uso de IA.</div>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>20</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>21</span></div>
 </section>
 
 <!-- 13. sanfona -->
@@ -829,10 +850,10 @@ SELECT * FROM alunos WHERE nota &gt;= 8;</pre>
     <figure class="phone"><img src="img/13-sanfona.png" alt="Faixa com o nome do arquivo aberto" /></figure>
   </div>
   <h3>O botão voltar do celular</h3>
-  <p>O voltar fecha uma coisa de cada vez: primeiro a janela ou o menu aberto, depois a tela de execução ou do banco. Sem nada aberto, ele pergunta se você quer sair do vsx.</p>
+  <p>O voltar fecha uma coisa de cada vez: primeiro a janela ou o menu aberto, depois a tela de execução ou do banco, e então o editor expandido. Sem nada aberto, ele pergunta se você quer sair do vsx.</p>
   <h3>Sem internet</h3>
   <p>Editar, executar e usar o banco continuam funcionando no Local. O que precisa de internet, como enviar, publicar e usar a IA, mostra um aviso.</p>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>21</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>22</span></div>
 </section>
 
 <!-- 14. projeto guiado -->
@@ -860,7 +881,7 @@ SELECT * FROM alunos WHERE nota &gt;= 8;</pre>
     &lt;p&gt;Estou aprendendo a programar.&lt;/p&gt;
   &lt;/body&gt;
 &lt;/html&gt;</pre>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>22</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>23</span></div>
 </section>
 
 <!-- 15. ao terminar e problemas -->
@@ -883,7 +904,7 @@ SELECT * FROM alunos WHERE nota &gt;= 8;</pre>
   </div>
   <h3>Versão nova</h3>
   <p>Um <b>ponto verde</b> no botão da sua conta avisa que saiu uma versão nova do vsx. Toque no ícone da sua conta e em <b>Atualizar para a versão…</b> Os seus arquivos continuam no lugar.</p>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>23</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>24</span></div>
 </section>
 
 <!-- problemas -->
@@ -903,7 +924,7 @@ SELECT * FROM alunos WHERE nota &gt;= 8;</pre>
     <tr><td>Não consigo publicar o site</td><td>O repositório precisa ser público e ter um <code>index.html</code> na pasta principal.</td></tr>
     <tr><td>O site não mudou</td><td>Confira se você fez o Commit &amp; Push. Depois, espere um minuto e recarregue.</td></tr>
   </table>
-  <div class="folio"><span>Manual do aluno · vsx</span><span>24</span></div>
+  <div class="folio"><span>Manual do aluno · vsx</span><span>25</span></div>
 </section>
 
 <!-- 16. seu próprio vsx e crédito -->
@@ -926,7 +947,7 @@ SELECT * FROM alunos WHERE nota &gt;= 8;</pre>
   <h3>Sobre o vsx</h3>
   <p>O vsx foi criado por <b>Michel Alves</b> em 2026 para a turma do 3º ano INFV3A do Curso Técnico em Informática da Escola Estadual Professor Abel Freire Coelho. A ideia é que qualquer pessoa, mesmo sem computador, possa aprender a programar e criar projetos de verdade usando só o celular, de graça.</p>
   <p style="color: var(--soft); font-size: 8.6pt">Código e licença: <span class="mono">github.com/x3x31/vsx</span>. O vsx é software livre (AGPL-3.0): você pode copiar e melhorar, desde que mantenha o crédito ao autor e publique o código das mudanças. Os seus projetos são seus.</p>
-  <div class="folio"><span>vsx · criado por Michel Alves</span><span>25</span></div>
+  <div class="folio"><span>vsx · criado por Michel Alves</span><span>26</span></div>
 </section>
 
 </body>
