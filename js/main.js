@@ -2192,9 +2192,11 @@ function setupShortcuts() {
 /** Linguagens, Exemplos e Manual: abrir uma fecha a outra (ficam no mesmo lugar). */
 function oneScreenUnderBar() {
   const screens = [...document.querySelectorAll(".modal-backdrop.under-bar")];
+  // a aula de um exemplo abre por cima dos Exemplos, sem fechá-los
+  const stacked = $("modal-aula");
   const observer = new MutationObserver((records) => {
     for (const { target } of records) {
-      if (target.hidden) continue;
+      if (target.hidden || target === stacked) continue;
       for (const other of screens) if (other !== target) other.hidden = true;
     }
     // no celular, a segunda linha da barra sai enquanto uma delas está aberta
@@ -2206,6 +2208,7 @@ function oneScreenUnderBar() {
     "keydown",
     (event) => {
       if (event.key !== "Escape" || !$("user-menu").hidden) return; // o menu aberto fecha primeiro
+      if (!stacked.hidden) return; // a aula se fecha sozinha
       const open = screens.find((node) => !node.hidden);
       if (open && !open.contains(event.target)) open.hidden = true;
     },

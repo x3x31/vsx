@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 05 · Estruturas condicionais: se, senao e senao se · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 05 · Estruturas condicionais: se, senao e senao se</span>
+  <div class="bar-actions">
+    <a href="05-condicionais.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Estruturada</p>
+    <p class="num">Aula 05</p>
+    <h1>Estruturas condicionais: se, senao e senao se</h1>
+    <div class="rule"></div>
+    <p class="sub">Fazer o programa decidir: executar um trecho só quando uma condição for verdadeira e escolher entre caminhos diferentes.</p>
+    <div class="meta"><span>Linguagem <b>Portugol</b></span><span>Exemplo <b>situacao.por</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 05</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é uma <b>estrutura condicional</b> e uma <b>condição</b>.</li><li>Usar <code>se</code> sozinho e <code>se</code>…<code>senao</code> para escolher entre dois caminhos.</li><li>Encadear faixas com <code>senao se</code>, na ordem certa.</li><li>Combinar condições com <code>e</code>/<code>ou</code> e colocar um <code>se</code> dentro de outro.</li></ol></div>
+  <div class="foot"><span>Programação Estruturada · Aula 05</span><span class="pg">2 / 15</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Programas que decidem</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Até agora, os programas executavam <b>todas as linhas, de cima para baixo</b>. Com uma <b>estrutura condicional</b>, o programa <b>desvia</b>: executa um trecho só se uma <b>condição</b> for verdadeira.</p>
+<p>A <b>condição</b> é uma expressão <b>lógica</b>, como as da Aula 02: <code>nota &gt;= 6.0</code>, <code>idade &lt; 18 e autorizado</code>.</p></div><div class="col"><p>O trecho controlado pelo <code>se</code> fica entre chaves <code>{ }</code>: é um <b>bloco de código</b>.</p>
+<pre class=""><span class="k">se</span> (condição) {
+  <span class="c">// bloco: só roda se a</span>
+  <span class="c">// condição for verdadeira</span>
+}
+<span class="c">// aqui o programa continua</span></pre>
+<div class="box tip"><b>Recue o bloco</b><p>As linhas de dentro ficam <b>recuadas</b> (com espaços à esquerda). Isso se chama <b>indentação</b> e mostra o que pertence a cada bloco.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 05</span><span class="pg">3 / 15</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>se: fazer algo só quando é verdade</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Se a condição for <b>verdadeira</b>, o bloco roda. Se for <b>falsa</b>, o programa <b>pula</b> o bloco e segue.</p>
+<pre class=""><span class="k">se</span> (nota == <span class="n">10.0</span>) {
+  <span class="k">escreva</span>(<span class="s">"Parabéns: nota máxima!\n"</span>)
+}
+<span class="k">escreva</span>(<span class="s">"Fim\n"</span>)</pre></div><div class="col"><div class="scheme"><div class="srow"><div class="node root"><h4>Condição</h4> <p>· <code>nota == 10.0</code></p></div></div><div class="srow"><div class="node"><h4>verdadeiro</h4><p>roda o bloco: mostra "Parabéns"</p></div><div class="node"><h4>falso</h4><p>pula o bloco</p></div></div><div class="sarrow">▼</div><div class="srow"><div class="node"><h4>Continua</h4><p><code>escreva("Fim\n")</code> roda nos dois casos</p></div></div></div>
+<div class="box note"><b>Os parênteses são obrigatórios</b><p><code>se (nota == 10.0)</code>: sem eles, o vsx avisa <i>Era esperado "("</i>.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 05</span><span class="pg">4 / 15</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>se…senao: um caminho ou o outro</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Com <code>senao</code>, há um bloco para o <b>verdadeiro</b> e outro para o <b>falso</b>. <b>Sempre um dos dois roda</b>, nunca os dois.</p>
+<pre class=""><span class="k">se</span> (numero % <span class="n">2</span> == <span class="n">0</span>) {
+  <span class="k">escreva</span>(<span class="s">"Par\n"</span>)
+} <span class="k">senao</span> {
+  <span class="k">escreva</span>(<span class="s">"Ímpar\n"</span>)
+}</pre></div><div class="col"><pre class=""><span class="k">se</span> (nota &gt;= <span class="n">6.0</span> <span class="k">e</span> faltas &lt;= <span class="n">25</span>) {
+  <span class="k">escreva</span>(<span class="s">"Aprovado\n"</span>)
+} <span class="k">senao</span> {
+  <span class="k">escreva</span>(<span class="s">"Reprovado\n"</span>)
+}</pre>
+<div class="box tip"><b>Leia em voz alta</b><p>"<b>Se</b> a nota for maior ou igual a 6 <b>e</b> as faltas até 25, aprovado; <b>senão</b>, reprovado."</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 05</span><span class="pg">5 / 15</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>senao se: várias faixas</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Quando há <b>mais de dois caminhos</b>, encadeie com <code>senao se</code>. O programa testa <b>de cima para baixo</b> e roda <b>só o primeiro</b> bloco verdadeiro; os outros são pulados.</p>
+<p>O <code>senao</code> do final pega <b>tudo o que sobrou</b>.</p>
+<div class="box goal"><b>A ordem importa</b><p>Se <code>nota &gt;= 4.0</code> viesse primeiro, uma nota 9.5 cairia em <b>D</b>: ela também é maior que 4!</p></div></div><div class="col"><pre class=""><span class="k">se</span> (nota &gt;= <span class="n">9.0</span>) {
+  conceito = <span class="s">'A'</span>
+} <span class="k">senao</span> <span class="k">se</span> (nota &gt;= <span class="n">7.0</span>) {
+  conceito = <span class="s">'B'</span>
+} <span class="k">senao</span> <span class="k">se</span> (nota &gt;= <span class="n">6.0</span>) {
+  conceito = <span class="s">'C'</span>
+} <span class="k">senao</span> <span class="k">se</span> (nota &gt;= <span class="n">4.0</span>) {
+  conceito = <span class="s">'D'</span>
+} <span class="k">senao</span> {
+  conceito = <span class="s">'E'</span>
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 05</span><span class="pg">6 / 15</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Condição composta ou se dentro de se</h2>
+  <div class="body"><div class="cols"><div class="col"><p><b>Condição composta</b>: junte as perguntas com <code>e</code>/<code>ou</code> num só <code>se</code>.</p>
+<pre class=""><span class="k">se</span> (idade &gt;= <span class="n">16</span> <span class="k">e</span> idade &lt; <span class="n">18</span>) {
+  <span class="k">escreva</span>(<span class="s">"Voto opcional\n"</span>)
+}</pre>
+<p><b>Se aninhado</b>: um <code>se</code> dentro do bloco de outro, quando a segunda pergunta <b>só faz sentido</b> depois da primeira.</p></div><div class="col"><pre class=""><span class="k">se</span> (nota &gt;= <span class="n">6.0</span>) {
+  <span class="k">se</span> (faltas &gt; <span class="n">25</span>) {
+    <span class="k">escreva</span>(<span class="s">"Reprovado por faltas\n"</span>)
+  } <span class="k">senao</span> {
+    <span class="k">escreva</span>(<span class="s">"Aprovado\n"</span>)
+  }
+} <span class="k">senao</span> {
+  <span class="k">escreva</span>(<span class="s">"Reprovado por nota\n"</span>)
+}</pre>
+<div class="box tip"><b>Escolha o mais fácil de ler</b><p>Muitos níveis de <code>se</code> dentro de <code>se</code> confundem. Se der para escrever com <code>e</code>, prefira.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 05</span><span class="pg">7 / 15</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Erros comuns</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><table><tr><th>Erro</th><th>Certo</th><th>O vsx avisa</th></tr><tr><td><code>se (nota = 10.0)</code></td><td><code>se (nota == 10.0)</code></td><td><i>Para comparar, use "=="</i></td></tr><tr><td><code>se nota &gt; 6.0 {</code></td><td><code>se (nota &gt; 6.0) {</code></td><td><i>Era esperado "("</i></td></tr><tr><td><code>senao</code> sem <code>se</code> antes</td><td><code>} senao {</code> logo após o bloco do <code>se</code></td><td><i>"senao" não foi declarado</i></td></tr><tr><td>faixas fora de ordem</td><td>da mais alta para a mais baixa</td><td>nada: o resultado sai errado</td></tr></table></div><div class="col"><div class="box goal"><b>O erro que o vsx não acha</b><p>O último erro da tabela não dá mensagem: o programa roda, mas responde errado. Por isso, <b>teste com valores nas bordas das faixas</b>: 9.0, 8.9, 7.0, 6.9…</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 05</span><span class="pg">8 / 15</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 05</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Estrutura condicional</b></td><td>comando que executa um trecho só se uma condição for verdadeira: <code>se</code></td></tr><tr><td><b>Condição</b></td><td>expressão lógica que resulta em verdadeiro ou falso</td></tr><tr><td><b>Desvio</b></td><td>quando o programa deixa de seguir linha a linha e pula para outro trecho</td></tr><tr><td><b>Bloco de código</b></td><td>grupo de comandos entre chaves <code>{ }</code></td></tr><tr><td><b>Indentação</b></td><td>recuo das linhas de um bloco, para mostrar a quem ele pertence</td></tr><tr><td><b>Condição composta</b></td><td>várias perguntas juntas com <code>e</code> / <code>ou</code></td></tr><tr><td><b>Se aninhado</b></td><td>um <code>se</code> dentro do bloco de outro <code>se</code></td></tr><tr><td><b>Encadeamento</b></td><td>sequência de <code>senao se</code> para testar várias faixas</td></tr><tr><td><b>Valor de borda</b></td><td>valor no limite de uma faixa (6.0, 5.9): o melhor para testar</td></tr></table></div>
+  <div class="foot"><span>Programação Estruturada · Aula 05</span><span class="pg">9 / 15</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 05</span></div>
+  <h2>A aula em um slide</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Estrutura condicional</h4> <p>· o programa decide o que executar a partir de uma <b>condição</b> lógica</p></div></div><div class="srow"><div class="node"><h4><code>se</code></h4><p>roda o bloco só se for verdade</p><p><code>se (nota == 10.0) { … }</code></p></div><div class="node"><h4><code>se … senao</code></h4><p>um caminho ou o outro, sempre um</p><p><code>se (n % 2 == 0) { … } senao { … }</code></p></div><div class="node"><h4><code>senao se</code></h4><p>várias faixas; a 1ª verdadeira vence</p><p>da maior para a menor</p></div></div><div class="srow"><div class="node"><h4>Composta</h4><p><code>e</code> / <code>ou</code> num só <code>se</code></p><p><code>se (idade &gt;= 16 e idade &lt; 18)</code></p></div><div class="node"><h4>Aninhado</h4><p><code>se</code> dentro de <code>se</code></p><p>quando a 2ª pergunta depende da 1ª</p></div><div class="node"><h4>Teste</h4><p>use valores de borda</p><p>9.0 · 8.9 · 6.0 · 5.9</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 05</span><span class="pg">10 / 15</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 05</b> ou abra <b>Portugol</b>, e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula05</b> vem para Local e <code>situacao.por</code> abre no Editor.</li><li>Leia o código: os comentários explicam cada parte.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol>
+<p class="muted small">Com nota 7.5 e 30 faltas, o aluno tem conceito B, mas reprova por faltas.</p></div><div class="col"><pre class="term">Nota final (0 a 10): <span class="in">7.5</span>
+Faltas no ano: <span class="in">30</span>
+Situação: reprovado
+Conceito: B
+Atenção: reprovado por faltas</pre>
+<div class="box tip"><b>Rode de novo</b><p>Teste nota <b>10</b> com <b>2</b> faltas e nota <b>3.5</b> com <b>0</b> faltas: veja quais blocos rodam em cada caso.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 05</span><span class="pg">11 / 15</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo</h2>
+  <div class="body"><div class="cols"><div class="col"><pre class="small"><span class="c">// SE / SENAO: um caminho ou o outro</span>
+<span class="k">se</span> (nota &gt;= <span class="n">6.0</span> <span class="k">e</span> faltas &lt;= <span class="n">25</span>) {
+  <span class="k">escreva</span>(<span class="s">"Situação: aprovado\n"</span>)
+} <span class="k">senao</span> {
+  <span class="k">escreva</span>(<span class="s">"Situação: reprovado\n"</span>)
+}</pre></div><div class="col"><pre class="small"><span class="c">// SENAO SE: faixas; a primeira verdadeira vence</span>
+<span class="t">caracter</span> conceito
+<span class="k">se</span> (nota &gt;= <span class="n">9.0</span>) {
+  conceito = <span class="s">'A'</span>
+} <span class="k">senao</span> <span class="k">se</span> (nota &gt;= <span class="n">7.0</span>) {
+  conceito = <span class="s">'B'</span>
+} <span class="k">senao</span> <span class="k">se</span> (nota &gt;= <span class="n">6.0</span>) {
+  conceito = <span class="s">'C'</span>
+} <span class="k">senao</span> <span class="k">se</span> (nota &gt;= <span class="n">4.0</span>) {
+  conceito = <span class="s">'D'</span>
+} <span class="k">senao</span> {
+  conceito = <span class="s">'E'</span>
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 05</span><span class="pg">12 / 15</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 05</span></div>
+  <h2>Parte 1 · O que aparece na tela?</h2>
+  <div class="body"><div class="cols"><div class="col"><pre class=""><span class="k">se</span> (x &gt; <span class="n">10</span>) {
+  <span class="k">escreva</span>(<span class="s">"A"</span>)
+} <span class="k">senao</span> <span class="k">se</span> (x &gt; <span class="n">5</span>) {
+  <span class="k">escreva</span>(<span class="s">"B"</span>)
+} <span class="k">senao</span> {
+  <span class="k">escreva</span>(<span class="s">"C"</span>)
+}
+<span class="k">se</span> (x % <span class="n">2</span> == <span class="n">0</span> <span class="k">ou</span> x == <span class="n">7</span>) {
+  <span class="k">escreva</span>(<span class="s">"D"</span>)
+}</pre></div><div class="col"><p>Para cada valor de <code>x</code>, escreva o que o trecho mostra.</p>
+<div class="fill"><div>a) <code>x = 12</code></div><div class="blank"></div><div>b) <code>x = 10</code></div><div class="blank"></div><div>c) <code>x = 7</code></div><div class="blank"></div><div>d) <code>x = 6</code></div><div class="blank"></div><div>e) <code>x = 5</code></div><div class="blank"></div><div>f) <code>x = 3</code></div><div class="blank"></div></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 05</span><span class="pg">13 / 15</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 05</span></div>
+  <h2>Parte 2 · Ingresso do cinema</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>cinema.por</code>. O ingresso custa <b>R$ 30.00</b> (use uma constante). O programa deve:</p>
+<ol><li>ler a <b>idade</b> e se a pessoa é <b>estudante</b> (<code>'S'</code> ou <code>'N'</code>);</li><li>dar <b>meia-entrada</b> para menores de 12, maiores de 60 <b>ou</b> estudantes;</li><li>dar <b>entrada grátis</b> para menores de 3 anos;</li><li>mostrar o tipo do ingresso e o preço.</li></ol></div><div class="col"><pre class="term">Idade: <span class="in">15</span>
+É estudante (S/N)? <span class="in">S</span>
+Ingresso: meia-entrada
+Preço: R$ 15.0</pre>
+<p class="muted small">Um jeito possível de a tela ficar.</p>
+<div class="box tip"><b>Pense na ordem</b><p>Grátis deve ser testado <b>antes</b> da meia-entrada: uma criança de 2 anos também é menor de 12.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 05</span><span class="pg">14 / 15</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 05</span></div>
+  <h2>Que triângulo é esse?</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Leia os três lados de um triângulo e diga:</p>
+<ol><li>se os lados <b>formam um triângulo</b>: cada lado precisa ser <b>menor que a soma dos outros dois</b>;</li><li>se formam, se ele é <b>equilátero</b> (3 lados iguais), <b>isósceles</b> (só 2 iguais) ou <b>escaleno</b> (todos diferentes).</li></ol>
+<pre class="term">Lados: <span class="in">5</span>
+<span class="in">5</span>
+<span class="in">8</span>
+Triângulo isósceles</pre></div><div class="col"><h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Usei <code>==</code> nas comparações?</li><li>As faixas estão da maior para a menor?</li><li>Testei os valores de borda?</li><li>Os blocos estão recuados e com <code>{ }</code>?</li></ul>
+<div class="box goal"><b>Próxima aula</b><p>Aula 06 · Estruturas de seleção: escolha/caso</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 05</span><span class="pg">15 / 15</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

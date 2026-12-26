@@ -2795,6 +2795,29 @@ body.keys-on .shell-keys {
   gap: 12px;
   color: var(--text-dim);
 }
+.examples-search {
+  width: 100%;
+  min-height: 40px;
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+.examples-search:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.lang-text .lang-of {
+  color: var(--accent);
+  font-weight: 600;
+}
+.lang-text .lang-state.warn {
+  color: var(--yellow, #ffe600);
+}
 .languages-list {
   min-height: 0;
   margin: 0 -8px;

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 12 · Funções e procedimentos · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 12 · Funções e procedimentos</span>
+  <div class="bar-actions">
+    <a href="12-funcoes.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Estruturada</p>
+    <p class="num">Aula 12</p>
+    <h1>Funções e procedimentos</h1>
+    <div class="rule"></div>
+    <p class="sub">Dividir o programa em pedaços com nome, que podem ser chamados quantas vezes for preciso.</p>
+    <div class="meta"><span>Linguagem <b>Portugol</b></span><span>Exemplo <b>temperatura.por</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 12</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é uma <b>sub-rotina</b> e por que dividir o programa.</li><li>Diferenciar <b>procedimento</b> (faz algo) de <b>função</b> (devolve um valor).</li><li><b>Declarar</b> e <b>chamar</b> funções em Portugol, com <code>retorne</code>.</li><li>Acompanhar o <b>fluxo</b> do programa: a chamada desvia e depois volta.</li></ol></div>
+  <div class="foot"><span>Programação Estruturada · Aula 12</span><span class="pg">2 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Por que dividir o programa?</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Até aqui, tudo ficou dentro de <code>inicio()</code>. Com programas maiores, isso vira um bloco enorme, com trechos <b>repetidos</b>.</p>
+<p>Uma <b>sub-rotina</b> é um pedaço do programa com <b>nome próprio</b>. Você escreve uma vez e <b>chama</b> sempre que precisar.</p></div><div class="col"><div class="scheme"><div class="srow"><div class="node root"><h4>Sub-rotina</h4> <p>· um trecho com nome, chamado quando preciso</p></div></div><div class="srow"><div class="node"><h4>Reaproveitar</h4><p>escreve uma vez, usa várias</p></div><div class="node"><h4>Organizar</h4><p>cada parte faz <b>uma</b> tarefa</p></div><div class="node"><h4>Corrigir</h4><p>o erro fica num lugar só</p></div></div></div>
+<div class="box note"><b>Você já usou várias</b><p><code>escreva</code>, <code>leia</code> e <code>t.caixa_alta</code> são sub-rotinas prontas. Agora você vai criar as suas.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 12</span><span class="pg">3 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Procedimento: faz uma tarefa</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Um <b>procedimento</b> executa uma tarefa e <b>não devolve</b> valor. Em Portugol, ele é uma <code>funcao</code> <b>sem tipo</b> (ou com o tipo <code>vazio</code>):</p>
+<pre class=""><span class="k">funcao</span> linha() {
+  <span class="k">escreva</span>(<span class="s">"--------------\n"</span>)
+}</pre></div><div class="col"><p>Para usar, <b>chame</b> pelo nome, com os parênteses:</p>
+<pre class=""><span class="k">funcao</span> <span class="k">inicio</span>() {
+  linha()
+  <span class="k">escreva</span>(<span class="s">"Relatório\n"</span>)
+  linha()
+}</pre>
+<div class="box tip"><b>Onde declarar</b><p>As sub-rotinas ficam <b>dentro</b> de <code>programa { }</code>, fora de <code>inicio()</code>, antes ou depois dele.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 12</span><span class="pg">4 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Função: devolve um valor</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Uma <b>função</b> calcula algo e <b>devolve</b> o resultado com <code>retorne</code>. O <b>tipo</b> antes do nome diz o que ela devolve:</p>
+<pre class=""><span class="k">funcao</span> <span class="t">real</span> fahrenheit(<span class="t">real</span> c) {
+  <span class="k">retorne</span> c * <span class="n">9</span> / <span class="n">5</span> + <span class="n">32</span>
+}</pre></div><div class="col"><p>A chamada <b>vira o valor</b> devolvido. Por isso ela pode ir numa conta, numa variável ou num <code>escreva</code>:</p>
+<pre class=""><span class="t">real</span> f = fahrenheit(<span class="n">25.0</span>)  <span class="c">// 77.0</span>
+<span class="k">escreva</span>(fahrenheit(<span class="n">0.0</span>))   <span class="c">// 32.0</span>
+<span class="k">se</span> (fahrenheit(c) &gt; <span class="n">100</span>) { … }</pre>
+<div class="box goal"><b>Sempre retorne</b><p>Uma função que termina sem <code>retorne</code> dá erro no vsx: <i>A função "x" terminou sem um "retorne"</i>.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 12</span><span class="pg">5 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Parâmetros: a entrada da sub-rotina</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Os <b>parâmetros</b> são variáveis que a sub-rotina <b>recebe</b> entre os parênteses. Cada um tem <b>tipo</b> e <b>nome</b>:</p>
+<pre class=""><span class="k">funcao</span> titulo(<span class="t">cadeia</span> texto) {
+  linha()
+  <span class="k">escreva</span>(<span class="s">"  "</span>, texto, <span class="s">"\n"</span>)
+  linha()
+}</pre></div><div class="col"><p>Na chamada, você passa os <b>argumentos</b>, os valores de verdade:</p>
+<pre class="">titulo(<span class="s">"Conversor"</span>)
+titulo(<span class="s">"Fim"</span>)</pre>
+<div class="box note"><b>Próxima aula</b><p>Parâmetros, argumentos e retorno ganham uma aula só para eles, com vários parâmetros e tipos.</p></div>
+<div class="box goal"><b>Na quantidade certa</b><p><code>titulo()</code> sem argumento dá erro: <i>"titulo" recebe 1 valor(es), mas aqui tem 0</i>.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 12</span><span class="pg">6 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>O fluxo de uma chamada</h2>
+  <div class="body"><p>Quando o programa encontra uma chamada, ele <b>desvia</b> para a sub-rotina, executa tudo e <b>volta</b> para a linha seguinte.</p>
+<div class="scheme"><div class="srow"><div class="node"><h4>inicio</h4><p>chega em <code>fahrenheit(25.0)</code></p></div><span class="sto">→</span><div class="node"><h4>fahrenheit</h4><p>o parâmetro <code>c</code> vale 25.0 e calcula 77.0</p></div><span class="sto">→</span><div class="node"><h4>retorne</h4><p>volta com <b>77.0</b></p></div><span class="sto">→</span><div class="node"><h4>inicio</h4><p>guarda em <code>f</code> e continua</p></div></div></div>
+<div class="box goal"><b>retorne encerra na hora</b><p>Numa função com vários <code>se</code>, o <b>primeiro</b> <code>retorne</code> alcançado decide e o resto da função não roda. Em <code>sensacao(10)</code>, o <code>retorne "frio"</code> sai antes de chegar ao <code>retorne "agradável"</code>.</p></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 12</span><span class="pg">7 / 14</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 12</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Sub-rotina</b> (módulo)</td><td>trecho do programa com nome próprio, chamado quando preciso</td></tr><tr><td><b>Procedimento</b></td><td>sub-rotina que faz uma tarefa e não devolve valor (tipo <code>vazio</code>)</td></tr><tr><td><b>Função</b></td><td>sub-rotina que devolve um valor com <code>retorne</code></td></tr><tr><td><b>Chamar</b> (invocar)</td><td>mandar a sub-rotina executar: <code>linha()</code></td></tr><tr><td><b>Declarar</b></td><td>escrever a sub-rotina: <code>funcao tipo nome(parâmetros) { }</code></td></tr><tr><td><b>Parâmetro</b></td><td>variável que a sub-rotina recebe entre os parênteses</td></tr><tr><td><b>Argumento</b></td><td>o valor passado na chamada: <code>titulo("Fim")</code></td></tr><tr><td><b>retorne</b></td><td>devolve o valor e encerra a função na hora</td></tr></table></div>
+  <div class="foot"><span>Programação Estruturada · Aula 12</span><span class="pg">8 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 12</span></div>
+  <h2>A aula em um slide</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Sub-rotina</h4> <p>· trecho com <b>nome</b>: escreve uma vez, chama quantas quiser</p></div></div><div class="srow"><div class="node"><h4>Procedimento</h4><p>faz uma tarefa, <b>não devolve</b></p><p><code>funcao linha() { … }</code></p></div><div class="node"><h4>Função</h4><p>calcula e <b>devolve</b> com <code>retorne</code></p><p><code>funcao real fahrenheit(real c)</code></p></div><div class="node"><h4>Chamada</h4><p>nome + parênteses; vira o valor</p><p><code>real f = fahrenheit(25.0)</code></p></div></div><div class="srow"><div class="node"><h4>Parâmetros</h4><p>o que a sub-rotina recebe</p><p><code>(cadeia texto)</code></p></div><div class="node"><h4>Fluxo</h4><p>desvia, executa e <b>volta</b></p><p><code>retorne</code> encerra na hora</p></div><div class="node"><h4>Cuidado</h4><p>quantidade certa de argumentos</p><p>função sempre com <code>retorne</code></p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 12</span><span class="pg">9 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 12</b> ou abra <b>Portugol</b>, e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula12</b> vem para Local e <code>temperatura.por</code> abre no Editor.</li><li>Leia o código: os comentários explicam cada parte.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol></div><div class="col"><pre class="term">------------------------------
+  Conversor de temperatura
+------------------------------
+Temperatura em °C: <span class="in">25</span>
+Em Fahrenheit: 77.0 °F
+Sensação: agradável
+------------------------------</pre>
+<div class="box tip"><b>Experimente</b><p>Chame <code>titulo("Até logo")</code> no fim de <code>inicio()</code>. Uma linha a mais, três linhas na tela.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 12</span><span class="pg">10 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo</h2>
+  <div class="body"><div class="cols"><div class="col"><pre class="small"><span class="k">funcao</span> linha() {
+  <span class="k">escreva</span>(<span class="s">"------------------------------\n"</span>)
+}</pre>
+<pre class="small"><span class="k">funcao</span> <span class="t">real</span> fahrenheit(<span class="t">real</span> c) {
+  <span class="k">retorne</span> c * <span class="n">9</span> / <span class="n">5</span> + <span class="n">32</span>
+}</pre></div><div class="col"><pre class="small"><span class="t">real</span> f = fahrenheit(celsius)  <span class="c">// vira o valor</span>
+<span class="k">escreva</span>(<span class="s">"Em Fahrenheit: "</span>, f, <span class="s">" °F\n"</span>)
+<span class="k">escreva</span>(<span class="s">"Sensação: "</span>, sensacao(celsius), <span class="s">"\n"</span>)</pre>
+<p>O procedimento <code>linha()</code> é chamado <b>4 vezes</b>: duas por <code>titulo</code> e mais duas em <code>inicio</code>.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 12</span><span class="pg">11 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 12</span></div>
+  <h2>Parte 1 · O que aparece na tela?</h2>
+  <div class="body"><div class="cols"><div class="col"><pre class=""><span class="k">funcao</span> <span class="t">inteiro</span> triplo(<span class="t">inteiro</span> n) {
+  <span class="k">retorne</span> n * <span class="n">3</span>
+}
+<span class="k">funcao</span> aviso(<span class="t">cadeia</span> msg) {
+  <span class="k">escreva</span>(<span class="s">"["</span>, msg, <span class="s">"]\n"</span>)
+}
+<span class="k">funcao</span> <span class="k">inicio</span>() {
+  <span class="t">inteiro</span> a = triplo(<span class="n">2</span>)
+  aviso(<span class="s">"início"</span>)
+  <span class="k">escreva</span>(a + triplo(a), <span class="s">"\n"</span>)
+  aviso(<span class="s">"fim"</span>)
+}</pre></div><div class="col"><div class="fill"><div>a) valor de <code>a</code></div><div class="blank"></div><div>b) 1ª linha na tela</div><div class="blank"></div><div>c) 2ª linha na tela</div><div class="blank"></div><div>d) 3ª linha na tela</div><div class="blank"></div><div>e) <code>triplo</code> é função ou procedimento?</div><div class="blank"></div><div>f) e <code>aviso</code>?</div><div class="blank"></div></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 12</span><span class="pg">12 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 12</span></div>
+  <h2>Parte 2 · Calculadora de áreas</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>areas.por</code> com:</p>
+<ol><li>um procedimento <code>menu()</code> que mostra as opções;</li><li>as funções <code>area_retangulo(base, altura)</code>, <code>area_triangulo(base, altura)</code> e <code>area_circulo(raio)</code>, todas <code>real</code>;</li><li>em <code>inicio()</code>, leia a opção e os valores e mostre a área.</li></ol></div><div class="col"><pre class="term">1 - Retângulo
+2 - Triângulo
+3 - Círculo
+Opção: <span class="in">3</span>
+Raio: <span class="in">2</span>
+Área: 12.57</pre>
+<div class="box tip"><b>π</b><p><code>inclua biblioteca Matematica --&gt; m</code> e use <code>m.PI</code>. Para arredondar: <code>m.arredondar(x, 2)</code>.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 12</span><span class="pg">13 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 12</span></div>
+  <h2>Números primos</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Um número é <b>primo</b> quando só é divisível por 1 e por ele mesmo: 2, 3, 5, 7, 11…</p>
+<p>Crie a função <code>logico primo(inteiro n)</code> e use-a para mostrar todos os primos de <b>1 a 50</b>.</p></div><div class="col"><pre class="term">Primos até 50:
+2 3 5 7 11 13 17 19 23 29 31 37 41 43 47</pre>
+<div class="box tip"><b>Divisível</b><p><code>n % d == 0</code> quer dizer que <code>d</code> divide <code>n</code> (resto da divisão, o <b>módulo</b>, igual a zero).</p></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 13 · Parâmetros, argumentos e retorno</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 12</span><span class="pg">14 / 14</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

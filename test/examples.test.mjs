@@ -20,18 +20,21 @@ test("exemplos: a lista confere com as pastas, e todos podem ser executados", ()
     assert.ok(item.files.includes(item.open), item.path);
     assert.ok(languageOf(item.open)?.run, item.path);
     listed.push(...item.files.map((file) => `${item.path}/${file}`));
+    // as aulas: os slides e o PDF ficam ao lado da pasta do código
+    if (item.aula) listed.push(item.page, item.pdf);
   }
   const all = fs.readdirSync(ROOT, { recursive: true }).map((file) => file.replaceAll("\\", "/"));
-  assert.deepEqual(all.filter((file) => file !== "index.json" && path.extname(file)).sort(), listed.sort());
+  const own = ["index.json", "aulas/aula.css"];
+  assert.deepEqual(all.filter((file) => !own.includes(file) && path.extname(file)).sort(), listed.sort());
   assert.equal(new Set(items.map((item) => item.folder)).size, items.length);
-  for (const lang of languages) {
+  for (const lang of languages.filter((lang) => !lang.discipline)) {
     const names = lang.items.map((item) => item.name);
     assert.ok(names.includes("Condicionais") && names.includes("Laços de repetição"), lang.name);
   }
   assert.ok(JSON.parse(fs.readFileSync(path.join(ROOT, "../package.json"), "utf8")).files.includes("exemplos/"));
 });
 
-test("exemplos de Portugol: rodam, e a agenda fica guardada em banco/", async () => {
+test("exemplos de VisuAlg: rodam", async () => {
   const disk = new Map();
   const files = { read: (name) => disk.get(name) ?? null, write: (name, text) => disk.set(name, text), remove: (name) => disk.delete(name) };
   const run = async (name, answers) => {
@@ -41,13 +44,8 @@ test("exemplos de Portugol: rodam, e a agenda fica guardada em banco/", async ()
     assert.equal(answers.length, 0, name);
     return out;
   };
-  assert.match(await run("portugol/condicionais/condicionais.por", ["7.5", "3", "4"]), /Conceito B[\s\S]*Meio da semana/);
-  assert.match(await run("portugol/lacos/lacos.por", ["3", "4"]), /5050/);
   assert.match(await run("visualg/condicionais/condicionais.alg", ["7.5", "3", "4"]), /Conceito B[\s\S]*Meio da semana/);
   assert.match(await run("visualg/lacos/lacos.alg", ["4"]), /5050/);
-  await run("portugol/banco/agenda.por", ["2", "Ana", "1234", "2", "Bia", "99", "4", "Ana", "0"]);
-  assert.equal(disk.get("banco/contatos.txt"), "Bia;99\n");
-  assert.match(await run("portugol/banco/agenda.por", ["1", "0"]), /- Bia: 99\n1 contato/);
 });
 
 test("um banco de dados vai e volta sem perder nenhum byte, também para o GitHub", async () => {

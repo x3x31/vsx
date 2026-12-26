@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 23 · Noções de complexidade de algoritmos · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 23 · Noções de complexidade de algoritmos</span>
+  <div class="bar-actions">
+    <a href="23-complexidade.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Estruturada</p>
+    <p class="num">Aula 23</p>
+    <h1>Noções de complexidade de algoritmos</h1>
+    <div class="rule"></div>
+    <p class="sub">Como o número de passos de um algoritmo cresce quando a entrada cresce, e por que isso importa.</p>
+    <div class="meta"><span>Linguagem <b>Portugol</b></span><span>Exemplo <b>passos.por</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 23</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é a <b>complexidade</b> de um algoritmo.</li><li>Contar <b>passos</b> em vez de medir segundos.</li><li>Reconhecer as ordens <b>O(1)</b>, <b>O(log n)</b>, <b>O(n)</b> e <b>O(n²)</b> no código.</li><li>Escolher o algoritmo pelo <b>crescimento</b>, retomando busca e ordenação.</li></ol></div>
+  <div class="foot"><span>Programação Estruturada · Aula 23</span><span class="pg">2 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>Rápido para quem?</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Dois programas que resolvem o mesmo problema podem levar <b>milissegundos</b> ou <b>horas</b>, dependendo de quantos dados recebem.</p>
+<p><b>Complexidade</b> é a medida de <b>como o trabalho cresce</b> quando a entrada cresce. A entrada tem um tamanho, que se chama <b>n</b>: quantos elementos no vetor, quantos alunos, quantos números.</p></div><div class="col"><div class="box note"><b>Por que não medir em segundos?</b><p>O tempo muda de aparelho para aparelho. O número de <b>passos</b> (comparações, trocas, voltas de laço) não muda.</p></div>
+<div class="scheme"><div class="srow"><div class="node"><h4>Entrada</h4><p>o tamanho <b>n</b></p></div></div><div class="sarrow">▼</div><div class="srow"><div class="node"><h4>Algoritmo</h4><p>quantos passos para esse <b>n</b>?</p></div></div><div class="sarrow">▼</div><div class="srow"><div class="node"><h4>Complexidade</h4><p>como os passos <b>crescem</b> quando <b>n</b> cresce</p></div></div></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 23</span><span class="pg">3 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>Contando passos</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Conte as operações que mais se repetem, como as voltas de laço:</p>
+<pre class="small"><span class="c">// n voltas: cresce junto com n</span>
+<span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; n; i++) {
+  soma += v[i]
+}
+
+<span class="c">// n × n voltas: laço dentro de laço</span>
+<span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; n; i++) {
+  <span class="k">para</span> (<span class="t">inteiro</span> j = <span class="n">0</span>; j &lt; n; j++) {
+    <span class="k">se</span> (v[i] == v[j] <span class="k">e</span> i != j) { rep++ }
+  }
+}</pre></div><div class="col"><table><tr><th>n</th><th>1º trecho</th><th>2º trecho</th></tr><tr><td>10</td><td>10</td><td>100</td></tr><tr><td>100</td><td>100</td><td>10 000</td></tr><tr><td>1 000</td><td>1 000</td><td>1 000 000</td></tr></table>
+<div class="box tip"><b>Notação O</b><p>Escrevemos <b>O(n)</b> e <b>O(n²)</b>, lido "ó de n" e "ó de n ao quadrado". O "O" quer dizer <b>ordem de crescimento</b>: o que importa é a forma, não o número exato.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 23</span><span class="pg">4 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>As ordens mais comuns</h2>
+  <div class="body"><div class="cols"><div class="col"><div class="scheme"><div class="srow"><div class="node"><h4>O(1) · constante</h4><p>igual para qualquer n: <code>v[5]</code></p></div><div class="node"><h4>O(log n) · logarítmica</h4><p>divide ao meio: pesquisa binária</p></div></div><div class="srow"><div class="node"><h4>O(n) · linear</h4><p>uma vez cada: pesquisa sequencial</p></div><div class="node"><h4>O(n²) · quadrática</h4><p>laço em laço: bolha, seleção</p></div></div><div class="srow"><div class="node"><h4>O(2ⁿ) · exponencial</h4><p>dobra a cada elemento a mais: Torre de Hanói</p></div></div></div></div><div class="col"><table><tr><th>Ordem</th><th>n = 1 000</th><th>n = 1 000 000</th></tr><tr><td>O(1)</td><td>1</td><td>1</td></tr><tr><td>O(log n)</td><td>10</td><td>20</td></tr><tr><td>O(n)</td><td>1 000</td><td>1 milhão</td></tr><tr><td>O(n²)</td><td>1 milhão</td><td>1 trilhão</td></tr></table>
+<div class="box goal"><b>O salto do n²</b><p>Com 1 milhão de elementos, a bolha faria cerca de <b>1 trilhão</b> de comparações. A pesquisa binária faz <b>20</b>.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 23</span><span class="pg">5 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>Melhor, pior e médio caso</h2>
+  <div class="body"><div class="cols"><div class="col"><p>O número de passos pode depender <b>dos dados</b>, não só do tamanho:</p>
+<table><tr><th>Caso</th><th>Pesquisa sequencial</th></tr><tr><td><b>Melhor</b></td><td>o valor está na 1ª posição: 1 passo</td></tr><tr><td><b>Pior</b></td><td>o valor não está: n passos</td></tr><tr><td><b>Médio</b></td><td>em algum lugar do meio: cerca de n/2</td></tr></table></div><div class="col"><p>Quando se fala em complexidade sem dizer qual, é o <b>pior caso</b>: a garantia de que <b>nunca</b> será mais lento que aquilo.</p>
+<div class="box tip"><b>Bolha esperta</b><p>A bolha com <code>trocou</code> (aula 18) tem melhor caso <b>O(n)</b> (vetor já ordenado: uma passada) e pior caso <b>O(n²)</b>.</p></div>
+<div class="box note"><b>Memória também conta</b><p>Além do tempo, há a complexidade de <b>espaço</b>: quanta memória o algoritmo usa. A recursão, por exemplo, gasta uma chamada na pilha por nível.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 23</span><span class="pg">6 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>Escolhendo o algoritmo</h2>
+  <div class="body"><div class="cols"><div class="col"><div class="scheme"><div class="shead">Retomando a disciplina</div><div class="srow"><div class="node"><h4>Busca</h4><p>muitas buscas no mesmo vetor: ordene uma vez e use a <b>binária</b>, O(log n) por busca</p></div></div><div class="srow"><div class="node"><h4>Ordenação</h4><p>bolha e seleção, O(n²): ótimas para aprender e para vetores pequenos</p></div></div><div class="srow"><div class="node"><h4>Laços aninhados</h4><p>desconfie quando o de dentro também vai até n: O(n²)</p></div></div></div></div><div class="col"><div class="box tip"><b>Três perguntas</b><ol><li>Qual é o <b>n</b> do meu problema?</li><li>Quantas <b>vezes</b> cada laço roda?</li><li>Há laço <b>dentro</b> de laço?</li></ol></div>
+<div class="box note"><b>Para continuar</b><p>Algoritmos como o <i>mergesort</i> e o <i>quicksort</i> ordenam em <b>O(n log n)</b>: com 1 milhão de elementos, cerca de 20 milhões de passos, em vez de 1 trilhão.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 23</span><span class="pg">7 / 14</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 23</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Complexidade</b></td><td>como o trabalho de um algoritmo cresce quando a entrada cresce</td></tr><tr><td><b>n</b></td><td>o tamanho da entrada: quantos elementos</td></tr><tr><td><b>Passo</b></td><td>uma operação básica: comparação, troca, volta de laço</td></tr><tr><td><b>Notação O</b> (O grande)</td><td>a ordem de crescimento: O(1), O(log n), O(n), O(n²)</td></tr><tr><td><b>Constante · linear · quadrática</b></td><td>não cresce · cresce junto com n · cresce com n × n</td></tr><tr><td><b>Logarítmica</b></td><td>cresce muito devagar: dividir ao meio a cada passo</td></tr><tr><td><b>Pior caso</b></td><td>a entrada que exige mais passos; a garantia máxima</td></tr><tr><td><b>Complexidade de espaço</b></td><td>quanta memória o algoritmo usa</td></tr></table></div>
+  <div class="foot"><span>Programação Estruturada · Aula 23</span><span class="pg">8 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 23</span></div>
+  <h2>A aula em um slide</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Complexidade</h4> <p>· como os <b>passos</b> crescem quando <b>n</b> cresce</p></div></div><div class="srow"><div class="node"><h4>O(1)</h4><p>não cresce</p><p><code>v[i]</code></p></div><div class="node"><h4>O(log n)</h4><p>divide ao meio</p><p>pesquisa binária</p></div><div class="node"><h4>O(n)</h4><p>um laço até n</p><p>pesquisa sequencial</p></div></div><div class="srow"><div class="node"><h4>O(n²)</h4><p>laço dentro de laço</p><p>bolha, seleção</p></div><div class="node"><h4>Pior caso</h4><p>a garantia</p><p>é o que se costuma informar</p></div><div class="node"><h4>Escolher</h4><p>pense no n real</p><p>20 passos × 1 trilhão</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 23</span><span class="pg">9 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 23</b> ou abra <b>Portugol</b>, e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula23</b> vem para Local e <code>passos.por</code> abre no Editor.</li><li>Leia o código: os comentários explicam cada parte.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol></div><div class="col"><pre class="term">Tamanho da entrada (n): <span class="in">1000</span>
+O(1):     1 passo
+O(log n): 9 passos
+O(n):     1000 passos
+O(n²):    1000000 passos</pre>
+<div class="box tip"><b>Experimente</b><p>Rode com 10, 100, 1000 e 3000. Qual linha cresce mais rápido? Com 3000, o programa demora um pouco: são 9 milhões de passos.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 23</span><span class="pg">10 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo</h2>
+  <div class="body"><div class="cols"><div class="col"><pre class="small"><span class="k">funcao</span> <span class="t">inteiro</span> logaritmica(<span class="t">inteiro</span> n) {
+  <span class="t">inteiro</span> passos = <span class="n">0</span>
+  <span class="k">enquanto</span> (n &gt; <span class="n">1</span>) {
+    n = n / <span class="n">2</span>
+    passos++
+  }
+  <span class="k">retorne</span> passos
+}</pre></div><div class="col"><pre class="small"><span class="k">funcao</span> <span class="t">inteiro</span> quadratica(<span class="t">inteiro</span> n) {
+  <span class="t">inteiro</span> passos = <span class="n">0</span>
+  <span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; n; i++) {
+    <span class="k">para</span> (<span class="t">inteiro</span> j = <span class="n">0</span>; j &lt; n; j++) {
+      passos++
+    }
+  }
+  <span class="k">retorne</span> passos
+}</pre>
+<p>A primeira <b>divide</b> <code>n</code> ao meio a cada volta; a segunda roda <code>n</code> voltas para <b>cada</b> uma das <code>n</code> voltas de fora.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 23</span><span class="pg">11 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 23</span></div>
+  <h2>Parte 1 · Qual a complexidade?</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Escreva O(1), O(log n), O(n) ou O(n²):</p>
+<div class="fill"><div>a) <code>escreva(v[0])</code></div><div class="blank"></div><div>b) somar todos os elementos de um vetor</div><div class="blank"></div><div>c) pesquisa binária</div><div class="blank"></div><div>d) bolha</div><div class="blank"></div><div>e) achar o maior elemento</div><div class="blank"></div></div></div><div class="col"><div class="fill"><div>f) comparar cada elemento com todos os outros</div><div class="blank"></div><div>g) <code>para (i = 0; i &lt; n; i++)</code> seguido de outro igual, <b>depois</b> dele</div><div class="blank"></div><div>h) dividir <code>n</code> por 2 até chegar a 1</div><div class="blank"></div><div>i) com n = 1 000, quantas vezes mais lento é O(n²) que O(n)?</div><div class="blank"></div></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 23</span><span class="pg">12 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 23</span></div>
+  <h2>Parte 2 · Laço ou fórmula?</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>soma.por</code>. Leia <code>n</code> e calcule a soma de 1 até <code>n</code> de dois jeitos:</p>
+<ol><li>com um <b>laço</b>, contando os passos: O(n);</li><li>com a <b>fórmula</b> <code>n * (n + 1) / 2</code>: O(1).</li></ol>
+<p>Mostre os dois resultados e os passos de cada um.</p></div><div class="col"><pre class="term">n: <span class="in">1000</span>
+Laço:    500500 (1000 passos)
+Fórmula: 500500 (1 passo)</pre>
+<div class="box tip"><b>Para pensar</b><p>Com <code>n</code> = 1 milhão, quantos passos o laço faria? E a fórmula?</p></div>
+<div class="box note"><b>Atenção ao tamanho</b><p>Com <code>n</code> muito grande, o resultado passa do limite do <code>inteiro</code>. Teste até 10 000.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 23</span><span class="pg">13 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 23</span></div>
+  <h2>A previsão</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Meça os passos da sua bolha (aula 18) para vetores <b>em ordem decrescente</b> (o pior caso) de tamanho 10, 20, 40 e 80.</p>
+<p>Monte uma tabela e responda: quando <code>n</code> <b>dobra</b>, o número de comparações fica multiplicado por quanto? E por quanto ficaria uma pesquisa sequencial?</p></div><div class="col"><pre class="term">n    comparações
+10   45
+20   190
+40   <span class="in">…</span>
+80   <span class="in">…</span></pre>
+<div class="box tip"><b>Vetor decrescente</b><p>Preencha com <code>v[i] = n - i</code> num laço.</p></div>
+<div class="box goal"><b>Fim da disciplina</b><p>Esta foi a última aula de Programação Estruturada.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 23</span><span class="pg">14 / 14</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

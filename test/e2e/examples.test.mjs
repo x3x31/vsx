@@ -26,7 +26,7 @@ test("exemplos: escolhe a linguagem e o tipo, baixa, executa e guarda o banco", 
       await menu("#btn-examples");
       await page.click(`#examples-list [data-lang="${lang}"]`);
       await page.click(`[data-example="${folder}"] .btn`);
-      await page.waitForSelector("#modal-examples", { state: "hidden" });
+      if (lang !== "portugol") await page.waitForSelector("#modal-examples", { state: "hidden" });
     };
     const frame = page.frameLocator("#runner-frame");
     const run = async (answers = []) => {
@@ -55,17 +55,40 @@ test("exemplos: escolhe a linguagem e o tipo, baixa, executa e guarda o banco", 
     await page.keyboard.press("Escape");
     await page.waitForSelector("#modal-examples", { state: "hidden" });
 
-    // Portugol: o arquivo fica na subpasta banco/ do projeto
-    await get("portugol", "ProjetoExemploPortugolBanco");
-    assert.match(await page.textContent(".tab.active"), /agenda\.por/);
-    await run(["2", "Ana", "1234", "0"]);
-    assert.equal(await saved("ProjetoExemploPortugolBanco/banco/contatos.txt"), "Ana;1234\n");
-    assert.match(await run(["1", "0"]), /- Ana: 1234/);
+    // aulas: a pesquisa acha a aula; Baixar pergunta se é para ver a aula ou baixar o código
+    await menu("#btn-examples");
+    await page.fill("#examples-search", "aula 1 variaveis");
+    await page.waitForSelector('#examples-list [data-example="EstruturadaAula01"]');
+    assert.match(await page.textContent("#examples-list"), /Portugol · Programação Estruturada/);
+    await page.click('[data-example="EstruturadaAula01"] .btn');
+    await page.waitForSelector("#modal-menu:not([hidden])");
+    await page.click('#menu-options [data-id="aula"]');
+    // a aula abre por cima; fechar (pelo x da própria aula) traz a escolha de volta
+    const lesson = page.frameLocator("#aula-frame");
+    await lesson.locator(".slide.cover").waitFor();
+    assert.match(await lesson.locator("h1").first().textContent(), /Variáveis, constantes/);
+    assert.ok(await lesson.locator('a[download][href$=".pdf"]').count());
+    await lesson.locator("#bar-close").click();
+    await page.waitForSelector("#modal-aula", { state: "hidden" });
+    await page.waitForSelector("#modal-menu:not([hidden])");
+    // de novo, agora fechando com o Esc (o mesmo caminho do voltar do celular)
+    await page.click('#menu-options [data-id="aula"]');
+    await lesson.locator(".slide.cover").waitFor();
+    await page.focus("#modal-aula .manual-modal");
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#modal-aula", { state: "hidden" });
+    await page.waitForSelector("#modal-menu:not([hidden])");
+    assert.ok(await page.isVisible("#modal-examples"));
+    await page.click('#menu-options [data-id="codigo"]');
+    await page.waitForSelector("#modal-examples", { state: "hidden" });
+    assert.match(await page.textContent(".tab.active"), /programa\.por/);
+    assert.match(await run(["Ana", "B", "16", "1.62"]), /Ficha de matrícula[\s\S]*17 anos/);
 
     // baixar de novo não mexe no que o aluno tem
-    await get("portugol", "ProjetoExemploPortugolBanco");
-    await page.waitForSelector('.tree-folder[data-path="ProjetoExemploPortugolBanco2"]', { state: "attached" });
-    assert.equal(await saved("ProjetoExemploPortugolBanco/banco/contatos.txt"), "Ana;1234\n");
+    await get("portugol", "EstruturadaAula01");
+    await page.waitForSelector("#modal-menu:not([hidden])");
+    await page.click('#menu-options [data-id="codigo"]');
+    await page.waitForSelector('.tree-folder[data-path="EstruturadaAula012"]', { state: "attached" });
 
     // SQL: precisa instalar; o banco é um arquivo binário e continua de uma execução para outra
     await get("sql", "ProjetoExemploSQLBanco");

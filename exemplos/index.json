@@ -106,48 +106,332 @@
     },
     {
       "id": "portugol",
-      "name": "Portugol Studio",
+      "name": "Portugol",
       "ext": "por",
+      "discipline": "Programação Estruturada",
       "items": [
         {
-          "name": "Condicionais",
-          "about": "se, senao se, se dentro de se e escolha",
-          "path": "portugol/condicionais",
-          "folder": "ProjetoExemploPortugolCondicionais",
-          "open": "condicionais.por",
+          "name": "Aula 01 · Variáveis, constantes e tipos de dados primitivos",
+          "about": "Como o programa guarda as informações que recebe: dar nome a cada dado, escolher o tipo certo e saber o que pode e o que não pode mudar.",
+          "path": "aulas/estruturada/01-variaveis",
+          "folder": "EstruturadaAula01",
+          "open": "programa.por",
           "files": [
-            "condicionais.por"
-          ]
+            "programa.por"
+          ],
+          "aula": 1,
+          "roda": "sim",
+          "page": "aulas/estruturada/01-variaveis.html",
+          "pdf": "aulas/estruturada/01-variaveis.pdf"
         },
         {
-          "name": "Laços de repetição",
-          "about": "para, enquanto, faca enquanto e pare",
-          "path": "portugol/lacos",
-          "folder": "ProjetoExemploPortugolLacos",
-          "open": "lacos.por",
+          "name": "Aula 02 · Atribuição e operadores aritméticos, relacionais e lógicos",
+          "about": "Fazer contas, comparar valores e juntar condições: os operadores que transformam dados em respostas.",
+          "path": "aulas/estruturada/02-operadores",
+          "folder": "EstruturadaAula02",
+          "open": "operadores.por",
           "files": [
-            "lacos.por"
-          ]
+            "operadores.por"
+          ],
+          "aula": 2,
+          "roda": "sim",
+          "page": "aulas/estruturada/02-operadores.html",
+          "pdf": "aulas/estruturada/02-operadores.pdf"
         },
         {
-          "name": "Projeto completo",
-          "about": "Jogo de adivinhar o número, com funções e sorteio",
-          "path": "portugol/projeto",
-          "folder": "ProjetoExemploPortugolCompleto",
-          "open": "adivinha.por",
+          "name": "Aula 03 · Expressões e precedência de operadores",
+          "about": "Em que ordem o computador resolve uma conta, e como os parênteses decidem o resultado.",
+          "path": "aulas/estruturada/03-expressoes",
+          "folder": "EstruturadaAula03",
+          "open": "expressoes.por",
           "files": [
-            "adivinha.por"
-          ]
+            "expressoes.por"
+          ],
+          "aula": 3,
+          "roda": "sim",
+          "page": "aulas/estruturada/03-expressoes.html",
+          "pdf": "aulas/estruturada/03-expressoes.pdf"
         },
         {
-          "name": "Banco de dados",
-          "about": "Agenda no arquivo banco/contatos.txt: o Portugol não tem banco SQL",
-          "path": "portugol/banco",
-          "folder": "ProjetoExemploPortugolBanco",
-          "open": "agenda.por",
+          "name": "Aula 04 · Comandos de entrada, saída e conversão de tipos",
+          "about": "Conversar com quem usa o programa: perguntar, receber, transformar o tipo do dado e mostrar o resultado bem organizado.",
+          "path": "aulas/estruturada/04-entrada-saida",
+          "folder": "EstruturadaAula04",
+          "open": "recibo.por",
           "files": [
-            "agenda.por"
-          ]
+            "recibo.por"
+          ],
+          "aula": 4,
+          "roda": "sim",
+          "page": "aulas/estruturada/04-entrada-saida.html",
+          "pdf": "aulas/estruturada/04-entrada-saida.pdf"
+        },
+        {
+          "name": "Aula 05 · Estruturas condicionais: se, senao e senao se",
+          "about": "Fazer o programa decidir: executar um trecho só quando uma condição for verdadeira e escolher entre caminhos diferentes.",
+          "path": "aulas/estruturada/05-condicionais",
+          "folder": "EstruturadaAula05",
+          "open": "situacao.por",
+          "files": [
+            "situacao.por"
+          ],
+          "aula": 5,
+          "roda": "sim",
+          "page": "aulas/estruturada/05-condicionais.html",
+          "pdf": "aulas/estruturada/05-condicionais.pdf"
+        },
+        {
+          "name": "Aula 06 · Estruturas de seleção: escolha/caso",
+          "about": "Quando a decisão depende de um único valor, escolha/caso deixa o programa mais curto e mais fácil de ler que vários senao se.",
+          "path": "aulas/estruturada/06-escolha",
+          "folder": "EstruturadaAula06",
+          "open": "cantina.por",
+          "files": [
+            "cantina.por"
+          ],
+          "aula": 6,
+          "roda": "sim",
+          "page": "aulas/estruturada/06-escolha.html",
+          "pdf": "aulas/estruturada/06-escolha.pdf"
+        },
+        {
+          "name": "Aula 07 · Estruturas de repetição: para, enquanto e faca...enquanto",
+          "about": "Repetir comandos sem copiar código: quando se sabe quantas vezes, enquanto uma condição valer, ou pelo menos uma vez.",
+          "path": "aulas/estruturada/07-repeticao",
+          "folder": "EstruturadaAula07",
+          "open": "repeticao.por",
+          "files": [
+            "repeticao.por"
+          ],
+          "aula": 7,
+          "roda": "sim",
+          "page": "aulas/estruturada/07-repeticao.html",
+          "pdf": "aulas/estruturada/07-repeticao.pdf"
+        },
+        {
+          "name": "Aula 08 · Contadores, acumuladores e laços aninhados",
+          "about": "Os padrões mais usados dentro de um laço: contar, somar, achar o maior, e repetir uma repetição inteira.",
+          "path": "aulas/estruturada/08-acumuladores",
+          "folder": "EstruturadaAula08",
+          "open": "vendas.por",
+          "files": [
+            "vendas.por"
+          ],
+          "aula": 8,
+          "roda": "sim",
+          "page": "aulas/estruturada/08-acumuladores.html",
+          "pdf": "aulas/estruturada/08-acumuladores.pdf"
+        },
+        {
+          "name": "Aula 09 · Vetores: declaração, acesso e manipulação",
+          "about": "Guardar muitos valores do mesmo tipo sob um só nome, e percorrê-los com um laço.",
+          "path": "aulas/estruturada/09-vetores",
+          "folder": "EstruturadaAula09",
+          "open": "notas.por",
+          "files": [
+            "notas.por"
+          ],
+          "aula": 9,
+          "roda": "sim",
+          "page": "aulas/estruturada/09-vetores.html",
+          "pdf": "aulas/estruturada/09-vetores.pdf"
+        },
+        {
+          "name": "Aula 10 · Matrizes: vetores com linhas e colunas",
+          "about": "Uma tabela de valores do mesmo tipo, com dois índices: a linha e a coluna.",
+          "path": "aulas/estruturada/10-matrizes",
+          "folder": "EstruturadaAula10",
+          "open": "sala.por",
+          "files": [
+            "sala.por"
+          ],
+          "aula": 10,
+          "roda": "sim",
+          "page": "aulas/estruturada/10-matrizes.html",
+          "pdf": "aulas/estruturada/10-matrizes.pdf"
+        },
+        {
+          "name": "Aula 11 · Manipulação de cadeias",
+          "about": "Medir, juntar, procurar, recortar e trocar pedaços de texto com a biblioteca Texto.",
+          "path": "aulas/estruturada/11-cadeias",
+          "folder": "EstruturadaAula11",
+          "open": "cracha.por",
+          "files": [
+            "cracha.por"
+          ],
+          "aula": 11,
+          "roda": "sim",
+          "page": "aulas/estruturada/11-cadeias.html",
+          "pdf": "aulas/estruturada/11-cadeias.pdf"
+        },
+        {
+          "name": "Aula 12 · Funções e procedimentos",
+          "about": "Dividir o programa em pedaços com nome, que podem ser chamados quantas vezes for preciso.",
+          "path": "aulas/estruturada/12-funcoes",
+          "folder": "EstruturadaAula12",
+          "open": "temperatura.por",
+          "files": [
+            "temperatura.por"
+          ],
+          "aula": 12,
+          "roda": "sim",
+          "page": "aulas/estruturada/12-funcoes.html",
+          "pdf": "aulas/estruturada/12-funcoes.pdf"
+        },
+        {
+          "name": "Aula 13 · Parâmetros, argumentos e retorno",
+          "about": "Como os valores entram numa função, como o resultado sai e como as funções se combinam.",
+          "path": "aulas/estruturada/13-parametros",
+          "folder": "EstruturadaAula13",
+          "open": "carrinho.por",
+          "files": [
+            "carrinho.por"
+          ],
+          "aula": 13,
+          "roda": "sim",
+          "page": "aulas/estruturada/13-parametros.html",
+          "pdf": "aulas/estruturada/13-parametros.pdf"
+        },
+        {
+          "name": "Aula 14 · Escopo e passagem por valor e por referência",
+          "about": "Onde cada variável existe, e quando uma função pode mudar a variável de quem a chamou.",
+          "path": "aulas/estruturada/14-escopo",
+          "folder": "EstruturadaAula14",
+          "open": "ordem.por",
+          "files": [
+            "ordem.por"
+          ],
+          "aula": 14,
+          "roda": "sim",
+          "page": "aulas/estruturada/14-escopo.html",
+          "pdf": "aulas/estruturada/14-escopo.pdf"
+        },
+        {
+          "name": "Aula 15 · Modularização",
+          "about": "Dividir um problema grande em módulos pequenos, cada um com uma tarefa, e montar o programa com eles.",
+          "path": "aulas/estruturada/15-modularizacao",
+          "folder": "EstruturadaAula15",
+          "open": "turma.por",
+          "files": [
+            "turma.por"
+          ],
+          "aula": 15,
+          "roda": "sim",
+          "page": "aulas/estruturada/15-modularizacao.html",
+          "pdf": "aulas/estruturada/15-modularizacao.pdf"
+        },
+        {
+          "name": "Aula 16 · Recursividade",
+          "about": "Funções que chamam a si mesmas para resolver um problema a partir de uma versão menor dele.",
+          "path": "aulas/estruturada/16-recursividade",
+          "folder": "EstruturadaAula16",
+          "open": "fatorial.por",
+          "files": [
+            "fatorial.por"
+          ],
+          "aula": 16,
+          "roda": "sim",
+          "page": "aulas/estruturada/16-recursividade.html",
+          "pdf": "aulas/estruturada/16-recursividade.pdf"
+        },
+        {
+          "name": "Aula 17 · Pesquisa sequencial e binária",
+          "about": "Dois jeitos de encontrar um valor num vetor, e por que um deles é muito mais rápido.",
+          "path": "aulas/estruturada/17-pesquisa",
+          "folder": "EstruturadaAula17",
+          "open": "busca.por",
+          "files": [
+            "busca.por"
+          ],
+          "aula": 17,
+          "roda": "sim",
+          "page": "aulas/estruturada/17-pesquisa.html",
+          "pdf": "aulas/estruturada/17-pesquisa.pdf"
+        },
+        {
+          "name": "Aula 18 · Ordenação",
+          "about": "Colocar os elementos de um vetor em ordem com dois métodos clássicos: bolha e seleção.",
+          "path": "aulas/estruturada/18-ordenacao",
+          "folder": "EstruturadaAula18",
+          "open": "bolha.por",
+          "files": [
+            "bolha.por"
+          ],
+          "aula": 18,
+          "roda": "sim",
+          "page": "aulas/estruturada/18-ordenacao.html",
+          "pdf": "aulas/estruturada/18-ordenacao.pdf"
+        },
+        {
+          "name": "Aula 19 · Arquivos",
+          "about": "Guardar dados que continuam existindo depois que o programa termina, com a biblioteca Arquivos.",
+          "path": "aulas/estruturada/19-arquivos",
+          "folder": "EstruturadaAula19",
+          "open": "tarefas.por",
+          "files": [
+            "tarefas.por",
+            "tarefas.txt"
+          ],
+          "aula": 19,
+          "roda": "sim",
+          "page": "aulas/estruturada/19-arquivos.html",
+          "pdf": "aulas/estruturada/19-arquivos.pdf"
+        },
+        {
+          "name": "Aula 20 · Listas, pilhas e filas",
+          "about": "Três jeitos de organizar dados num vetor, cada um com suas regras de entrada e saída.",
+          "path": "aulas/estruturada/20-estruturas",
+          "folder": "EstruturadaAula20",
+          "open": "atendimento.por",
+          "files": [
+            "atendimento.por"
+          ],
+          "aula": 20,
+          "roda": "sim",
+          "page": "aulas/estruturada/20-estruturas.html",
+          "pdf": "aulas/estruturada/20-estruturas.pdf"
+        },
+        {
+          "name": "Aula 21 · Tratamento de erros e validação",
+          "about": "Prever o que pode dar errado e impedir que uma resposta inválida derrube o programa.",
+          "path": "aulas/estruturada/21-erros",
+          "folder": "EstruturadaAula21",
+          "open": "validacao.por",
+          "files": [
+            "validacao.por"
+          ],
+          "aula": 21,
+          "roda": "sim",
+          "page": "aulas/estruturada/21-erros.html",
+          "pdf": "aulas/estruturada/21-erros.pdf"
+        },
+        {
+          "name": "Aula 22 · Depuração e testes",
+          "about": "Encontrar e corrigir erros com método, e escrever testes que conferem o programa sozinhos.",
+          "path": "aulas/estruturada/22-depuracao",
+          "folder": "EstruturadaAula22",
+          "open": "testes.por",
+          "files": [
+            "testes.por"
+          ],
+          "aula": 22,
+          "roda": "parcial",
+          "page": "aulas/estruturada/22-depuracao.html",
+          "pdf": "aulas/estruturada/22-depuracao.pdf"
+        },
+        {
+          "name": "Aula 23 · Noções de complexidade de algoritmos",
+          "about": "Como o número de passos de um algoritmo cresce quando a entrada cresce, e por que isso importa.",
+          "path": "aulas/estruturada/23-complexidade",
+          "folder": "EstruturadaAula23",
+          "open": "passos.por",
+          "files": [
+            "passos.por"
+          ],
+          "aula": 23,
+          "roda": "sim",
+          "page": "aulas/estruturada/23-complexidade.html",
+          "pdf": "aulas/estruturada/23-complexidade.pdf"
         }
       ]
     },

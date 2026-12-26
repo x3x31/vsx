@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 08 · Contadores, acumuladores e laços aninhados · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 08 · Contadores, acumuladores e laços aninhados</span>
+  <div class="bar-actions">
+    <a href="08-acumuladores.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Estruturada</p>
+    <p class="num">Aula 08</p>
+    <h1>Contadores, acumuladores e laços aninhados</h1>
+    <div class="rule"></div>
+    <p class="sub">Os padrões mais usados dentro de um laço: contar, somar, achar o maior, e repetir uma repetição inteira.</p>
+    <div class="meta"><span>Linguagem <b>Portugol</b></span><span>Exemplo <b>vendas.por</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 08</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Usar um <b>contador</b> para contar quantas vezes algo acontece.</li><li>Usar um <b>acumulador</b> para somar valores e calcular médias.</li><li>Encontrar o <b>maior</b> e o <b>menor</b> valor de uma sequência.</li><li>Montar <b>laços aninhados</b> e contar quantas vezes o bloco de dentro roda.</li></ol></div>
+  <div class="foot"><span>Programação Estruturada · Aula 08</span><span class="pg">2 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Contador: quantas vezes?</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Um <b>contador</b> é uma variável que <b>soma 1</b> cada vez que algo acontece.</p>
+<ol><li><b>Antes</b> do laço, começa em <code>0</code>;</li><li><b>dentro</b>, faz <code>contador++</code> quando o fato acontece;</li><li><b>depois</b> do laço, tem a resposta.</li></ol></div><div class="col"><pre class=""><span class="t">inteiro</span> aprovados = <span class="n">0</span>
+<span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">1</span>; i &lt;= <span class="n">5</span>; i++) {
+  <span class="k">leia</span>(nota)
+  <span class="k">se</span> (nota &gt;= <span class="n">6.0</span>) {
+    aprovados++
+  }
+}
+<span class="k">escreva</span>(aprovados, <span class="s">" aprovados\n"</span>)</pre>
+<div class="box goal"><b>Inicie fora do laço</b><p>Se o <code>= 0</code> ficar <b>dentro</b> do laço, o contador volta a zero a cada volta.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 08</span><span class="pg">3 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Acumulador: quanto ao todo?</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Um <b>acumulador</b> é uma variável que <b>soma um valor</b> a cada volta: o total de vendas, a soma das notas.</p>
+<p>Ele também começa em <code>0</code> antes do laço e cresce com <code>+=</code>.</p>
+<p>Com o total e a quantidade, a <b>média</b> sai <b>depois</b> do laço: <code>total / quantidade</code>.</p></div><div class="col"><pre class=""><span class="t">real</span> total = <span class="n">0.0</span>
+<span class="k">para</span> (<span class="t">inteiro</span> d = <span class="n">1</span>; d &lt;= <span class="n">3</span>; d++) {
+  <span class="k">leia</span>(venda)
+  total += venda
+}
+<span class="k">escreva</span>(<span class="s">"Média: "</span>, total / <span class="n">3</span>, <span class="s">"\n"</span>)</pre>
+<table><tr><th>Volta</th><th>venda</th><th>total</th></tr><tr><td>antes</td><td></td><td>0.0</td></tr><tr><td>1</td><td>80</td><td>80.0</td></tr><tr><td>2</td><td>150</td><td>230.0</td></tr><tr><td>3</td><td>120</td><td>350.0</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 08</span><span class="pg">4 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>O maior e o menor</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Para achar o <b>maior</b>, guarde o maior visto até agora e compare cada novo valor com ele.</p>
+<p>Comece com um valor que <b>qualquer dado vai superar</b>, ou com o <b>primeiro valor lido</b>.</p></div><div class="col"><pre class=""><span class="t">real</span> maior = <span class="n">0.0</span>
+<span class="k">para</span> (<span class="t">inteiro</span> d = <span class="n">1</span>; d &lt;= <span class="n">3</span>; d++) {
+  <span class="k">leia</span>(venda)
+  <span class="k">se</span> (venda &gt; maior) {
+    maior = venda
+  }
+}</pre>
+<div class="box tip"><b>Para o menor</b><p>Troque <code>&gt;</code> por <code>&lt;</code> e comece com um valor bem alto, como <code>999999.0</code>, ou com o primeiro valor lido.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 08</span><span class="pg">5 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Laços aninhados</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Um <b>laço aninhado</b> é um laço <b>dentro de outro</b>. Para <b>cada volta</b> do laço de fora, o de dentro roda <b>inteiro</b>.</p>
+<p>O total de repetições é a <b>multiplicação</b>: 2 voltas fora × 3 dentro = <b>6</b> vezes.</p></div><div class="col"><pre class=""><span class="k">para</span> (<span class="t">inteiro</span> t = <span class="n">1</span>; t &lt;= <span class="n">2</span>; t++) {
+  <span class="k">para</span> (<span class="t">inteiro</span> h = <span class="n">1</span>; h &lt;= <span class="n">3</span>; h++) {
+    <span class="k">escreva</span>(<span class="s">"T"</span>, t, <span class="s">"-H"</span>, h, <span class="s">"  "</span>)
+  }
+  <span class="k">escreva</span>(<span class="s">"\n"</span>)
+}</pre>
+<pre class="term">T1-H1  T1-H2  T1-H3
+T2-H1  T2-H2  T2-H3</pre>
+<div class="box note"><b>Linhas e colunas</b><p>O laço de fora costuma fazer as <b>linhas</b>; o de dentro, as <b>colunas</b>.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 08</span><span class="pg">6 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Desenhando com laços aninhados</h2>
+  <div class="body"><div class="cols"><div class="col"><p>O laço de dentro pode depender do contador de fora. Aqui, a linha <code>l</code> tem <code>l</code> asteriscos:</p>
+<pre class=""><span class="k">para</span> (<span class="t">inteiro</span> l = <span class="n">1</span>; l &lt;= <span class="n">4</span>; l++) {
+  <span class="k">para</span> (<span class="t">inteiro</span> c = <span class="n">1</span>; c &lt;= l; c++) {
+    <span class="k">escreva</span>(<span class="s">"*"</span>)
+  }
+  <span class="k">escreva</span>(<span class="s">"\n"</span>)
+}</pre></div><div class="col"><pre class="term">*
+**
+***
+****</pre>
+<div class="box tip"><b>Use nomes que ajudam</b><p><code>l</code> para linha e <code>c</code> para coluna deixam claro quem é quem. Cada laço precisa da <b>sua própria</b> variável de controle.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 08</span><span class="pg">7 / 14</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 08</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Contador</b></td><td>variável que soma 1 a cada vez que algo acontece</td></tr><tr><td><b>Acumulador</b></td><td>variável que soma valores a cada volta: totais e somas</td></tr><tr><td><b>Inicialização</b></td><td>o valor inicial da variável, dado <b>antes</b> do laço</td></tr><tr><td><b>Média</b></td><td>soma dividida pela quantidade, calculada depois do laço</td></tr><tr><td><b>Maior / menor</b></td><td>variável que guarda o extremo visto até agora</td></tr><tr><td><b>Laço aninhado</b></td><td>laço dentro de outro laço</td></tr><tr><td><b>Laço externo / interno</b></td><td>o de fora (costuma fazer as linhas) / o de dentro (as colunas)</td></tr><tr><td><b>Teste de mesa</b></td><td>acompanhar no papel o valor das variáveis a cada volta</td></tr></table></div>
+  <div class="foot"><span>Programação Estruturada · Aula 08</span><span class="pg">8 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 08</span></div>
+  <h2>A aula em um slide</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Dentro de um laço</h4> <p>· quatro padrões que resolvem a maioria dos problemas</p></div></div><div class="srow"><div class="node"><h4>Contador</h4><p><code>cont = 0</code> antes · <code>cont++</code> quando acontece</p><p>quantos aprovados?</p></div><div class="node"><h4>Acumulador</h4><p><code>total = 0.0</code> antes · <code>total += valor</code></p><p>soma, média</p></div><div class="node"><h4>Maior / menor</h4><p>compara e guarda</p><p><code>se (v &gt; maior) maior = v</code></p></div></div><div class="srow"><div class="node"><h4>Laço aninhado</h4><p>o de dentro roda inteiro a cada volta do de fora</p><p>total = voltas de fora × voltas de dentro</p></div><div class="node"><h4>Teste de mesa</h4><p>tabela com as variáveis a cada volta</p><p>o jeito de conferir um laço</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 08</span><span class="pg">9 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 08</b> ou abra <b>Portugol</b>, e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula08</b> vem para Local e <code>vendas.por</code> abre no Editor.</li><li>Leia o código: os comentários explicam cada parte.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol></div><div class="col"><pre class="term">Vendas do dia 1: R$ <span class="in">80</span>
+Vendas do dia 2: R$ <span class="in">150</span>
+Vendas do dia 3: R$ <span class="in">120</span>
+Total: R$ 350.0
+Média: R$ 116.66666666666667
+Dias com 100 ou mais: 2
+Maior venda: R$ 150.0
+
+Quadro de aulas (turma x horário)
+T1-H1  T1-H2  T1-H3  
+T2-H1  T2-H2  T2-H3  </pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 08</span><span class="pg">10 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo</h2>
+  <div class="body"><div class="cols"><div class="col"><pre class="small"><span class="t">real</span> total = <span class="n">0.0</span>      <span class="c">// ACUMULADOR: começa em 0</span>
+<span class="t">inteiro</span> bons = <span class="n">0</span>      <span class="c">// CONTADOR: começa em 0</span>
+<span class="t">real</span> maior = <span class="n">0.0</span>      <span class="c">// o maior valor visto</span></pre>
+<pre class="small">total += venda        <span class="c">// acumula: soma tudo</span>
+<span class="k">se</span> (venda &gt;= <span class="n">100.0</span>) {
+  bons++              <span class="c">// conta: só os dias bons</span>
+}
+<span class="k">se</span> (venda &gt; maior) {
+  maior = venda       <span class="c">// guarda o maior</span>
+}</pre></div><div class="col"><pre class="small"><span class="k">para</span> (<span class="t">inteiro</span> t = <span class="n">1</span>; t &lt;= <span class="n">2</span>; t++) {
+  <span class="k">para</span> (<span class="t">inteiro</span> h = <span class="n">1</span>; h &lt;= <span class="n">3</span>; h++) {
+    <span class="k">escreva</span>(<span class="s">"T"</span>, t, <span class="s">"-H"</span>, h, <span class="s">"  "</span>)
+  }
+  <span class="k">escreva</span>(<span class="s">"\n"</span>)         <span class="c">// fim de uma linha</span>
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 08</span><span class="pg">11 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 08</span></div>
+  <h2>Parte 1 · Teste de mesa</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Faça a tabela no caderno e diga o valor final de <code>a</code>, <code>s</code> e <code>m</code>, e quantas vezes <code>x</code> foi mostrado.</p>
+<pre class=""><span class="t">inteiro</span> a = <span class="n">0</span>, s = <span class="n">0</span>, m = <span class="n">0</span>
+<span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">1</span>; i &lt;= <span class="n">4</span>; i++) {
+  s += i
+  <span class="k">se</span> (i % <span class="n">2</span> == <span class="n">0</span>) {
+    a++
+  }
+  <span class="k">se</span> (i * <span class="n">3</span> &gt; m) {
+    m = i * <span class="n">3</span>
+  }
+}</pre></div><div class="col"><pre class=""><span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">1</span>; i &lt;= <span class="n">3</span>; i++) {
+  <span class="k">para</span> (<span class="t">inteiro</span> j = <span class="n">1</span>; j &lt;= <span class="n">4</span>; j++) {
+    <span class="k">escreva</span>(<span class="s">"x"</span>)
+  }
+}</pre>
+<div class="fill"><div>a) valor final de <code>a</code></div><div class="blank"></div><div>b) valor final de <code>s</code></div><div class="blank"></div><div>c) valor final de <code>m</code></div><div class="blank"></div><div>d) quantos <code>x</code></div><div class="blank"></div></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 08</span><span class="pg">12 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 08</span></div>
+  <h2>Parte 2 · Estatísticas da turma</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>estatistica.por</code>. Leia as notas de <b>5 alunos</b> e mostre:</p>
+<ol><li>a <b>média</b> da turma;</li><li><b>quantos</b> tiraram 6 ou mais;</li><li>a <b>maior</b> e a <b>menor</b> nota;</li><li>a <b>porcentagem</b> de aprovados.</li></ol></div><div class="col"><pre class="term">Nota 1: <span class="in">7</span>
+Nota 2: <span class="in">4.5</span>
+Nota 3: <span class="in">9</span>
+Nota 4: <span class="in">6</span>
+Nota 5: <span class="in">3</span>
+Média: 5.9
+Aprovados: 3 (60.0%)
+Maior: 9.0 · Menor: 3.0</pre></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 08</span><span class="pg">13 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 08</span></div>
+  <h2>Tabuada completa</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Use <b>dois laços aninhados</b> para mostrar a tabuada do <b>1 ao 9</b>, um número por linha, alinhada com <code>\t</code>:</p>
+<pre class="term small">1	2	3	4	5	6	7	8	9
+2	4	6	8	10	12	14	16	18
+3	6	9	12	15	18	21	24	27
+…</pre>
+<p>Depois, mude para mostrar só a <b>metade de baixo</b>: a linha <code>l</code> vai só até a coluna <code>l</code>.</p></div><div class="col"><h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Contadores e acumuladores começam <b>antes</b> do laço?</li><li>A média é calculada <b>depois</b> do laço?</li><li>Cada laço tem a sua variável de controle?</li></ul>
+<div class="box goal"><b>Próxima aula</b><p>Aula 09 · Vetores: declaração, acesso e manipulação</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 08</span><span class="pg">14 / 14</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

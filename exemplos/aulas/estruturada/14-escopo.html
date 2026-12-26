@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 14 · Escopo e passagem por valor e por referência · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 14 · Escopo e passagem por valor e por referência</span>
+  <div class="bar-actions">
+    <a href="14-escopo.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Estruturada</p>
+    <p class="num">Aula 14</p>
+    <h1>Escopo e passagem por valor e por referência</h1>
+    <div class="rule"></div>
+    <p class="sub">Onde cada variável existe, e quando uma função pode mudar a variável de quem a chamou.</p>
+    <div class="meta"><span>Linguagem <b>Portugol</b></span><span>Exemplo <b>ordem.por</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Objetivos</span><span class="num">Aula 14</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é <b>escopo</b> e diferenciar variável <b>local</b> de <b>global</b>.</li><li>Entender a passagem <b>por valor</b>: o parâmetro recebe uma <b>cópia</b>.</li><li>Usar a passagem <b>por referência</b> com <code>&amp;</code> para mudar a variável original.</li><li>Escolher entre retorno, referência e variável global.</li></ol></div>
+  <div class="foot"><span>Programação Estruturada · Aula 14</span><span class="pg">2 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Escopo: onde a variável existe</h2>
+  <div class="body"><div class="cols"><div class="col"><p><b>Escopo</b> é a região do programa onde uma variável <b>existe</b> e pode ser usada.</p>
+<p>Uma variável declarada <b>dentro de um bloco</b> <code>{ }</code> só existe ali: é uma variável <b>local</b>. Quando o bloco termina, ela some.</p></div><div class="col"><pre class=""><span class="k">funcao</span> calcular() {
+  <span class="t">inteiro</span> parcial = <span class="n">10</span>  <span class="c">// local</span>
+}
+<span class="k">funcao</span> <span class="k">inicio</span>() {
+  calcular()
+  <span class="k">escreva</span>(parcial)   <span class="c">// erro!</span>
+}</pre>
+<div class="box goal"><b>Fora do escopo</b><p>O vsx avisa: <i>"parcial" não foi declarado</i>. Para <code>inicio()</code>, essa variável nunca existiu.</p></div>
+<div class="box note"><b>Blocos também</b><p>Vale para <code>se</code>, <code>para</code> e <code>enquanto</code>: o <code>i</code> do <code>para</code> só existe dentro do laço.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 14</span><span class="pg">3 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Local e global</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Uma variável declarada <b>fora de todas as funções</b>, direto em <code>programa { }</code>, é <b>global</b>: todas as funções enxergam.</p>
+<pre class=""><span class="k">programa</span> {
+  <span class="t">inteiro</span> trocas = <span class="n">0</span>    <span class="c">// global</span>
+  <span class="k">funcao</span> trocar(…) {
+    trocas++            <span class="c">// usa a global</span>
+  }
+}</pre></div><div class="col"><table><tr><th></th><th>Local</th><th>Global</th></tr><tr><td>Onde nasce</td><td>dentro de um bloco</td><td>direto no <code>programa</code></td></tr><tr><td>Quem enxerga</td><td>só o bloco</td><td>todas as funções</td></tr><tr><td>Quanto dura</td><td>até o bloco acabar</td><td>o programa todo</td></tr></table>
+<div class="box tip"><b>Prefira locais</b><p>Com muitas globais, qualquer função pode mudar tudo e fica difícil achar erros. Use global só para o que é <b>do programa inteiro</b>, como um contador.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 14</span><span class="pg">4 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Passagem por valor: uma cópia</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Até agora, todo parâmetro recebeu uma <b>cópia</b> do argumento. Isso é a <b>passagem por valor</b>: mudar o parâmetro <b>não muda</b> a variável de quem chamou.</p>
+<pre class=""><span class="k">funcao</span> tentar_zerar(<span class="t">inteiro</span> x) {
+  x = <span class="n">0</span>           <span class="c">// muda só a cópia</span>
+}
+<span class="t">inteiro</span> n = <span class="n">9</span>
+tentar_zerar(n)
+<span class="k">escreva</span>(n)        <span class="c">// 9</span></pre></div><div class="col"><div class="scheme"><div class="srow"><div class="node"><h4>n</h4><p>vale <b>9</b> em <code>inicio</code></p></div><span class="sto">→</span><div class="node"><h4>chamada</h4><p><code>x</code> recebe uma <b>cópia</b>: 9</p></div><span class="sto">→</span><div class="node"><h4>x = 0</h4><p>muda só a cópia</p></div></div><div class="sarrow">▼</div><div class="srow"><div class="node"><h4>fim da função</h4><p><code>x</code> some; <code>n</code> continua <b>9</b></p></div></div></div>
+<div class="box note"><b>É uma proteção</b><p>A função não estraga, sem querer, as variáveis de quem a chamou.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 14</span><span class="pg">5 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Passagem por referência: o original</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Com <code>&amp;</code> antes do nome, o parâmetro <b>não é cópia</b>: ele é <b>outro nome</b> para a própria variável da chamada. É a <b>passagem por referência</b>.</p>
+<pre class=""><span class="k">funcao</span> trocar(<span class="t">inteiro</span> &amp;a, <span class="t">inteiro</span> &amp;b) {
+  <span class="t">inteiro</span> aux = a
+  a = b
+  b = aux
+}
+<span class="t">inteiro</span> p = <span class="n">1</span>, q = <span class="n">2</span>
+trocar(p, q)   <span class="c">// agora p = 2 e q = 1</span></pre></div><div class="col"><p>Use quando a função precisa <b>mudar</b> a variável, ou <b>devolver mais de um valor</b>:</p>
+<pre class="small"><span class="k">funcao</span> dividir(<span class="t">inteiro</span> a, <span class="t">inteiro</span> b,
+               <span class="t">inteiro</span> &amp;q, <span class="t">inteiro</span> &amp;r) {
+  q = a / b
+  r = a % b
+}
+dividir(<span class="n">17</span>, <span class="n">5</span>, quoc, resto) <span class="c">// 3 e 2</span></pre>
+<div class="box goal"><b>Só variáveis</b><p><code>trocar(p, 3)</code> dá erro: <i>o valor 2 deve ser uma variável inteiro</i>. Um número não tem onde guardar.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 14</span><span class="pg">6 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Vetores e a escolha certa</h2>
+  <div class="body"><div class="cols"><div class="col"><p><b>Vetores</b> passados para funções já funcionam como <b>referência</b>, sem <code>&amp;</code>: a função mexe no vetor original.</p>
+<pre class=""><span class="k">funcao</span> zerar(<span class="t">inteiro</span> v[], <span class="t">inteiro</span> n) {
+  <span class="k">para</span> (<span class="t">inteiro</span> i = <span class="n">0</span>; i &lt; n; i++) {
+    v[i] = <span class="n">0</span>
+  }
+}</pre></div><div class="col"><div class="scheme"><div class="shead">Como a função entrega o resultado?</div><div class="srow"><div class="node"><h4>Retorno</h4><p><b>um</b> valor; a forma mais clara</p><p><code>retorne a + b</code></p></div><div class="node"><h4>Referência <code>&amp;</code></h4><p>muda a variável ou devolve <b>vários</b></p><p><code>trocar(p, q)</code></p></div><div class="node"><h4>Global</h4><p>dado do programa inteiro; use pouco</p><p><code>trocas++</code></p></div></div></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 14</span><span class="pg">7 / 14</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Vocabulário</span><span class="num">Aula 14</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Escopo</b></td><td>região do programa onde a variável existe e pode ser usada</td></tr><tr><td><b>Variável local</b></td><td>declarada dentro de um bloco; some quando o bloco termina</td></tr><tr><td><b>Variável global</b></td><td>declarada direto em <code>programa</code>; todas as funções enxergam</td></tr><tr><td><b>Bloco</b></td><td>trecho entre <code>{ }</code>: função, <code>se</code>, <code>para</code>, <code>enquanto</code>…</td></tr><tr><td><b>Passagem por valor</b></td><td>o parâmetro recebe uma cópia; o original não muda</td></tr><tr><td><b>Passagem por referência</b></td><td>com <code>&amp;</code>: o parâmetro é outro nome para a variável original</td></tr><tr><td><b>Efeito colateral</b></td><td>quando uma função muda algo fora dela (global ou referência)</td></tr><tr><td><b>Variável auxiliar</b></td><td>variável temporária, como o <code>aux</code> da troca</td></tr></table></div>
+  <div class="foot"><span>Programação Estruturada · Aula 14</span><span class="pg">8 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Resumo esquematizado</span><span class="num">Aula 14</span></div>
+  <h2>A aula em um slide</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Escopo e passagem</h4> <p>· <b>onde</b> a variável existe e <b>quem</b> pode mudá-la</p></div></div><div class="srow"><div class="node"><h4>Local</h4><p>dentro de um bloco; some no fim</p><p><code>inteiro aux = a</code></p></div><div class="node"><h4>Global</h4><p>direto no <code>programa</code>; todos enxergam</p><p><code>inteiro trocas = 0</code></p></div><div class="node"><h4>Por valor</h4><p>o parâmetro é uma <b>cópia</b></p><p><code>funcao f(inteiro x)</code></p></div></div><div class="srow"><div class="node"><h4>Por referência</h4><p><code>&amp;</code>: é a <b>própria</b> variável</p><p><code>funcao trocar(inteiro &amp;a, inteiro &amp;b)</code></p></div><div class="node"><h4>Vetores</h4><p>já vão como referência</p><p><code>funcao zerar(inteiro v[], …)</code></p></div><div class="node"><h4>Cuidado</h4><p><code>&amp;</code> só aceita variáveis</p><p><code>trocar(p, 3)</code> dá erro</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 14</span><span class="pg">9 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 14</b> ou abra <b>Portugol</b>, e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>EstruturadaAula14</b> vem para Local e <code>ordem.por</code> abre no Editor.</li><li>Leia o código: os comentários explicam cada parte.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas.</li></ol></div><div class="col"><pre class="term">Três números: <span class="in">9</span>
+<span class="in">2</span>
+<span class="in">5</span>
+Depois de tentar_zerar: 9
+Em ordem: 2 5 9
+Trocas feitas: 2</pre>
+<div class="box tip"><b>Experimente</b><p>Coloque <code>&amp;</code> em <code>tentar_zerar(inteiro &amp;x)</code> e rode de novo: agora o número <b>zera</b> e muda a ordem.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 14</span><span class="pg">10 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo</h2>
+  <div class="body"><div class="cols"><div class="col"><pre class="small"><span class="k">funcao</span> tentar_zerar(<span class="t">inteiro</span> x) {
+  x = <span class="n">0</span>
+}</pre>
+<pre class="small"><span class="k">funcao</span> trocar(<span class="t">inteiro</span> &amp;a, <span class="t">inteiro</span> &amp;b) {
+  <span class="t">inteiro</span> aux = a  <span class="c">// LOCAL: só existe aqui</span>
+  a = b
+  b = aux
+  trocas++
+}</pre></div><div class="col"><pre class="small"><span class="k">se</span> (n1 &gt; n2) { trocar(n1, n2) }
+<span class="k">se</span> (n2 &gt; n3) { trocar(n2, n3) }
+<span class="k">se</span> (n1 &gt; n2) { trocar(n1, n2) }</pre>
+<p>Três comparações com troca bastam para pôr 3 números em ordem. A global <code>trocas</code> conta quantas trocas aconteceram.</p></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 14</span><span class="pg">11 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 14</span></div>
+  <h2>Parte 1 · O que aparece na tela?</h2>
+  <div class="body"><div class="cols"><div class="col"><pre class="small"><span class="k">programa</span> {
+  <span class="t">inteiro</span> g = <span class="n">1</span>
+  <span class="k">funcao</span> a(<span class="t">inteiro</span> x) {
+    x = x + <span class="n">10</span>
+    g = g + <span class="n">1</span>
+  }
+  <span class="k">funcao</span> b(<span class="t">inteiro</span> &amp;x) {
+    x = x + <span class="n">10</span>
+  }
+  <span class="k">funcao</span> <span class="k">inicio</span>() {
+    <span class="t">inteiro</span> n = <span class="n">5</span>
+    a(n)
+    <span class="k">escreva</span>(n, <span class="s">" "</span>, g, <span class="s">"\n"</span>)
+    b(n)
+    <span class="k">escreva</span>(n, <span class="s">"\n"</span>)
+  }
+}</pre></div><div class="col"><div class="fill"><div>a) 1ª linha na tela</div><div class="blank"></div><div>b) 2ª linha na tela</div><div class="blank"></div><div>c) <code>g</code> é local ou global?</div><div class="blank"></div><div>d) em <code>a</code>, <code>x</code> é cópia ou referência?</div><div class="blank"></div><div>e) e em <code>b</code>?</div><div class="blank"></div><div>f) <code>b(5)</code> funciona?</div><div class="blank"></div></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 14</span><span class="pg">12 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Exercício</span><span class="num">Aula 14</span></div>
+  <h2>Parte 2 · Mínimo e máximo</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>minmax.por</code> com o procedimento:</p>
+<p><code>minmax(real v[], inteiro n, real &amp;menor, real &amp;maior)</code></p>
+<p>que encontra o menor e o maior valor de um vetor e devolve os dois <b>por referência</b>. Em <code>inicio()</code>, leia 5 temperaturas e mostre o resultado.</p></div><div class="col"><pre class="term">Temperatura 1: <span class="in">28</span>
+…
+Temperatura 5: <span class="in">31.5</span>
+Menor: 22.0
+Maior: 33.0
+Variação: 11.0</pre>
+<div class="box tip"><b>Começo</b><p><code>menor</code> e <code>maior</code> começam com <code>v[0]</code>; depois o laço compara do índice 1 em diante.</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 14</span><span class="pg">13 / 14</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Estruturada<span class="sec">Desafio</span><span class="num">Aula 14</span></div>
+  <h2>Caixa eletrônico</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie <code>notas(inteiro valor, inteiro &amp;n50, inteiro &amp;n20, inteiro &amp;n10)</code>, que calcula quantas notas de 50, 20 e 10 formam um saque, sempre usando as <b>maiores</b> primeiro.</p>
+<p>Use uma global <code>saques</code> para contar quantos saques foram feitos. Recuse valores que não são múltiplos de 10.</p></div><div class="col"><pre class="term">Valor do saque: <span class="in">180</span>
+50: 3 · 20: 1 · 10: 1
+Valor do saque: <span class="in">75</span>
+Valor inválido.
+Valor do saque: <span class="in">0</span>
+Saques feitos: 1</pre>
+<div class="box tip"><b>Divisão inteira e módulo</b><p><code>valor / 50</code> dá quantas notas de 50; <code>valor % 50</code> (o <b>módulo</b>, resto da divisão) é o que sobra.</p></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 15 · Modularização</p></div></div></div></div>
+  <div class="foot"><span>Programação Estruturada · Aula 14</span><span class="pg">14 / 14</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

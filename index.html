@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.27.0" />
+    <meta name="vsx-version" content="2.28.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -612,9 +612,15 @@
           <h2 id="examples-title">Exemplos</h2>
           <button class="icon-btn screen-close" id="btn-examples-close" title="Fechar" aria-label="Fechar">×</button>
         </div>
+        <input class="examples-search" id="examples-search" type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Pesquisar: aula, assunto ou linguagem" aria-label="Pesquisar exemplos e aulas" />
         <p class="modal-text" id="examples-text"></p>
         <div class="languages-list" id="examples-list"></div>
       </div>
+    </div>
+
+    <!-- a aula de um exemplo (slides), por cima dos Exemplos -->
+    <div class="modal-backdrop under-bar" id="modal-aula" role="dialog" aria-modal="true" aria-label="Aula" hidden>
+      <div class="modal languages-modal manual-modal" tabindex="-1"></div>
     </div>
 
     <!-- Manual do aluno, dentro do vsx e abaixo da barra superior -->
