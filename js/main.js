@@ -14,7 +14,7 @@ import {
   startLogin,
   takeHandoffToken,
 } from "./auth.js";
-import { el, toast } from "./dom.js";
+import { el, repoMark, toast } from "./dom.js";
 import { CONFIG, isLoginApp } from "./config.js";
 import { fromBase64, isPacked, pack, packedBase64, unpack } from "./binary.js";
 import { NO_INTERNET, isOffline, stopOffline } from "./net.js";
@@ -95,12 +95,43 @@ const repos = new RepoPanel({
   },
 });
 
+/*
+ * Dois toques no arquivo: abre com o editor expandido e o cursor no código. O
+ * primeiro já abre (e, no celular, a árvore sai do lugar e o código ocupa a
+ * tela); o segundo, logo depois e no mesmo ponto, expande e segue para o
+ * código, que fica com o foco (no celular, o teclado sobe).
+ */
+let openedAt = null;
+for (const type of ["touchstart", "mousedown"]) {
+  document.addEventListener(
+    type,
+    (event) => {
+      if (!openedAt) return;
+      const point = event.touches?.[0] || event;
+      const near = Math.hypot(point.clientX - openedAt.x, point.clientY - openedAt.y) < 40;
+      const soon = performance.now() - openedAt.at < 450;
+      // tocar logo em outro arquivo da lista é só abrir o outro (os dois toques são no mesmo)
+      const row = event.target.closest?.(".tree-row");
+      const same = !row || row.dataset.path === openedAt.path;
+      openedAt = null;
+      if (!near || !soon || !same) return;
+      if (!document.documentElement.classList.contains("editor-max")) $("btn-expand").click();
+      // o foco vai para o código depois do clique deste toque (no computador ele cai na árvore)
+      const focus = () => setTimeout(() => editor.cm.focus(), 0);
+      document.addEventListener("click", focus, { once: true, capture: true });
+      setTimeout(focus, 350);
+    },
+    { capture: true, passive: true },
+  );
+}
+
 const tree = new FileTree({
   container: $("file-tree"),
   emptyNode: $("tree-empty"),
-  onOpen: (path) => {
+  onOpen: (path, event) => {
     editor.open(path);
     if (isDatabasePath(path)) return; // abre por cima: ao voltar, a árvore continua no lugar
+    if (event?.isTrusted) openedAt = { path, at: performance.now(), x: event.clientX, y: event.clientY };
     // celular: Repositórios e Arquivos se dobram e a tela vai para o editor
     dock?.fold(["panel-repos", "panel-files"], $("editor-area"));
   },
@@ -400,6 +431,7 @@ function renderDraftState() {
   const local = Boolean(state.repo?.local);
   $("btn-draft").classList.toggle("active", local);
   $("repo-empty").textContent = local ? DRAFT_NAME : "Nenhum repositório aberto";
+  $("repo-empty").classList.toggle("local", local); // na pílula, como um repositório (sem o x)
   $("btn-new-folder").hidden = !local; // no GitHub não existe pasta vazia
   // o terminal do Codespace não enxerga o rascunho: nele, o Executar fica sempre
   editor.setCanRun(local || state.opencode?.status !== "on");
@@ -414,6 +446,7 @@ function openDraft() {
   state.files = result.files;
   tree.emptyNode.textContent = "Nenhum projeto em Local. Toque em ＋, ao lado de Local, para criar o primeiro.";
   tree.root = DRAFT_NAME;
+  tree.rootMark = { local: true };
   tree.rootAdd = "Criar projeto em Local";
   tree.setFiles(state.files, workspace.localFolders());
   const projects = workspace.projects();
@@ -537,8 +570,11 @@ function stepRepo(error = "") {
   $("steps-repos").replaceChildren(
     ...list.map((repo) =>
       el("button", { class: "step-repo", onclick: () => pickRepo(repo.fullName) }, [
-        el("b", { text: repo.name }),
-        el("small", { text: [repo.owner, repo.private ? "privado" : "público"].join(" · ") }),
+        repoMark({ private: repo.private }),
+        el("span", { class: "step-repo-text" }, [
+          el("b", { text: repo.name }),
+          el("small", { text: [repo.owner, repo.private ? "privado" : "público"].join(" · ") }),
+        ]),
       ]),
     ),
   );
@@ -609,6 +645,7 @@ async function loadRepo(fullName, branch) {
       ? "Repositório vazio. Toque em ＋, ao lado do nome dele, para criar o primeiro arquivo (por exemplo, index.html)."
       : "Nenhum arquivo neste branch";
     tree.root = fullName.split("/")[1];
+    tree.rootMark = { private: Boolean(repos.repos.find((repo) => repo.fullName === fullName)?.private) };
     tree.setFiles(state.files);
     tree.setSelected(null);
     $("files-count").textContent = `${state.files.length} arquivos`;
@@ -760,13 +797,76 @@ async function fileMenu({ path, kind }) {
       share
         ? { id: "share", label: `Compartilhar${zipped}`, icon: "i-send" }
         : { id: "share", label: `Baixar${zipped}`, icon: "i-download" },
+      kind === "folder" ? { id: "import", label: "Importar arquivos", icon: "i-upload" } : null,
       { id: "rename", label: "Renomear", icon: "i-edit" },
       { id: "remove", label: "Remover", icon: "i-trash", danger: true },
-    ],
+    ].filter(Boolean),
   });
   if (action === "share") await shareFile(path, kind);
+  if (action === "import") await importInto(path);
   if (action === "rename") await renamePath(path, kind);
   if (action === "remove") await removePath(path, kind);
+}
+
+/** Os arquivos escolhidos no aparelho (nenhum, se desistir). */
+function pickFiles() {
+  return new Promise((resolve) => {
+    const input = el("input", { type: "file", multiple: true, hidden: true });
+    const done = (files) => {
+      input.remove();
+      resolve(files);
+    };
+    input.addEventListener("change", () => done([...input.files]));
+    input.addEventListener("cancel", () => done([]));
+    document.body.append(input);
+    input.click();
+  });
+}
+
+/** Texto (UTF-8, sem bytes nulos) entra como texto e abre no editor; o resto, como binário. */
+function asText(bytes) {
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return text.includes("\0") ? null : text;
+  } catch {
+    return null;
+  }
+}
+
+/** Segurar uma pasta › Importar arquivos: copia do aparelho para dentro dela. */
+async function importInto(folder) {
+  const files = await pickFiles();
+  if (!files.length) return;
+  const existing = new Set(workspace.localFiles().map((file) => file.path));
+  const repeated = files.filter((file) => existing.has(`${folder}/${file.name}`));
+  if (repeated.length) {
+    const ok = await ask({
+      title: repeated.length === 1 ? "Substituir o arquivo?" : "Substituir os arquivos?",
+      text: `Já existe em ${folder}: ${repeated.map((file) => file.name).join(", ")}. O que está lá será trocado pelo arquivo importado.`,
+      confirmLabel: "Substituir",
+      danger: true,
+    });
+    if (!ok) return;
+  }
+  try {
+    await busy(
+      (async () => {
+        for (const file of files) {
+          const path = `${folder}/${file.name}`;
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          const text = asText(bytes);
+          if (text === null) await workspace.writeBytes(path, bytes);
+          else if (existing.has(path)) await workspace.writeFile(path, text);
+          else await workspace.createFile(path, text);
+        }
+      })(),
+    );
+    await refreshFileList();
+    await refreshStatus(); // no GitHub, entram nas alterações do próximo commit
+    toast(files.length === 1 ? `Importado: ${folder}/${files[0].name}` : `${files.length} arquivos importados para ${folder}`, "success");
+  } catch (err) {
+    toast(err.message || "Não foi possível importar", "error");
+  }
 }
 
 /** No celular, compartilhar (WhatsApp, Drive, e-mail...); no computador, baixar. */
@@ -1091,6 +1191,7 @@ let localApp = false;
 function renderUser() {
   const login = state.user?.login || null;
   $("user-label").textContent = login || "Conectar";
+  document.documentElement.classList.toggle("github-on", Boolean(login)); // css: o enviar do editor expandido
   $("btn-user").title = login ? `Conectado como ${login}` : "Conectar com o GitHub";
   $("user-menu-head").replaceChildren("Conectado como ", el("b", { text: login || "" }));
   if (!login) closeUserMenu();
@@ -2053,6 +2154,11 @@ const repoAdmin = setupRepoAdmin({
     const item = repos.repos.find((repo) => repo.fullName === changed.fullName);
     if (item) Object.assign(item, { private: changed.private, hasPages: changed.hasPages });
     repos.render();
+    // o aberto ficou público ou privado: o cadeado da raiz acompanha
+    if (state.repo?.fullName === changed.fullName) {
+      tree.rootMark = { private: Boolean(changed.private) };
+      tree.render();
+    }
   },
 });
 
@@ -2280,6 +2386,14 @@ async function boot() {
   document.addEventListener("click", (event) => {
     if (!$("user-menu").hidden && !$("user-menu").contains(event.target)) closeUserMenu();
   });
+  // com o menu aberto, a tela atrás não responde nem rola: a camada recebe o toque
+  // (e o clique nela fecha o menu, pela regra acima), feche-se o menu como for
+  new MutationObserver(() => ($("menu-shade").hidden = $("user-menu").hidden)).observe($("user-menu"), {
+    attributes: true,
+    attributeFilter: ["hidden"],
+  });
+  $("menu-shade").addEventListener("touchmove", (event) => event.preventDefault(), { passive: false });
+  $("menu-shade").addEventListener("wheel", (event) => event.preventDefault(), { passive: false });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !$("user-menu").hidden) {
       // fecha só o menu: a tela aberta atrás dele (Manual, Linguagens...) continua

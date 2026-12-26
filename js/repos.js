@@ -1,5 +1,5 @@
 import { workspace } from "./api.js";
-import { clear, el, relativeTime } from "./dom.js";
+import { clear, el, relativeTime, repoMark } from "./dom.js";
 import { stopOffline } from "./net.js";
 
 export class RepoPanel {
@@ -98,7 +98,7 @@ export class RepoPanel {
           onclick: () => this.onSelect(repo),
         },
         [
-          el("span", { class: "repo-icon", text: repo.private ? "🔒" : "📦" }),
+          repoMark({ private: repo.private }),
           el("span", { class: "repo-meta" }, [
             el("span", { class: "repo-full" }, [
               el("span", { class: "owner", text: `${repo.owner}/` }),
@@ -115,7 +115,6 @@ export class RepoPanel {
                 .join(" · "),
             }),
           ]),
-          repo.permissions.push ? null : el("span", { class: "repo-lock", text: "🔒" }),
         ],
       );
       this.listNode.append(item);

@@ -6,6 +6,7 @@
   --bg-panel: #282a36;
   --bg-editor: #282a36;
   --bg-input: #21222c;
+  --bg-head: #242631; /* abas e títulos dos painéis e das telas */
   --bg-hover: #343746;
   --bg-active: #44475a;
   --border: #343746;
@@ -312,6 +313,20 @@ html[data-identity="escola"] .toggle-logo-escola {
   font-size: 12px;
 }
 
+/* Local na barra: a mesma pílula de um repositório aberto, sem o x de fechar */
+.repo-empty.local {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .titlebar-actions {
   display: flex;
   align-items: center;
@@ -470,6 +485,7 @@ html[data-identity="escola"] .toggle-logo-escola {
   height: 34px;
   padding: 0 10px 0 14px;
   flex: 0 0 auto;
+  background: var(--bg-head);
 }
 
 .panel-head.compact {
@@ -558,11 +574,62 @@ html[data-identity="escola"] .toggle-logo-escola {
   border-left-color: var(--accent);
 }
 
-.repo-item .repo-icon {
-  width: 18px;
-  text-align: center;
-  color: var(--text-dim);
+/* o ícone do repositório (dom.js repoMark): a marca do GitHub preenchida, ou a
+   pasta de Local no mesmo padrão, com um selo de cadeado quando é privado */
+.repo-mark {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
   flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  color: #f5f7ff;
+}
+
+.repo-mark > svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  stroke: none;
+}
+
+.repo-mark.local {
+  color: var(--yellow);
+}
+
+/* privado: só um cadeado amarelo no canto, com um contorno na cor do fundo
+   para não se misturar com a marca */
+.repo-mark-lock {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+}
+
+.repo-mark-lock svg {
+  width: 13px;
+  height: 13px;
+  fill: var(--bg-panel);
+  stroke: var(--yellow);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 1px var(--bg-panel)) drop-shadow(0 0 1px var(--bg-panel));
+}
+
+.tree-root .repo-mark {
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+}
+
+.tree-root .repo-mark-lock,
+.tree-root .repo-mark-lock svg {
+  width: 11px;
+  height: 11px;
 }
 
 .repo-item .repo-meta {
@@ -591,11 +658,6 @@ html[data-identity="escola"] .toggle-logo-escola {
   text-overflow: ellipsis;
 }
 
-.repo-item .repo-lock {
-  color: var(--yellow);
-  flex: 0 0 auto;
-  font-size: 11px;
-}
 
 /* ============================================================== file tree */
 .tree-row {
@@ -771,7 +833,7 @@ html[data-identity="escola"] .toggle-logo-escola {
   align-items: stretch;
   height: 35px;
   flex: 0 0 auto;
-  background: var(--bg-panel);
+  background: var(--bg-head);
   border-bottom: 1px solid var(--border);
   overflow: hidden;
 }
@@ -1379,6 +1441,7 @@ html[data-identity="escola"] .toggle-logo-escola {
   height: 32px;
   padding: 0 8px 0 14px;
   flex: 0 0 auto;
+  background: var(--bg-head);
   border-bottom: 1px solid var(--border);
 }
 
@@ -2845,8 +2908,15 @@ button.lang-choice:hover {
    principal, e a tela sobe até ela (com o editor expandido ou não) */
 @media (max-width: 860px) {
   html.under-bar-open .titlebar .repo-bar,
-  html.under-bar-open .titlebar .titlebar-actions {
+  html.under-bar-open .titlebar .titlebar-actions,
+  html.under-bar-open .titlebar .dock {
     display: none !important;
+  }
+
+  html.under-bar-open .titlebar,
+  html.editor-max .titlebar {
+    row-gap: 0;
+    padding-bottom: 6px;
   }
 }
 
@@ -2869,6 +2939,25 @@ button.lang-choice:hover {
 
 .under-bar .modal.languages-modal {
   max-height: calc(var(--vvh, 100dvh) - var(--top-h, 48px) - 32px);
+  background: var(--bg);
+}
+
+.under-bar .languages-head {
+  flex: 0 0 auto;
+  min-height: 48px;
+  margin: -20px -20px 0;
+  padding: 0 8px 0 20px;
+  background: var(--bg-head);
+  border-bottom: 1px solid var(--border);
+}
+
+/* o título com a mesma letra dos nomes das abas (.panel-title) */
+.under-bar .languages-head h2 {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
 }
 
 .modal.manual-modal {
@@ -3582,17 +3671,33 @@ a.user-menu-item {
     background: var(--orange);
   }
 
-  /* divisórias do celular: uma faixa com um botão de segurar e arrastar, que
-     muda a altura do painel acima dela */
+  /* divisórias do celular: uma linha fina com o botão de segurar e arrastar
+     sobre ela, que muda a altura do painel acima; a área de toque passa da
+     linha (invisível) para o dedo acertar */
   .splitter,
   .splitter-col {
     display: block;
     width: auto;
-    height: 22px;
+    height: 1px;
     border: 0;
-    border-top: 1px solid var(--border);
-    background: var(--bg-elevated);
+    background: var(--border-strong);
     cursor: row-resize;
+    z-index: 4;
+  }
+
+  .splitter::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -10px;
+    bottom: -10px;
+  }
+
+  .splitter:hover,
+  .splitter:focus-visible,
+  .splitter.dragging {
+    background: var(--accent);
   }
 
   .splitter .grip {
@@ -3851,15 +3956,19 @@ a.user-menu-item {
 /* js/identity.js. Paleta da E. E. Prof. Abel Freire Coelho: azul-marinho,
    amarelo, azul-claro e vermelho. O padrão continua sendo o Dracula acima. */
 html[data-identity="escola"] {
-  --bg: #161a3a;
+  /* três tons: a barra superior (e a linha do Local, que é parte dela), os
+     cabeçalhos (abas, títulos dos painéis e de Linguagens, Exemplos e Manual)
+     e, um pouco mais claro, o conteúdo */
+  --bg: #1f2452;
   --bg-elevated: #11142e;
-  --bg-panel: #161a3a;
-  --bg-editor: #161a3a;
-  --bg-input: #0e1128;
-  --bg-hover: #232859;
-  --bg-active: #2e3477;
-  --border: #232859;
-  --border-strong: #2e3477;
+  --bg-head: #181c44;
+  --bg-panel: #1f2452;
+  --bg-editor: #1f2452;
+  --bg-input: #151938;
+  --bg-hover: #2b3170;
+  --bg-active: #363d87;
+  --border: #2b3170;
+  --border-strong: #363d87;
 
   --text: #f5f7ff;
   --text-dim: #c3c8ea;
@@ -4019,7 +4128,9 @@ html[data-identity="escola"] .splash-logo-escola {
   padding: 0 18px;
   border-radius: 22px;
   font-size: 14px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  /* forte o bastante para aparecer no azul-marinho */
+  --float-shadow: 0 8px 22px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--float-shadow);
   pointer-events: auto;
 }
 
@@ -4045,28 +4156,95 @@ html[data-identity="escola"] .splash-logo-escola {
   gap: 10px;
 }
 
-/* fechada, só o + aparece */
-.float-stack:not(.open) .float-more,
-.float-stack:not(.open) > .btn-primary.float-button {
+/* fechada, só o + aparece (fechando, os botões ainda voltam para dentro dele) */
+.float-stack:not(.open):not(.closing) .float-more,
+.float-stack:not(.open):not(.closing) > .btn-primary.float-button {
   display: none;
 }
 
-/* abrindo: de baixo para cima, o mais perto do + aparece primeiro */
+/* abrir: cada botão sai de dentro do +, de baixo para cima, pequeno e
+   desfocado; ganha nitidez com um brilho e um anel azul-claro que se expande.
+   Fechar: voltam para o +, na ordem contrária. --i é a distância até o + */
+.float-more > :nth-last-child(1) { --i: 1; }
+.float-more > :nth-last-child(2) { --i: 2; }
+.float-more > :nth-last-child(3) { --i: 3; }
+.float-more > :nth-last-child(4) { --i: 4; }
+
 .float-stack.open > .btn-primary.float-button,
 .float-stack.open .float-more > * {
-  animation: float-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: float-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.25) both, float-ring 0.75s ease-out both;
+  animation-delay: calc(var(--i, 0) * 55ms);
 }
 
-.float-stack.open .float-more > :nth-last-child(1) { animation-delay: 0.04s; }
-.float-stack.open .float-more > :nth-last-child(2) { animation-delay: 0.08s; }
-.float-stack.open .float-more > :nth-last-child(3) { animation-delay: 0.12s; }
-.float-stack.open .float-more > :nth-last-child(4) { animation-delay: 0.16s; }
+.float-stack.closing > .btn-primary.float-button,
+.float-stack.closing .float-more > * {
+  pointer-events: none;
+  animation: float-out 0.22s cubic-bezier(0.5, 0, 0.9, 0.4) both;
+  animation-delay: calc((4 - var(--i, 0)) * 35ms);
+}
 
 @keyframes float-in {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.6);
+    transform: translateY(calc(26px + var(--i, 0) * 14px)) scale(0.2);
+    filter: blur(4px) brightness(2.2);
   }
+  60% {
+    opacity: 1;
+    filter: blur(0) brightness(1.5);
+  }
+}
+
+@keyframes float-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(26px + var(--i, 0) * 14px)) scale(0.2);
+    filter: blur(4px) brightness(2.2);
+  }
+}
+
+@keyframes float-ring {
+  0%,
+  35% {
+    box-shadow: 0 0 0 0 rgba(62, 193, 240, 0.9), var(--float-shadow);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(62, 193, 240, 0), var(--float-shadow);
+  }
+}
+
+/* o + gira até virar x (e volta), com um pulso de anel a cada toque */
+.float-stack .float-toggle {
+  position: relative;
+  bottom: auto; /* não herda o deslocamento dos botões flutuantes soltos */
+}
+
+.float-stack .float-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid #3ec1f0;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.float-stack.open .float-toggle::after {
+  animation: toggle-ring-open 0.6s ease-out;
+}
+
+.float-stack.closing .float-toggle::after {
+  animation: toggle-ring-close 0.5s ease-out;
+}
+
+@keyframes toggle-ring-open {
+  from { opacity: 0.95; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.7); }
+}
+
+@keyframes toggle-ring-close {
+  from { opacity: 0.8; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.5); }
 }
 
 /* o botão da sanfona: maior que os outros, embaixo de tudo. O hover e o foco não
@@ -4100,11 +4278,11 @@ html[data-identity="escola"] .splash-logo-escola {
   width: 26px;
   height: 26px;
   stroke-width: 2.6;
-  transition: transform 0.24s ease;
+  transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
 .float-stack.open .float-toggle .i {
-  transform: rotate(45deg); /* o + vira x */
+  transform: rotate(135deg); /* o + vira x, girando */
 }
 
 /* Executar (e Instalar, Visualizar): só o ícone, redondos como os outros */
@@ -4121,7 +4299,8 @@ html[data-identity="escola"] .splash-logo-escola {
 @media (prefers-reduced-motion: reduce) {
   .float-stack.open > .btn-primary.float-button,
   .float-stack.open .float-more > *,
-  .float-stack .float-toggle .i {
+  .float-stack .float-toggle .i,
+  .float-stack .float-toggle::after {
     animation: none;
     transition: none;
   }
@@ -4134,6 +4313,11 @@ html[data-identity="escola"] .splash-logo-escola {
 
 html.editor-max .float-max {
   display: inline-flex;
+}
+
+/* sem o GitHub conectado não há para onde enviar: o editor expandido fica sem o Commit & Push */
+html:not(.github-on) #btn-float-commit {
+  display: none;
 }
 
 .float-round.dirty {
@@ -4262,7 +4446,7 @@ html.running body {
   border-radius: 50%; /* redondo, do tamanho do + da sanfona do editor */
   /* o azul do fundo do vsx, nas cores da escola (as da logo) */
   background: #161a3a;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.5);
   cursor: pointer;
 }
 
@@ -4747,8 +4931,8 @@ html.running body {
 .step-repo {
   display: flex;
   flex: 0 0 auto;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 12px;
   padding: 10px 12px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
@@ -4768,6 +4952,13 @@ html.running body {
 
 .step-repo small {
   color: var(--text-faint);
+}
+
+.step-repo-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .draft-item {
@@ -4805,4 +4996,21 @@ html.running body {
 .draft-item small {
   color: var(--text-faint);
   font-size: 11.5px;
+}
+
+/* painel recolhido: o botão mostra o nome com a mesma letra do título da aba
+   (o nome do arquivo aberto continua como é) */
+.dock-btn:not(.dock-file) > span {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* atrás do menu do Perfil: transparente, só segura o toque (js/main.js) */
+.menu-shade:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 29; /* acima das telas (que vêm antes no html), abaixo da barra e do menu (30) */
+  touch-action: none;
 }

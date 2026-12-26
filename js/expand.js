@@ -50,8 +50,15 @@ export function setupExpand({ button, area, editor, layout, saveButton, commitBu
   };
 
   /** A sanfona dos botões (só no expandido): abre para cima com o toque na seta. */
-  const fold = (open) => {
+  // fechando, os botões voltam para dentro do + antes de sumir (css: .closing)
+  let closing = 0;
+  const fold = (open, { animate = true } = {}) => {
+    clearTimeout(closing);
+    const was = Boolean(stack?.classList.contains("open"));
     stack?.classList.toggle("open", open);
+    const leave = was && !open && animate && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stack?.classList.toggle("closing", leave);
+    if (leave) closing = setTimeout(() => stack.classList.remove("closing"), 400);
     toggle?.setAttribute("aria-expanded", String(open));
     if (!toggle) return;
     toggle.title = open ? "Esconder os botões" : "Mostrar os botões";
@@ -64,7 +71,7 @@ export function setupExpand({ button, area, editor, layout, saveButton, commitBu
   });
 
   function set(on) {
-    fold(false);
+    fold(false, { animate: false });
     if (on && layout?.isCollapsed("editor")) layout.toggle("editor");
     root.classList.toggle("editor-max", on);
     const label = on ? "Voltar ao tamanho normal" : "Expandir o editor";

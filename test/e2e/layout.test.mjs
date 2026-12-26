@@ -338,12 +338,12 @@ test("Codespace desligado: o terminal fica recolhido e só abre a janela de liga
         await page.waitForTimeout(300);
         const grip = await caixa(page, "#splitter-sidebar");
         const rolagem = await page.evaluate(() => scrollY);
-        await page.mouse.move(195, grip.top + 11);
+        await page.mouse.move(195, grip.top + grip.height / 2);
         await page.mouse.down();
         for (const y of [470, 420, 360, 300, 380, 520, 560]) {
           await page.mouse.move(195, y);
           await page.waitForTimeout(50);
-          assert.ok(Math.abs((await caixa(page, "#splitter-sidebar")).top + 11 - y) < 3, `a divisória fica sob o dedo (${y})`);
+          assert.ok(Math.abs(((b) => b.top + b.height / 2)(await caixa(page, "#splitter-sidebar")) - y) < 3, `a divisória fica sob o dedo (${y})`);
           assert.equal(await page.evaluate(() => scrollY), rolagem, "a página não rola");
         }
         await page.mouse.up();

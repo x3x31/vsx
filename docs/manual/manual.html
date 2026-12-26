@@ -287,7 +287,7 @@
   /* leitura na tela (celular ou computador): páginas centralizadas e do tamanho da tela */
   .screen-bar { display: none; }
   @media screen {
-    html { background: #0b0d1f; }
+    html { background: #1f2452; } /* o conteúdo das telas do vsx */
     body { padding: 60px 0 16px; }
     .page { margin: 0 auto 12px; zoom: calc(var(--fit, 1) * var(--zoom, 1)); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45); }
     .page:not(.cover) { background: #fff; }
@@ -301,8 +301,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: var(--navy);
-      border-bottom: 1px solid #232859;
+      background: #181c44; /* o tom dos títulos das telas do vsx */
+      border-bottom: 1px solid #2b3170;
       color: #f5f7ff;
       font-size: 15px;
       font-weight: 650;
@@ -326,6 +326,8 @@
     }
     .bar-close:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
     .bar-close[hidden] { display: none; }
+    /* o título com a letra dos nomes das abas do vsx */
+    .screen-bar > span { color: #c3c8ea; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
     .screen-bar a {
       padding: 7px 14px;
       border-radius: 6px;

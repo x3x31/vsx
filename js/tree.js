@@ -1,4 +1,4 @@
-import { clear, el } from "./dom.js";
+import { clear, el, repoMark } from "./dom.js";
 import { fileIcon } from "./icons.js";
 
 /** Ícone do tipo do arquivo, o mesmo do tema Seti usado pelo VS Code. */
@@ -68,6 +68,8 @@ export class FileTree {
     this.onNewFile = onNewFile;
     /** O nome do projeto aberto, na primeira linha; `null` sem projeto. */
     this.root = null;
+    /** O ícone da raiz: { local } ou { private } (dom.js repoMark). */
+    this.rootMark = {};
     /** O que o ＋ da raiz faz, quando não é criar um arquivo nela. */
     this.rootAdd = "";
     this.files = [];
@@ -161,7 +163,7 @@ export class FileTree {
 
   rootNode() {
     return el("div", { class: "tree-row tree-root", title: this.root, role: "treeitem" }, [
-      folderIconNode(true),
+      repoMark(this.rootMark),
       el("span", { class: "tree-root-name", text: this.root }),
       this.addButton("", this.root, this.rootAdd || undefined),
     ]);
@@ -215,7 +217,7 @@ export class FileTree {
           else this.expanded.add(entry.path);
           this.render();
         } else {
-          this.onOpen(entry.path);
+          this.onOpen(entry.path, event);
         }
       });
 

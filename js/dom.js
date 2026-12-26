@@ -18,6 +18,20 @@ export function el(tag, props = {}, children = []) {
   return node;
 }
 
+/**
+ * O ícone de um repositório: a marca do GitHub (com um cadeado, se privado)
+ * ou, para Local, a pasta no mesmo padrão. Na aba Repositórios, na raiz da
+ * aba Arquivos e no passo 2.
+ */
+export function repoMark({ local = false, private: secret = false } = {}) {
+  const lock = secret ? '<span class="repo-mark-lock"><svg><use href="#i-lock" /></svg></span>' : "";
+  return el("span", {
+    class: `repo-mark${local ? " local" : ""}`,
+    title: local ? "Local" : secret ? "Repositório privado" : "Repositório público",
+    html: `<svg aria-hidden="true"><use href="#${local ? "i-local-mark" : "i-gh-mark"}" /></svg>${lock}`,
+  });
+}
+
 export function clear(node) {
   while (node.firstChild) node.removeChild(node.firstChild);
   return node;

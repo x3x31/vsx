@@ -457,10 +457,13 @@ export class EditorPanel {
       const next = this.tabs[index] || this.tabs[index - 1];
       if (next) this.activate(next.path);
       else {
+        this.suppressChange = true;
         this.cm.setValue("");
+        this.suppressChange = false;
         this.cm.setOption("readOnly", true);
         this.setEmpty(true);
         this.renderTabs();
+        this.onOpen?.(null); // sem aba aberta: nada para salvar
       }
     } else {
       this.renderTabs();

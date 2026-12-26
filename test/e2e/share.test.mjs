@@ -196,3 +196,115 @@ test("voltar: menu da conta, Manual, editor expandido, menu de segurar e, por fi
     await site.close();
   }
 });
+
+test("menu do Perfil aberto: a tela atrás não responde; o toque só fecha o menu", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await page.goto(site.url);
+    await skipSteps(page);
+    const row = await page.locator("#file-tree .tree-name", { hasText: "index.html" }).first().boundingBox();
+    await page.click("#btn-user");
+    await page.waitForSelector("#menu-shade:not([hidden])");
+    // o toque no arquivo, atrás do menu, só fecha o menu
+    await page.touchscreen.tap(row.x + 20, row.y + row.height / 2);
+    await page.waitForSelector("#user-menu", { state: "hidden" });
+    assert.ok(await page.isHidden("#menu-shade"));
+    assert.equal(await page.locator(".tab").count(), 0, "o arquivo não abriu");
+    // fechado o menu, a tela volta a responder
+    await page.touchscreen.tap(row.x + 20, row.y + row.height / 2);
+    await page.waitForSelector(".tab.active");
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});
+
+test("dois toques no arquivo abrem o editor expandido, com o cursor no código; um toque só abre", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  try {
+    for (const mobile of [true, false]) {
+      const page = await browser.newPage({ serviceWorkers: "block", viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: mobile, hasTouch: mobile });
+      await page.goto(site.url);
+      await skipSteps(page);
+      const max = () => page.evaluate(() => document.documentElement.classList.contains("editor-max"));
+      const files = page.locator("#file-tree .tree-name");
+      const point = async (name) => {
+        const box = await files.filter({ hasText: name }).first().boundingBox();
+        return [box.x + 20, box.y + box.height / 2];
+      };
+
+      // um toque: abre, sem expandir
+      let [x, y] = await point("index.html");
+      if (mobile) await page.touchscreen.tap(x, y);
+      else await page.mouse.click(x, y);
+      await page.waitForSelector(".tab.active");
+      await page.waitForTimeout(700);
+      assert.equal(await max(), false, `um toque não expande (${mobile ? "celular" : "computador"})`);
+
+      // dois toques: abre, expande e o código fica com o foco
+      await page.evaluate(() => document.querySelector('#dock [data-open="panel-files"]:not([hidden])')?.click());
+      const dobrado = page.locator(".dock-btn:visible", { hasText: "Arquivos" });
+      if (await dobrado.count()) await dobrado.first().click();
+      [x, y] = await point("style.css");
+      if (mobile) {
+        await page.touchscreen.tap(x, y);
+        await page.waitForTimeout(120);
+        await page.touchscreen.tap(x, y);
+      } else {
+        await page.mouse.dblclick(x, y);
+      }
+      await page.waitForFunction(() => document.documentElement.classList.contains("editor-max"));
+      assert.match(await page.textContent(".tab.active"), /style\.css/);
+      await page.waitForFunction(() => document.querySelector("#editor-host .CodeMirror").CodeMirror.hasFocus());
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});
+
+test("segurar uma pasta: Importar arquivos, texto e imagem, perguntando antes de substituir", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 1280, height: 800 } });
+    const errors = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    await page.goto(site.url);
+    await skipSteps(page);
+    const folder = await page.locator('.tree-row[data-kind="folder"]').first().getAttribute("data-path");
+    const importar = async (files) => {
+      await hold(page, `.tree-row[data-path="${folder}"]`);
+      const chooser = page.waitForEvent("filechooser");
+      await page.click('.menu-option[data-id="import"]');
+      await (await chooser).setFiles(files);
+    };
+    const png = Buffer.from("89504e470d0a1a0a0000000d4948445200000001000000010806000000", "hex");
+    await importar([
+      { name: "nota.txt", mimeType: "text/plain", buffer: Buffer.from("olá, turma") },
+      { name: "logo.png", mimeType: "image/png", buffer: png },
+    ]);
+    await page.waitForSelector(`.tree-row[data-path="${folder}/nota.txt"]`, { state: "attached" });
+    await page.waitForSelector(`.tree-row[data-path="${folder}/logo.png"]`, { state: "attached" });
+    assert.match(await page.textContent("#toast"), /2 arquivos importados/);
+
+    // o texto abre no editor como foi escrito
+    await page.click(`.tree-row[data-path="${folder}/nota.txt"]`); // um toque de verdade (o segurar engole o clique por script)
+    await page.waitForFunction(() => document.querySelector("#editor-host .CodeMirror")?.CodeMirror.getValue() === "olá, turma");
+
+    // o mesmo nome: pergunta; cancelar mantém o que estava
+    await importar([{ name: "nota.txt", mimeType: "text/plain", buffer: Buffer.from("outra") }]);
+    await page.waitForSelector("#modal-dialog:not([hidden])");
+    assert.equal(await page.textContent("#dialog-title"), "Substituir o arquivo?");
+    await page.click("#btn-dialog-cancel");
+    assert.equal(await page.evaluate(() => document.querySelector("#editor-host .CodeMirror").CodeMirror.getValue()), "olá, turma");
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});

@@ -79,12 +79,14 @@ test("editor expandido: só a barra superior; zoom só no código", async () => 
     assert.ok(await page.isVisible("#btn-float-toggle"));
     assert.equal((await page.locator("#btn-float-toggle").boundingBox()).width, 56);
     await page.tap("#btn-float-toggle");
-    await page.waitForTimeout(500); // o efeito de abrir
+    await page.waitForTimeout(900); // o efeito de abrir (o botão mais longe sai por último)
     assert.equal(await page.getAttribute("#btn-float-toggle", "aria-expanded"), "true");
     // o Executar, só com o ícone, logo acima do x
     assert.equal((await page.locator("#btn-run").boundingBox()).width, 44);
     const stack = [];
-    for (const id of ["#btn-float-undo", "#btn-float-save", "#btn-float-commit", "#btn-expand", "#btn-run", "#btn-float-toggle"]) stack.push(await page.locator(id).boundingBox());
+    // sem o GitHub conectado, o enviar (Commit & Push) não aparece
+    assert.ok(await page.isHidden("#btn-float-commit"), "sem enviar sem o GitHub");
+    for (const id of ["#btn-float-undo", "#btn-float-save", "#btn-expand", "#btn-run", "#btn-float-toggle"]) stack.push(await page.locator(id).boundingBox());
     for (let i = 1; i < stack.length; i++) assert.ok(stack[i - 1].y + stack[i - 1].height <= stack[i].y, `pilha ${i}`);
 
     // Desfazer volta a última edição
@@ -178,6 +180,8 @@ test("Linguagens, Exemplos e Manual abrem abaixo da barra superior", async () =>
         await page.click(item);
         await page.waitForSelector(screen);
         const bar = await page.locator("#titlebar").boundingBox();
+        // no celular só fica a linha principal da barra, sem o espaço das outras
+        if (viewport.width < 800) assert.ok(bar.height <= 52, `barra com ${bar.height}px`);
         const box = await page.locator(`${screen} .modal`).boundingBox();
         assert.ok(box.y >= bar.y + bar.height - 1, `${screen} ${viewport.width}: ${box.y} < ${bar.y + bar.height}`);
         // a barra continua à vista, sem nada por cima
@@ -239,6 +243,8 @@ test("Commit & Push pergunta antes de salvar, e fechar um arquivo não salvo ped
     await page.click(".tab.active .tab-close");
     await page.click("#btn-dialog-ok");
     await page.waitForFunction(() => !document.querySelector(".tab"));
+    // sem nenhum arquivo aberto, nada para salvar
+    assert.ok(await page.isDisabled("#btn-save"), "o Salvar desabilita depois de fechar sem salvar");
   } finally {
     await browser.close();
     await site.close();
