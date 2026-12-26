@@ -476,7 +476,7 @@ async function keepDraft() {
 let publishingDraft = null;
 async function draftToGithub() {
   if (stopOffline()) return;
-  await keepDraft();
+  if (!(await confirmSave())) return;
   if (!state.user) {
     openConnectModal("Para guardar os arquivos de Local no GitHub, conecte a sua conta. Eles continuam aqui quando você voltar.");
     return;
@@ -944,8 +944,37 @@ editor.save = async () => {
 
 /* ----------------------------------------------------------------- commit */
 
-function openCommitModal() {
+/**
+ * Antes de enviar: com alteração não salva, pergunta se salva. Cancelar não salva
+ * nada e não envia.
+ */
+async function confirmSave() {
+  const dirty = editor.tabs.filter((tab) => tab.dirty);
+  if (!dirty.length) return true;
+  const ok = await ask({
+    title: "Salvar antes de enviar?",
+    text:
+      (dirty.length === 1
+        ? `${dirty[0].path} tem alterações não salvas.`
+        : `${dirty.length} arquivos têm alterações não salvas.`) +
+      " Para enviar, elas precisam ser salvas primeiro.",
+    confirmLabel: "Salvar e continuar",
+  });
+  if (!ok) return false;
+  try {
+    await editor.saveAll();
+  } catch (err) {
+    toast(err.message || "Não foi possível salvar", "error");
+    return false;
+  }
+  updateSaveButton();
+  if (!state.repo?.local) await refreshStatus();
+  return true;
+}
+
+async function openCommitModal() {
   if (state.repo?.local) return draftToGithub();
+  if (!(await confirmSave())) return;
   const entries = git.entries;
   if (!entries.length) {
     toast("Não há alterações para enviar", "error");
@@ -1959,6 +1988,28 @@ function setupShortcuts() {
  * Com uma janela aberta, a página de trás não rola (`html.modal-open`).
  * Observa todas as janelas: quem abre ou fecha não precisa lembrar disso.
  */
+/** Linguagens, Exemplos e Manual: abrir uma fecha a outra (ficam no mesmo lugar). */
+function oneScreenUnderBar() {
+  const screens = [...document.querySelectorAll(".modal-backdrop.under-bar")];
+  const observer = new MutationObserver((records) => {
+    for (const { target } of records) {
+      if (target.hidden) continue;
+      for (const other of screens) if (other !== target) other.hidden = true;
+    }
+  });
+  for (const node of screens) observer.observe(node, { attributes: true, attributeFilter: ["hidden"] });
+  // com o foco fora da tela (na barra, por exemplo), o Esc também a fecha; dentro dela, ela decide
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || !$("user-menu").hidden) return; // o menu aberto fecha primeiro
+      const open = screens.find((node) => !node.hidden);
+      if (open && !open.contains(event.target)) open.hidden = true;
+    },
+    true,
+  );
+}
+
 function lockScrollBehindModals() {
   const backdrops = [...document.querySelectorAll(".modal-backdrop")];
   const update = () =>
@@ -2005,8 +2056,21 @@ async function boot() {
     toggleButton: $("btn-toggle-sidebar"),
     getFile: () => (editor.currentPath ? { path: editor.currentPath, dirty: editor.activeDirty } : null),
   });
-  setupExpand({ button: $("btn-expand"), area: $("editor-area"), editor, layout });
+  setupExpand({
+    button: $("btn-expand"),
+    area: $("editor-area"),
+    editor,
+    layout,
+    saveButton: $("btn-save"),
+    commitButton: $("btn-commit"),
+    floatSave: $("btn-float-save"),
+    floatCommit: $("btn-float-commit"),
+    floatUndo: $("btn-float-undo"),
+    toggle: $("btn-float-toggle"),
+    stack: $("float-stack"),
+  });
   lockScrollBehindModals();
+  oneScreenUnderBar();
   setupShortcuts();
   setupDialog();
   setupBack({ onExit: () => exitApp({ confirm: true }) });
@@ -2032,9 +2096,12 @@ async function boot() {
     const frame = $("manual-frame");
     if (!frame.src) frame.src = $("btn-manual").href;
     $("modal-manual").hidden = false;
-    $("btn-manual-close").focus();
+    document.querySelector(".manual-modal").focus();
   });
-  $("btn-manual-close").addEventListener("click", () => ($("modal-manual").hidden = true));
+  // sem botão de fechar: o voltar do celular, o Esc ou um toque fora fecham
+  $("modal-manual").addEventListener("click", (event) => {
+    if (event.target === $("modal-manual")) $("modal-manual").hidden = true;
+  });
   // páginas de fora do vsx: sem internet, avisa em vez de abrir uma aba com erro
   document.addEventListener("click", (event) => {
     const link = event.target.closest?.('a[target="_blank"]');

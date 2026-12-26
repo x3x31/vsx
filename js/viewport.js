@@ -57,6 +57,8 @@ export function setupViewport({ titlebar, terminal, keysBar, wantKeys, caretRect
 
   const keepCaretVisible = () => {
     if (!stacked()) return;
+    // o editor expandido não rola a página: quem rola é o código (js/expand.js)
+    if (document.documentElement.classList.contains("editor-max")) return;
     // janela, execução ou banco aberto: a página de trás fica parada
     if (/modal-open|running/.test(document.documentElement.className)) return;
     const active = document.activeElement;

@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.24.1" />
+    <meta name="vsx-version" content="2.25.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -52,44 +52,6 @@
       // voltando da autorização do GitHub, o vsx já estava aberto: a splash não repete
       window.vsxReturning = /[?&](code|error|vsx_local)=|#vsx_token=/.test(location.search + location.hash);
       if (window.vsxReturning) document.getElementById("splash").classList.add("done");
-    </script>
-
-    <!-- a abertura: a splash com a música enquanto o vsx carrega; carregado, a música
-         baixa e para (js/identity.js). O script fica aqui, e não num módulo, para a música
-         começar antes de tudo; o endereço vem pelo JavaScript para o sw.js não guardá-la -->
-    <script>
-      (() => {
-        // recarregar a página, atualizar ou voltar do GitHub não repete a abertura;
-        // nos testes automáticos ela também fica de fora
-        let seen = window.vsxReturning || navigator.webdriver;
-        try {
-          seen = seen || sessionStorage.getItem("vsx.opening") === "1";
-          sessionStorage.setItem("vsx.opening", "1");
-        } catch {
-          /* sem armazenamento: toca a cada abertura */
-        }
-        if (seen) return;
-
-        document.getElementById("splash").classList.add("playing");
-        const music = new Audio("./audio/abertura.m4a");
-        // o navegador pode não deixar tocar som antes de um toque na página: aí a abertura é muda
-        music.play().catch(() => {});
-        window.vsxOpening = {
-          music,
-          /** Baixa o volume aos poucos, em `ms`, e para. */
-          end(ms) {
-            const from = music.volume;
-            const start = performance.now();
-            const timer = setInterval(() => {
-              const done = Math.min(1, (performance.now() - start) / ms);
-              music.volume = from * (1 - done);
-              if (done < 1) return;
-              clearInterval(timer);
-              music.pause();
-            }, 50);
-          },
-        };
-      })();
     </script>
 
     <!-- quando o celular não deixa o app se fechar sozinho -->
@@ -131,6 +93,8 @@
         <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5 8 4 4-4 4" /><path d="M12 17h7" /></symbol>
         <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z" /></symbol>
         <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></symbol>
+        <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></symbol>
+        <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6" /></symbol>
         <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5" /><path d="M20 9V4h-5" /><path d="M4 15v5h5" /><path d="M20 15v5h-5" /></symbol>
         <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4" /><path d="M15 4v5h5" /><path d="M9 20v-5H4" /><path d="M15 20v-5h5" /></symbol>
         <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></symbol>
@@ -400,9 +364,27 @@
             </div>
             <!-- flutua no canto de baixo do código; no celular acompanha a parte visível -->
             <div class="editor-float">
-              <!-- cobre os outros painéis; fica só a barra superior (js/expand.js) -->
+              <!-- uma pilha: expandir e Executar. Com o editor expandido, tudo (Desfazer, Salvar,
+                   Commit & Push, voltar ao normal e Executar) fica numa sanfona que abre para cima
+                   com o botão + (amarelo), que vira x (vermelho) para fechar -->
+              <div class="float-stack" id="float-stack">
+              <div class="float-more" id="float-more">
+              <button class="btn float-button float-round float-max" id="btn-float-undo" type="button" title="Desfazer a última edição" aria-label="Desfazer a última edição" disabled>
+                <svg class="i" aria-hidden="true"><use href="#i-undo" /></svg>
+              </button>
+              <button class="btn float-button float-round float-max" id="btn-float-save" type="button" title="Salvar" aria-label="Salvar" disabled>
+                <svg class="i" aria-hidden="true"><use href="#i-save" /></svg>
+              </button>
+              <button class="btn btn-primary float-button float-round float-max" id="btn-float-commit" type="button" title="Commit &amp; Push" aria-label="Commit &amp; Push" disabled>
+                <svg class="i" aria-hidden="true"><use href="#i-push" /></svg>
+              </button>
+              <!-- cobre os outros painéis; fica só a primeira linha da barra superior (js/expand.js) -->
               <button class="btn float-button float-round" id="btn-expand" type="button" title="Expandir o editor" aria-label="Expandir o editor" aria-pressed="false">
                 <svg class="i" aria-hidden="true"><use href="#i-expand" /></svg>
+              </button>
+              </div>
+              <button class="btn float-button float-round float-max float-toggle" id="btn-float-toggle" type="button" title="Mostrar os botões" aria-label="Mostrar os botões" aria-expanded="false" aria-controls="float-more">
+                <svg class="i" aria-hidden="true"><use href="#i-plus" /></svg>
               </button>
               <button class="btn btn-primary float-button" id="btn-run" title="Executar em tela cheia" aria-label="Executar em tela cheia" hidden>
                 <svg class="i" aria-hidden="true"><use href="#i-play" /></svg>
@@ -425,6 +407,7 @@
                 <svg class="i markdown-toggle-icon" aria-hidden="true"><use href="#i-eye" /></svg>
                 <span class="markdown-toggle-label">Visualizar</span>
               </button>
+              </div>
             </div>
           </div>
 
@@ -639,12 +622,8 @@
     </div>
 
     <!-- Manual do aluno, dentro do vsx e abaixo da barra superior -->
-    <div class="modal-backdrop under-bar" id="modal-manual" role="dialog" aria-modal="true" aria-labelledby="manual-title" hidden>
-      <div class="modal languages-modal manual-modal">
-        <div class="languages-head">
-          <h2 id="manual-title">Manual do aluno</h2>
-          <button class="icon-btn" id="btn-manual-close" title="Fechar" aria-label="Fechar">×</button>
-        </div>
+    <div class="modal-backdrop under-bar" id="modal-manual" role="dialog" aria-modal="true" aria-label="Manual do aluno" hidden>
+      <div class="modal languages-modal manual-modal" tabindex="-1">
         <iframe class="manual-frame" id="manual-frame" title="Manual do aluno"></iframe>
       </div>
     </div>

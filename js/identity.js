@@ -73,15 +73,6 @@ export function finishSplash() {
     if (currentIdentity() === "escola") setIdentity("escola");
     return;
   }
-  // na abertura (index.html), a splash fica com a música até o vsx carregar; aí a música baixa e para
-  const opening = window.vsxOpening;
-  if (opening) {
-    window.vsxOpening = null;
-    opening.end(1600);
-    if (currentIdentity() === "escola") setIdentity("escola");
-    hideSplash(splash, 0, 1200);
-    return;
-  }
   // no app instalado, a splash do próprio celular já apareceu: não repete
   const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   if (currentIdentity() !== "escola" || installed) {

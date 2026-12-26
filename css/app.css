@@ -2827,6 +2827,7 @@ button.lang-choice:hover {
 /* Linguagens, Exemplos e Manual abrem abaixo da barra superior, que continua à vista */
 .modal-backdrop.under-bar {
   top: var(--top-h, 48px);
+  z-index: 29; /* abaixo da barra (30): o menu da conta abre por cima delas */
 }
 
 .under-bar .modal.languages-modal {
@@ -2836,7 +2837,8 @@ button.lang-choice:hover {
 .modal.manual-modal {
   width: min(980px, 96vw);
   height: calc(var(--vvh, 100dvh) - var(--top-h, 48px) - 32px);
-  padding-bottom: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
 .manual-frame {
@@ -2855,12 +2857,6 @@ button.lang-choice:hover {
 
   .modal.manual-modal {
     width: 100vw;
-    padding: 12px 0 0;
-    gap: 8px;
-  }
-
-  .manual-modal .languages-head {
-    padding: 0 12px;
   }
 }
 
@@ -4000,7 +3996,144 @@ html[data-identity="escola"] .splash-logo-escola {
   pointer-events: auto;
 }
 
-/* expandir: redondo, discreto, ao lado do Executar */
+/* a pilha: os botões ficam um sobre o outro, alinhados à direita, e é ela que acompanha a tela */
+.float-stack {
+  position: sticky;
+  bottom: calc(var(--dock-bottom-h, 0px) + var(--kb, 0px) + 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.float-stack .float-button {
+  position: static;
+}
+
+.float-more {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+/* expandido: a sanfona fica fechada até o toque na seta, e abre para cima */
+html.editor-max .float-stack:not(.open) .float-more {
+  display: none;
+}
+
+html.editor-max .float-stack.open .float-more > * {
+  animation: float-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* de baixo para cima: o mais perto da seta aparece primeiro */
+html.editor-max .float-stack.open .float-more > :nth-last-child(1) { animation-delay: 0.04s; }
+html.editor-max .float-stack.open .float-more > :nth-last-child(2) { animation-delay: 0.08s; }
+html.editor-max .float-stack.open .float-more > :nth-last-child(3) { animation-delay: 0.12s; }
+html.editor-max .float-stack.open .float-more > :nth-last-child(4) { animation-delay: 0.16s; }
+
+/* o Executar também fica na sanfona: é o primeiro a aparecer, logo acima do + */
+html.editor-max .float-stack:not(.open) > .btn-primary.float-button {
+  display: none;
+}
+
+html.editor-max .float-stack.open > .btn-primary.float-button {
+  animation: float-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* o botão da sanfona: maior, embaixo de tudo; amarelo com + para abrir, vermelho com x para fechar */
+html.editor-max .float-stack,
+html.editor-max .float-more {
+  align-items: center;
+}
+
+html.editor-max .float-toggle {
+  order: 1;
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+  background: #ffe600;
+  border-color: #ffe600;
+  color: #11142e;
+  transition: background 0.24s ease, border-color 0.24s ease, color 0.24s ease;
+}
+
+html.editor-max .float-stack.open .float-toggle {
+  background: #e8202a;
+  border-color: #e8202a;
+  color: #fff;
+}
+
+html.editor-max .float-toggle .i {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.6;
+}
+
+@keyframes float-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.6);
+  }
+}
+
+.float-toggle .i {
+  transition: transform 0.24s ease;
+}
+
+.float-stack.open .float-toggle .i {
+  transform: rotate(45deg); /* o + vira x */
+}
+
+/* expandido: o Executar fica só com o ícone, redondo como os outros */
+html.editor-max .float-stack > .btn-primary.float-button {
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+}
+
+html.editor-max .float-stack > .btn-primary.float-button > span {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.editor-max .float-stack.open > .btn-primary.float-button,
+  html.editor-max .float-stack.open .float-more > *,
+  .float-toggle .i {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Salvar, Commit & Push, Desfazer e a seta só aparecem com o editor expandido (a barra deles some) */
+.float-max {
+  display: none;
+}
+
+html.editor-max .float-max {
+  display: inline-flex;
+}
+
+.float-round.dirty {
+  background: color-mix(in srgb, var(--orange) 16%, var(--bg-elevated));
+}
+
+.float-round.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.float-round:disabled {
+  opacity: 1;
+  color: var(--text-faint);
+}
+
+.float-round.btn-primary:disabled {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+}
+
+/* expandir: redondo, discreto, logo acima do Executar */
 .float-round {
   width: 44px;
   padding: 0;
@@ -4014,9 +4147,13 @@ html[data-identity="escola"] .splash-logo-escola {
   height: 20px;
 }
 
-/* sem arquivo aberto não há o que expandir */
+/* sem arquivo aberto não há o que expandir (mas, expandido, dá para voltar) */
 .editor-area:has(#editor-empty:not([hidden])) .float-round {
   display: none;
+}
+
+html.editor-max .editor-area:has(#editor-empty:not([hidden])) #btn-expand {
+  display: inline-flex;
 }
 
 /* ------------------------------------------------------ editor expandido */
@@ -4029,13 +4166,15 @@ html.editor-max body {
 html.editor-max .editor-area {
   position: fixed;
   inset: var(--top-h, 48px) 0 auto;
-  z-index: 29; /* abaixo da barra superior (30) e dos menus dela */
+  z-index: 28; /* abaixo da barra superior (30), dos menus dela e das telas abaixo dela (29) */
   height: calc(var(--vvh, 100dvh) - var(--top-h, 48px) - var(--keys-h, 0px)) !important;
   min-height: 0 !important;
   background: var(--bg-editor);
 }
 
 html.editor-max .editor-area .tabbar-toggle,
+html.editor-max .titlebar .repo-bar,
+html.editor-max .titlebar .titlebar-actions,
 html.editor-max .dock,
 html.editor-max .dock-bottom {
   display: none !important;
@@ -4056,9 +4195,15 @@ html {
   touch-action: pan-x pan-y;
 }
 
+/* o fim do código pode subir acima da pilha de botões */
 .editor-area:has(.float-button:not([hidden])) .CodeMirror-lines,
 .editor-area .markdown-view {
-  padding-bottom: 76px;
+  padding-bottom: 132px;
+}
+
+html.editor-max .editor-area .CodeMirror-lines,
+html.editor-max .editor-area .markdown-view {
+  padding-bottom: 240px;
 }
 
 /* a página (ou o console) do aluno em tela cheia, por cima de tudo menos a splash */

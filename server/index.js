@@ -101,9 +101,8 @@ const MIME = {
   ".woff": "font/woff",
   ".woff2": "font/woff2",
   ".ttf": "font/ttf",
-  ".m4a": "audio/mp4",
 };
-const STATIC_TOP = new Set(["index.html", "manifest.webmanifest", "sw.js", "css", "js", "icons", "vendor", "exemplos", "audio"]);
+const STATIC_TOP = new Set(["index.html", "manifest.webmanifest", "sw.js", "css", "js", "icons", "vendor", "exemplos"]);
 
 function serveStatic(res, pathname) {
   const relative = decodeURIComponent(pathname === "/" ? "/index.html" : pathname);

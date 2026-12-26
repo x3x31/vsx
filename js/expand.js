@@ -17,7 +17,7 @@ const NORMAL = 13;
 const clamp = (value) => Math.min(MAX, Math.max(MIN, Math.round(value * 2) / 2));
 const distance = (touches) => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
 
-export function setupExpand({ button, area, editor, layout }) {
+export function setupExpand({ button, area, editor, layout, saveButton, commitButton, floatSave, floatCommit, floatUndo, toggle, stack }) {
   const root = document.documentElement;
   const expanded = () => root.classList.contains("editor-max");
 
@@ -47,7 +47,18 @@ export function setupExpand({ button, area, editor, layout }) {
     apply();
   };
 
+  /** A sanfona dos botões (só no expandido): abre para cima com o toque na seta. */
+  const fold = (open) => {
+    stack?.classList.toggle("open", open);
+    toggle?.setAttribute("aria-expanded", String(open));
+    if (!toggle) return;
+    toggle.title = open ? "Esconder os botões" : "Mostrar os botões";
+    toggle.setAttribute("aria-label", toggle.title);
+  };
+  toggle?.addEventListener("click", () => fold(!stack.classList.contains("open")));
+
   function set(on) {
+    fold(false);
     if (on && layout?.isCollapsed("editor")) layout.toggle("editor");
     root.classList.toggle("editor-max", on);
     const label = on ? "Voltar ao tamanho normal" : "Expandir o editor";
@@ -60,6 +71,41 @@ export function setupExpand({ button, area, editor, layout }) {
 
   apply();
   button.addEventListener("click", () => set(!expanded()));
+
+  // Salvar e Commit & Push da barra somem no expandido: os da pilha fazem o mesmo
+  const mirror = (from, to) => {
+    const copy = () => {
+      to.disabled = from.disabled;
+      to.classList.toggle("dirty", from.classList.contains("dirty"));
+      to.title = from.title;
+    };
+    new MutationObserver(copy).observe(from, { attributes: true, attributeFilter: ["disabled", "class", "title"] });
+    copy();
+    to.addEventListener("click", () => from.click());
+  };
+  if (saveButton && floatSave) mirror(saveButton, floatSave);
+  if (commitButton && floatCommit) mirror(commitButton, floatCommit);
+
+  // Desfazer: a última edição do arquivo aberto (sem abrir o teclado)
+  if (floatUndo) {
+    // depois do que estiver em andamento: abrir um arquivo troca o texto e só então limpa o histórico
+    const refresh = () => queueMicrotask(() => (floatUndo.disabled = !editor.cm.historySize().undo));
+    editor.cm.on("changes", refresh);
+    editor.cm.on("swapDoc", refresh);
+    floatUndo.addEventListener("click", () => {
+      editor.cm.undo();
+      refresh();
+    });
+    refresh();
+  }
+
+  // o teclado sobe e o código encolhe: o cursor continua à vista, senão o celular fecha o teclado
+  const keepCursor = () => {
+    if (!expanded() || !editor.cm.hasFocus()) return;
+    requestAnimationFrame(() => editor.cm.scrollIntoView(null, 48));
+  };
+  window.visualViewport?.addEventListener("resize", keepCursor);
+  window.addEventListener("resize", keepCursor);
   // o voltar do celular chega aqui como Esc
   button.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !expanded()) return;

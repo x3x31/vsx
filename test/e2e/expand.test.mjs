@@ -1,55 +1,21 @@
 /**
- * A abertura com música e o editor expandido.
+ * O editor expandido e as telas abaixo da barra superior.
  *
- * Abertura: a splash aparece com a música; com o vsx carregado, a música baixa
- * e para. Recarregar não repete.
+ * Editor expandido: o botão flutuante (logo acima do Executar) cobre os outros
+ * painéis e deixa só a primeira linha da barra superior; Salvar e Commit & Push
+ * passam para a pilha de botões. O cursor continua à vista quando o teclado sobe.
+ * A página não dá zoom; com o editor expandido, a pinça e o Ctrl+roda mudam só o
+ * tamanho do código. O botão e o voltar do celular devolvem o tamanho.
  *
- * Editor expandido: o botão flutuante cobre os outros painéis e deixa a barra
- * superior. A página não dá zoom; com o editor expandido, a pinça e o Ctrl+roda
- * mudam só o tamanho do código. O botão e o voltar do celular devolvem o tamanho.
+ * Commit & Push pergunta antes de salvar. O menu da conta abre por cima das
+ * telas abaixo da barra (Linguagens, Exemplos e Manual).
  *
  *   node --test test/e2e/expand.test.mjs
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import pw from "playwright";
 import { launchBrowser, skipSteps, startStaticServer } from "../helpers.mjs";
-
-test("abertura: a splash com a música, que baixa e para quando o vsx carrega", async () => {
-  const site = await startStaticServer();
-  const browser = await launchBrowser({ args: ["--autoplay-policy=no-user-gesture-required"] });
-  try {
-    const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
-    const errors = [];
-    page.on("pageerror", (err) => errors.push(err.message));
-    await page.addInitScript(() => {
-      // nos testes a abertura fica de fora: aqui ela é o assunto
-      Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false });
-      window.audios = [];
-      const Original = window.Audio;
-      window.Audio = function (src) {
-        const audio = new Original(src);
-        window.audios.push(audio);
-        return audio;
-      };
-    });
-    await page.goto(site.url);
-    await page.waitForFunction(() => window.audios.length === 1 && window.audios[0].currentTime > 0);
-    assert.match(await page.evaluate(() => window.audios[0].src), /\/audio\/abertura\.m4a$/);
-
-    await skipSteps(page);
-    // carregou: em menos de 2 s a música baixou até parar
-    await page.waitForFunction(() => window.audios[0].paused, null, { timeout: 4000 });
-    assert.ok(await page.evaluate(() => window.audios[0].volume < 0.05));
-
-    await page.reload();
-    await skipSteps(page);
-    assert.equal(await page.evaluate(() => window.audios.length), 0, "recarregar não repete");
-    assert.deepEqual(errors, []);
-  } finally {
-    await browser.close();
-    await site.close();
-  }
-});
 
 test("editor expandido: só a barra superior; zoom só no código", async () => {
   const site = await startStaticServer();
@@ -93,6 +59,28 @@ test("editor expandido: só a barra superior; zoom só no código", async () => 
     assert.ok(Math.abs(area.y + area.height - 844) <= 1, `${area.y + area.height}`);
     assert.ok(await page.isVisible("#btn-user"));
     assert.equal(await page.evaluate(() => document.elementFromPoint(195, 800).closest("#editor-area") !== null), true);
+    // a linha do projeto, do Salvar e do Publicar sai; Salvar e Commit & Push ficam na pilha
+    for (const id of ["#repo-bar", "#btn-save", "#btn-repo-settings", "#btn-commit"]) assert.ok(await page.isHidden(id), id);
+    // a sanfona começa fechada: só o +, maior que os outros
+    for (const id of ["#btn-float-undo", "#btn-float-save", "#btn-float-commit", "#btn-expand", "#btn-run"]) assert.ok(await page.isHidden(id), id);
+    assert.ok(await page.isVisible("#btn-float-toggle"));
+    assert.equal((await page.locator("#btn-float-toggle").boundingBox()).width, 56);
+    await page.tap("#btn-float-toggle");
+    await page.waitForTimeout(500); // o efeito de abrir
+    assert.equal(await page.getAttribute("#btn-float-toggle", "aria-expanded"), "true");
+    // o Executar, só com o ícone, logo acima do x
+    assert.equal((await page.locator("#btn-run").boundingBox()).width, 44);
+    const stack = [];
+    for (const id of ["#btn-float-undo", "#btn-float-save", "#btn-float-commit", "#btn-expand", "#btn-run", "#btn-float-toggle"]) stack.push(await page.locator(id).boundingBox());
+    for (let i = 1; i < stack.length; i++) assert.ok(stack[i - 1].y + stack[i - 1].height <= stack[i].y, `pilha ${i}`);
+
+    // Desfazer volta a última edição
+    assert.ok(await page.isDisabled("#btn-float-undo"));
+    await page.evaluate(() => document.querySelector("#editor-host .CodeMirror").CodeMirror.replaceRange("x", { line: 0, ch: 0 }));
+    assert.ok(await page.isEnabled("#btn-float-undo"));
+    await page.tap("#btn-float-undo");
+    assert.ok(await page.evaluate(() => document.querySelector("#editor-host .CodeMirror").CodeMirror.getLine(0).startsWith("<!DOCTYPE")));
+    assert.ok(await page.isDisabled("#btn-float-undo"));
 
     // a pinça no código expandido aumenta só a letra (e os números das linhas)
     await pinch(195, area.y + area.height / 2, 40, 120);
@@ -109,11 +97,18 @@ test("editor expandido: só a barra superior; zoom só no código", async () => 
     assert.equal(await size(), 13);
     assert.ok(await page.isHidden("#modal-dialog").catch(() => true));
 
-    // de novo expandido, a letra escolhida continua
+    // de novo expandido, a letra escolhida continua; a sanfona volta fechada
     await page.tap("#btn-expand");
     assert.equal(await size(), bigger);
+    assert.ok(await page.isHidden("#btn-expand"));
+    // fora do expandido, o expandir fica logo acima do Executar, e Salvar volta à barra
+    await page.tap("#btn-float-toggle");
     await page.tap("#btn-expand");
     assert.equal(await page.getAttribute("#btn-expand", "aria-pressed"), "false");
+    assert.ok(await page.isHidden("#btn-float-save"));
+    assert.ok(await page.isVisible("#btn-save"));
+    const [expand, run] = [await page.locator("#btn-expand").boundingBox(), await page.locator("#btn-run").boundingBox()];
+    assert.ok(expand.y + expand.height <= run.y && Math.abs(expand.x + expand.width - (run.x + run.width)) <= 1, "sobre o Executar");
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
@@ -143,8 +138,7 @@ test("no computador: Ctrl+roda só muda o código expandido", async () => {
     assert.equal(await size(), 13);
 
     // Esc no botão (o mesmo do voltar) devolve o tamanho
-    await page.focus("#btn-expand");
-    await page.keyboard.press("Escape");
+    await page.evaluate(() => document.getElementById("btn-expand").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
     assert.equal(await page.evaluate(() => document.documentElement.classList.contains("editor-max")), false);
   } finally {
     await browser.close();
@@ -171,6 +165,11 @@ test("Linguagens, Exemplos e Manual abrem abaixo da barra superior", async () =>
         assert.ok(box.y >= bar.y + bar.height - 1, `${screen} ${viewport.width}: ${box.y} < ${bar.y + bar.height}`);
         // a barra continua à vista, sem nada por cima
         assert.ok(await page.evaluate(() => document.elementFromPoint(innerWidth - 30, 20)?.closest("#titlebar") !== null), screen);
+        // o menu da conta abre por cima da tela
+        await page.click("#btn-user");
+        const entry = await page.locator("#btn-examples").boundingBox();
+        assert.ok(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("#user-menu") !== null, [entry.x + 20, entry.y + entry.height / 2]), `menu sobre ${screen}`);
+        await page.click("#btn-user");
         await page.keyboard.press("Escape");
         await page.waitForSelector(screen, { state: "hidden" });
       }
@@ -179,6 +178,93 @@ test("Linguagens, Exemplos e Manual abrem abaixo da barra superior", async () =>
       assert.match(await page.frameLocator("#manual-frame").locator("h1").first().textContent(), /\S/);
       assert.deepEqual(errors, []);
       await page.close();
+    }
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});
+
+test("Commit & Push pergunta antes de salvar, e fechar um arquivo não salvo pede confirmação", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
+    await page.goto(site.url);
+    await skipSteps(page);
+    await page.locator("#file-tree .tree-name", { hasText: "index.html" }).first().evaluate((el) => el.click());
+    await page.waitForSelector(".tab.active");
+    await page.evaluate(() => document.querySelector("#editor-host .CodeMirror").CodeMirror.replaceRange("<!-- novo -->\n", { line: 0, ch: 0 }));
+    const dirty = () => page.evaluate(() => document.querySelector(".tab.active").classList.contains("dirty"));
+    assert.ok(await dirty());
+
+    await page.click("#btn-commit");
+    await page.waitForSelector("#modal-dialog:not([hidden])");
+    assert.equal(await page.textContent("#dialog-title"), "Salvar antes de enviar?");
+    await page.click("#btn-dialog-cancel");
+    await page.waitForSelector("#modal-dialog", { state: "hidden" });
+    assert.ok(await dirty(), "cancelar não salva");
+
+    // confirmando, salva e segue (sem conta, pede para conectar)
+    await page.click("#btn-commit");
+    await page.click("#btn-dialog-ok");
+    await page.waitForSelector("#modal-connect:not([hidden])");
+    assert.equal(await dirty(), false);
+    await page.click("#btn-connect-cancel");
+
+    // fechar um arquivo não salvo pede confirmação
+    await page.evaluate(() => document.querySelector("#editor-host .CodeMirror").CodeMirror.replaceRange("<!-- outro -->\n", { line: 0, ch: 0 }));
+    await page.click(".tab.active .tab-close");
+    await page.waitForSelector("#modal-dialog:not([hidden])");
+    assert.equal(await page.textContent("#dialog-title"), "Fechar sem salvar?");
+    await page.click("#btn-dialog-cancel");
+    assert.equal(await page.locator(".tab").count(), 1, "cancelar mantém o arquivo aberto");
+    await page.click(".tab.active .tab-close");
+    await page.click("#btn-dialog-ok");
+    await page.waitForFunction(() => !document.querySelector(".tab"));
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});
+
+test("editor expandido: com o teclado, o cursor continua à vista e com foco", async () => {
+  const site = await startStaticServer();
+  const browser = await launchBrowser();
+  try {
+    for (const zoom of [13, 24, 32]) {
+      const context = await browser.newContext({ ...pw.devices["Pixel 5"], serviceWorkers: "block" });
+      await context.addInitScript((z) => localStorage.setItem("vsx.codeSize", String(z)), zoom);
+      const page = await context.newPage();
+      await page.goto(site.url);
+      await skipSteps(page);
+      await page.locator("#file-tree .tree-name", { hasText: "index.html" }).first().evaluate((el) => el.click());
+      await page.waitForSelector("#btn-expand");
+      await page.tap("#btn-expand");
+      await page.waitForTimeout(400);
+      // toca na última linha do código, à esquerda (longe da pilha de botões)
+      await page.evaluate(() => document.querySelector("#editor-host .CodeMirror").CodeMirror.scrollTo(null, 1e6));
+      await page.waitForTimeout(200);
+      const y = await page.evaluate(() => {
+        const cm = document.querySelector("#editor-host .CodeMirror").CodeMirror;
+        return Math.round(cm.charCoords({ line: cm.lastLine(), ch: 0 }, "window").top + 4);
+      });
+      await page.touchscreen.tap(70, y);
+      await page.waitForTimeout(300);
+      const cm = () =>
+        page.evaluate(() => {
+          const editor = document.querySelector("#editor-host .CodeMirror").CodeMirror;
+          return { focus: editor.hasFocus(), bottom: editor.cursorCoords(false, "window").bottom, height: innerHeight };
+        });
+      assert.ok((await cm()).focus, `foco antes, letra ${zoom}`);
+      // o teclado sobe: a tela encolhe
+      const size = page.viewportSize();
+      await page.setViewportSize({ width: size.width, height: size.height - 320 });
+      await page.waitForTimeout(600);
+      const after = await cm();
+      assert.ok(after.focus, `foco depois, letra ${zoom}`);
+      assert.ok(after.bottom <= after.height, `cursor à vista, letra ${zoom}: ${after.bottom} > ${after.height}`);
+      await context.close();
     }
   } finally {
     await browser.close();

@@ -3,6 +3,7 @@ import { isRunnable } from "./run.js";
 import { installProgress, isMissing, languageOf, onLanguagesChange } from "./languages.js";
 import { downloadSize } from "./languages-screen.js";
 import { toast } from "./dom.js";
+import { ask } from "./dialog.js";
 import { isDatabasePath } from "./sqlite.js";
 import { setupTouchDelete } from "./touch-delete.js";
 import { detectIndent } from "./indent.js";
@@ -527,8 +528,18 @@ export class EditorPanel {
       close.className = "tab-close";
       close.textContent = "×";
       close.title = "Fechar";
-      close.addEventListener("click", (event) => {
+      close.addEventListener("click", async (event) => {
         event.stopPropagation();
+        // com alteração não salva, confirma antes: fechar perde o que não foi salvo
+        if (tab.dirty) {
+          const ok = await ask({
+            title: "Fechar sem salvar?",
+            text: `${tab.path} tem alterações não salvas, que serão perdidas.`,
+            confirmLabel: "Fechar sem salvar",
+            danger: true,
+          });
+          if (!ok) return;
+        }
         this.close(tab.path);
       });
       node.append(close);

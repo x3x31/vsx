@@ -20,6 +20,9 @@ const visible = (selector) => [...document.querySelectorAll(selector)].filter((n
 /** O que está por cima de tudo, ou null. */
 function topmost() {
   const modals = visible(".modal-backdrop");
+  // o menu da conta abre por cima das telas abaixo da barra (Linguagens, Exemplos, Manual)
+  const dialog = modals.filter((node) => node.classList.contains("modal-dialog")).at(-1);
+  if (!dialog && visible("#user-menu").length) return document.getElementById("user-menu");
   // o diálogo e o menu de opções abrem por cima das outras janelas
   const screen = modals.filter((node) => node.classList.contains("modal-dialog")).at(-1) || modals.at(-1) || visible("#runner, #user-menu, #database")[0];
   if (screen) return screen;
