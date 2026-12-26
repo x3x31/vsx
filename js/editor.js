@@ -125,6 +125,9 @@ export class EditorPanel {
     this.activePath = null;
     this.empty = true;
 
+    // antes do CodeMirror, que redesenha as linhas quando a tela muda de tamanho
+    for (const target of [window, window.visualViewport]) target?.addEventListener("resize", () => this.endComposition());
+
     this.cm = window.CodeMirror(host, {
       mode: null,
       theme: "dracula",
@@ -245,7 +248,17 @@ export class EditorPanel {
    * redimensionada, painel recolhido ou layout em modo celular.
    */
   refresh() {
+    this.endComposition();
     this.cm.refresh();
+  }
+
+  /**
+   * As letras que o teclado do celular ainda está compondo (sublinhadas) vão
+   * para o texto. Sem isso, redesenhar o editor, como quando o teclado sobe ou
+   * desce e a tela muda de tamanho, apaga o que foi digitado.
+   */
+  endComposition() {
+    this.cm?.display.input.forceCompositionEnd?.();
   }
 
   async open(path) {

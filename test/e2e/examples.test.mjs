@@ -1,7 +1,7 @@
 /** Exemplos: baixar pelo menu, banco de dados numa subpasta do projeto e o aviso de falta de internet. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { launchBrowser, skipSteps, startStaticServer } from "../helpers.mjs";
+import { launchBrowser, skipSteps, startStaticServer, openFloat, visibleFloat } from "../helpers.mjs";
 
 test("exemplos: escolhe a linguagem e o tipo, baixa, executa e guarda o banco", async () => {
   const site = await startStaticServer();
@@ -30,7 +30,8 @@ test("exemplos: escolhe a linguagem e o tipo, baixa, executa e guarda o banco", 
     };
     const frame = page.frameLocator("#runner-frame");
     const run = async (answers = []) => {
-      await page.click("#btn-run");
+      await openFloat(page);
+    await page.click("#btn-run");
       for (const answer of answers) {
         await frame.locator("#ask:not([hidden])").waitFor();
         await frame.locator("#answer").fill(answer);
@@ -69,8 +70,9 @@ test("exemplos: escolhe a linguagem e o tipo, baixa, executa e guarda o banco", 
     // SQL: precisa instalar; o banco é um arquivo binário e continua de uma execução para outra
     await get("sql", "ProjetoExemploSQLBanco");
     assert.match(await page.textContent("#toast"), /Instalar SQL/);
+    await openFloat(page);
     await page.click("#btn-install");
-    await page.waitForSelector("#btn-run:not([hidden])");
+    await page.waitForSelector("#btn-run:not([hidden])", { state: "attached" });
     await run();
     const db = "ProjetoExemploSQLBanco/banco/escola.db";
     assert.ok((await saved(db)).startsWith("\u0000vsx-base64,"));

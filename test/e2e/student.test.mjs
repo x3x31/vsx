@@ -155,10 +155,11 @@ test("vsx publicado: conecta com o GitHub e o OpenCode liga só pelo Codespace",
     assert.doesNotMatch(await page.textContent("#modal-opencode"), /npx|Node\.js|instalad/);
     assert.ok(await page.isDisabled("#btn-ai"), "o botão IA só funciona com o OpenCode ligado");
 
-    // "Agora não" fecha a janela; o chip da barra superior abre de novo
+    // "Agora não" fecha a janela; o menu da conta abre de novo
     await page.click("#btn-opencode-close");
-    assert.equal((await page.textContent("#btn-opencode")).trim(), "Ligar o Codespace");
-    await page.click("#btn-opencode");
+    assert.equal(await page.textContent("#menu-codespace-title"), "Ligar o Codespace");
+    await page.click("#btn-user");
+    await page.click("#btn-menu-codespace");
     await page.waitForSelector("#modal-opencode:not([hidden])");
   } finally {
     await browser.close();
@@ -190,7 +191,7 @@ test("vsx aberto pelo npx: login pelo vsx publicado, OpenCode liga sozinho e o a
     await page.waitForURL(`${bridge.url}/**`);
     await page.waitForFunction(() => document.getElementById("user-label")?.textContent === "alice");
     assert.equal(new URL(page.url()).hash, "", "o token sai da barra de endereço");
-    await page.waitForFunction(() => document.getElementById("btn-opencode").textContent.trim() === "Computador: ligado");
+    await page.waitForFunction(() => document.getElementById("menu-codespace-title").textContent === "Computador: ligado");
 
     // o terminal de verdade, na aba Terminal: digita um comando e vê a resposta
     await page.waitForSelector("#shell-offline", { state: "hidden" });

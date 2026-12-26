@@ -88,8 +88,9 @@ test("com conta: carrega, escolhe o repositório e chega ao Codespace, sempre ao
       }
     }
     await page.click("#btn-opencode-close");
-    // pelo botão do topo, a mesma janela abre sem o número do passo
-    await page.click("#btn-opencode");
+    // pelo menu da conta, a mesma janela abre sem o número do passo
+    await page.click("#btn-user");
+    await page.click("#btn-menu-codespace");
     assert.ok(await page.isHidden("#start-step"));
     assert.deepEqual(errors, []);
   } finally {

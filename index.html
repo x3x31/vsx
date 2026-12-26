@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.25.0" />
+    <meta name="vsx-version" content="2.26.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -54,15 +54,6 @@
       if (window.vsxReturning) document.getElementById("splash").classList.add("done");
     </script>
 
-    <!-- quando o celular não deixa o app se fechar sozinho -->
-    <div class="closed-screen" id="closed-screen" hidden>
-      <div class="closed-box">
-        <h2>Você saiu do vsx</h2>
-        <p id="closed-text">Já pode fechar o aplicativo.</p>
-        <button class="btn btn-primary" id="btn-reopen" type="button">Abrir de novo</button>
-      </div>
-    </div>
-
     <div class="app">
       <!-- ícones (traço simples, herdam a cor do botão) -->
       <svg class="sprite" aria-hidden="true">
@@ -85,6 +76,10 @@
         <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></symbol>
         <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></symbol>
         <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H8a5 5 0 1 1 1.1-9.9A6 6 0 0 1 20 11.5a3.75 3.75 0 0 1-2.5 7.5z" /></symbol>
+        <!-- o GitHub só com as linhas (Feather Icons, MIT) -->
+        <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" /></symbol>
+        <!-- o Codespace: o terminal na nuvem (também na aba Terminal) -->
+        <symbol id="i-codespace" viewBox="0 0 24 24"><path d="M17.5 19H8a5 5 0 1 1 1.1-9.9A6 6 0 0 1 20 11.5a3.75 3.75 0 0 1-2.5 7.5z" /><path d="m9 12.5 2 1.75-2 1.75" /><path d="M13 16h3" /></symbol>
         <symbol id="i-repo" viewBox="0 0 24 24"><path d="M5 19V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0-2 2z" /><path d="M5 19a2 2 0 0 0 2 2h12v-4" /></symbol>
         <symbol id="i-files" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6" /></symbol>
         <symbol id="i-fork" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2" /><circle cx="18" cy="5" r="2" /><circle cx="12" cy="19" r="2" /><path d="M6 7v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7" /><path d="M12 12v5" /></symbol>
@@ -123,11 +118,6 @@
           <span class="brand-mark">vsx</span>
           <span class="brand-sub">editor de repositórios</span>
         </div>
-
-        <button class="status-chip" id="btn-opencode" title="Ligar o Codespace (terminal e IA)">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span class="status-text" id="opencode-label">Ligar o Codespace</span>
-        </button>
 
         <div class="repo-bar" id="repo-bar">
           <div class="repo-chip" id="repo-chip" hidden>
@@ -175,12 +165,12 @@
               <svg class="i"><use href="#i-sync" /></svg>
               <span><b id="update-title">Atualizar o vsx</b><small>Baixa a versão nova e limpa o cache deste aparelho</small></span>
             </button>
-            <button class="user-menu-item" id="btn-menu-connect" role="menuitem">
-              <svg class="i"><use href="#i-user" /></svg>
+            <button class="user-menu-item is-off" id="btn-menu-connect" role="menuitem">
+              <svg class="i"><use href="#i-github" /></svg>
               <span><b id="menu-connect-title">Conectar no GitHub</b><small id="menu-connect-text">Entrar para abrir os seus repositórios</small></span>
             </button>
-            <button class="user-menu-item" id="btn-menu-codespace" role="menuitem">
-              <svg class="i"><use href="#i-cloud" /></svg>
+            <button class="user-menu-item is-off" id="btn-menu-codespace" role="menuitem">
+              <svg class="i"><use href="#i-codespace" /></svg>
               <span><b id="menu-codespace-title">Ligar o Codespace</b><small id="menu-codespace-text">O terminal na nuvem, com a IA</small></span>
             </button>
             <button class="user-menu-item" id="btn-languages" role="menuitem">
@@ -231,7 +221,7 @@
             <svg class="i"><use href="#i-code" /></svg><span>Editor</span>
           </button>
           <button class="dock-btn dock-terminal" data-open="terminal" id="dock-terminal" title="Voltar ao terminal" hidden>
-            <svg class="i"><use href="#i-terminal" /></svg><span id="dock-terminal-name">Terminal</span>
+            <svg class="i"><use href="#i-codespace" /></svg><span id="dock-terminal-name">Terminal</span>
           </button>
         </nav>
 
@@ -364,12 +354,12 @@
             </div>
             <!-- flutua no canto de baixo do código; no celular acompanha a parte visível -->
             <div class="editor-float">
-              <!-- uma pilha: expandir e Executar. Com o editor expandido, tudo (Desfazer, Salvar,
-                   Commit & Push, voltar ao normal e Executar) fica numa sanfona que abre para cima
-                   com o botão + (amarelo), que vira x (vermelho) para fechar -->
+              <!-- uma sanfona que abre para cima com o + (amarelo), que vira x (vermelho) para
+                   fechar: Desfazer, expandir e Executar; com o editor expandido, também Salvar
+                   e Commit & Push -->
               <div class="float-stack" id="float-stack">
               <div class="float-more" id="float-more">
-              <button class="btn float-button float-round float-max" id="btn-float-undo" type="button" title="Desfazer a última edição" aria-label="Desfazer a última edição" disabled>
+              <button class="btn float-button float-round" id="btn-float-undo" type="button" title="Desfazer a última edição" aria-label="Desfazer a última edição" disabled>
                 <svg class="i" aria-hidden="true"><use href="#i-undo" /></svg>
               </button>
               <button class="btn float-button float-round float-max" id="btn-float-save" type="button" title="Salvar" aria-label="Salvar" disabled>
@@ -383,7 +373,7 @@
                 <svg class="i" aria-hidden="true"><use href="#i-expand" /></svg>
               </button>
               </div>
-              <button class="btn float-button float-round float-max float-toggle" id="btn-float-toggle" type="button" title="Mostrar os botões" aria-label="Mostrar os botões" aria-expanded="false" aria-controls="float-more">
+              <button class="btn float-button float-round float-toggle" id="btn-float-toggle" type="button" title="Mostrar os botões" aria-label="Mostrar os botões" aria-expanded="false" aria-controls="float-more">
                 <svg class="i" aria-hidden="true"><use href="#i-plus" /></svg>
               </button>
               <button class="btn btn-primary float-button" id="btn-run" title="Executar em tela cheia" aria-label="Executar em tela cheia" hidden>
@@ -513,7 +503,7 @@
         <svg class="i"><use href="#i-code" /></svg><span>Editor</span>
       </button>
       <button class="dock-btn" data-goto="terminal" data-tab="tab-shell" title="Ir para o terminal">
-        <svg class="i"><use href="#i-terminal" /></svg><span>Terminal</span>
+        <svg class="i"><use href="#i-codespace" /></svg><span>Terminal</span>
       </button>
       <button class="dock-btn" data-goto="terminal" data-tab="tab-chat" title="Ir para o OpenCode">
         <svg class="i"><use href="#i-chat" /></svg><span>OpenCode</span>
@@ -599,7 +589,7 @@
       <div class="modal languages-modal">
         <div class="languages-head">
           <h2 id="languages-title">Linguagens</h2>
-          <button class="icon-btn" id="btn-languages-close" title="Fechar" aria-label="Fechar">×</button>
+          <button class="icon-btn screen-close" id="btn-languages-close" title="Fechar" aria-label="Fechar">×</button>
         </div>
         <p class="modal-text">
           O que você instalar fica neste aparelho, funciona sem internet e não precisa do Codespace.
@@ -614,7 +604,7 @@
         <div class="languages-head">
           <button class="icon-btn" id="btn-examples-back" title="Voltar" aria-label="Voltar para as linguagens" hidden>‹</button>
           <h2 id="examples-title">Exemplos</h2>
-          <button class="icon-btn" id="btn-examples-close" title="Fechar" aria-label="Fechar">×</button>
+          <button class="icon-btn screen-close" id="btn-examples-close" title="Fechar" aria-label="Fechar">×</button>
         </div>
         <p class="modal-text" id="examples-text"></p>
         <div class="languages-list" id="examples-list"></div>

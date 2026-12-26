@@ -167,6 +167,8 @@ export function choose({ title, text = "", options }) {
       }),
     );
     $("modal-menu").hidden = false;
+    // o dedo que segurou o item não deixa texto selecionado na janela
+    window.getSelection()?.removeAllRanges();
     $("btn-menu-cancel").focus();
   });
 }

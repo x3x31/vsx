@@ -333,3 +333,16 @@ export async function launchBrowser(options = {}) {
     return chromium.launch({ ...options, channel: "chrome" });
   }
 }
+
+/** Abre a sanfona dos botões do editor (Executar, expandir, desfazer), se estiver fechada. */
+export async function openFloat(page) {
+  await page.waitForSelector("#btn-float-toggle");
+  const open = await page.evaluate(() => document.getElementById("float-stack").classList.contains("open"));
+  if (!open) await page.click("#btn-float-toggle");
+}
+
+/** Abre a sanfona e diz se `selector` está à vista nela. */
+export async function visibleFloat(page, selector) {
+  await openFloat(page);
+  return page.isVisible(selector);
+}

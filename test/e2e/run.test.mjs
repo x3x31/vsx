@@ -8,7 +8,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { launchBrowser, skipSteps, startStaticServer } from "../helpers.mjs";
+import { launchBrowser, skipSteps, startStaticServer, openFloat, visibleFloat } from "../helpers.mjs";
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -142,23 +142,26 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
 
     // Markdown: sem Executar
     await openFile(page, "README.md");
-    await page.waitForSelector("#btn-markdown-view:not([hidden])");
+    await page.waitForSelector("#btn-markdown-view:not([hidden])", { state: "attached" });
     assert.ok(await page.isHidden("#btn-run"), "README.md não tem Executar");
     // o Editar/Visualizar flutua no mesmo lugar
     assert.equal(await page.locator(".editor-float #btn-markdown-view").textContent().then((t) => t.trim()), "Editar");
+    await openFloat(page);
     await page.click("#btn-markdown-view");
     await page.waitForSelector("#markdown-view", { state: "hidden" });
     assert.equal((await page.textContent("#btn-markdown-view")).trim(), "Visualizar");
+    await openFloat(page);
     await page.click("#btn-markdown-view");
     await page.waitForSelector("#markdown-view:not([hidden])");
 
     // HTML: o que ainda não foi salvo já aparece na execução
     await openFile(page, "index.html");
-    await page.waitForSelector("#btn-run:not([hidden])");
+    await page.waitForSelector("#btn-run:not([hidden])", { state: "attached" });
     await page.evaluate(() => {
       const cm = document.querySelector(".CodeMirror").CodeMirror;
       cm.setValue(cm.getValue().replace("<h1>Olá</h1>", "<h1>Olá, mundo</h1>"));
     });
+    await openFloat(page);
     await page.click("#btn-run");
     await page.waitForSelector("#runner:not([hidden])");
 
@@ -209,6 +212,7 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
     // um arquivo que a página pede e não existe é avisado
     await openFile(page, "falta.html");
     await page.waitForFunction(() => document.querySelector(".tab.active")?.textContent.includes("falta.html"));
+    await openFloat(page);
     await page.click("#btn-run");
     await page.waitForSelector("#runner-error:not([hidden])");
     assert.match(await page.textContent("#runner-error"), /nome-errado\.js/);
@@ -217,7 +221,8 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
 
     // JavaScript sozinho: o console aparece na tela; o voltar do celular fecha
     await openFile(page, "calc.js");
-    await page.waitForSelector("#btn-run:not([hidden])");
+    await page.waitForSelector("#btn-run:not([hidden])", { state: "attached" });
+    await openFloat(page);
     await page.click("#btn-run");
     await page.waitForSelector("#runner:not([hidden])");
     const lines = page.frameLocator("#runner-frame").locator(".line");

@@ -24,7 +24,7 @@ export function clear(node) {
 }
 
 let toastTimer = null;
-export function toast(message, kind = "") {
+export function toast(message, kind = "", ms = kind === "error" ? 6000 : 3000) {
   const node = document.getElementById("toast");
   node.textContent = message;
   node.className = `toast ${kind}`.trim();
@@ -32,7 +32,7 @@ export function toast(message, kind = "") {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     node.hidden = true;
-  }, kind === "error" ? 6000 : 3000);
+  }, ms);
 }
 
 export function formatBytes(bytes) {

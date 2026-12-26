@@ -1,9 +1,11 @@
 /**
  * Editor expandido e o tamanho da tela.
  *
- * O botão que flutua no editor o expande: ele cobre os outros painéis e fica
- * só a barra superior. O mesmo botão, o Esc nele e o voltar do celular
- * (js/back.js) devolvem o tamanho de antes.
+ * Os botões do editor ficam numa sanfona (o + amarelo abre, o x vermelho fecha):
+ * Desfazer, expandir e Executar. Expandir cobre os outros painéis e deixa só a
+ * primeira linha da barra superior; aí Salvar e Commit & Push entram na sanfona.
+ * O mesmo botão, o Esc nele e o voltar do celular (js/back.js) devolvem o
+ * tamanho de antes.
  *
  * O vsx não aumenta nem diminui: a pinça, o toque duplo, o Ctrl+roda e o
  * Ctrl + / Ctrl - não mudam a página. Com o editor expandido, esses gestos
@@ -55,7 +57,11 @@ export function setupExpand({ button, area, editor, layout, saveButton, commitBu
     toggle.title = open ? "Esconder os botões" : "Mostrar os botões";
     toggle.setAttribute("aria-label", toggle.title);
   };
-  toggle?.addEventListener("click", () => fold(!stack.classList.contains("open")));
+  toggle?.addEventListener("click", () => {
+    fold(!stack.classList.contains("open"));
+    // no celular, o botão tocado continuava com cara de selecionado
+    if (matchMedia("(pointer: coarse)").matches) toggle.blur();
+  });
 
   function set(on) {
     fold(false);

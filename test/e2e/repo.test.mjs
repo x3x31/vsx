@@ -550,7 +550,7 @@ test("menu da conta: fork do vsx e sair (sem botão de sair solto na barra)", as
       const original = window.matchMedia.bind(window);
       window.matchMedia = (query) =>
         query.includes("display-mode: standalone") ? { matches: true, media: query, addEventListener() {} } : original(query);
-      window.close = () => {}; // o navegador recusa fechar: fica a tela de aviso
+      window.close = () => {}; // o navegador recusa fechar: o próximo voltar fecha
     });
     await page.click("#btn-user");
     await page.click("#btn-logout");
@@ -558,8 +558,8 @@ test("menu da conta: fork do vsx e sair (sem botão de sair solto na barra)", as
     assert.ok(await page.isHidden("#exit-codespace"), "o Codespace não está ligado");
     await page.check("#exit-github-check");
     await page.click("#btn-exit-ok");
-    await page.waitForSelector("#closed-screen:not([hidden])");
-    assert.match(await page.textContent("#closed-screen"), /Você saiu do vsx.*desconectada.*fechar o aplicativo/s);
+    await page.waitForFunction((re) => new RegExp(re, "s").test(document.getElementById("toast").textContent), "desconectada.*(fechar o vsx|fechar esta janela)");
+    await page.waitForFunction(() => !history.state?.vsxGuard);
     assert.equal(await page.textContent("#user-label"), "Conectar");
     assert.equal(await page.evaluate(() => localStorage.getItem("vsx.token")), null);
     assert.deepEqual(errors, []);

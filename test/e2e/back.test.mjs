@@ -1,7 +1,7 @@
 /** O voltar do celular: fecha a janela, depois a tela, depois oferece sair; só então volta à página anterior. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { launchBrowser, skipSteps, startStaticServer } from "../helpers.mjs";
+import { launchBrowser, skipSteps, startStaticServer, openFloat, visibleFloat } from "../helpers.mjs";
 
 test("voltar: janela, menu, banco, execução, sair e página anterior", async () => {
   const site = await startStaticServer();
@@ -45,6 +45,7 @@ test("voltar: janela, menu, banco, execução, sair e página anterior", async (
 
     // a execução
     await open("P/a.js");
+    await openFloat(page);
     await page.click("#btn-run");
     await page.waitForSelector("#runner:not([hidden])");
     await back();
@@ -75,18 +76,16 @@ test("voltar: janela, menu, banco, execução, sair e página anterior", async (
     await page.waitForFunction(() => history.state?.vsxGuard);
     await skipSteps(page).catch(() => {});
 
-    // nada aberto: pergunta se é para sair; o voltar cancela
-    await back();
-    assert.equal(await page.textContent("#dialog-title"), "Sair do vsx?");
-    await back();
-    await gone("#modal-dialog");
     assert.equal(await page.evaluate(() => history.length), steps);
 
-    // saiu: agora o voltar leva à página anterior
+    // nada aberto e nada conectado: o voltar fecha o vsx, sem perguntar
     await page.evaluate(() => (window.close = () => {}));
-    await back();
-    await page.click("#btn-dialog-ok");
-    await page.waitForSelector("#closed-screen:not([hidden])");
+    await page.evaluate(() => history.back());
+    await page.waitForFunction((re) => new RegExp(re, "s").test(document.getElementById("toast").textContent), "Toque em voltar para fechar o vsx");
+    await page.waitForFunction(() => !history.state?.vsxGuard);
+    assert.ok(await page.isHidden("#modal-dialog"));
+    assert.ok(await page.isHidden("#modal-exit"));
+    // saiu: agora o voltar leva à página anterior
     await page.evaluate(() => history.back());
     await page.waitForURL(before);
     assert.deepEqual(errors, []);

@@ -538,6 +538,9 @@ html[data-identity="escola"] .toggle-logo-escola {
 }
 
 .repo-item {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -599,6 +602,10 @@ html[data-identity="escola"] .toggle-logo-escola {
   display: flex;
   align-items: center;
   gap: 4px;
+  /* segurar o item abre o menu dele: sem selecionar o nome nem abrir o menu do navegador */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   padding: 2px 10px 2px 6px;
   font-size: 13px;
   line-height: 22px;
@@ -662,6 +669,9 @@ html[data-identity="escola"] .toggle-logo-escola {
 /* segurar abre as opções do item: sem selecionar o texto nem o menu do celular */
 .tree-row,
 .repo-item {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -1973,7 +1983,8 @@ a.btn {
 /* ================================================================== toast */
 .toast {
   position: fixed;
-  bottom: calc(20px + var(--keys-h, 0px) + var(--kb, 0px));
+  /* sempre em cima, logo abaixo da barra superior (embaixo, o teclado e os botões tapavam) */
+  top: calc(var(--top-h, 48px) + 10px);
   left: 50%;
   transform: translateX(-50%);
   background: var(--bg-elevated);
@@ -2830,6 +2841,32 @@ button.lang-choice:hover {
   z-index: 29; /* abaixo da barra (30): o menu da conta abre por cima delas */
 }
 
+/* no celular a barra tem duas linhas: com uma dessas telas aberta fica só a
+   principal, e a tela sobe até ela (com o editor expandido ou não) */
+@media (max-width: 860px) {
+  html.under-bar-open .titlebar .repo-bar,
+  html.under-bar-open .titlebar .titlebar-actions {
+    display: none !important;
+  }
+}
+
+/* o mesmo x de fechar em Linguagens, Exemplos e Manual (o do Manual fica em
+   docs/manual/manual.html, com as mesmas medidas) */
+.icon-btn.screen-close {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 8px;
+  color: #f5f7ff;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.icon-btn.screen-close:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
 .under-bar .modal.languages-modal {
   max-height: calc(var(--vvh, 100dvh) - var(--top-h, 48px) - 32px);
 }
@@ -3183,6 +3220,27 @@ a.user-menu-item {
 .user-menu-item small {
   color: var(--text-faint);
   font-size: 11.5px;
+}
+
+/* GitHub e Codespace: verde ligado, vermelho desligado (js/main.js renderMenuStatus) */
+.user-menu-item.is-on .i,
+.user-menu-item.is-on b {
+  color: var(--green-bright);
+}
+
+.user-menu-item.is-off .i,
+.user-menu-item.is-off b {
+  color: #ff5c63;
+}
+
+.user-menu-item.is-starting .i,
+.user-menu-item.is-starting b {
+  color: #ffe600;
+}
+
+.user-menu-item.is-stopped .i,
+.user-menu-item.is-stopped b {
+  color: var(--orange);
 }
 
 .user-menu-item.danger b,
@@ -3929,37 +3987,6 @@ html[data-identity="escola"] .splash-logo-escola {
 
 /* ---------------------------------------------- depois de Sair, no app instalado */
 /* o celular nem sempre deixa o app se fechar sozinho: avisa que já pode fechar */
-.closed-screen:not([hidden]) {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: var(--bg);
-}
-
-.closed-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  max-width: 320px;
-  text-align: center;
-}
-
-.closed-box h2 {
-  margin: 0;
-  font-size: 18px;
-}
-
-.closed-box p {
-  margin: 0;
-  color: var(--text-dim);
-  font-size: 13.5px;
-  line-height: 1.6;
-}
-
 /* ------------------------------------------------------------- executar */
 /* Executar e Editar/Visualizar flutuam no canto de baixo do editor, sem tapar a
    última linha: o texto ganha uma folga no fim. A caixa cobre só o corpo do editor, e o botão
@@ -3996,13 +4023,14 @@ html[data-identity="escola"] .splash-logo-escola {
   pointer-events: auto;
 }
 
-/* a pilha: os botões ficam um sobre o outro, alinhados à direita, e é ela que acompanha a tela */
+/* a pilha: os botões ficam um sobre o outro e é ela que acompanha a tela. Tudo fica numa
+   sanfona, que abre para cima com o botão + (amarelo) e fecha com o x (vermelho) */
 .float-stack {
   position: sticky;
   bottom: calc(var(--dock-bottom-h, 0px) + var(--kb, 0px) + 16px);
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: 10px;
 }
 
@@ -4013,62 +4041,26 @@ html[data-identity="escola"] .splash-logo-escola {
 .float-more {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: 10px;
 }
 
-/* expandido: a sanfona fica fechada até o toque na seta, e abre para cima */
-html.editor-max .float-stack:not(.open) .float-more {
+/* fechada, só o + aparece */
+.float-stack:not(.open) .float-more,
+.float-stack:not(.open) > .btn-primary.float-button {
   display: none;
 }
 
-html.editor-max .float-stack.open .float-more > * {
+/* abrindo: de baixo para cima, o mais perto do + aparece primeiro */
+.float-stack.open > .btn-primary.float-button,
+.float-stack.open .float-more > * {
   animation: float-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-/* de baixo para cima: o mais perto da seta aparece primeiro */
-html.editor-max .float-stack.open .float-more > :nth-last-child(1) { animation-delay: 0.04s; }
-html.editor-max .float-stack.open .float-more > :nth-last-child(2) { animation-delay: 0.08s; }
-html.editor-max .float-stack.open .float-more > :nth-last-child(3) { animation-delay: 0.12s; }
-html.editor-max .float-stack.open .float-more > :nth-last-child(4) { animation-delay: 0.16s; }
-
-/* o Executar também fica na sanfona: é o primeiro a aparecer, logo acima do + */
-html.editor-max .float-stack:not(.open) > .btn-primary.float-button {
-  display: none;
-}
-
-html.editor-max .float-stack.open > .btn-primary.float-button {
-  animation: float-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-/* o botão da sanfona: maior, embaixo de tudo; amarelo com + para abrir, vermelho com x para fechar */
-html.editor-max .float-stack,
-html.editor-max .float-more {
-  align-items: center;
-}
-
-html.editor-max .float-toggle {
-  order: 1;
-  width: 56px;
-  height: 56px;
-  border-radius: 28px;
-  background: #ffe600;
-  border-color: #ffe600;
-  color: #11142e;
-  transition: background 0.24s ease, border-color 0.24s ease, color 0.24s ease;
-}
-
-html.editor-max .float-stack.open .float-toggle {
-  background: #e8202a;
-  border-color: #e8202a;
-  color: #fff;
-}
-
-html.editor-max .float-toggle .i {
-  width: 26px;
-  height: 26px;
-  stroke-width: 2.6;
-}
+.float-stack.open .float-more > :nth-last-child(1) { animation-delay: 0.04s; }
+.float-stack.open .float-more > :nth-last-child(2) { animation-delay: 0.08s; }
+.float-stack.open .float-more > :nth-last-child(3) { animation-delay: 0.12s; }
+.float-stack.open .float-more > :nth-last-child(4) { animation-delay: 0.16s; }
 
 @keyframes float-in {
   from {
@@ -4077,7 +4069,37 @@ html.editor-max .float-toggle .i {
   }
 }
 
-.float-toggle .i {
+/* o botão da sanfona: maior que os outros, embaixo de tudo. O hover e o foco não
+   mudam a cor: no celular, o toque deixava o botão com cara de selecionado */
+.float-stack .float-toggle,
+.float-stack .float-toggle:hover:not(:disabled) {
+  order: 1;
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+  background: #ffe600;
+  border-color: #ffe600;
+  color: #11142e;
+  outline: none;
+  transition: background 0.24s ease, border-color 0.24s ease, color 0.24s ease;
+}
+
+.float-stack.open .float-toggle,
+.float-stack.open .float-toggle:hover:not(:disabled) {
+  background: #e8202a;
+  border-color: #e8202a;
+  color: #fff;
+}
+
+.float-stack .float-toggle:focus-visible {
+  outline: 3px solid #3ec1f0;
+  outline-offset: 2px;
+}
+
+.float-stack .float-toggle .i {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.6;
   transition: transform 0.24s ease;
 }
 
@@ -4085,27 +4107,27 @@ html.editor-max .float-toggle .i {
   transform: rotate(45deg); /* o + vira x */
 }
 
-/* expandido: o Executar fica só com o ícone, redondo como os outros */
-html.editor-max .float-stack > .btn-primary.float-button {
+/* Executar (e Instalar, Visualizar): só o ícone, redondos como os outros */
+.float-stack > .btn-primary.float-button {
   width: 44px;
   padding: 0;
   justify-content: center;
 }
 
-html.editor-max .float-stack > .btn-primary.float-button > span {
+.float-stack > .btn-primary.float-button > span {
   display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.editor-max .float-stack.open > .btn-primary.float-button,
-  html.editor-max .float-stack.open .float-more > *,
-  .float-toggle .i {
+  .float-stack.open > .btn-primary.float-button,
+  .float-stack.open .float-more > *,
+  .float-stack .float-toggle .i {
     animation: none;
     transition: none;
   }
 }
 
-/* Salvar, Commit & Push, Desfazer e a seta só aparecem com o editor expandido (a barra deles some) */
+/* Salvar e Commit & Push só aparecem com o editor expandido (a barra deles some) */
 .float-max {
   display: none;
 }
@@ -4133,7 +4155,6 @@ html.editor-max .float-max {
   border-color: var(--border);
 }
 
-/* expandir: redondo, discreto, logo acima do Executar */
 .float-round {
   width: 44px;
   padding: 0;
@@ -4147,13 +4168,9 @@ html.editor-max .float-max {
   height: 20px;
 }
 
-/* sem arquivo aberto não há o que expandir (mas, expandido, dá para voltar) */
-.editor-area:has(#editor-empty:not([hidden])) .float-round {
+/* sem arquivo aberto, nada a fazer (mas, expandido, dá para voltar ao normal) */
+html:not(.editor-max) .editor-area:has(#editor-empty:not([hidden])) .float-stack {
   display: none;
-}
-
-html.editor-max .editor-area:has(#editor-empty:not([hidden])) #btn-expand {
-  display: inline-flex;
 }
 
 /* ------------------------------------------------------ editor expandido */
@@ -4242,7 +4259,7 @@ html.running body {
   height: 56px;
   padding: 0;
   border: 0;
-  border-radius: 16px;
+  border-radius: 50%; /* redondo, do tamanho do + da sanfona do editor */
   /* o azul do fundo do vsx, nas cores da escola (as da logo) */
   background: #161a3a;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);

@@ -11,7 +11,7 @@ import { fakeCodespace, launchBrowser, skipSteps, startStaticServer } from "../h
 
 /** O Codespace ligado: o painel do terminal pode abrir. Passa pelos passos. */
 const pronto = async (page) => {
-  await page.waitForFunction(() => /: ligado/.test(document.getElementById("btn-opencode").textContent));
+  await page.waitForFunction(() => document.getElementById("menu-codespace-title").textContent === "Desligar o Codespace");
   await skipSteps(page);
 };
 
@@ -309,19 +309,19 @@ test("Codespace desligado: o terminal fica recolhido e só abre a janela de liga
         await page.waitForFunction(() => document.querySelector(".CodeMirror-focused"));
         assert.ok(await page.isVisible(aba), "a aba Terminal continua à mão com o arquivo aberto");
 
-        // o Executar flutua no corpo do editor, na parte que está na tela
+        // o + da sanfona (Executar e os outros) flutua no corpo do editor, na parte que está na tela
         for (const top of [650, 500, 300, 160]) {
           await page.evaluate((y) => window.scrollBy(0, document.getElementById("editor-area").getBoundingClientRect().top - y), top);
           await page.waitForTimeout(250);
           const vao = await page.evaluate(() => {
-            const box = document.getElementById("btn-run").getBoundingClientRect();
+            const box = document.getElementById("btn-float-toggle").getBoundingClientRect();
             // o que se toca naquele ponto é o botão mesmo, e não a faixa por cima dele
             const alvo = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
             return {
               editor: document.getElementById("editor-area").getBoundingClientRect().top,
               baixo: document.getElementById("dock-bottom").getBoundingClientRect().top - box.bottom,
               direita: innerWidth - box.right,
-              tocavel: Boolean(alvo?.closest("#btn-run")),
+              tocavel: Boolean(alvo?.closest("#btn-float-toggle")),
             };
           });
           assert.ok(vao.baixo > 4 && vao.baixo < 30 && vao.direita < 30 && vao.tocavel, JSON.stringify({ top, ...vao }));
@@ -375,7 +375,8 @@ test("Codespace desligado: o terminal fica recolhido e só abre a janela de liga
 
       // liga só com o terminal: o painel abre, sem a aba OpenCode
       const ligar = async (ia) => {
-        await page.click("#btn-opencode");
+        await page.click("#btn-user");
+        await page.click("#btn-menu-codespace");
         assert.ok(await page.isVisible('input[value="none"]'), "Sem IA fica à vista, sem abrir a lista");
         await page.evaluate(() => (document.getElementById("ai-more").open = true));
         await page.check(`input[name="ai-tool"][value="${ia}"]`);
@@ -388,6 +389,10 @@ test("Codespace desligado: o terminal fica recolhido e só abre a janela de liga
       assert.ok(await page.isHidden("#tab-chat"), "sem o OpenCode escolhido, a aba não aparece");
 
       // escolhendo o OpenCode, a aba aparece; a escolha vale na próxima abertura
+      // (ligado, o item do menu desliga; depois liga de novo com a IA)
+      await page.click("#btn-user");
+      await page.click("#btn-menu-codespace");
+      await page.waitForFunction(() => document.getElementById("menu-codespace-title").textContent === "Ligar o Codespace");
       await ligar("opencode");
       await page.waitForSelector("#tab-chat:not([hidden])");
       await page.reload();
@@ -395,8 +400,9 @@ test("Codespace desligado: o terminal fica recolhido e só abre a janela de liga
       assert.ok(await page.isVisible("#tab-chat"));
 
       // desligar recolhe de novo e esconde a aba
-      await page.click("#btn-opencode");
-      await page.click("#btn-opencode-off");
+      // pelo menu da conta, ligado, o item desliga direto
+      await page.click("#btn-user");
+      await page.click("#btn-menu-codespace");
       await page.waitForFunction(() => document.getElementById("tab-chat").hidden);
       assert.ok(await page.isHidden("#shell-view"));
       assert.deepEqual(errors, []);

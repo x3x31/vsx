@@ -289,7 +289,7 @@
   @media screen {
     html { background: #0b0d1f; }
     body { padding: 60px 0 16px; }
-    .page { margin: 0 auto 12px; zoom: var(--fit, 1); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45); }
+    .page { margin: 0 auto 12px; zoom: calc(var(--fit, 1) * var(--zoom, 1)); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45); }
     .page:not(.cover) { background: #fff; }
     .screen-bar {
       display: flex;
@@ -307,6 +307,25 @@
       font-size: 15px;
       font-weight: 650;
     }
+    .bar-actions { display: flex; align-items: center; gap: 10px; }
+    /* dentro do vsx: o x fecha o manual (o voltar do celular também);
+       o mesmo x de Linguagens e Exemplos */
+    .bar-close {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #f5f7ff;
+      font-size: 26px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .bar-close:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .bar-close[hidden] { display: none; }
     .screen-bar a {
       padding: 7px 14px;
       border-radius: 6px;
@@ -322,7 +341,10 @@
 <body>
 <header class="screen-bar">
   <span>Manual do aluno · vsx</span>
-  <a href="../manual-do-aluno.pdf" download>Baixar PDF</a>
+  <div class="bar-actions">
+    <a href="../manual-do-aluno.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar o manual" aria-label="Fechar o manual" hidden>×</button>
+  </div>
 </header>
 <script>
   // a página A5 (148 mm) encolhe para caber na largura da tela
@@ -332,6 +354,42 @@
   }
   fitPages();
   window.addEventListener("resize", fitPages);
+
+  // dentro do vsx: o x fecha o manual, e a pinça (ou Ctrl+roda) aumenta as páginas.
+  // O vsx não deixa a tela inteira aumentar, então o zoom é das próprias páginas.
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-manual" }, location.origin));
+
+    let zoom = 1;
+    let frame = 0;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => {
+      if (event.touches.length < 2) pinch = null;
+    });
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
 </script>
 
 <!-- 1. capa -->

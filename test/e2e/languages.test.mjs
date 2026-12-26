@@ -4,7 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { launchBrowser, skipSteps, startStaticServer } from "../helpers.mjs";
+import { launchBrowser, skipSteps, startStaticServer, openFloat, visibleFloat } from "../helpers.mjs";
 
 const FILES = {
   "Projeto1/nota.por": `programa {
@@ -58,7 +58,8 @@ test("linguagens: lista, instala, executa sem internet e remove", async () => {
     const frame = page.frameLocator("#runner-frame");
     const run = async (name) => {
       await open(name);
-      await page.click("#btn-run");
+      await openFloat(page);
+    await page.click("#btn-run");
       await page.waitForSelector("#runner:not([hidden])");
     };
     const answer = async (text) => {
@@ -102,12 +103,14 @@ test("linguagens: lista, instala, executa sem internet e remove", async () => {
     assert.match(await page.textContent("#btn-install"), /Instalar Lua · \d+ KB/);
     assert.ok(await page.isHidden("#btn-run"));
     await page.route("**/vendor/langs/lua.js", (route) => route.fulfill({ body: "alert(1)" }));
+    await openFloat(page);
     await page.click("#btn-install");
     await page.waitForFunction(() => /Não foi possível instalar Lua/.test(document.getElementById("toast").textContent));
-    assert.ok(await page.isVisible("#btn-install"));
+    assert.ok(await visibleFloat(page, "#btn-install"));
     await page.unroute("**/vendor/langs/lua.js");
+    await openFloat(page);
     await page.click("#btn-install");
-    await page.waitForSelector("#btn-run:not([hidden])");
+    await page.waitForSelector("#btn-run:not([hidden])", { state: "attached" });
     assert.ok(await page.isHidden("#btn-install"));
     // a instalação deixa um exemplo em Local, e o arquivo aberto continua aberto
     await page.waitForSelector('.tree-file[data-path="ProjetoExemploLua/adivinha.lua"]', { state: "attached" });
@@ -173,7 +176,7 @@ test("linguagens: lista, instala, executa sem internet e remove", async () => {
     await page.keyboard.press("Escape");
     await page.waitForSelector("#modal-languages", { state: "hidden" });
     await open("alunos.sql");
-    assert.ok((await page.isVisible("#btn-install")) && (await page.isHidden("#btn-run")));
+    assert.ok((await visibleFloat(page, "#btn-install")) && (await page.isHidden("#btn-run")));
 
     assert.deepEqual(errors, []);
   } finally {

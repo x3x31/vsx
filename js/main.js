@@ -32,7 +32,7 @@ import { VERSION, checkForUpdate, updateApp } from "./version.js";
 import { setupPullToRefresh } from "./pull.js";
 import { currentIdentity, finishSplash, playSplash, setIdentity } from "./identity.js";
 import { RepoPanel } from "./repos.js";
-import { setupBack } from "./back.js";
+import { releaseBack, setupBack } from "./back.js";
 import { Runner } from "./run.js";
 import { isDatabasePath, setupDatabase } from "./database-screen.js";
 import { setupRepoAdmin } from "./repo-admin.js";
@@ -43,6 +43,7 @@ import { setupDock } from "./dock.js";
 import { setupExpand } from "./expand.js";
 import { ask, choose, setupDialog } from "./dialog.js";
 import { setupHold } from "./hold.js";
+import { zip } from "./zip.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -750,16 +751,92 @@ async function addFolder(wanted) {
 
 /** Pressionar e segurar um arquivo ou uma pasta. */
 async function fileMenu({ path, kind }) {
+  const share = canShareFiles();
+  const zipped = kind === "folder" ? " (.zip)" : "";
   const action = await choose({
     title: path.split("/").pop(),
     text: kind === "folder" ? "Pasta" : "Arquivo",
     options: [
+      share
+        ? { id: "share", label: `Compartilhar${zipped}`, icon: "i-send" }
+        : { id: "share", label: `Baixar${zipped}`, icon: "i-download" },
       { id: "rename", label: "Renomear", icon: "i-edit" },
       { id: "remove", label: "Remover", icon: "i-trash", danger: true },
     ],
   });
+  if (action === "share") await shareFile(path, kind);
   if (action === "rename") await renamePath(path, kind);
   if (action === "remove") await removePath(path, kind);
+}
+
+/** No celular, compartilhar (WhatsApp, Drive, e-mail...); no computador, baixar. */
+function canShareFiles() {
+  if (!matchMedia("(pointer: coarse)").matches || !navigator.canShare) return false;
+  try {
+    return navigator.canShare({ files: [new File(["vsx"], "vsx.txt", { type: "text/plain" })] });
+  } catch {
+    return false;
+  }
+}
+
+const SHARE_TYPES = {
+  html: "text/html",
+  htm: "text/html",
+  css: "text/css",
+  csv: "text/csv",
+  txt: "text/plain",
+  md: "text/plain",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+  svg: "image/svg+xml",
+  pdf: "application/pdf",
+  mp3: "audio/mpeg",
+  mp4: "video/mp4",
+  zip: "application/zip",
+};
+const typeOf = (name) => SHARE_TYPES[name.split(".").pop().toLowerCase()] || "text/plain";
+
+/** O arquivo, ou a pasta inteira num .zip, para baixar ou compartilhar. */
+async function shareFile(path, kind) {
+  const name = path.split("/").pop();
+  try {
+    let file;
+    if (kind === "folder") {
+      const paths = workspace.filesUnder(path);
+      if (!paths.length) return toast("A pasta está vazia: não há o que enviar", "error");
+      const entries = await busy(
+        Promise.all(paths.map(async (item) => ({ name: `${name}/${item.slice(path.length + 1)}`, bytes: await workspace.readBytes(item) }))),
+      );
+      file = new File([await zip(entries)], `${name}.zip`, { type: "application/zip" });
+    } else {
+      file = new File([await busy(workspace.readBytes(path))], name, { type: typeOf(name) });
+    }
+    if (canShareFiles() && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: file.name });
+        return;
+      } catch (err) {
+        if (err.name === "AbortError") return; // desistiu de compartilhar
+        // o navegador não deixou (tipo de arquivo ou demora): baixa
+      }
+    }
+    download(file);
+    toast(`Baixado: ${file.name}`, "success");
+  } catch (err) {
+    toast(err.message || "Não foi possível preparar o arquivo", "error");
+  }
+}
+
+function download(file) {
+  const url = URL.createObjectURL(file);
+  const link = el("a", { href: url, download: file.name });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 async function renamePath(path, kind) {
@@ -1025,18 +1102,22 @@ function renderUser() {
 const isInstalledApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 
 /**
- * Fecha o vsx. O navegador pode recusar (a janela não foi aberta por um
- * script), e aí fica uma tela avisando que já dá para fechar. `done` conta o
- * que foi desligado antes.
+ * Fecha o vsx. O navegador pode recusar (só fecha sozinho a janela sem
+ * histórico): aí o próximo voltar fecha o aplicativo, e um aviso diz isso.
+ * `done` conta o que foi desligado antes.
  */
 async function closeApp(done = "") {
   await keepDraft();
   // a tela que sobra não pode manter o Codespace acordado
   if (state.opencode.status === "on") disconnectOpenCode({ forget: false });
-  $("closed-text").textContent = `${done}Já pode fechar ${isInstalledApp() ? "o aplicativo" : "esta aba do navegador"}.`;
   window.close();
   setTimeout(() => {
-    if (!window.closed) $("closed-screen").hidden = false;
+    if (window.closed) return;
+    releaseBack();
+    const how = matchMedia("(pointer: coarse)").matches
+      ? "Toque em voltar para fechar o vsx"
+      : `Já pode fechar ${isInstalledApp() ? "esta janela" : "esta aba"}`;
+    toast(`${done}${how}.`, "success", 6000);
   }, 300);
 }
 
@@ -1162,20 +1243,45 @@ function dropAccount() {
 
 /* --------------------------------------------------------- menu da conta */
 
+/**
+ * GitHub e Codespace no menu da conta: o ícone e o nome ficam verdes quando
+ * ligados e vermelhos quando desligados (amarelo ligando, laranja parado).
+ */
+function renderMenuStatus(kind = state.opencode.kind) {
+  const logged = Boolean(state.user);
+  const connect = $("btn-menu-connect");
+  connect.classList.toggle("is-on", logged);
+  connect.classList.toggle("is-off", !logged);
+  $("menu-connect-title").textContent = logged ? "Desconectar do GitHub" : "Conectar no GitHub";
+  $("menu-connect-text").textContent = logged
+    ? "Conectado · tirar a sua conta deste aparelho"
+    : "Desconectado · entrar para abrir os seus repositórios";
+
+  const { status } = state.opencode;
+  const machine = kind === "local" || localApp ? "Computador" : "Codespace";
+  const item = $("btn-menu-codespace");
+  item.disabled = status === "starting";
+  for (const name of ["off", "starting", "on", "stopped"]) item.classList.toggle(`is-${name}`, status === name);
+  const titles = {
+    off: `Ligar o ${machine}`,
+    starting: `Ligando o ${machine}…`,
+    on: localApp ? `${machine}: ligado` : `Desligar o ${machine}`,
+    stopped: `Ligar o ${machine}`,
+  };
+  const texts = {
+    off: localApp ? "Desligado · o terminal deste computador" : "Desligado · o terminal na nuvem, com a IA",
+    starting: "Ligando · pode levar um minuto",
+    on: localApp ? "Ligado · o terminal deste computador" : "Ligado · desligue para economizar as horas gratuitas",
+    stopped: `Parado · o ${machine.toLowerCase()} não está respondendo`,
+  };
+  $("menu-codespace-title").textContent = titles[status];
+  $("menu-codespace-text").textContent = texts[status];
+}
+
 function openUserMenu() {
   const logged = Boolean(state.user);
   $("btn-fork-vsx").hidden = !logged;
-  $("menu-connect-title").textContent = logged ? "Desconectar do GitHub" : "Conectar no GitHub";
-  $("menu-connect-text").textContent = logged
-    ? "Tirar a sua conta deste aparelho"
-    : "Entrar para abrir os seus repositórios";
-  const { status } = state.opencode;
-  $("btn-menu-codespace").hidden = localApp; // no npx o terminal é o do próprio computador
-  $("btn-menu-codespace").disabled = status === "starting";
-  $("menu-codespace-title").textContent =
-    status === "on" ? "Desligar o Codespace" : status === "starting" ? "Ligando o Codespace…" : "Ligar o Codespace";
-  $("menu-codespace-text").textContent =
-    status === "on" ? "Economiza as horas gratuitas da sua conta" : "O terminal na nuvem, com a IA";
+  renderMenuStatus();
   renderIdentity();
   if (!logged) $("user-menu-head").textContent = "Você não está conectado";
   $("user-menu").hidden = false;
@@ -1393,18 +1499,7 @@ state.opencode = { status: "off", ...(savedOpenCode() || {}) };
 
 function renderOpenCode() {
   const { status, kind } = state.opencode;
-  const chip = $("btn-opencode");
-  const machine = kind === "local" || localApp ? "Computador" : "Codespace";
-  const labels = {
-    off: [`Ligar o ${machine}`, "Ligar o terminal na nuvem (e a IA)"],
-    starting: [`${machine}: ligando…`, `${machine}: ligando`],
-    on: [`${machine}: ligado`, `${machine} ligado: terminal pronto`],
-    stopped: [`${machine}: parado`, `O ${machine.toLowerCase()} não está respondendo. Clique para ligar.`],
-  };
-  [$("opencode-label").textContent, chip.title] = labels[status];
-  for (const name of Object.keys(labels)) chip.classList.toggle(name, status === name);
-  chip.classList.toggle("online", status === "on");
-  chip.classList.toggle("stale", status === "stopped");
+  renderMenuStatus(kind);
   $("btn-ai").disabled = status !== "on";
   editor.setCanRun(status !== "on" || Boolean(state.repo?.local));
   renderPanels();
@@ -1996,6 +2091,8 @@ function oneScreenUnderBar() {
       if (target.hidden) continue;
       for (const other of screens) if (other !== target) other.hidden = true;
     }
+    // no celular, a segunda linha da barra sai enquanto uma delas está aberta
+    document.documentElement.classList.toggle("under-bar-open", screens.some((node) => !node.hidden));
   });
   for (const node of screens) observer.observe(node, { attributes: true, attributeFilter: ["hidden"] });
   // com o foco fora da tela (na barra, por exemplo), o Esc também a fecha; dentro dela, ela decide
@@ -2073,7 +2170,8 @@ async function boot() {
   oneScreenUnderBar();
   setupShortcuts();
   setupDialog();
-  setupBack({ onExit: () => exitApp({ confirm: true }) });
+  // na tela principal: sem conta nem Codespace, fecha; senão, a janela Sair do vsx
+  setupBack({ onExit: () => exitApp() });
 
   $("btn-oauth").addEventListener("click", login);
   $("btn-connect-cancel").addEventListener("click", () => ($("modal-connect").hidden = true));
@@ -2081,7 +2179,6 @@ async function boot() {
   $("btn-exit-ok").addEventListener("click", confirmExit);
   setupHold($("file-tree"), ".tree-row[data-path]", (row) => fileMenu(row.dataset));
   setupHold($("repo-list"), ".repo-item", (item) => repoMenu(item.dataset.repo));
-  $("btn-reopen").addEventListener("click", () => location.reload());
   $("btn-user").addEventListener("click", (event) => {
     event.stopPropagation();
     if ($("user-menu").hidden) openUserMenu();
@@ -2098,9 +2195,12 @@ async function boot() {
     $("modal-manual").hidden = false;
     document.querySelector(".manual-modal").focus();
   });
-  // sem botão de fechar: o voltar do celular, o Esc ou um toque fora fecham
+  // o x fica na barra do próprio manual; o voltar do celular, o Esc e um toque fora também fecham
   $("modal-manual").addEventListener("click", (event) => {
     if (event.target === $("modal-manual")) $("modal-manual").hidden = true;
+  });
+  window.addEventListener("message", (event) => {
+    if (event.origin === location.origin && event.data?.vsx === "close-manual") $("modal-manual").hidden = true;
   });
   // páginas de fora do vsx: sem internet, avisa em vez de abrir uma aba com erro
   document.addEventListener("click", (event) => {
@@ -2159,7 +2259,8 @@ async function boot() {
   });
   $("btn-menu-codespace").addEventListener("click", () => {
     closeUserMenu();
-    if (state.opencode.status === "on") turnOffOpenCode();
+    // no npx o terminal é o do próprio computador: só mostra como está
+    if (state.opencode.status === "on" && !localApp) turnOffOpenCode();
     else openOpenCodeModal();
   });
   renderVersion();
@@ -2181,6 +2282,8 @@ async function boot() {
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !$("user-menu").hidden) {
+      // fecha só o menu: a tela aberta atrás dele (Manual, Linguagens...) continua
+      event.stopPropagation();
       closeUserMenu();
       $("btn-user").focus();
     }
@@ -2199,7 +2302,6 @@ async function boot() {
   $("btn-commit").addEventListener("click", openCommitModal);
   $("btn-commit-send").addEventListener("click", sendCommit);
   $("btn-commit-cancel").addEventListener("click", () => ($("modal-commit").hidden = true));
-  $("btn-opencode").addEventListener("click", openOpenCodeModal);
   $("tab-shell").addEventListener("click", () => openPanel("shell"));
   $("tab-chat").addEventListener("click", () => openPanel("chat"));
   $("btn-shell-restart").addEventListener("click", () => shell.restart());

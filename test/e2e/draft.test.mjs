@@ -4,7 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { launchBrowser, skipSteps, startStaticServer } from "../helpers.mjs";
+import { launchBrowser, skipSteps, startStaticServer, openFloat, visibleFloat } from "../helpers.mjs";
 
 const openFile = (page, name) => page.locator("#file-tree .tree-name", { hasText: name }).first().evaluate((el) => el.click());
 const write = (page, find, put) =>
@@ -41,6 +41,7 @@ test("sem conta: edita, cria e executa; nada se perde ao reabrir; conectar Ã© sÃ
     await openFile(page, "index.html");
     await active(page, "index.html");
     await write(page, "OlÃ¡, mundo!", "Oi, turma!");
+    await openFloat(page);
     await page.click("#btn-run");
     const frame = page.frameLocator("#runner-frame");
     await frame.locator("h1", { hasText: "Oi, turma!" }).waitFor();
@@ -54,6 +55,7 @@ test("sem conta: edita, cria e executa; nada se perde ao reabrir; conectar Ã© sÃ
     await page.keyboard.press("Enter");
     await active(page, "conta.js");
     await write(page, "", "console.log(6 * 7);");
+    await openFloat(page);
     await page.click("#btn-run");
     await page.frameLocator("#runner-frame").locator(".line", { hasText: "42" }).waitFor();
     await page.click("#btn-runner-close");
@@ -143,7 +145,8 @@ test("sem conta: edita, cria e executa; nada se perde ao reabrir; conectar Ã© sÃ
     await page.evaluate(() => (window.close = () => {}));
     await page.click("#btn-user");
     await page.click("#btn-logout");
-    await page.waitForSelector("#closed-screen:not([hidden])");
+    await page.waitForFunction((re) => new RegExp(re, "s").test(document.getElementById("toast").textContent), "JÃ¡ pode fechar");
+    await page.waitForFunction(() => !history.state?.vsxGuard);
     assert.ok(await page.isHidden("#modal-exit"));
     assert.deepEqual(errors, []);
   } finally {

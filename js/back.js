@@ -5,6 +5,11 @@
  * (execução, banco de dados). Sem nada aberto, pergunta se é para sair do vsx.
  * Só depois de sair é que volta para a página anterior.
  *
+ * O navegador só deixa o vsx se fechar sozinho quando a janela não tem
+ * histórico, e este passo conta como histórico. Quando ele recusa, o vsx desce
+ * ao passo de baixo (releaseBack): o próximo voltar fecha o aplicativo (ou
+ * volta à página anterior, numa aba do navegador). Sem tela de aviso.
+ *
  * Para isso o vsx fica um passo à frente no histórico. O voltar cai no passo de
  * baixo, e na hora a página retorna ao da frente. É sempre o mesmo passo: o
  * Chrome pula, no voltar, os passos criados sem um toque na página, e criar um
@@ -14,6 +19,17 @@
  */
 const GUARD = "vsxGuard";
 const onGuard = () => Boolean(history.state?.[GUARD]);
+let releasing = null;
+
+/** O próximo voltar sai do vsx; depois de `ms` sem ele, tudo volta ao normal. */
+export function releaseBack(ms = 6000) {
+  clearTimeout(releasing);
+  releasing = setTimeout(() => {
+    releasing = null;
+    if (!onGuard()) history.forward();
+  }, ms);
+  if (onGuard()) history.back();
+}
 
 const visible = (selector) => [...document.querySelectorAll(selector)].filter((node) => !node.hidden);
 
@@ -32,12 +48,11 @@ function topmost() {
 
 export function setupBack({ onExit }) {
   const arm = () => {
-    if (!onGuard()) history.pushState({ [GUARD]: true }, "");
+    if (!onGuard() && !releasing) history.pushState({ [GUARD]: true }, "");
   };
   window.addEventListener("popstate", () => {
     if (onGuard()) return; // é o retorno ao passo da frente
-    // já saiu: agora sim, a página anterior
-    if (visible("#closed-screen").length) return history.back();
+    if (releasing) return; // desceu de propósito: o próximo voltar sai do vsx
     history.forward();
     setTimeout(arm, 600); // o passo da frente não existe mais: cria outro
 

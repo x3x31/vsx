@@ -15,7 +15,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import pw from "playwright";
-import { launchBrowser, skipSteps, startStaticServer } from "../helpers.mjs";
+import { launchBrowser, openFloat, skipSteps, startStaticServer } from "../helpers.mjs";
 
 test("editor expandido: só a barra superior; zoom só no código", async () => {
   const site = await startStaticServer();
@@ -29,9 +29,11 @@ test("editor expandido: só a barra superior; zoom só no código", async () => 
     await skipSteps(page);
 
     // sem arquivo aberto, nada a expandir
-    assert.ok(await page.isHidden("#btn-expand"));
+    assert.ok(await page.isHidden("#btn-float-toggle"));
     await page.locator("#file-tree .tree-name", { hasText: "index.html" }).first().evaluate((el) => el.click());
-    await page.waitForSelector("#btn-expand");
+    // fora do expandido também: a sanfona começa fechada, só com o +
+    await page.waitForSelector("#btn-float-toggle");
+    for (const id of ["#btn-float-undo", "#btn-expand", "#btn-run"]) assert.ok(await page.isHidden(id), id);
 
     const size = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#editor-host .CodeMirror")).fontSize));
     const scale = () => page.evaluate(() => window.visualViewport.scale);
@@ -49,6 +51,17 @@ test("editor expandido: só a barra superior; zoom só no código", async () => 
     assert.equal(await size(), 13);
     assert.equal(await scale(), 1);
 
+    await openFloat(page);
+    await page.waitForTimeout(400);
+    // aberta: Desfazer, expandir e Executar, sem Salvar e Commit & Push (que estão na barra)
+    for (const id of ["#btn-float-undo", "#btn-expand", "#btn-run"]) assert.ok(await page.isVisible(id), id);
+    for (const id of ["#btn-float-save", "#btn-float-commit"]) assert.ok(await page.isHidden(id), id);
+    // fechar a sanfona pelo toque não deixa o botão com cara de selecionado
+    await page.tap("#btn-float-toggle");
+    await page.waitForTimeout(300);
+    assert.notEqual(await page.evaluate(() => document.activeElement?.id), "btn-float-toggle");
+    assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById("btn-float-toggle")).backgroundColor), "rgb(255, 230, 0)");
+    await openFloat(page);
     await page.tap("#btn-expand");
     assert.ok(await page.evaluate(() => document.documentElement.classList.contains("editor-max")));
     assert.equal(await page.getAttribute("#btn-expand", "aria-pressed"), "true");
@@ -98,6 +111,7 @@ test("editor expandido: só a barra superior; zoom só no código", async () => 
     assert.ok(await page.isHidden("#modal-dialog").catch(() => true));
 
     // de novo expandido, a letra escolhida continua; a sanfona volta fechada
+    await openFloat(page);
     await page.tap("#btn-expand");
     assert.equal(await size(), bigger);
     assert.ok(await page.isHidden("#btn-expand"));
@@ -107,6 +121,8 @@ test("editor expandido: só a barra superior; zoom só no código", async () => 
     assert.equal(await page.getAttribute("#btn-expand", "aria-pressed"), "false");
     assert.ok(await page.isHidden("#btn-float-save"));
     assert.ok(await page.isVisible("#btn-save"));
+    await openFloat(page);
+    await page.waitForTimeout(400);
     const [expand, run] = [await page.locator("#btn-expand").boundingBox(), await page.locator("#btn-run").boundingBox()];
     assert.ok(expand.y + expand.height <= run.y && Math.abs(expand.x + expand.width - (run.x + run.width)) <= 1, "sobre o Executar");
     assert.deepEqual(errors, []);
@@ -124,6 +140,7 @@ test("no computador: Ctrl+roda só muda o código expandido", async () => {
     await page.goto(site.url);
     await skipSteps(page);
     await page.locator("#file-tree .tree-name", { hasText: "index.html" }).first().evaluate((el) => el.click());
+    await openFloat(page);
     await page.click("#btn-expand");
     const size = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#editor-host .CodeMirror")).fontSize));
     const area = await page.locator("#editor-area").boundingBox();
@@ -239,7 +256,7 @@ test("editor expandido: com o teclado, o cursor continua à vista e com foco", a
       await page.goto(site.url);
       await skipSteps(page);
       await page.locator("#file-tree .tree-name", { hasText: "index.html" }).first().evaluate((el) => el.click());
-      await page.waitForSelector("#btn-expand");
+      await openFloat(page);
       await page.tap("#btn-expand");
       await page.waitForTimeout(400);
       // toca na última linha do código, à esquerda (longe da pilha de botões)

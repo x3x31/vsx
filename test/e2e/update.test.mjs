@@ -27,7 +27,8 @@ async function open(mix) {
 const worksAgain = async (page) => {
   await page.waitForFunction(() => document.documentElement.dataset.vsxReady);
   await skipSteps(page);
-  await page.click("#btn-opencode");
+  await page.click("#btn-user");
+  await page.click("#btn-menu-codespace");
   await page.waitForSelector("#modal-connect:not([hidden])");
 };
 
