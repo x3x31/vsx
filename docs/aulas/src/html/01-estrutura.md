@@ -19,6 +19,9 @@ espera: Olá, turma![\s\S]*primeira página em HTML[\s\S]*cabeça \(head\) e um 
 **HTML** (HyperText Markup Language, *linguagem de marcação de hipertexto*) diz ao navegador **o que** é cada parte da página: um título, um parágrafo, uma imagem, um link.
 
 HTML **não é linguagem de programação**: não faz contas nem decisões. É uma linguagem de **marcação**, que etiqueta o conteúdo.
+
+> [!note] Hipertexto
+> É texto com **links** que levam a outros textos. Foi a ideia que criou a web.
 |||
 ```scheme
 = Uma página web | três linguagens, cada uma com seu papel
@@ -26,9 +29,6 @@ HTML | o **conteúdo** e o que cada parte é
 CSS | a **aparência**: cores, tamanhos, posições
 JavaScript | o **comportamento**: o que acontece ao clicar
 ```
-
-> [!note] Hipertexto
-> É texto com **links** que levam a outros textos. Foi a ideia que criou a web.
 
 ## Tag, elemento e atributo
 Uma **tag** é uma marca entre `<` e `>`. A maioria vem em par: a de **abertura** e a de **fechamento**, com uma barra `/`.
@@ -54,7 +54,8 @@ Um **atributo** dá uma informação a mais e fica **dentro da tag de abertura**
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
     <title>Minha primeira página</title>
   </head>
   <body>
@@ -78,16 +79,17 @@ Um **atributo** dá uma informação a mais e fica **dentro da tag de abertura**
 ```html small
 <meta charset="utf-8">
 <meta name="viewport"
-      content="width=device-width, initial-scale=1">
+  content="width=device-width,
+           initial-scale=1">
 <title>Minha primeira página</title>
 ```
+
+> [!note] No vsx
+> O Executar abre a página em tela cheia, sem aba: o `title` não aparece, mas continua obrigatório.
 ||| <
 - `charset="utf-8"`: a **codificação**, o jeito de guardar as letras. Com ela, **ç**, **ã** e **é** aparecem certos.
 - `viewport`: no **celular**, a página usa a largura da tela, sem ficar miniatura.
 - `<title>`: o nome da página na **aba** do navegador e nos favoritos.
-
-> [!note] No vsx
-> O Executar abre a página em tela cheia, sem aba: o `title` não aparece, mas continua obrigatório.
 
 ## Aninhamento e recuo
 Um elemento pode ficar **dentro** de outro: é o **aninhamento**. O de dentro é o **filho**; o de fora, o **pai**.
@@ -139,10 +141,15 @@ head | informações **sobre** a página | `charset`, `viewport`, `title` ;; bod
 > [!tip] Experimente
 > Troque `Olá, turma!` pelo seu nome, salve e execute de novo.
 
-## O código do exemplo {.compact}
-{{codigo .small}}
+## O código do exemplo (1/2) {.compact}
+{{codigo:1-10}}
 
-Os **comentários** (`<!-- … -->`) explicam o código e não aparecem na tela. Eles têm uma aula própria, a 03.
+A **cabeça** (`head`) guarda informações sobre a página: a codificação, o ajuste ao celular e o título.
+
+## O código do exemplo (2/2) {.compact}
+{{codigo:11-17}}
+
+O **corpo** (`body`) guarda tudo o que aparece na tela. Os **comentários** (`<!-- … -->`) explicam o código e não aparecem na tela. Eles têm uma aula própria, a 03.
 
 # Exercício
 ## Parte 1 · Ache os erros

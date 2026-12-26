@@ -19,11 +19,12 @@ espera: Sistema Solar\s+O Sol é a estrela do nosso sistema\.\s+A Terra, o terce
 ## O elemento img
 O `<img>` mostra uma imagem. É uma **tag vazia**: tudo vai nos atributos.
 
-```html small
-<img src="img/sol.svg"
-     alt="O Sol, uma estrela amarela">
+```html
+<img
+  src="img/sol.svg"
+  alt="O Sol, uma estrela amarela">
 ```
-|||
+||| <
 ```scheme
 = `<img src="…" alt="…">`
 src | **onde** está o arquivo ;; alt | **o que** a imagem mostra
@@ -53,11 +54,17 @@ O `alt` **descreve** a imagem. Ele aparece quando:
 
 - a imagem **não carrega** (arquivo errado, internet lenta);
 - quem usa **leitor de tela** passa por ela: o programa lê o `alt` em voz alta.
-
-```html small
-<img src="img/marte.svg"
-     alt="Marte, o planeta vermelho">
+||| >
+```html
+<img
+  src="img/marte.svg"
+  alt="Marte, o planeta vermelho">
 ```
+
+## Um bom texto alternativo
+Um bom `alt` diz **o que se vê** na imagem, como você contaria a alguém pelo telefone.
+
+Se a imagem é só **enfeite** e não acrescenta informação, use `alt=""` vazio: o leitor de tela pula a imagem.
 ||| >
 | Valor do alt | Bom? |
 |---|---|
@@ -73,7 +80,7 @@ O `alt` **descreve** a imagem. Ele aparece quando:
 <img src="img/sol.svg" alt="O Sol"
      width="90" height="90">
 ```
-|||
+||| <
 - Com os dois, o navegador **reserva o espaço** antes de a imagem chegar, e a página não "pula".
 - Mude os dois na **mesma proporção**, ou a imagem fica esticada.
 
@@ -104,7 +111,7 @@ O `<figure>` agrupa a imagem com sua **legenda**, o `<figcaption>`:
     planeta.</figcaption>
 </figure>
 ```
-|||
+||| <
 - `figure`: a **figura**, como num livro: imagem, gráfico, trecho de código.
 - `figcaption`: a **legenda**, que aparece na tela.
 
@@ -141,8 +148,11 @@ figure | imagem + `figcaption` | legenda para todos ;; Formatos | foto JPG; dese
 > [!tip] Repare em Marte
 > O arquivo `marte.svg` não existe: no lugar da imagem aparece o **alt**.
 
-## O coração do exemplo {.compact}
-{{codigo:10-23 .small}}
+## O coração do exemplo (1/2)
+{{codigo:10-20}}
+
+## O coração do exemplo (2/2)
+{{codigo:22-23}}
 
 As duas imagens estão na pasta `img`, dentro da pasta do exemplo. Abra `sol.svg` no editor: são linhas e um círculo.
 
@@ -171,15 +181,16 @@ Crie uma página com **três** imagens pequenas (`width="80"`).
 
 1. Cada imagem fica **dentro de um link** `<a>` que abre a mesma imagem em tamanho real, numa aba nova.
 2. Cada uma com `alt` que diga o que ela mostra.
+
+> [!goal] O que observar
+> Num link de imagem, o `alt` vira o **texto do link**. Ele deve dizer o que acontece ao clicar.
 |||
 ```html small
-<a href="img/sol.svg" target="_blank">
+<a href="img/sol.svg"
+   target="_blank">
   <img src="img/sol.svg" alt="…"
        width="80">
 </a>
 ```
-
-> [!goal] O que observar
-> Num link de imagem, o `alt` vira o **texto do link**. Ele deve dizer o que acontece ao clicar.
 
 {{proxima}}

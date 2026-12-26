@@ -21,11 +21,15 @@ O `<select>` mostra uma lista que **abre ao tocar**. Cada opção é um `<option
 
 ```html small
 <select id="oficina" name="oficina">
-  <option value="robotica">Robótica</option>
-  <option value="games">Games</option>
+  <option value="robotica">
+    Robótica
+  </option>
+  <option value="games">
+    Games
+  </option>
 </select>
 ```
-|||
+||| <
 - O **texto** da opção é o que a pessoa **vê**: Robótica.
 - O `value` é o que é **enviado**: `oficina=robotica`.
 
@@ -33,24 +37,33 @@ O `<select>` mostra uma lista que **abre ao tocar**. Cada opção é um `<option
 > Poucas opções (até 4 ou 5): `radio`, todas à vista. **Muitas** opções (estados, cursos): `select`, que ocupa pouco espaço.
 
 ## Grupos e opção marcada
-`<optgroup>` dá um **título** a um grupo de opções; o título não pode ser escolhido. `selected` deixa a opção **já escolhida**:
+`<optgroup>` dá um **título** a um grupo de opções; o título não pode ser escolhido.
 
-```html small
+`selected` deixa a opção **já escolhida**: aqui, **Games** aparece marcada quando a página abre.
+||| >
+```html
 <optgroup label="Tecnologia">
-  <option value="robotica">Robótica</option>
-  <option value="games" selected>Games</option>
+  <option value="robotica">
+    Robótica
+  </option>
+  <option value="games" selected>
+    Games
+  </option>
 </optgroup>
 ```
-|||
+
+## Atributos do select
+A tabela reúne os atributos que mudam o jeito da lista.
+
+> [!note] Opção vazia
+> Uma primeira opção `<option value="">Escolha…</option>` obriga a pessoa a **decidir**, em vez de aceitar a primeira sem ver.
+||| >
 | Atributo | Onde | Faz |
 |---|---|---|
 | `label` | `optgroup` | o título do grupo |
 | `selected` | `option` | já vem escolhida |
 | `multiple` | `select` | deixa escolher **várias** |
 | `size` | `select` | mostra N opções abertas |
-
-> [!note] Opção vazia
-> Uma primeira opção `<option value="">Escolha…</option>` obriga a pessoa a **decidir**, em vez de aceitar a primeira sem ver.
 
 ## Texto longo: textarea
 O `<textarea>` é uma caixa de texto de **várias linhas**: comentário, mensagem, descrição.
@@ -59,7 +72,7 @@ O `<textarea>` é uma caixa de texto de **várias linhas**: comentário, mensage
 <textarea id="motivo" name="motivo"
           rows="3" cols="30"></textarea>
 ```
-|||
+||| <<
 - `rows`: quantas **linhas** aparecem.
 - `cols`: a largura, em **letras**.
 - Não é tag vazia: o texto inicial vai **entre** a abertura e o fechamento.
@@ -125,16 +138,17 @@ Botões | `submit` envia · `reset` limpa | `button` espera o JS ;; `fieldset` +
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
-|||
-{{tela}}
 
 > [!tip] Experimente
 > Escreva no campo de texto, troque a oficina e toque em **Limpar**: tudo volta ao começo, com **Games** escolhida.
-
-## O coração do exemplo
-{{codigo:16-25 .small}}
 |||
-{{codigo:28-34 .small}}
+{{tela}}
+
+## O coração do exemplo (1/2)
+{{codigo:16-25}}
+
+## O coração do exemplo (2/2)
+{{codigo:28-34}}
 
 # Exercício
 ## Parte 1 · O que é enviado?

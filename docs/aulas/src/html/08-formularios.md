@@ -31,8 +31,9 @@ Página | a pessoa preenche -> Navegador | envia `nome=Ana&turma=1A` -> Servidor
 ## O elemento form
 O `<form>` **agrupa** os campos que serão enviados juntos:
 
-```html small
-<form action="/inscricao" method="post">
+```html
+<form action="/inscricao"
+      method="post">
   … campos e botão …
 </form>
 ```
@@ -46,9 +47,13 @@ O `<form>` **agrupa** os campos que serão enviados juntos:
 ## O campo: input {.compact}
 O `<input>` é uma **tag vazia** que cria um campo. O `type="text"` faz uma caixa de texto de uma linha:
 
-```html small
-<input type="text" id="nome" name="nome">
+```html
+<input type="text"
+       id="nome" name="nome">
 ```
+
+> [!goal] Sem name, não vai
+> Campo **sem `name`** não é enviado: o servidor não sabe como chamar aquele dado.
 |||
 | Atributo | Para que serve |
 |---|---|
@@ -57,9 +62,6 @@ O `<input>` é uma **tag vazia** que cria um campo. O `type="text"` faz uma caix
 | `id` | o nome único, para o `label` achar o campo |
 | `placeholder` | dica dentro do campo, que some ao digitar |
 
-> [!goal] Sem name, não vai
-> Campo **sem `name`** não é enviado: o servidor não sabe como chamar aquele dado.
-
 ## O rótulo: label
 O `<label>` é o **rótulo**: o texto que diz o que vai no campo. O `for` do label é o `id` do campo:
 
@@ -67,7 +69,7 @@ O `<label>` é o **rótulo**: o texto que diz o que vai no campo. O `for` do lab
 <label for="nome">Nome completo</label>
 <input type="text" id="nome" name="nome">
 ```
-|||
+||| <<
 Com a ligação certa:
 
 - tocar no **rótulo** coloca o cursor no campo (bom no celular);
@@ -79,29 +81,33 @@ Com a ligação certa:
 ## O botão de enviar
 O `<button type="submit">` **envia** o formulário. O texto do botão diz a ação:
 
-```html small
-<button type="submit">Inscrever</button>
+```html
+<button type="submit">
+  Inscrever
+</button>
 ```
 
 Apertar **Enter** num campo também envia.
-|||
-> [!note] No vsx
-> O vsx não tem servidor. Ao tocar em **Inscrever**, o formulário é enviado para a própria página, que **recarrega** com os campos vazios. Os dados não ficam guardados: para isso é preciso um back-end.
 
 > [!goal] Teste o envio
 > Antes de enviar, o navegador **confere** o formulário. Na aula 11, você vai exigir campos preenchidos.
+|||
+> [!note] No vsx
+> O vsx não tem servidor. Ao tocar em **Inscrever**, o formulário é enviado para a própria página, que **recarrega** com os campos vazios. Os dados não ficam guardados: para isso é preciso um back-end.
 
 ## Organizar os campos
 `label` e `input` são elementos **em linha**: ficam lado a lado. Para um campo por linha, use um `<p>` para cada par e um `<br>` entre rótulo e campo:
 
 ```html small
 <p>
-  <label for="turma">Turma</label><br>
-  <input type="text" id="turma" name="turma"
+  <label
+    for="turma">Turma</label><br>
+  <input type="text" id="turma"
+    name="turma"
          placeholder="Ex.: 1A">
 </p>
 ```
-|||
+||| <
 > [!tip] Outro jeito de ligar
 > O campo pode ficar **dentro** do label, sem `for` nem `id`:
 > `<label>Turma <input name="turma"></label>`
@@ -131,14 +137,17 @@ Botão | `<button type="submit">` | ou Enter num campo ;; No vsx | envia e recar
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
-|||
-{{tela}}
 
 > [!tip] Experimente
 > Toque em **Turma**, o rótulo: o cursor vai para o campo. Depois, preencha e toque em **Inscrever**.
+|||
+{{tela}}
 
-## O coração do exemplo {.compact}
-{{codigo:12-26 .small}}
+## O coração do exemplo (1/2)
+{{codigo:12-24}}
+
+## O coração do exemplo (2/2)
+{{codigo:25-26}}
 
 # Exercício
 ## Parte 1 · Ache os erros
@@ -153,7 +162,7 @@ Botão | `<button type="submit">` | ou Enter num campo ;; No vsx | envia e recar
   <button>Entrar</p>
 </form>
 ```
-|||
+||| <
 - a) o que impede o rótulo E-mail de achar o campo? ___
 - b) o campo de e-mail será enviado? Por quê? ___
 - c) o que falta no rótulo Senha? ___

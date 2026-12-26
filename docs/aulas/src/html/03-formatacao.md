@@ -20,7 +20,9 @@ espera: ^(?![\s\S]*comentado)Cantina da Escola\s+Atenção: fecha às 15h\.\s+O 
 As tags desta aula ficam **dentro** de um parágrafo e marcam só um trecho dele:
 
 ```html small
-<p><strong>Atenção:</strong> fecha às 15h.</p>
+<p>
+  <strong>Atenção:</strong>
+    fecha às 15h.</p>
 ```
 
 São **elementos em linha**: não começam linha nova e ocupam só o espaço do texto, ao contrário dos elementos de **bloco** (`p`, `h1`) da aula passada.
@@ -51,13 +53,19 @@ sub | índice ;; sup | expoente
 `<mark>` funciona como um **marca-texto**: chama atenção para um trecho.
 
 ```html small
-<p>Hoje tem <mark>tapioca</mark>!</p>
+<p>
+  Hoje tem <mark>tapioca</mark>!
+</p>
 ```
 |||
 `<small>` é para **observações**: avisos legais, letras miúdas, direitos autorais.
 
 ```html small
-<p><small>Preços válidos até sexta.</small></p>
+<p>
+  <small>
+    Preços válidos até sexta.
+  </small>
+</p>
 ```
 
 > [!note] Sentido antes do visual
@@ -67,7 +75,10 @@ sub | índice ;; sup | expoente
 `<del>` (*deleted*, apagado) marca o que **saiu** do texto; `<ins>` (*inserted*, inserido), o que **entrou**. O navegador risca um e sublinha o outro.
 
 ```html small
-<p>Pastel: <del>R$ 6,00</del> <ins>R$ 4,50</ins></p>
+<p>
+  Pastel: <del>R$ 6,00</del> <ins>R$
+    4,50</ins>
+</p>
 ```
 ||| <
 Bom para **preço antigo e novo**, correções e listas de tarefas.
@@ -83,7 +94,7 @@ Bom para **preço antigo e novo**, correções e listas de tarefas.
 <p>Fica no 1<sup>º</sup> andar.</p>
 <p>Área: 20 m<sup>2</sup></p>
 ```
-|||
+||| <
 | Escrito | Na tela |
 |---|---|
 | `H<sub>2</sub>O` | H₂O |
@@ -95,10 +106,12 @@ Bom para **preço antigo e novo**, correções e listas de tarefas.
 Um **comentário** é um texto para quem **lê o código**. O navegador ignora tudo entre `<!--` e `-->`:
 
 ```html small
-<!-- del: o que saiu; ins: o que entrou -->
-<!-- <p>Este aviso está comentado.</p> -->
+<!-- del: o que saiu; ins: o que -->
+<!-- entrou -->
+<!-- <p>Este aviso está -->
+<!-- comentado.</p> -->
 ```
-|||
+||| <
 Para que servem:
 
 - **explicar** uma parte do código para os colegas e para você no futuro;
@@ -131,14 +144,18 @@ Química e matemática | `sub` · `sup` | H₂O, x² ;; Comentário | `<!-- … 
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
-|||
-{{tela}}
 
 > [!tip] Experimente
 > Apague o `<!--` e o `-->` da última linha e execute: o aviso aparece.
+|||
+{{tela}}
 
-## O coração do exemplo {.compact}
-{{codigo:9-25 .small}}
+## O coração do exemplo (1/2)
+{{codigo:9-18}}
+
+## O coração do exemplo (2/2)
+{{codigo:20-23}}
+{{codigo:25-25}}
 
 # Exercício
 ## Parte 1 · Qual tag?

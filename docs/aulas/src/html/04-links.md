@@ -20,7 +20,9 @@ espera: Clube de Leitura\s+Início \| Livros do mês \| Contato\s+Toda quinta[\s
 O link é o elemento `<a>` (de *anchor*, âncora). O atributo `href` (*hypertext reference*) diz **para onde** ele leva; o conteúdo é o texto clicável.
 
 ```html
-<a href="livros.html">Livros do mês</a>
+<a href="livros.html">
+  Livros do mês
+</a>
 ```
 |||
 ```scheme
@@ -48,15 +50,18 @@ Um **site** é um conjunto de páginas ligadas por links. O **menu** (a navegaç
 ```html small
 <p>
   <a href="index.html">Início</a> |
-  <a href="livros.html">Livros do mês</a> |
+  <a href="livros.html">Livros
+    do mês</a> |
   <a href="#contato">Contato</a>
 </p>
 ```
-|||
+||| <
 E cada página oferece um caminho de **volta**:
 
 ```html small
-<a href="index.html">Voltar ao início</a>
+<a href="index.html">
+  Voltar ao início
+</a>
 ```
 
 > [!note] index.html
@@ -65,10 +70,15 @@ E cada página oferece um caminho de **volta**:
 ## Abrir numa aba nova: target
 O atributo `target` diz **onde** o link abre. Com `_blank`, abre numa **aba nova**, e o seu site continua aberto:
 
-```html small
-<a href="https://pt.wikipedia.org/wiki/Dom_Casmurro"
-   target="_blank">enredo de Dom Casmurro</a>
+```html
+<a href="https://pt.wikipedia.org/
+wiki/Dom_Casmurro"
+   target="_blank">
+  enredo de Dom Casmurro
+</a>
 ```
+
+<p class="muted">O endereço é uma linha só: aqui ele foi quebrado para caber.</p>
 ||| <
 | `target` | Onde abre |
 |---|---|
@@ -102,7 +112,7 @@ O `href` também abre **aplicativos**:
 <a href="tel:+558433330000">
   Ligue: (84) 3333-0000</a>
 ```
-|||
+||| <
 - `mailto:` abre o programa de **e-mail** já com o destinatário.
 - `tel:` no celular, abre a **ligação** com o número.
 
@@ -144,17 +154,18 @@ Aba nova | `target="_blank"` | só para outros sites ;; Aplicativos | `mailto:` 
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
-|||
-{{tela}}
 
 > [!tip] Experimente
 > Toque em **Livros do mês** e depois em **Voltar ao início**: as duas páginas abrem no vsx.
-
-## O coração do exemplo
-{{codigo:10-15 .small}}
-{{codigo:23-24 .small}}
 |||
-{{codigo:livros.html:12-13 .small}}
+{{tela}}
+
+## O coração do exemplo (1/2)
+{{codigo:10-15}}
+{{codigo:23-24}}
+
+## O coração do exemplo (2/2)
+{{codigo:livros.html:12-13}}
 
 O menu usa os três tipos de destino: a própria página, **outra página** da pasta e uma **parte** da página (`#contato`).
 

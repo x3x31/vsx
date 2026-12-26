@@ -33,17 +33,25 @@ controls | os botões: tocar, pausar, volume ;; source | o arquivo, em mais de u
 poster | a capa do vídeo ;; track | as legendas
 ```
 
-## O vídeo {.compact}
-```html small
-<video controls width="320" poster="capa.svg"
+## O vídeo
+```html
+<video controls width="320"
+       poster="capa.svg"
        src="https://…/flower.mp4">
   Seu navegador não mostra vídeo.
 </video>
 ```
-
+||| <
 > [!tip] O texto de dentro
 > O texto entre `<video>` e `</video>` só aparece num navegador que **não** toca vídeo.
-|||
+
+Os atributos ficam na tag de abertura: a tabela a seguir mostra os principais.
+
+## Atributos do vídeo {.compact}
+Sem `controls`, não há botões: a pessoa não consegue tocar o vídeo.
+
+Os navegadores só deixam tocar sozinho (`autoplay`) quando o vídeo começa **sem som** (`muted`): assim ninguém leva susto.
+||| >
 | Atributo | Faz |
 |---|---|
 | `controls` | mostra os **botões** (sem ele, não há como tocar) |
@@ -58,8 +66,10 @@ Nem todo navegador toca todo formato. Com `<source>`, você oferece **opções**
 
 ```html small
 <video controls>
-  <source src="flor.webm" type="video/webm">
-  <source src="flor.mp4" type="video/mp4">
+  <source src="flor.webm"
+          type="video/webm">
+  <source src="flor.mp4"
+          type="video/mp4">
 </video>
 ```
 |||
@@ -75,31 +85,37 @@ Nem todo navegador toca todo formato. Com `<source>`, você oferece **opções**
 
 ## O áudio
 ```html small
-<audio controls src="https://…/t-rex-roar.mp3">
+<audio controls
+       src="https://…/t-rex-roar.mp3">
   Seu navegador não toca áudio.
 </audio>
 ```
 
 O `audio` tem os mesmos atributos do vídeo (menos `poster`, `width` e `height`): `controls`, `autoplay`, `muted`, `loop` e os `source`.
-|||
+||| <<
 > [!goal] Não toque sozinho
 > Som que começa sem a pessoa pedir assusta e atrapalha quem usa leitor de tela. Os navegadores **bloqueiam** `autoplay` com som. Deixe a pessoa apertar o play.
 
 ## Legendas: track
-O `<track>` liga um arquivo de **legendas** ao vídeo. O arquivo é **texto**, no formato **WebVTT** (`.vtt`):
+O `<track>` liga um arquivo de **legendas** ao vídeo. Ele fica **dentro** do `<video>`.
 
-```html small
-<track src="legendas.vtt" kind="subtitles"
-       srclang="pt" label="Português" default>
+O arquivo é **texto**, no formato **WebVTT** (`.vtt`).
+||| >
+```html
+<track src="legendas.vtt"
+       kind="subtitles"
+       srclang="pt"
+       label="Português" default>
 ```
-|||
-{{codigo:legendas.vtt .small}}
 
+## O arquivo de legendas
 - Cada bloco: **início --> fim** e o texto.
 - `kind="subtitles"`: legenda; `srclang`: o idioma; `default`: já vem ligada.
 
 > [!tip] Acessibilidade
 > Legendas ajudam quem é **surdo** e quem está num lugar barulhento.
+|||
+{{codigo:legendas.vtt}}
 
 ## Direitos e peso
 - Use só mídia **sua** ou com **licença** que permita (CC0, Creative Commons). Vídeo e música de outras pessoas têm **direitos autorais**.
@@ -139,10 +155,21 @@ O `<track>` liga um arquivo de **legendas** ao vídeo. O arquivo é **texto**, n
 > [!tip] Experimente
 > Toque no vídeo: a legenda aparece embaixo.
 
-## O coração do exemplo {.compact}
-{{codigo:14-24 .small}}
+## O coração do exemplo (1/2)
+```html
+<video controls width="320" poster="capa.svg">
+  <source src="https://…/cc0-videos/flower.webm"
+          type="video/webm">
+  <source src="https://…/cc0-videos/flower.mp4"
+          type="video/mp4">
+```
 
-O navegador tenta o **WebM**; se não conseguir, usa o **MP4**. A capa (`capa.svg`) e as legendas (`legendas.vtt`) vêm na pasta do exemplo: abra as duas no editor.
+O navegador tenta o **WebM**; se não conseguir, usa o **MP4**. No arquivo, o `…` é o endereço completo: `interactive-examples.mdn.mozilla.net/media`, um site com vídeos livres.
+
+## O coração do exemplo (2/2)
+{{codigo:19-23}}
+
+A capa (`capa.svg`) e as legendas (`legendas.vtt`) vêm na pasta do exemplo: abra as duas no editor.
 
 # Exercício
 ## Parte 1 · Verdadeiro ou falso?

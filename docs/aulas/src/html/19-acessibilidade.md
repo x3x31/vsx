@@ -51,7 +51,7 @@ Revisão das aulas anteriores:
 ```html small
 <nav aria-label="Menu principal">
 ```
-|||
+||| <
 > [!goal] A primeira regra do ARIA
 > **Não use ARIA** se uma tag HTML já faz o serviço. Um `<button>` de verdade é melhor que um `<div role="button">`: já funciona com teclado e leitor de tela.
 
@@ -66,7 +66,7 @@ Revisão das aulas anteriores:
   <span aria-hidden="true">✕</span>
 </button>
 ```
-|||
+||| <<
 - Sem o `aria-label`, o leitor diria só "botão" (ou "vezes", lendo o ✕).
 - `aria-hidden="true"` **esconde** do leitor o que é só enfeite, como o ícone. Na tela, continua aparecendo.
 
@@ -80,9 +80,11 @@ Revisão das aulas anteriores:
 <label for="mat">Matrícula</label>
 <input id="mat" name="mat" required
        aria-describedby="dica-mat">
-<p id="dica-mat">8 números, como 20250123.</p>
+<p id="dica-mat">
+  8 números, como 20250123.
+</p>
 ```
-|||
+||| <
 O leitor diz: "Matrícula, obrigatório, campo de texto. 8 números, como 20250123."
 
 > [!note] O valor é um id
@@ -94,7 +96,7 @@ Quando o JavaScript **muda** um texto (um aviso, um total), quem não enxerga n�
 ```html small
 <p aria-live="polite" id="aviso"></p>
 ```
-|||
+||| <
 | Valor | Quando avisa |
 |---|---|
 | `polite` | quando a pessoa **parar** o que está ouvindo |
@@ -142,14 +144,19 @@ HTML certo | `lang` · títulos · `alt` · `label` | semântica primeiro ;; ARI
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
-|||
-{{tela}}
 
 > [!tip] Experimente
 > Num computador, aperte **Tab** várias vezes: o foco passa pelo link de pular, o menu, o campo e os botões.
+|||
+{{tela}}
 
-## O coração do exemplo {.compact}
-{{codigo:22-32 .small}}
+## O coração do exemplo (1/2)
+{{codigo:22-26}}
+
+O `aria-describedby` liga o campo à dica: ao chegar no campo, o leitor de tela lê também *8 números, como 20250123*.
+
+## O coração do exemplo (2/2)
+{{codigo:28-32}}
 
 O botão ✕ mostra só o ícone, mas o leitor de tela diz **Limpar matrícula**. O ícone tem `aria-hidden` para não ser lido como "vezes".
 

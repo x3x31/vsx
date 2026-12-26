@@ -36,7 +36,7 @@ Sim | envia ;; Não | não envia e aponta o 1º erro
 ```html small
 <input id="nome" name="nome" required>
 ```
-|||
+||| <<
 Funciona em `input`, `select` e `textarea`.
 
 - No `select`, a primeira opção precisa ter `value=""` (o "Escolha…") para contar como vazio.
@@ -50,7 +50,7 @@ Funciona em `input`, `select` e `textarea`.
 <input id="nome" name="nome" required
        minlength="3" maxlength="60">
 ```
-|||
+||| <
 | Atributo | Faz |
 |---|---|
 | `minlength` | exige **pelo menos** N letras |
@@ -63,7 +63,8 @@ Funciona em `input`, `select` e `textarea`.
 Em `number`, `range`, `date` e `time`, os limites também **validam**:
 
 ```html small
-<input type="number" id="idade" name="idade"
+<input type="number" id="idade"
+  name="idade"
        min="10" max="99">
 ```
 |||
@@ -89,7 +90,7 @@ Em `number`, `range`, `date` e `time`, os limites também **validam**:
        pattern="[0-9]{8}"
        title="8 números, sem pontos">
 ```
-|||
+||| <
 | Pedaço | Quer dizer |
 |---|---|
 | `[0-9]` | um número de 0 a 9 |
@@ -136,16 +137,15 @@ Tipos | `email` · `url` · `number` | vazio passa, sem `required` ;; Formato | 
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
-|||
-{{tela}}
 
 > [!tip] Experimente
 > Toque em **Pedir cartão** com tudo vazio. Depois digite `123` na matrícula, `ana` no e-mail e `5` na idade, e veja cada aviso.
+|||
+{{tela}}
 
 ## O coração do exemplo
-{{codigo:15-19 .small}}
-|||
-{{codigo:24-27 .small}}
+{{codigo:15-19}}
+{{codigo:24-27}}
 
 O navegador confere de cima para baixo e aponta o **primeiro** erro. Corrigido esse, aponta o próximo.
 

@@ -56,7 +56,9 @@ Cada quadradinho é uma **célula**. A primeira linha é o **cabeçalho**: diz o
 ## Título e partes da tabela
 ```html small
 <table border="1">
-  <caption>Boletim · 1º bimestre</caption>
+  <caption>
+    Boletim · 1º bimestre
+  </caption>
   <thead> … </thead>
   <tbody> … </tbody>
   <tfoot> … </tfoot>
@@ -81,7 +83,7 @@ Cada quadradinho é uma **célula**. A primeira linha é o **cabeçalho**: diz o
   <td>9,0</td>
 </tr>
 ```
-|||
+||| <<
 Na tela, "prova única: 9,0" fica embaixo de **Nota 1 e Nota 2**, numa célula só.
 
 > [!goal] Conte as colunas
@@ -94,9 +96,12 @@ Na tela, "prova única: 9,0" fica embaixo de **Nota 1 e Nota 2**, numa célula s
 <tr> <td>7h</td>
      <td rowspan="2">HTML</td> </tr>
 <tr> <td>8h</td> </tr>
-<tr> <td>9h</td> <td>Matemática</td> </tr>
+<tr>
+  <td>9h</td>
+  <td>Matemática</td>
+</tr>
 ```
-|||
+||| <
 A linha das **8h** tem só **uma** célula: o espaço da segunda já está ocupado pela célula de cima.
 
 > [!tip] Desenhe antes
@@ -145,10 +150,11 @@ Juntar colunas | `colspan="2"` | soma igual em toda linha ;; Juntar linhas | `ro
 |||
 {{tela}}
 
-## O coração do exemplo
-{{codigo:27-39 .small}}
-|||
-{{codigo:45-48 .small}}
+## O coração do exemplo (1/2)
+{{codigo:27-39}}
+
+## O coração do exemplo (2/2)
+{{codigo:45-48}}
 
 A média da turma é (8,5 + 6,5 + 9,0) ÷ 3 = **8,0**. No `tfoot`, a célula "Média da turma" ocupa as **3** primeiras colunas.
 

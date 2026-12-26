@@ -16,15 +16,25 @@ espera: ^(?![\s\S]*não aparece)Lojinha do grêmio\s+Promoção da semana\s+Cami
 4. Guardar dados próprios com `data-*` e ler com JavaScript.
 
 # Explicação
-## Atributos globais {.compact}
-A maioria dos atributos é de **uma tag só**: `href` é do `a`, `src` é do `img`. Os **atributos globais** valem em **qualquer** tag:
+## Atributos globais
+A maioria dos atributos é de **uma tag só**: `href` é do `a`, `src` é do `img`.
 
+Os **atributos globais** valem em **qualquer** tag. Estes quatro dão **nome**, **grupo**, **dica** e **idioma** ao elemento.
+||| >
 | Atributo | Faz |
 |---|---|
 | `id` | nome **único** do elemento |
 | `class` | o **grupo** do elemento (pode ter vários) |
 | `title` | **dica** ao parar o mouse em cima |
 | `lang` | o **idioma** daquele trecho |
+
+## Mais atributos globais
+Estes mudam o **comportamento** do elemento ou guardam **dados**.
+
+Os próximos slides mostram cada um em ação.
+||| >
+| Atributo | Faz |
+|---|---|
 | `hidden` | **esconde** o elemento |
 | `tabindex` | a ordem do **Tab** no teclado |
 | `contenteditable` | deixa a pessoa **editar** o texto na tela |
@@ -33,8 +43,12 @@ A maioria dos atributos é de **uma tag só**: `href` é do `a`, `src` é do `im
 
 ## id e class
 ```html small
-<h1 id="topo" class="titulo">Lojinha</h1>
-<li class="produto destaque">Camiseta</li>
+<h1 id="topo" class="titulo">
+  Lojinha
+</h1>
+<li class="produto destaque">
+  Camiseta
+</li>
 <li class="produto">Caneca</li>
 ```
 
@@ -49,11 +63,16 @@ A maioria dos atributos é de **uma tag só**: `href` é do `a`, `src` é do `im
 
 ## title, lang e hidden
 ```html small
-<p title="Vale até sexta">Promoção</p>
-<p>Lema: <span lang="en">Keep calm</span></p>
+<p title="Vale até sexta">
+  Promoção
+</p>
+<p>
+  Lema: <span lang="en">Keep
+    calm</span>
+</p>
 <p hidden>Este texto não aparece.</p>
 ```
-|||
+||| <
 - `title`: aparece ao **parar o mouse**; no celular, quase nunca. Não ponha informação importante só nele.
 - `lang`: o leitor de tela **troca a pronúncia** para inglês naquele trecho.
 - `hidden`: esconde, como se não existisse. O JavaScript pode mostrar depois.
@@ -75,31 +94,35 @@ A maioria dos atributos é de **uma tag só**: `href` é do `a`, `src` é do `im
 > O texto escrito some ao recarregar a página. Guardar exige JavaScript.
 
 ## data-*: dados seus na tag
-Os atributos que começam com `data-` são **livres**: você inventa o nome e guarda um dado que o **JavaScript** vai usar:
+Os atributos que começam com `data-` são **livres**: você inventa o nome e guarda um dado que o **JavaScript** vai usar.
 
-```html small
-<li class="produto" data-preco="35">
+> [!tip] Regras do nome
+> Só minúsculas, sem espaço: `data-preco`, `data-categoria`. `data-data-de-entrega` vira `dataset.dataDeEntrega`.
+|||
+```html
+<li class="produto"
+    data-preco="35">
   Camiseta</li>
-<li class="produto" data-preco="20">
+<li class="produto"
+    data-preco="20">
   Caneca</li>
 ```
-|||
-No JavaScript, o `data-preco` vira `dataset.preco`:
 
-```html small
+## Lendo o data- no JavaScript
+No JavaScript, o `data-preco` vira `dataset.preco`.
+
+O laço passa por cada produto e soma os preços. Na tela: **Total: R$ 55**.
+||| >>
+```html
 <script>
   let soma = 0;
-  for (const item of
-       document.querySelectorAll(".produto")) {
+  const itens = document
+    .querySelectorAll(".produto");
+  for (const item of itens) {
     soma += Number(item.dataset.preco);
   }
 </script>
 ```
-
-Na tela: **Total: R$ 55**.
-
-> [!tip] Regras do nome
-> Só minúsculas, sem espaço: `data-preco`, `data-categoria`. `data-data-de-entrega` vira `dataset.dataDeEntrega`.
 
 # Vocabulário
 ## Palavras da aula {.compact}
@@ -132,9 +155,11 @@ Na tela: **Total: R$ 55**.
 > [!tip] Experimente
 > Mude o `data-preco` da caneca para `25` e execute: o total vira **R$ 60**.
 
-## O coração do exemplo {.compact}
-{{codigo:15-20 .small}}
-{{codigo:31-38 .small}}
+## O coração do exemplo (1/2)
+{{codigo:15-20}}
+
+## O coração do exemplo (2/2)
+{{codigo:31-38}}
 
 # Exercício
 ## Parte 1 · id ou class?
@@ -160,21 +185,23 @@ Copie o `script` do exemplo e mude para somar os preços de **todos** os pratos.
 
 # Desafio
 ## Só os doces
-Mude o `script` da Parte 2 para somar só os pratos com `data-tipo="doce"`:
+Mude o `script` da Parte 2 para somar só os pratos com `data-tipo="doce"`.
 
-```html small
+{{proxima}}
+||| >>
+```html
 <script>
   let soma = 0;
-  for (const item of
-       document.querySelectorAll(".prato")) {
+  const pratos = document
+    .querySelectorAll(".prato");
+  for (const item of pratos) {
     if (item.dataset.tipo === "doce") {
       // some aqui
     }
   }
 </script>
 ```
-|||
+
+## Só os doces: o que observar
 > [!goal] O que observar
 > O HTML guarda **o que** cada prato é; o JavaScript **decide** o que fazer com isso. É a ponte entre as duas disciplinas.
-
-{{proxima}}

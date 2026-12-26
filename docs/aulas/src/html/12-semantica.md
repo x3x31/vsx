@@ -88,8 +88,10 @@ footer | Jornal da Escola · 2025
 ```
 |||
 > [!note] E a data?
-> ```html small
-> <time datetime="2025-05-12">12/05</time>
+> ```html
+> <time datetime="2025-05-12">
+>   12/05
+> </time>
 > ```
 > Mostra **12/05** e guarda a data completa num formato que programas entendem.
 
@@ -124,10 +126,11 @@ Sozinho | `article` | notícia, post, comentário ;; Parte | `section` | sempre 
 |||
 {{tela}}
 
-## O coração do exemplo
-{{codigo:22-32 .small}}
-|||
-{{codigo:34-37 .small}}
+## O coração do exemplo (1/2)
+{{codigo:22-32}}
+
+## O coração do exemplo (2/2)
+{{codigo:34-37}}
 
 > [!tip] Repare
 > Na tela, nada indica onde começa o `main` ou o `aside`. A diferença está no **código**: com CSS, cada região ganha cor e posição.
@@ -165,6 +168,7 @@ Esta página só usa `div`. Reescreva com as tags semânticas certas:
 <div class="rodape">Turma 1A · 2025</div>
 ```
 
+## De div para semântica: dicas
 > [!goal] O que observar
 > O nome da classe dá a pista (`topo`, `menu`, `rodape`). Cada **post** faz sentido sozinho.
 

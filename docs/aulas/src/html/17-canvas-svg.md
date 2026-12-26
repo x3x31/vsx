@@ -34,27 +34,35 @@ y cresce | para baixo
 > No gráfico da Matemática, y cresce para cima. Na tela, para **baixo**.
 
 ## SVG: desenho em tags
-O **SVG** (*Scalable Vector Graphics*, gráfico vetorial escalável) descreve o desenho com **tags**, dentro de `<svg>`:
+O **SVG** (*Scalable Vector Graphics*, gráfico vetorial escalável) descreve o desenho com **tags**, dentro de `<svg>`.
 
-```html small
+Aqui: um retângulo azul, um círculo amarelo e uma linha vermelha.
+||| >
+```html
 <svg width="220" height="110">
-  <rect x="10" y="10" width="70" height="60"
+  <rect x="10" y="10"
+        width="70" height="60"
         fill="#4fb3ff"/>
   <circle cx="150" cy="40" r="30"
           fill="#ffe600"/>
-  <line x1="10" y1="90" x2="210" y2="90"
-        stroke="#e8202a" stroke-width="4"/>
+  <line x1="10" y1="90"
+        x2="210" y2="90"
+        stroke="#e8202a"
+        stroke-width="4"/>
 </svg>
 ```
-|||
+
+## As formas do SVG
+Cada forma tem seus atributos de **posição** e **tamanho**, medidos em pixels a partir do canto de cima, à esquerda.
+
+`fill` é a cor de **dentro**; `stroke`, a cor da **borda**.
+||| >
 | Forma | Atributos |
 |---|---|
 | `rect` (retângulo) | `x`, `y`, `width`, `height` |
 | `circle` (círculo) | `cx`, `cy` (o centro), `r` (o raio) |
 | `line` (linha) | `x1`, `y1` → `x2`, `y2` |
 | `text` (texto) | `x`, `y` e o texto dentro |
-
-`fill` é a cor de **dentro**; `stroke`, a cor da **borda**.
 
 ## Vetor: não perde qualidade
 **Vetorial** quer dizer que o desenho é feito de **formas** descritas por números. Aumentar 10 vezes só muda as contas: a borda continua **lisa**.
@@ -68,25 +76,36 @@ Uma foto (JPG, PNG) é feita de **pixels**: aumentada, fica **quadriculada**.
 > `role="img"` e `aria-label="…"` no `svg` fazem o leitor de tela dizer o que o desenho mostra, como o `alt` da imagem.
 
 ## Canvas: uma tela para o JavaScript
-O `<canvas>` (tela de pintura) cria um **quadro em branco**. Quem desenha é o **JavaScript**, comando por comando:
+O `<canvas>` (tela de pintura) cria um **quadro em branco**. Quem desenha é o **JavaScript**, comando por comando.
 
-```html small
-<canvas id="quadro" width="220" height="110">
+> [!note] Disciplina de JavaScript
+> Aqui é só uma amostra. Animações e jogos no canvas vêm na disciplina de JavaScript.
+||| >
+```html
+<canvas id="quadro"
+        width="220" height="110">
 </canvas>
 <script>
   const pincel = document
-    .getElementById("quadro").getContext("2d");
+    .getElementById("quadro")
+    .getContext("2d");
   pincel.fillStyle = "#2e3477";
   pincel.fillRect(10, 10, 70, 60);
 </script>
 ```
-|||
+
+## Os comandos do pincel
 - `<script>` guarda código **JavaScript** dentro da página.
 - `getContext("2d")` pega o **pincel** de duas dimensões.
 - `fillStyle` escolhe a cor; `fillRect(x, y, largura, altura)` pinta um retângulo.
-
-> [!note] Disciplina de JavaScript
-> Aqui é só uma amostra. Animações e jogos no canvas vêm na disciplina de JavaScript.
+||| >
+```js
+const pincel = document
+  .getElementById("quadro")
+  .getContext("2d");
+pincel.fillStyle = "#2e3477";
+pincel.fillRect(10, 10, 70, 60);
+```
 
 ## SVG ou canvas?
 | | SVG | Canvas |
@@ -124,8 +143,11 @@ Canvas | quadro + JavaScript | `getContext("2d")` ;; Comandos | `fillStyle`, `fi
 |||
 {{tela}}
 
-## O coração do exemplo {.compact}
-{{codigo:21-35 .small}}
+## O coração do exemplo (1/2)
+{{codigo:21-33}}
+
+## O coração do exemplo (2/2)
+{{codigo:34-35}}
 
 O canvas desenha **as mesmas formas** do SVG, mas com comandos. `arc(x, y, raio, início, fim)` faz um arco; de 0 a 2 × π, a volta inteira.
 
@@ -149,18 +171,18 @@ Desenhe em `bandeira.html`, com SVG, uma bandeira simples de **três faixas** (a
 
 # Desafio
 ## Casinha no canvas
-Desenhe uma **casinha** no canvas: o corpo (`fillRect`), a porta (outro `fillRect`, de outra cor) e o telhado, um triângulo:
-|||
-```html small
+Desenhe uma **casinha** no canvas: o corpo (`fillRect`), a porta (outro `fillRect`, de outra cor) e o telhado, um triângulo, como no código ao lado.
+
+{{proxima}}
+||| >>
+```html
 <script>
   const p = document.getElementById("c")
     .getContext("2d");
   p.beginPath();
-  p.moveTo(50, 80);   // começa aqui
-  p.lineTo(110, 30);  // linha até aqui
-  p.lineTo(170, 80);  // e até aqui
-  p.fill();           // pinta o triângulo
+  p.moveTo(50, 80);  // começa aqui
+  p.lineTo(110, 30); // linha até aqui
+  p.lineTo(170, 80); // e até aqui
+  p.fill(); // pinta o triângulo
 </script>
 ```
-
-{{proxima}}

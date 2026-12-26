@@ -38,7 +38,7 @@ O `<div>` (de *division*, divisão) junta vários elementos numa **caixa**:
   <p>Preço: R$ 35</p>
 </div>
 ```
-|||
+||| <
 Usos comuns:
 
 - um **cartão** de produto ou de pessoa;
@@ -55,7 +55,7 @@ O `<span>` (vão, trecho) marca uma **parte do texto**, sem quebrar a linha:
 <p>Preço: <span style="color: #c00000;">
   R$ 20</span></p>
 ```
-|||
+||| <<
 Usos comuns:
 
 - pintar ou destacar **uma palavra**;
@@ -78,8 +78,12 @@ Usos comuns:
 ```html small
 <div style="background: #eee;">
   div: a linha toda</div>
-<span style="background: #cde;">span 1</span>
-<span style="background: #cde;">span 2</span>
+<span style="background: #cde;">
+  span 1
+</span>
+<span style="background: #cde;">
+  span 2
+</span>
 ```
 |||
 - O fundo do `div` vai até a **borda direita** da página, mesmo com pouco texto.
@@ -120,10 +124,15 @@ Em linha | no meio do texto | `a` `strong` `img` `input` ;; Regra | em linha den
 |||
 {{tela}}
 
-## O coração do exemplo {.compact}
-{{codigo:13-23 .small}}
+## O coração do exemplo (1/2)
+{{codigo:13-16}}
 
-Cada produto é um **cartão** (`div`); os preços e o aviso **últimas** são `span`. Sem o `style`, as caixas continuariam lá, mas invisíveis.
+Cada produto é um **cartão** (`div`): uma caixa em bloco, com fundo e espaço interno. Sem o `style`, as caixas continuariam lá, mas invisíveis.
+
+## O coração do exemplo (2/2)
+{{codigo:18-23}}
+
+Os preços e o aviso **últimas** são `span`: marcam um trecho **dentro da linha**, sem quebrar o parágrafo.
 
 # Exercício
 ## Parte 1 · Bloco ou em linha?
@@ -164,7 +173,7 @@ Crie `turma.html` com **três cartões** de colegas (ou personagens):
 
 1. Por que este código está errado?
 2. Reescreva do jeito certo, mantendo o fundo amarelo em volta do título e do parágrafo.
-|||
+||| <
 > [!goal] O que observar
 > Execute os dois jeitos. Com o `span` errado, o fundo amarelo **não aparece** em volta do título e do parágrafo; do jeito certo, forma **uma caixa**.
 

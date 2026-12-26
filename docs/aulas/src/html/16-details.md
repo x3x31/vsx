@@ -21,8 +21,12 @@ O `<details>` (detalhes) guarda um conteúdo **escondido**. O `<summary>` (resum
 
 ```html small
 <details>
-  <summary>Posso usar calculadora?</summary>
-  <p>Só em Física e Matemática.</p>
+  <summary>
+    Posso usar calculadora?
+  </summary>
+  <p>
+    Só em Física e Matemática.
+  </p>
 </details>
 ```
 |||
@@ -56,8 +60,13 @@ O atributo booleano `open` faz o bloco **começar aberto**:
 
 ```html small
 <details open>
-  <summary>Quando são as provas?</summary>
-  <p>Na última semana de cada bimestre.</p>
+  <summary>
+    Quando são as provas?
+  </summary>
+  <p>
+    Na última semana de cada
+    bimestre.
+  </p>
 </details>
 ```
 |||
@@ -67,19 +76,19 @@ Quando a pessoa abre ou fecha, o navegador **põe ou tira** o `open` da tag. Com
 > Deixe aberto o que **a maioria** precisa ver: a pergunta mais comum, o primeiro passo de um tutorial.
 
 ## Sanfona: o atributo name
-Uma **sanfona** (*accordion*) é uma lista em que **abrir um fecha os outros**. Basta dar o **mesmo `name`** aos `details` do grupo:
-
-```html small
+```html
 <details name="turno">
-  <summary>Horário da manhã</summary>
+  <summary>Manhã</summary>
   <p>Das 7h às 11h30.</p>
 </details>
 <details name="turno">
-  <summary>Horário da tarde</summary>
+  <summary>Tarde</summary>
   <p>Das 13h às 17h30.</p>
 </details>
 ```
 |||
+Uma **sanfona** (*accordion*) é uma lista em que **abrir um fecha os outros**. Basta dar o **mesmo `name`** aos `details` do grupo.
+
 > [!note] Recurso novo
 > O `name` no `details` chegou aos navegadores em 2024. Num navegador antigo, os blocos funcionam, só não fecham os outros sozinhos.
 
@@ -120,16 +129,17 @@ Teclado | Tab + Enter | acessível de fábrica ;; Bom para | FAQ, "mostrar mais"
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
-|||
-{{tela}}
 
 > [!tip] Experimente
 > Abra **Horário da manhã** e depois **Horário da tarde**: o primeiro fecha sozinho.
-
-## O coração do exemplo
-{{codigo:11-20 .small}}
 |||
-{{codigo:22-31 .small}}
+{{tela}}
+
+## O coração do exemplo (1/2)
+{{codigo:11-20}}
+
+## O coração do exemplo (2/2)
+{{codigo:22-31}}
 
 # Exercício
 ## Parte 1 · O que aparece?
@@ -143,7 +153,7 @@ Teclado | Tab + Enter | acessível de fábrica ;; Bom para | FAQ, "mostrar mais"
   <p>É um número par.</p>
 </details>
 ```
-|||
+||| <<
 - a) ao abrir a página, o que se vê do 1º bloco? ___
 - b) e do 2º? ___
 - c) o que está fora do lugar no 1º bloco? ___

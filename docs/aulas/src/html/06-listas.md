@@ -48,7 +48,7 @@ Na tela, cada item ganha um **marcador** (a bolinha):
   <li>Cubra com a calda.</li>
 </ol>
 ```
-|||
+||| <
 ```term
 1. Bata no liquidificador.
 2. Asse por 40 minutos.
@@ -98,7 +98,7 @@ Um item pode ter outra lista: a **lista aninhada**. Ela fica **dentro do `li`**,
   <dd>Passar manteiga na forma.</dd>
 </dl>
 ```
-|||
+||| <
 - `dt` (*description term*): o termo;
 - `dd` (*description details*): a explicação, com um recuo na tela.
 
@@ -141,11 +141,12 @@ Aninhar | a lista vai **dentro do li** | antes do `</li>` ;; Regra | filho de `u
 |||
 {{tela}}
 
-## O coração do exemplo
-{{codigo:13-24 .small}}
-|||
-{{codigo:28-32 .small}}
-{{codigo:36-39 .small}}
+## O coração do exemplo (1/2)
+{{codigo:13-24}}
+
+## O coração do exemplo (2/2)
+{{codigo:28-32}}
+{{codigo:36-39}}
 
 # Exercício
 ## Parte 1 · Que lista é essa?

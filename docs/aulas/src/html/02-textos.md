@@ -19,14 +19,20 @@ espera: Jornal da Escola\s+Edição de março\s+Feira de Ciências\s+A feira aco
 ## Títulos: h1 a h6
 O HTML tem **seis níveis** de título. O `h1` é o mais importante; o `h6`, o menos.
 
+> [!goal] Um h1 por página
+> O `h1` é o assunto da página inteira. As seções usam `h2`; as partes de uma seção, `h3`.
+|||
 ```html
 <h1>Jornal da Escola</h1>
 <h2>Feira de Ciências</h2>
 <h3>Horário</h3>
 ```
 
-> [!goal] Um h1 por página
-> O `h1` é o assunto da página inteira. As seções usam `h2`; as partes de uma seção, `h3`.
+## A hierarquia dos títulos
+Os títulos formam uma **hierarquia**, como o sumário de um livro: o `h1` é o livro, cada `h2` é um capítulo e cada `h3` é uma parte do capítulo.
+
+> [!tip] Não pule nível
+> Depois de um `h2` vem `h3`, não `h5`. Quem usa **leitor de tela** navega pelos títulos.
 |||
 ```scheme
 = h1 · Jornal da Escola | o assunto da página
@@ -34,9 +40,6 @@ h2 · Feira de Ciências | uma seção
 h3 · Horário | parte da seção
 h2 · Recado da biblioteca | outra seção
 ```
-
-> [!tip] Não pule nível
-> Depois de um `h2` vem `h3`, não `h5`. Quem usa **leitor de tela** navega pelos títulos.
 
 ## Título é estrutura, não tamanho
 O navegador mostra o `h1` grande e o `h6` pequeno, mas o número diz a **importância**, não o tamanho da letra.
@@ -57,7 +60,7 @@ Cada bloco de texto corrido vai num `<p>`. O navegador põe um **espaço** antes
 <p>Edição de março</p>
 <p>Devolva os livros até o dia 30.</p>
 ```
-|||
+||| <<
 `<p>` e os títulos são **elementos de bloco**: cada um começa numa linha nova e ocupa a largura toda.
 
 > [!tip] Não use p vazio para dar espaço
@@ -72,11 +75,8 @@ No código, você pode quebrar a linha e pôr vários espaços. Na tela, tudo vi
    apresenta dois projetos.</p>
 ```
 
-Na tela, uma linha corrida:
-
-```term small
-A feira acontece na sexta-feira, no ginásio. Cada turma apresenta dois projetos.
-```
+> [!tip] Na tela, uma linha corrida
+> A feira acontece na sexta-feira, no ginásio. Cada turma apresenta dois projetos.
 
 > [!goal] Espaço em branco
 > Espaços, tabulações e quebras de linha são o **espaço em branco**. O navegador junta todo espaço em branco seguido num só.
@@ -85,7 +85,10 @@ A feira acontece na sexta-feira, no ginásio. Cada turma apresenta dois projetos
 Para pular de linha **dentro** do mesmo parágrafo, use `<br>` (do inglês *break*, quebra). É uma **tag vazia**: não tem fechamento.
 
 ```html small
-<p>Abertura: 8h<br>Encerramento: 16h</p>
+<p>
+  Abertura: 8h<br>Encerramento:
+    16h
+</p>
 ```
 |||
 Use `br` quando a quebra **faz parte do conteúdo**: endereço, poema, letra de música.
@@ -140,11 +143,12 @@ Quebra | `<br>` | dentro do bloco: endereço, poema ;; Divisor | `<hr>` | mudan�
 |||
 {{tela}}
 
-## O coração do exemplo
-{{codigo:9-12 .small}}
-{{codigo:21-22 .small}}
-|||
-{{codigo:14-18 .small}}
+## O coração do exemplo (1/2)
+{{codigo:9-12}}
+{{codigo:21-22}}
+
+## O coração do exemplo (2/2)
+{{codigo:14-18}}
 
 No código, o parágrafo da feira tem quebras e vários espaços. Na tela, ele virou **uma linha corrida**.
 
@@ -159,7 +163,7 @@ No código, o parágrafo da feira tem quebras e vários espaços. Na tela, ele v
 <hr>
 <h2>Sobremesa</h2>
 ```
-|||
+||| <
 - a) em quantas linhas aparece o parágrafo da segunda? ___
 - b) e o da terça? ___
 - c) o que o `<hr>` desenha? ___

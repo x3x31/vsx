@@ -39,7 +39,7 @@ O atributo `type` muda o **campo** e o **teclado**:
 <input type="range" name="nivel"
        min="1" max="5" value="3">
 ```
-|||
+||| <
 | Atributo | Quer dizer |
 |---|---|
 | `min` / `max` | o menor e o maior valor |
@@ -65,13 +65,15 @@ O atributo `type` muda o **campo** e o **teclado**:
 O `radio` (de *radio button*, os botões dos rádios antigos) deixa escolher **só uma** opção de um grupo. O grupo é formado pelo **mesmo `name`**:
 
 ```html small
-<input type="radio" id="p" name="tam" value="P">
+<input type="radio" id="p" name="tam"
+       value="P">
 <label for="p">P</label>
-<input type="radio" id="m" name="tam" value="M"
+<input type="radio" id="m" name="tam"
+  value="M"
        checked>
 <label for="m">M</label>
 ```
-|||
+||| <
 - `name` igual: marcar um **desmarca** os outros.
 - `value`: o que é **enviado**: `tam=M`.
 - `checked`: a opção que já vem **marcada**.
@@ -83,14 +85,19 @@ O `radio` (de *radio button*, os botões dos rádios antigos) deixa escolher **s
 O `checkbox` (caixa de marcar) **liga ou desliga** sozinho. Em grupo, deixa marcar **várias**:
 
 ```html small
-<input type="checkbox" id="avisos"
+<input type="checkbox"
+  id="avisos"
        name="avisos">
-<label for="avisos">Quero receber avisos</label>
+<label for="avisos">
+  Quero receber avisos
+</label>
 ```
 |||
 ```html small
-<input type="checkbox" name="dia" value="seg">
-<input type="checkbox" name="dia" value="qua">
+<input type="checkbox"
+       name="dia" value="seg">
+<input type="checkbox"
+       name="dia" value="qua">
 ```
 
 Marcados os dois, vai `dia=seg&dia=qua`.
@@ -138,10 +145,11 @@ Uma opção | `radio` | mesmo `name`, `value` diferente ;; Várias | `checkbox` 
 |||
 {{tela}}
 
-## O coração do exemplo
-{{codigo:20-27 .small}}
-|||
-{{codigo:34-40 .small}}
+## O coração do exemplo (1/2)
+{{codigo:20-27}}
+
+## O coração do exemplo (2/2)
+{{codigo:34-40}}
 
 Os três `radio` têm o mesmo `name="tam"`: marcar um desmarca os outros.
 

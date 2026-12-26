@@ -21,8 +21,10 @@ O `<iframe>` (*inline frame*, quadro em linha) abre uma **janela** na sua págin
 
 ```html small
 <iframe src="cardapio.html"
-        title="Cardápio da semana"
-        width="320" height="140"></iframe>
+        title="Cardápio da
+        semana"
+        width="320"
+          height="140"></iframe>
 ```
 |||
 ```scheme
@@ -50,9 +52,10 @@ iframe | uma **janela** com outra página: do seu site ou de outro
 ## Página do seu site
 Um `iframe` com endereço **relativo** mostra outra página da mesma pasta:
 
-```html small
+```html
 <iframe src="cardapio.html"
-        title="Cardápio da semana"></iframe>
+  title="Cardápio da semana">
+</iframe>
 ```
 |||
 Bom para um trecho que aparece em **várias** páginas e muda sempre (como o cardápio): muda num arquivo só.
@@ -65,12 +68,14 @@ Bom para um trecho que aparece em **várias** páginas e muda sempre (como o car
 
 - no **OpenStreetMap**: Compartilhar › HTML;
 - no **YouTube**: Compartilhar › Incorporar.
-|||
-```html small
-<iframe src="https://www.openstreetmap.org/
-  export/embed.html?bbox=…"
-        title="Mapa da escola"
-        width="320" height="200"></iframe>
+||| >
+```html
+<iframe
+  src="https://www.openstreetmap.org/
+export/embed.html?bbox=…"
+  title="Mapa da escola"
+  width="320" height="200">
+</iframe>
 ```
 
 > [!note] No vsx
@@ -110,14 +115,14 @@ Sempre | `title` | o leitor de tela diz o que é ;; Peso | `loading="lazy"` | um
 # No vsx
 ## Abra e rode o exemplo
 {{passos}}
-|||
-{{tela}}
 
 > [!tip] O mapa
 > Com internet, o terceiro quadro mostra o mapa. Arraste e use o **+** e o **−**.
+|||
+{{tela}}
 
-## O coração do exemplo {.compact}
-{{codigo:11-18 .small}}
+## O coração do exemplo
+{{codigo:11-18}}
 
 A página de dentro, `cardapio.html`, é uma página completa. Abra no editor: ela tem o seu próprio `head` e `body`.
 
