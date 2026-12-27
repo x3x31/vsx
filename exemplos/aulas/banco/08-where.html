@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 08 · WHERE, operadores relacionais e lógicos · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 08 · WHERE, operadores relacionais e lógicos</span>
+  <div class="bar-actions">
+    <a href="08-where.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 08</p>
+    <h1>WHERE, operadores relacionais e lógicos</h1>
+    <div class="rule"></div>
+    <p class="sub">Escolher quais registros aparecem com o WHERE, comparando valores e juntando condições com AND, OR e NOT.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>notas.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 08</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Filtrar os registros de uma consulta com <b><code>WHERE</code></b>.</li><li>Comparar valores com os operadores <b>relacionais</b>: <code>=</code>, <code>&lt;&gt;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>.</li><li>Juntar condições com os operadores <b>lógicos</b> <code>AND</code>, <code>OR</code> e <code>NOT</code>.</li><li>Usar <b>parênteses</b> para decidir a ordem das condições.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">2 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>WHERE: quais registros</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>WHERE condição</code></b> (onde), depois do <code>FROM</code>, escolhe <b>quais registros</b> aparecem: só os que tornam a condição <b>verdadeira</b>.</p>
+<p>O <code>SELECT</code> escolhe as <b>colunas</b>; o <code>WHERE</code> escolhe as <b>linhas</b>. É o mesmo <code>WHERE</code> do <code>UPDATE</code> e do <code>DELETE</code> da aula 6.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome, nota <span class="k">FROM</span> aluno
+<span class="k">WHERE</span> nota &gt;= <span class="n">7</span>;</pre>
+<pre class="term">nome │ nota
+─────┼─────
+Ana  │  8.5
+Lia  │  9.5
+Edu  │    7
+3 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">3 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Os operadores relacionais</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Os operadores <b>relacionais</b> comparam dois valores e dão <b>verdadeiro</b> (1) ou <b>falso</b> (0).</p>
+<p><b>Diferente</b> escreve-se <code>&lt;&gt;</code>, a forma do padrão SQL; o SQLite também aceita <code>!=</code>. A <b>igualdade</b> é um <code>=</code> só (não <code>==</code>, como em outras linguagens, embora o SQLite aceite os dois).</p></div><div class="col"><table><tr><th>Operador</th><th>Quer dizer</th></tr><tr><td><code>=</code></td><td>igual</td></tr><tr><td><code>&lt;&gt;</code> ou <code>!=</code></td><td>diferente</td></tr><tr><td><code>&lt;</code> / <code>&gt;</code></td><td>menor / maior</td></tr><tr><td><code>&lt;=</code></td><td>menor ou igual</td></tr><tr><td><code>&gt;=</code></td><td>maior ou igual</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">4 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Comparar textos</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Textos também se comparam: <code>=</code> e <code>&lt;&gt;</code> conferem se são <b>iguais</b>, e <code>&lt;</code> / <code>&gt;</code> seguem a <b>ordem alfabética</b> (a do dicionário, letra a letra).</p>
+<p>O <code>=</code> diferencia <b>maiúsculas</b>: <code>'1a'</code> não é <code>'1A'</code>. Por isso a consulta não achou ninguém. (O <code>LIKE</code>, da aula 11, não diferencia.)</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome <span class="k">FROM</span> aluno
+<span class="k">WHERE</span> turma = <span class="s">'1a'</span>;
+<span class="k">SELECT</span> nome <span class="k">FROM</span> aluno
+<span class="k">WHERE</span> nome &lt; <span class="s">'C'</span>;</pre>
+<pre class="term">nome
+────
+0 linha(s)
+nome
+────
+Ana
+Bia</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">5 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Condições com contas</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A condição pode ter <b>contas</b> e usar colunas que <b>não aparecem</b> no <code>SELECT</code>: aqui, a nota vezes 10 decide, mas só o nome é mostrado.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome <span class="k">FROM</span> aluno
+<span class="k">WHERE</span> nota * <span class="n">10</span> &gt;= <span class="n">90</span>;</pre>
+<pre class="term">nome
+────
+Lia
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">6 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Uma coluna 0/1 como condição</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma coluna que guarda 0 ou 1 pode ser a condição sozinha: <b><code>WHERE bolsista</code></b> vale como <code>bolsista = 1</code>, porque 0 é falso e qualquer outro número é verdadeiro.</p>
+<p>Para os que <b>não</b> são bolsistas: <code>WHERE NOT bolsista</code>.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome <span class="k">FROM</span> aluno
+<span class="k">WHERE</span> bolsista;</pre>
+<pre class="term">nome
+────
+Ana
+Edu
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">7 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>AND: as duas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>AND</code></b> (e) junta duas condições: o registro aparece só se <b>as duas</b> forem verdadeiras.</p>
+<p>Aqui: aprovado com nota a partir de 6 <b>e</b> no máximo 10 faltas. O Rui (nota 5,5) e a Bia (15 faltas) ficam de fora.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome <span class="k">FROM</span> aluno
+<span class="k">WHERE</span> nota &gt;= <span class="n">6</span> <span class="k">AND</span> faltas &lt;= <span class="n">10</span>;</pre>
+<pre class="term">nome
+────
+Ana
+Lia
+Edu
+Caio
+4 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">8 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>OR: pelo menos uma</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>OR</code></b> (ou) aparece se <b>pelo menos uma</b> das condições for verdadeira (ou as duas).</p>
+<p>Aqui: em risco por nota baixa <b>ou</b> por faltas demais. Basta um dos motivos.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome <span class="k">FROM</span> aluno
+<span class="k">WHERE</span> nota &lt; <span class="n">5</span> <span class="k">OR</span> faltas &gt; <span class="n">10</span>;</pre>
+<pre class="term">nome
+────
+Rui
+Bia
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">9 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>A tabela verdade</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A <b>tabela verdade</b> mostra o resultado de <code>AND</code> e <code>OR</code> para cada combinação. <b><code>NOT</code></b> (não) inverte: <code>NOT verdadeiro</code> é falso.</p>
+<p>Para lembrar: <code>AND</code> é exigente (precisa de todos); <code>OR</code> é tolerante (basta um).</p></div><div class="col"><table><tr><th>A</th><th>B</th><th>A <code>AND</code> B</th><th>A <code>OR</code> B</th></tr><tr><td>V</td><td>V</td><td>V</td><td>V</td></tr><tr><td>V</td><td>F</td><td>F</td><td>V</td></tr><tr><td>F</td><td>V</td><td>F</td><td>V</td></tr><tr><td>F</td><td>F</td><td>F</td><td>F</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">10 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Parênteses: quem vem primeiro</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O **<code>AND</code> é feito antes do <code>OR</code>**, como a multiplicação antes da soma. Sem parênteses, a primeira consulta lê: "da <code>1A</code>" <b>ou</b> "da <code>1B</code> com nota a partir de 7", e a Bia (nota 4) entra.</p>
+<p>Com <b>parênteses</b>, o <code>OR</code> é feito primeiro: das duas turmas <b>e</b> nota a partir de 7. Na dúvida, use parênteses.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome <span class="k">FROM</span> aluno
+<span class="k">WHERE</span> turma = <span class="s">'1A'</span> <span class="k">OR</span> turma = <span class="s">'1B'</span>
+  <span class="k">AND</span> nota &gt;= <span class="n">7</span>;
+<span class="c">-- Ana, Lia, Edu, Bia</span>
+<span class="k">SELECT</span> nome <span class="k">FROM</span> aluno
+<span class="k">WHERE</span> (turma = <span class="s">'1A'</span> <span class="k">OR</span> turma = <span class="s">'1B'</span>)
+  <span class="k">AND</span> nota &gt;= <span class="n">7</span>;
+<span class="c">-- Ana, Lia, Edu</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">11 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>NULL não se compara com =</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Qualquer comparação com <b><code>NULL</code></b> dá <code>NULL</code> (não sei), nem verdadeiro nem falso. Nem <code>NULL = NULL</code> é verdadeiro.</p>
+<p>Por isso **<code>WHERE cidade = NULL</code> nunca acha nada**. O certo é <b><code>IS NULL</code></b> e <b><code>IS NOT NULL</code></b>, assunto da aula 11.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> <span class="n">5</span> = <span class="n">NULL</span> <span class="k">AS</span> a,
+       <span class="n">NULL</span> = <span class="n">NULL</span> <span class="k">AS</span> b,
+       <span class="n">5</span> &gt; <span class="n">3</span> <span class="k">AS</span> c, <span class="n">2</span> &gt; <span class="n">3</span> <span class="k">AS</span> d;</pre>
+<pre class="term">a    │ b    │ c │ d
+─────┼──────┼───┼──
+NULL │ NULL │ 1 │ 0
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">12 / 25</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 08</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b><code>WHERE</code></b></td><td>escolhe os registros que tornam a condição verdadeira</td></tr><tr><td><b>Relacional</b></td><td>operador que compara: <code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code></td></tr><tr><td><b><code>&lt;&gt;</code></b></td><td>diferente (o SQLite aceita também <code>!=</code>)</td></tr><tr><td><b>Lógico</b></td><td>operador que junta condições: <code>AND</code>, <code>OR</code>, <code>NOT</code></td></tr><tr><td><b><code>AND</code></b></td><td>as duas condições precisam ser verdadeiras</td></tr><tr><td><b><code>OR</code></b></td><td>basta uma ser verdadeira</td></tr><tr><td><b><code>NOT</code></b></td><td>inverte a condição</td></tr><tr><td><b>Tabela verdade</b></td><td>o resultado de cada combinação de V e F</td></tr><tr><td><b>Precedência</b></td><td><code>AND</code> antes de <code>OR</code>; parênteses mudam a ordem</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">13 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 08</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>WHERE</h4> <p>· escolhe as linhas</p></div></div><div class="srow"><div class="node"><h4>Filtrar</h4><p><code>WHERE nota &gt;= 7</code></p><p>só os verdadeiros</p></div><div class="node"><h4>Comparar</h4><p><code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code></p><p>dá 1 ou 0</p></div><div class="node"><h4>Textos</h4><p><code>'1a'</code> não é <code>'1A'</code></p><p>ordem alfabética</p></div></div><div class="srow"><div class="node"><h4>Contas</h4><p><code>WHERE nota * 10 &gt;= 90</code></p><p>colunas fora do SELECT</p></div><div class="node"><h4>Coluna 0/1</h4><p><code>WHERE bolsista</code></p><p>0 é falso</p></div><div class="node"><h4>Mesmo <code>WHERE</code></h4><p><code>UPDATE</code> e <code>DELETE</code></p><p>aula 6</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">14 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 08</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Lógicos</h4> <p>· juntar condições</p></div></div><div class="srow"><div class="node"><h4><code>AND</code></h4><p>as duas</p><p>exigente</p></div><div class="node"><h4><code>OR</code></h4><p>pelo menos uma</p><p>tolerante</p></div><div class="node"><h4><code>NOT</code></h4><p>inverte</p><p><code>NOT bolsista = 1</code></p></div></div><div class="srow"><div class="node"><h4>Ordem</h4><p><code>AND</code> antes de <code>OR</code></p><p>como <code>*</code> antes de <code>+</code></p></div><div class="node"><h4>Parênteses</h4><p><code>(a OR b) AND c</code></p><p>na dúvida, use</p></div><div class="node"><h4><code>= NULL</code></h4><p>nunca é verdadeiro</p><p>use <code>IS NULL</code></p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">15 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 08</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>notas.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/notas.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">nome │ nota
+─────┼─────
+Ana  │  8.5
+Lia  │  9.5
+Edu  │    7
+3 linha(s)
+nome │ turma
+─────┼──────
+Rui  │ 1B
+Edu  │ 1B
+Caio │ 1B</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">16 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/notas.db</code>, que abre no editor de SQLite. A tabela <code>aluno</code>; <code>bolsista</code> guarda 0 ou 1.</p></div><div class="col"><pre><span class="c">-- Aula 08 · WHERE: filtrar registros</span>
+.open banco/notas.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> aluno;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> aluno (
+  nome     <span class="k">TEXT</span>,
+  turma    <span class="k">TEXT</span>,
+  nota     <span class="k">REAL</span>,
+  faltas   <span class="k">INTEGER</span>,
+  bolsista <span class="k">INTEGER</span>  <span class="c">-- 0 ou 1</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">17 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Seis alunos de duas turmas.</p></div><div class="col"><pre><span class="k">INSERT</span> <span class="k">INTO</span> aluno <span class="k">VALUES</span>
+  (<span class="s">'Ana'</span>, <span class="s">'1A'</span>, <span class="n">8.5</span>, <span class="n">2</span>, <span class="n">1</span>),
+  (<span class="s">'Rui'</span>, <span class="s">'1B'</span>, <span class="n">5.5</span>, <span class="n">12</span>, <span class="n">0</span>),
+  (<span class="s">'Lia'</span>, <span class="s">'1A'</span>, <span class="n">9.5</span>, <span class="n">0</span>, <span class="n">0</span>),
+  (<span class="s">'Edu'</span>, <span class="s">'1B'</span>, <span class="n">7</span>, <span class="n">4</span>, <span class="n">1</span>),
+  (<span class="s">'Bia'</span>, <span class="s">'1A'</span>, <span class="n">4</span>, <span class="n">15</span>, <span class="n">0</span>),
+  (<span class="s">'Caio'</span>, <span class="s">'1B'</span>, <span class="n">6</span>, <span class="n">1</span>, <span class="n">0</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">18 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Dois filtros com um operador relacional: notas a partir de 7 e quem não é da <code>1A</code>.</p></div><div class="col"><pre><span class="c">-- Relacionais: = &lt;&gt; &lt; &gt; &lt;= &gt;=</span>
+<span class="k">SELECT</span> nome, nota <span class="k">FROM</span> aluno
+<span class="k">WHERE</span> nota &gt;= <span class="n">7</span>;
+
+<span class="k">SELECT</span> nome, turma <span class="k">FROM</span> aluno
+<span class="k">WHERE</span> turma &lt;&gt; <span class="s">'1A'</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">19 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>AND</code>: nota a partir de 6 <b>e</b> até 10 faltas.</p></div><div class="col"><pre><span class="c">-- AND: as duas condições</span>
+<span class="k">SELECT</span> nome <span class="k">FROM</span> aluno
+<span class="k">WHERE</span> nota &gt;= <span class="n">6</span> <span class="k">AND</span> faltas &lt;= <span class="n">10</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">20 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>OR</code>: nota abaixo de 5 <b>ou</b> mais de 10 faltas.</p></div><div class="col"><pre><span class="c">-- OR: pelo menos uma</span>
+<span class="k">SELECT</span> nome <span class="k">FROM</span> aluno
+<span class="k">WHERE</span> nota &lt; <span class="n">5</span> <span class="k">OR</span> faltas &gt; <span class="n">10</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">21 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Quem não é bolsista <b>e</b>, ao mesmo tempo, é da <code>1A</code> ou tem nota abaixo de 6.</p></div><div class="col"><pre><span class="c">-- NOT inverte; parênteses decidem</span>
+<span class="k">SELECT</span> nome, turma <span class="k">FROM</span> aluno
+<span class="k">WHERE</span> <span class="k">NOT</span> bolsista = <span class="n">1</span>
+  <span class="k">AND</span> (turma = <span class="s">'1A'</span> <span class="k">OR</span> nota &lt; <span class="n">6</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">22 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 08</span></div>
+  <h2>Parte 1 · Quem aparece?</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Use os seis alunos da aula: Ana (1A, 8,5, 2 faltas, bolsista), Rui (1B, 5,5, 12), Lia (1A, 9,5, 0), Edu (1B, 7, 4, bolsista), Bia (1A, 4, 15) e Caio (1B, 6, 1).</p>
+<div class="fill"><div>a)</div><div class="blank"></div><div>b)</div><div class="blank"></div><div>c)</div><div class="blank"></div><div>d)</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="c">-- a)</span>
+<span class="k">WHERE</span> turma = <span class="s">'1B'</span> <span class="k">AND</span> nota &gt; <span class="n">6</span>
+<span class="c">-- b)</span>
+<span class="k">WHERE</span> faltas = <span class="n">0</span> <span class="k">OR</span> bolsista = <span class="n">1</span>
+<span class="c">-- c)</span>
+<span class="k">WHERE</span> <span class="k">NOT</span> turma = <span class="s">'1A'</span>
+<span class="c">-- d)</span>
+<span class="k">WHERE</span> nota &gt; <span class="n">5</span> <span class="k">AND</span> nota &lt; <span class="n">7</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">23 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 08</span></div>
+  <h2>Parte 2 · Os imóveis</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>imoveis.sql</code> com a tabela <code>imovel</code> (<code>codigo</code>, <code>bairro</code>, <code>quartos</code>, <code>preco</code>, <code>garagem</code> 0 ou 1) e seis imóveis.</p>
+<ol><li>Os imóveis de até R$ 300 mil.</li><li>Os de 3 quartos ou mais <b>com</b> garagem.</li><li>Os que <b>não</b> são do bairro <code>'Centro'</code> e custam menos de R$ 250 mil.</li></ol></div><div class="col"><pre class="term">codigo │ bairro │  preco
+───────┼────────┼───────
+     1 │ Centro │ 250000
+     2 │ Lagoa  │ 180000
+...
+codigo │ quartos
+───────┼────────
+     3 │       3
+     6 │       4
+2 linha(s)
+...</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">24 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 08</span></div>
+  <h2>As vagas de estágio</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>vagas.sql</code> com <code>candidato</code> (<code>nome</code>, <code>idade</code>, <code>media</code>, <code>curso</code>, <code>ingles</code> 0 ou 1) e oito candidatos.</p>
+<p>A vaga pede: idade de 16 a 24, média a partir de 7 <b>e</b>, além disso, curso de <code>'Informática'</code> <b>ou</b> inglês. Escreva a consulta com os parênteses certos e mostre quem passa.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Sem os parênteses, o resultado muda?</li></ul></div><div class="col"><pre class="term">nome │ idade │ media │ curso
+─────┼───────┼───────┼────────────
+Ana  │    17 │   8.5 │ Informática
+Davi │    22 │     7 │ Eletrônica
+Iris │    19 │   9.1 │ Informática
+3 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 09 · ORDER BY, LIMIT/TOP</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 08</span><span class="pg">25 / 25</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

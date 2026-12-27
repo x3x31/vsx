@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 20 · "Views: CREATE VIEW e DROP VIEW" · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 20 · "Views: CREATE VIEW e DROP VIEW"</span>
+  <div class="bar-actions">
+    <a href="20-views.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 20</p>
+    <h1>"Views: CREATE VIEW e DROP VIEW"</h1>
+    <div class="rule"></div>
+    <p class="sub">Guardar uma consulta com nome e usá-la como se fosse uma tabela, sempre com os dados atuais.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>loja.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 20</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é uma <b>view</b> e por que ela <b>não guarda dados</b>.</li><li>Criar uma view com <b><code>CREATE VIEW nome AS SELECT ...</code></b> e consultá-la como uma tabela.</li><li>Montar uma view <b>em cima de outra</b> e ver que ela acompanha as mudanças das tabelas.</li><li>Apagar com <b><code>DROP VIEW</code></b> e saber o que uma view <b>não</b> deixa fazer.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">2 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>O que é uma view</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>view</b> (visão) é uma <b>consulta guardada com um nome</b>. Ela parece uma tabela: aparece na lista do banco e vai no <code>FROM</code>. Mas <b>não guarda dados</b>: cada vez que é usada, o banco roda a consulta dela de novo.</p>
+<p>Por isso também é chamada de <b>tabela virtual</b>. Use para dar nome a uma consulta comprida que você repete muito, como um <code>JOIN</code> de vendas com produtos.</p></div><div class="col"><table><tr><th></th><th>Tabela</th><th>View</th></tr><tr><td>Guarda</td><td>os dados</td><td>a consulta</td></tr><tr><td>Muda quando</td><td>você grava</td><td>as tabelas mudam</td></tr><tr><td>Vai no <code>FROM</code></td><td>sim</td><td>sim</td></tr><tr><td><code>INSERT</code> direto</td><td>sim</td><td>não (no SQLite)</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">3 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>CREATE VIEW</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>CREATE VIEW nome AS</code></b> seguido de um <code>SELECT</code> cria a view. Os nomes das colunas vêm do <code>SELECT</code>: por isso o apelido <code>AS total</code> importa.</p>
+<p>Nada é calculado na hora de criar: só a consulta fica guardada, e o banco responde <b><code>CREATE VIEW: feito</code></b>.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">VIEW</span> vendas_detalhe <span class="k">AS</span>
+<span class="k">SELECT</span> p.nome, v.qtd,
+       v.qtd * p.preco <span class="k">AS</span> total
+<span class="k">FROM</span> venda <span class="k">AS</span> v
+<span class="k">JOIN</span> produto <span class="k">AS</span> p
+  <span class="k">ON</span> v.produto_id = p.id;</pre>
+<pre class="term">CREATE VIEW: feito</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">4 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Usar a view como tabela</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Depois de criada, a view vai no <code>FROM</code> como uma tabela: dá para usar <b><code>WHERE</code></b>, <b><code>ORDER BY</code></b>, <b><code>GROUP BY</code></b> e até <code>JOIN</code> com outras tabelas.</p>
+<p>Quem usa a view não precisa saber do <code>JOIN</code> que está por trás: a consulta fica <b>curta e legível</b>.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> * <span class="k">FROM</span> vendas_detalhe
+<span class="k">WHERE</span> total &gt; <span class="n">40</span>;</pre>
+<pre class="term">nome    │ qtd │ total
+────────┼─────┼──────
+Caderno │   3 │    60
+Mochila │   1 │    90
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">5 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Uma view em cima de outra</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma view pode ser feita <b>a partir de outra view</b>: o <code>resumo</code> soma o <code>total</code> da <code>vendas_detalhe</code> por produto.</p>
+<p>Assim, um cálculo complicado fica em <b>camadas</b>, cada uma com um nome que explica o que ela faz.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">VIEW</span> resumo <span class="k">AS</span>
+<span class="k">SELECT</span> nome,
+       <span class="k">SUM</span>(total) <span class="k">AS</span> faturado
+<span class="k">FROM</span> vendas_detalhe
+<span class="k">GROUP</span> <span class="k">BY</span> nome;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">6 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>A view está sempre atualizada</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Como a view roda a consulta <b>a cada uso</b>, ela mostra sempre os dados <b>atuais</b>. A caneta passou de R$ 3 para R$ 4: o <code>resumo</code> já mostra 15 × 4 = 60, sem recriar nada.</p>
+<p>É a grande diferença para uma <b>cópia</b> dos dados (como o <code>CREATE TABLE ... AS SELECT</code> da aula 5), que fica parada no tempo.</p></div><div class="col"><pre class=""><span class="k">UPDATE</span> produto <span class="k">SET</span> preco = <span class="n">4</span>
+<span class="k">WHERE</span> nome = <span class="s">'Caneta'</span>;
+<span class="k">SELECT</span> * <span class="k">FROM</span> resumo
+<span class="k">ORDER</span> <span class="k">BY</span> nome;</pre>
+<pre class="term">nome    │ faturado
+────────┼─────────
+Caderno │       60
+Caneta  │       60
+Mochila │       90
+3 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">7 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>O que a view não deixa fazer</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No SQLite, a view é <b>só para ler</b>: um <code>INSERT</code>, <code>UPDATE</code> ou <code>DELETE</code> nela dá erro. Grave nas <b>tabelas</b> de verdade.</p>
+<p>O PostgreSQL e o MySQL deixam alterar views <b>simples</b> (de uma tabela só, sem <code>GROUP BY</code>). No SQLite, isso se faz com um gatilho, assunto da aula 25.</p></div><div class="col"><pre class=""><span class="k">INSERT</span> <span class="k">INTO</span> vendas_detalhe
+<span class="k">VALUES</span> (<span class="s">'Lápis'</span>, <span class="n">1</span>, <span class="n">2</span>);</pre>
+<pre class="term">Erro na linha 1: cannot modify
+vendas_detalhe because it is
+a view</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">8 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>DROP VIEW e a lista de views</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>DROP VIEW nome</code></b> apaga a view. Os <b>dados não mudam</b>: só a consulta guardada some. Com <b><code>IF EXISTS</code></b>, não dá erro se ela não existir.</p>
+<p>As views ficam na tabela interna <b><code>sqlite_schema</code></b>, com <code>type = 'view'</code>. No vsx, elas aparecem na árvore de Tabelas com o ícone de um olho.</p></div><div class="col"><pre class=""><span class="k">DROP</span> <span class="k">VIEW</span> <span class="k">IF</span> <span class="k">EXISTS</span> resumo;
+
+<span class="k">SELECT</span> type, name
+<span class="k">FROM</span> sqlite_schema
+<span class="k">WHERE</span> type = <span class="s">'view'</span>;</pre>
+<pre class="term">type │ name
+─────┼───────────────
+view │ vendas_detalhe
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">9 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Para que servem as views</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><ul><li><b>Simplificar</b>: um <code>JOIN</code> comprido vira um nome curto.</li><li><b>Padronizar</b>: todos usam o <b>mesmo</b> cálculo de <code>total</code>, sem cada um escrever o seu.</li><li><b>Proteger</b>: mostrar só <b>algumas colunas</b> de uma tabela, escondendo as sensíveis, como o salário. Na aula 26, isso volta com as permissões.</li></ul></div><div class="col"><pre class=""><span class="c">-- só o que pode ser visto</span>
+<span class="k">CREATE</span> <span class="k">VIEW</span> contato_publico <span class="k">AS</span>
+<span class="k">SELECT</span> nome, cidade
+<span class="k">FROM</span> funcionario;
+<span class="c">-- o salário fica de fora</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">10 / 22</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 20</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>View</b></td><td>visão: uma consulta guardada com um nome</td></tr><tr><td><b>Tabela virtual</b></td><td>outro nome da view: parece tabela, mas não guarda dados</td></tr><tr><td><b><code>CREATE VIEW nome AS</code></b></td><td>cria a view a partir de um <code>SELECT</code></td></tr><tr><td><b><code>DROP VIEW</code></b></td><td>apaga a view; os dados das tabelas ficam</td></tr><tr><td><b><code>sqlite_schema</code></b></td><td>tabela interna com as tabelas, views e índices do banco</td></tr><tr><td><b>Só leitura</b></td><td>no SQLite, não se grava numa view</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">11 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 20</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>View</h4> <p>· uma consulta com nome</p></div></div><div class="srow"><div class="node"><h4>Guarda</h4><p>a consulta</p><p>não os dados</p></div><div class="node"><h4>Criar</h4><p><code>CREATE VIEW v AS SELECT</code></p><p>colunas do <code>SELECT</code></p></div><div class="node"><h4>Usar</h4><p><code>SELECT * FROM v</code></p><p>como tabela</p></div></div><div class="srow"><div class="node"><h4>Camadas</h4><p>view de view</p><p><code>resumo</code></p></div><div class="node"><h4>Atualizada</h4><p>roda a cada uso</p><p>dados atuais</p></div><div class="node"><h4>Cópia</h4><p><code>CREATE TABLE AS</code></p><p>parada no tempo</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">12 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 20</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Limites e usos</h4> <p>· o que esperar</p></div></div><div class="srow"><div class="node"><h4>Gravar</h4><p><code>INSERT</code> na view</p><p>erro no SQLite</p></div><div class="node"><h4>Apagar</h4><p><code>DROP VIEW IF EXISTS</code></p><p>dados ficam</p></div><div class="node"><h4>Lista</h4><p><code>sqlite_schema</code></p><p><code>type = 'view'</code></p></div></div><div class="srow"><div class="node"><h4>Simplificar</h4><p><code>JOIN</code> vira um nome</p><p>legível</p></div><div class="node"><h4>Padronizar</h4><p>um cálculo só</p><p>para todos</p></div><div class="node"><h4>Proteger</h4><p>só algumas colunas</p><p>aula 26</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">13 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 20</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>loja.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/loja.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">nome    │ qtd │ total
+────────┼─────┼──────
+Caderno │   3 │    60
+Mochila │   1 │    90
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">14 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/loja.db</code>, que abre no editor de SQLite. Primeiro saem as views, depois as tabelas.</p></div><div class="col"><pre><span class="c">-- Aula 20 · Views: consultas com nome</span>
+.open banco/loja.db
+<span class="k">DROP</span> <span class="k">VIEW</span> <span class="k">IF</span> <span class="k">EXISTS</span> vendas_detalhe;
+<span class="k">DROP</span> <span class="k">VIEW</span> <span class="k">IF</span> <span class="k">EXISTS</span> resumo;
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> venda;
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> produto;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> produto (
+  id    <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  nome  <span class="k">TEXT</span>,
+  preco <span class="k">REAL</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">15 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As vendas apontam para os produtos.</p></div><div class="col"><pre><span class="k">CREATE</span> <span class="k">TABLE</span> venda (
+  produto_id <span class="k">INTEGER</span>
+    <span class="k">REFERENCES</span> produto (id),
+  qtd <span class="k">INTEGER</span>
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> produto (nome, preco) <span class="k">VALUES</span>
+  (<span class="s">'Caneta'</span>, <span class="n">3</span>), (<span class="s">'Caderno'</span>, <span class="n">20</span>),
+  (<span class="s">'Mochila'</span>, <span class="n">90</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> venda <span class="k">VALUES</span>
+  (<span class="n">1</span>, <span class="n">10</span>), (<span class="n">2</span>, <span class="n">3</span>), (<span class="n">1</span>, <span class="n">5</span>), (<span class="n">3</span>, <span class="n">1</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">16 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A view <code>vendas_detalhe</code> guarda o <code>JOIN</code> com o total de cada venda; depois, ela é usada como tabela.</p></div><div class="col"><pre><span class="c">-- A view guarda a consulta, não os dados</span>
+<span class="k">CREATE</span> <span class="k">VIEW</span> vendas_detalhe <span class="k">AS</span>
+<span class="k">SELECT</span> p.nome, v.qtd,
+       v.qtd * p.preco <span class="k">AS</span> total
+<span class="k">FROM</span> venda <span class="k">AS</span> v
+<span class="k">JOIN</span> produto <span class="k">AS</span> p
+  <span class="k">ON</span> v.produto_id = p.id;
+
+<span class="c">-- Usar a view como se fosse tabela</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> vendas_detalhe
+<span class="k">WHERE</span> total &gt; <span class="n">40</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">17 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>resumo</code> é uma view feita a partir da outra.</p></div><div class="col"><pre><span class="c">-- Uma view em cima da outra</span>
+<span class="k">CREATE</span> <span class="k">VIEW</span> resumo <span class="k">AS</span>
+<span class="k">SELECT</span> nome, <span class="k">SUM</span>(total) <span class="k">AS</span> faturado
+<span class="k">FROM</span> vendas_detalhe
+<span class="k">GROUP</span> <span class="k">BY</span> nome;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">18 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O preço muda na tabela e o <code>resumo</code> já mostra o valor novo.</p></div><div class="col"><pre><span class="c">-- O preço muda: a view já mostra</span>
+<span class="k">UPDATE</span> produto <span class="k">SET</span> preco = <span class="n">4</span>
+<span class="k">WHERE</span> nome = <span class="s">'Caneta'</span>;
+<span class="k">SELECT</span> * <span class="k">FROM</span> resumo <span class="k">ORDER</span> <span class="k">BY</span> nome;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">19 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 20</span></div>
+  <h2>Parte 1 · Verdadeiro ou falso?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Justifique cada resposta.</p>
+<div class="fill"><div>a) Uma view ocupa o mesmo espaço que os dados que ela mostra.</div><div class="blank"></div><div>b) Depois de um <code>UPDATE</code> na tabela, é preciso recriar a view.</div><div class="blank"></div><div>c) <code>DROP VIEW</code> apaga os registros das tabelas.</div><div class="blank"></div><div>d) Uma view pode usar outra view no <code>FROM</code>.</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">VIEW</span> aprovados <span class="k">AS</span>
+<span class="k">SELECT</span> nome, nota
+<span class="k">FROM</span> aluno
+<span class="k">WHERE</span> nota &gt;= <span class="n">7</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">20 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 20</span></div>
+  <h2>Parte 2 · A escola</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>escola.sql</code> com <code>turma</code> (<code>id</code>, <code>nome</code>) e <code>aluno</code> (<code>nome</code>, <code>nota</code>, <code>turma_id</code>).</p>
+<ol><li>Crie a view <code>boletim</code>, com o nome do aluno, a turma e a nota.</li><li>Use a view para mostrar a média de cada turma.</li></ol></div><div class="col"><pre class="term">turma │ media
+──────┼──────
+1A    │   7.5
+1B    │     6
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">21 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 20</span></div>
+  <h2>A lista pública</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>rh.sql</code> com <code>funcionario</code> (<code>nome</code>, <code>setor</code>, <code>salario</code>, <code>cpf</code>).</p>
+<p>Crie a view <code>quadro</code>, só com <b>nome</b> e <b>setor</b>, e a view <code>por_setor</code>, feita a partir de <code>quadro</code>, com quantas pessoas há em cada setor. Mostre <code>por_setor</code> em ordem de setor.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O salário e o CPF ficaram de fora das duas views?</li></ul></div><div class="col"><pre class="term">setor      │ pessoas
+───────────┼────────
+financeiro │       1
+suporte    │       2
+vendas     │       2
+3 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 21 · "Índices: CREATE INDEX e DROP INDEX"</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 20</span><span class="pg">22 / 22</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

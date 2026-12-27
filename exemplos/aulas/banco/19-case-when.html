@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 19 · CASE WHEN · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 19 · CASE WHEN</span>
+  <div class="bar-actions">
+    <a href="19-case-when.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 19</p>
+    <h1>CASE WHEN</h1>
+    <div class="rule"></div>
+    <p class="sub">Decidir dentro da consulta, como um se/senão: classificar, traduzir valores e contar por condição.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>boletim.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 19</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Escrever um <b><code>CASE WHEN</code></b>, o "se/senão" do SQL, para criar uma coluna calculada.</li><li>Saber a ordem das condições, o <b><code>ELSE</code></b> e o que acontece <b>sem</b> ele.</li><li>Usar a forma <b>simples</b>, <code>CASE coluna WHEN valor</code>, para traduzir códigos.</li><li>Usar o <code>CASE</code> no <b><code>ORDER BY</code></b>, no <b><code>UPDATE</code></b> e para <b>contar</b> por condição com <code>SUM</code>.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">2 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>CASE: o se/senão do SQL</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No Portugol, o <b>se/senão</b> escolhia o que fazer. No SQL, o <b><code>CASE</code></b> (caso) escolhe <b>um valor</b> para cada linha: ele é uma <b>expressão</b> e pode ir onde vai uma coluna.</p>
+<p><b><code>WHEN condição THEN valor</code></b> (quando... então...) testa uma condição; <b><code>ELSE</code></b> (senão) dá o valor quando nenhuma serve; <b><code>END</code></b> fecha.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome, nota,
+  <span class="k">CASE</span>
+    <span class="k">WHEN</span> nota &gt;= <span class="n">7</span> <span class="k">THEN</span> <span class="s">'aprovado'</span>
+    <span class="k">ELSE</span> <span class="s">'outros'</span>
+  <span class="k">END</span> <span class="k">AS</span> situacao
+<span class="k">FROM</span> aluno;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">3 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>Do Portugol para o SQL</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Cada parte do se/senão tem o seu par no <code>CASE</code>. A diferença: o <code>CASE</code> não <b>executa</b> comandos, ele <b>devolve um valor</b>, que vira a coluna <code>situacao</code> de cada linha.</p></div><div class="col"><table><tr><th>Portugol</th><th>SQL</th></tr><tr><td><code>se (nota &gt;= 7)</code></td><td><code>WHEN nota &gt;= 7</code></td></tr><tr><td><code>entao</code></td><td><code>THEN 'aprovado'</code></td></tr><tr><td><code>senao</code></td><td><code>ELSE 'outros'</code></td></tr><tr><td><code>fimse</code></td><td><code>END</code></td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">4 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>Várias condições, de cima para baixo</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>CASE</code> testa os <code>WHEN</code> <b>em ordem</b> e para no <b>primeiro</b> verdadeiro. Por isso a ordem importa: a nota 9,5 também é <code>&gt;= 5</code>, mas já parou no <code>&gt;= 7</code>.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome, nota,
+  <span class="k">CASE</span>
+    <span class="k">WHEN</span> nota <span class="k">IS</span> <span class="n">NULL</span> <span class="k">THEN</span> <span class="s">'sem nota'</span>
+    <span class="k">WHEN</span> nota &gt;= <span class="n">7</span> <span class="k">THEN</span> <span class="s">'aprovado'</span>
+    <span class="k">WHEN</span> nota &gt;= <span class="n">5</span> <span class="k">THEN</span> <span class="s">'recuperação'</span>
+    <span class="k">ELSE</span> <span class="s">'reprovado'</span>
+  <span class="k">END</span> <span class="k">AS</span> situacao
+<span class="k">FROM</span> aluno;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">5 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>O NULL primeiro</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b><code>NULL</code></b> vem primeiro: comparar <code>NULL &gt;= 7</code> dá <b>desconhecido</b>, nem verdadeiro nem falso, e Bia cairia no <code>ELSE</code> como "reprovado".</p>
+<p>Com o <code>IS NULL</code> no topo, cada aluno recebe a situação certa.</p></div><div class="col"><pre class="term">nome │ nota │ situacao
+─────┼──────┼────────────
+Ana  │  9.5 │ aprovado
+Rui  │    4 │ reprovado
+Lia  │    7 │ aprovado
+Edu  │  5.5 │ recuperação
+Bia  │ NULL │ sem nota
+5 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">6 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>Sem ELSE, vem NULL</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b><code>ELSE</code></b> é opcional. Sem ele, a linha que não cai em nenhum <code>WHEN</code> recebe <b><code>NULL</code></b>.</p>
+<p>Às vezes é o que se quer (marcar só alguns); na maioria das vezes, escreva o <code>ELSE</code> para não aparecer <code>NULL</code> sem querer.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome,
+  <span class="k">CASE</span> <span class="k">WHEN</span> nota &gt;= <span class="n">7</span>
+       <span class="k">THEN</span> <span class="s">'ok'</span> <span class="k">END</span> <span class="k">AS</span> s
+<span class="k">FROM</span> aluno;</pre>
+<pre class="term">nome │ s
+─────┼─────
+Ana  │ ok
+Rui  │ NULL
+Lia  │ ok
+Edu  │ NULL
+Bia  │ NULL</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">7 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>CASE simples: traduzir valores</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Quando todas as condições comparam <b>a mesma coluna</b> com <code>=</code>, há uma forma curta: <b><code>CASE coluna WHEN valor THEN ...</code></b>.</p>
+<p>Serve para <b>traduzir códigos</b>: 0 vira "nenhuma", 1 vira "uma", <code>'M'</code> vira "manhã". Ela só testa <b>igualdade</b>: para <code>&gt;</code>, <code>&lt;</code> ou <code>IS NULL</code>, use a forma completa.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome, <span class="k">CASE</span> faltas
+  <span class="k">WHEN</span> <span class="n">0</span> <span class="k">THEN</span> <span class="s">'nenhuma'</span>
+  <span class="k">WHEN</span> <span class="n">1</span> <span class="k">THEN</span> <span class="s">'uma'</span>
+  <span class="k">ELSE</span> <span class="s">'várias'</span> <span class="k">END</span> <span class="k">AS</span> faltas
+<span class="k">FROM</span> aluno;</pre>
+<pre class="term">nome │ faltas
+─────┼────────
+Ana  │ várias
+...
+Edu  │ uma
+Bia  │ nenhuma</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">8 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>Contar por condição: SUM(CASE)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um truque muito usado: <b><code>SUM(CASE WHEN ... THEN 1 ELSE 0 END)</code></b>. Cada linha vale 1 se a condição é verdadeira, 0 se não; a soma é a <b>contagem</b>.</p>
+<p>Assim, numa linha só, várias contagens lado a lado. Repare: Bia (<code>NULL</code>) não entra em nenhuma das duas, porque <code>NULL &lt; 7</code> também é desconhecido: 2 + 2 = 4 de 5 alunos.</p></div><div class="col"><pre class=""><span class="k">SELECT</span>
+  <span class="k">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> nota &gt;= <span class="n">7</span>
+      <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>) <span class="k">AS</span> aprovados,
+  <span class="k">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> nota &lt; <span class="n">7</span>
+      <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>) <span class="k">AS</span> outros
+<span class="k">FROM</span> aluno;</pre>
+<pre class="term">aprovados │ outros
+──────────┼───────
+        2 │      2
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">9 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>CASE no GROUP BY</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>CASE</code> também pode <b>criar os grupos</b>: o apelido <code>grupo</code> vai no <code>GROUP BY</code>, e cada linha cai no grupo que o <code>CASE</code> escolheu.</p>
+<p>Aqui, Bia vai para "outros", porque o <code>ELSE</code> pega tudo o que não é <code>&gt;= 7</code>, até o <code>NULL</code>.</p></div><div class="col"><pre class=""><span class="k">SELECT</span>
+  <span class="k">CASE</span> <span class="k">WHEN</span> nota &gt;= <span class="n">7</span>
+       <span class="k">THEN</span> <span class="s">'aprovado'</span>
+       <span class="k">ELSE</span> <span class="s">'outros'</span> <span class="k">END</span> <span class="k">AS</span> grupo,
+  <span class="k">COUNT</span>(*) <span class="k">AS</span> n
+<span class="k">FROM</span> aluno
+<span class="k">GROUP</span> <span class="k">BY</span> grupo;</pre>
+<pre class="term">grupo    │ n
+─────────┼──
+aprovado │ 2
+outros   │ 3</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">10 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>CASE no ORDER BY e no UPDATE</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No <b><code>ORDER BY</code></b>, o <code>CASE</code> cria uma ordem própria: aqui, quem tem nota primeiro (0) e os <code>NULL</code> no fim (1).</p>
+<p>No <b><code>UPDATE</code></b>, ele muda cada linha de um jeito: soma 1 ponto só em quem tem nota abaixo de 5; os outros ficam com a própria nota (<code>ELSE nota</code>).</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome, nota <span class="k">FROM</span> aluno
+<span class="k">ORDER</span> <span class="k">BY</span>
+  <span class="k">CASE</span> <span class="k">WHEN</span> nota <span class="k">IS</span> <span class="n">NULL</span>
+       <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>,
+  nota <span class="k">DESC</span>;
+
+<span class="k">UPDATE</span> aluno
+<span class="k">SET</span> nota = <span class="k">CASE</span>
+  <span class="k">WHEN</span> nota &lt; <span class="n">5</span> <span class="k">THEN</span> nota + <span class="n">1</span>
+  <span class="k">ELSE</span> nota <span class="k">END</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">11 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>iif: o CASE curto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para um se/senão com <b>uma condição só</b>, o SQLite tem <b><code>iif(condição, se verdadeiro, se falso)</code></b>, a mesma ideia do <code>CASE WHEN ... THEN ... ELSE ... END</code>.</p>
+<p>O SQL Server também tem <code>iif</code>; o MySQL usa <code>IF(...)</code>. O <code>CASE</code> funciona em <b>todos</b> os bancos: prefira-o quando o código for para outro banco.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome,
+  iif(faltas &gt; <span class="n">10</span>, <span class="s">'risco'</span>, <span class="s">'ok'</span>)
+    <span class="k">AS</span> freq
+<span class="k">FROM</span> aluno;</pre>
+<pre class="term">nome │ freq
+─────┼──────
+Ana  │ ok
+Rui  │ risco
+Lia  │ ok
+...</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">12 / 24</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 19</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b><code>CASE ... END</code></b></td><td>escolhe um valor para cada linha, como o se/senão</td></tr><tr><td><b><code>WHEN ... THEN</code></b></td><td>quando a condição é verdadeira, então este valor</td></tr><tr><td><b><code>ELSE</code></b></td><td>senão: o valor quando nenhum <code>WHEN</code> serve</td></tr><tr><td><b>Expressão</b></td><td>algo que dá um valor e pode ir onde vai uma coluna</td></tr><tr><td><b>CASE simples</b></td><td><code>CASE coluna WHEN valor</code>: só testa igualdade</td></tr><tr><td><b><code>SUM(CASE ...)</code></b></td><td>conta as linhas que cumprem a condição</td></tr><tr><td><b><code>iif(c, a, b)</code></b></td><td>o <code>CASE</code> curto do SQLite: se <code>c</code>, <code>a</code>; senão, <code>b</code></td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">13 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 19</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>CASE</h4> <p>· o se/senão do SQL</p></div></div><div class="srow"><div class="node"><h4><code>WHEN c THEN v</code></h4><p>quando, então</p><p>um por condição</p></div><div class="node"><h4>Ordem</h4><p>de cima para baixo</p><p>para no primeiro</p></div><div class="node"><h4><code>NULL</code></h4><p>teste primeiro</p><p><code>IS NULL</code></p></div></div><div class="srow"><div class="node"><h4><code>ELSE</code></h4><p>senão</p><p>sem ele, <code>NULL</code></p></div><div class="node"><h4><code>END</code></h4><p>fecha</p><p>com <code>AS nome</code></p></div><div class="node"><h4>Simples</h4><p><code>CASE col WHEN 0</code></p><p>só igualdade</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">14 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 19</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Onde usar</h4> <p>· em qualquer lugar de valor</p></div></div><div class="srow"><div class="node"><h4>Contar</h4><p><code>SUM(CASE ... 1 ELSE 0 END)</code></p><p>várias lado a lado</p></div><div class="node"><h4>Agrupar</h4><p><code>GROUP BY grupo</code></p><p>o <code>CASE</code> cria os grupos</p></div><div class="node"><h4>Ordenar</h4><p><code>ORDER BY CASE ...</code></p><p>ordem própria</p></div></div><div class="srow"><div class="node"><h4>Atualizar</h4><p><code>SET x = CASE ...</code></p><p>cada linha de um jeito</p></div><div class="node"><h4><code>iif</code></h4><p>uma condição só</p><p>SQLite e SQL Server</p></div><div class="node"><h4>Portável</h4><p><code>CASE</code></p><p>em todos os bancos</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">15 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 19</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>boletim.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/boletim.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">nome │ nota │ situacao
+─────┼──────┼────────────
+Ana  │  9.5 │ aprovado
+Rui  │    4 │ reprovado
+Lia  │    7 │ aprovado
+Edu  │  5.5 │ recuperação
+Bia  │ NULL │ sem nota
+5 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">16 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/boletim.db</code>, que abre no editor de SQLite. A tabela dos alunos.</p></div><div class="col"><pre><span class="c">-- Aula 19 · CASE WHEN</span>
+.open banco/boletim.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> aluno;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> aluno (
+  nome  <span class="k">TEXT</span>,
+  nota  <span class="k">REAL</span>,
+  faltas <span class="k">INTEGER</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">17 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Cinco alunos; Bia ainda sem nota.</p></div><div class="col"><pre><span class="k">INSERT</span> <span class="k">INTO</span> aluno <span class="k">VALUES</span>
+  (<span class="s">'Ana'</span>, <span class="n">9.5</span>, <span class="n">2</span>), (<span class="s">'Rui'</span>, <span class="n">4.0</span>, <span class="n">12</span>),
+  (<span class="s">'Lia'</span>, <span class="n">7.0</span>, <span class="n">3</span>), (<span class="s">'Edu'</span>, <span class="n">5.5</span>, <span class="n">1</span>),
+  (<span class="s">'Bia'</span>, <span class="n">NULL</span>, <span class="n">0</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">18 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>CASE</code> com quatro caminhos, o <code>NULL</code> primeiro.</p></div><div class="col"><pre><span class="c">-- A situação de cada aluno</span>
+<span class="k">SELECT</span> nome, nota,
+  <span class="k">CASE</span>
+    <span class="k">WHEN</span> nota <span class="k">IS</span> <span class="n">NULL</span> <span class="k">THEN</span> <span class="s">'sem nota'</span>
+    <span class="k">WHEN</span> nota &gt;= <span class="n">7</span> <span class="k">THEN</span> <span class="s">'aprovado'</span>
+    <span class="k">WHEN</span> nota &gt;= <span class="n">5</span> <span class="k">THEN</span> <span class="s">'recuperação'</span>
+    <span class="k">ELSE</span> <span class="s">'reprovado'</span>
+  <span class="k">END</span> <span class="k">AS</span> situacao
+<span class="k">FROM</span> aluno;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">19 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A forma simples traduz o número de faltas.</p></div><div class="col"><pre><span class="c">-- CASE simples: compara um valor</span>
+<span class="k">SELECT</span> nome,
+  <span class="k">CASE</span> faltas
+    <span class="k">WHEN</span> <span class="n">0</span> <span class="k">THEN</span> <span class="s">'nenhuma'</span>
+    <span class="k">WHEN</span> <span class="n">1</span> <span class="k">THEN</span> <span class="s">'uma'</span>
+    <span class="k">ELSE</span> <span class="s">'várias'</span>
+  <span class="k">END</span> <span class="k">AS</span> faltas
+<span class="k">FROM</span> aluno;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">20 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>SUM(CASE ...)</code> conta os aprovados e os outros numa linha só.</p></div><div class="col"><pre><span class="c">-- Contar por situação com SUM(CASE)</span>
+<span class="k">SELECT</span>
+  <span class="k">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> nota &gt;= <span class="n">7</span>
+      <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>) <span class="k">AS</span> aprovados,
+  <span class="k">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> nota &lt; <span class="n">7</span>
+      <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>) <span class="k">AS</span> outros
+<span class="k">FROM</span> aluno;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">21 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 19</span></div>
+  <h2>Parte 1 · Qual valor sai?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Para <code>CASE WHEN x &gt; 10 THEN 'alto' WHEN x &gt; 5 THEN 'médio' ELSE 'baixo' END</code>, diga o valor de cada <code>x</code>.</p>
+<div class="fill"><div>a) <code>x = 12</code></div><div class="blank"></div><div>b) <code>x = 10</code></div><div class="blank"></div><div>c) <code>x = 3</code></div><div class="blank"></div><div>d) <code>x = NULL</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">CASE</span>
+  <span class="k">WHEN</span> x &gt; <span class="n">10</span> <span class="k">THEN</span> <span class="s">'alto'</span>
+  <span class="k">WHEN</span> x &gt; <span class="n">5</span>  <span class="k">THEN</span> <span class="s">'médio'</span>
+  <span class="k">ELSE</span> <span class="s">'baixo'</span>
+<span class="k">END</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">22 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 19</span></div>
+  <h2>Parte 2 · O frete</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>frete.sql</code> com <code>pedido</code> (<code>cliente</code>, <code>uf</code>, <code>valor</code>).</p>
+<ol><li>Mostre o frete de cada pedido: <b>grátis</b> acima de 200; <b>R$ 10</b> no RN; <b>R$ 25</b> nos outros estados.</li><li>Conte, numa linha só, quantos pedidos são do <b>RN</b> e quantos são de <b>fora</b>.</li></ol></div><div class="col"><pre class="term">cliente │ valor │ frete
+────────┼───────┼───────
+Ana     │   250 │ grátis
+Rui     │    80 │ R$ 10
+Lia     │   120 │ R$ 25
+Edu     │    40 │ R$ 10
+4 linha(s)
+rn │ fora
+───┼─────
+ 2 │    2
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">23 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 19</span></div>
+  <h2>As faixas etárias</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>idades.sql</code> com <code>pessoa</code> (<code>nome</code>, <code>idade</code>) e oito pessoas.</p>
+<p>Agrupe por faixa com um <code>CASE</code> no <code>GROUP BY</code>: <b>criança</b> (até 11), <b>adolescente</b> (12 a 17), <b>adulto</b> (18 a 59) e <b>idoso</b> (60 ou mais). Mostre a faixa e quantas pessoas, na ordem das idades.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>A ordem saiu por idade e não alfabética? Use um <code>CASE</code> também no <code>ORDER BY</code>, ou <code>MIN(idade)</code>.</li></ul></div><div class="col"><pre class="term">faixa       │ pessoas
+────────────┼────────
+criança     │       2
+adolescente │       1
+adulto      │       3
+idoso       │       2
+4 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 20 · "Views: CREATE VIEW e DROP VIEW"</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 19</span><span class="pg">24 / 24</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

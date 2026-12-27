@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 07 · SELECT e SELECT DISTINCT · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 07 · SELECT e SELECT DISTINCT</span>
+  <div class="bar-actions">
+    <a href="07-select.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 07</p>
+    <h1>SELECT e SELECT DISTINCT</h1>
+    <div class="rule"></div>
+    <p class="sub">Consultar os dados: escolher colunas, calcular, dar apelidos e mostrar cada valor uma vez só.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>consultas.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 07</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Consultar uma tabela com <b><code>SELECT ... FROM</code></b>, com todas ou algumas colunas.</li><li>Calcular colunas com <b>operadores</b> e juntar textos com <b><code>||</code></b>.</li><li>Dar <b>apelidos</b> às colunas com <b><code>AS</code></b>.</li><li>Mostrar cada valor <b>uma vez só</b> com <b><code>DISTINCT</code></b>.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">2 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>SELECT: consultar</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>SELECT colunas FROM tabela</code></b> (selecionar, de) <b>consulta</b> os dados e devolve uma tabela de resultado. Ele <b>não muda</b> nada no banco: pode rodar quantas vezes quiser.</p>
+<p>O <code>SELECT</code> forma sozinho o grupo <b>DQL</b>, o de consulta, e é o comando mais usado do SQL. As próximas aulas acrescentam partes a ele.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome, nota <span class="k">FROM</span> aluno;</pre>
+<pre class="term">nome │ nota
+─────┼─────
+Ana  │  8.5
+Rui  │    6
+Lia  │    9
+Edu  │  7.5
+Bia  │    5
+5 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">3 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>O asterisco</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>SELECT *</code></b> (asterisco) traz <b>todas</b> as colunas, na ordem em que foram criadas. É prático para dar uma olhada na tabela.</p>
+<p>Nos programas, prefira <b>listar</b> as colunas: o resultado fica menor, mais claro, e não muda se a tabela ganhar colunas novas.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> * <span class="k">FROM</span> aluno;</pre>
+<pre class="term">id │ nome │ cidade │ turma │ nota
+───┼──────┼────────┼───────┼─────
+ 1 │ Ana  │ Natal  │ 1A    │  8.5
+ 2 │ Rui  │ Caicó  │ 1B    │    6
+ 3 │ Lia  │ Natal  │ 1A    │    9
+ 4 │ Edu  │ Natal  │ 1B    │  7.5
+ 5 │ Bia  │ NULL   │ 1A    │    5
+5 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">4 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Escolher e ordenar as colunas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>As colunas aparecem na <b>ordem da lista</b>, não na ordem da tabela. A mesma coluna pode aparecer mais de uma vez.</p>
+<p>O resultado tem <b>uma linha por registro</b>: a lista escolhe <b>as colunas</b>; quais <b>registros</b> aparecem é assunto do <code>WHERE</code>, na próxima aula.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nota, nome, nota <span class="k">FROM</span> aluno;</pre>
+<pre class="term">nota │ nome │ nota
+─────┼──────┼─────
+ 8.5 │ Ana  │  8.5
+...</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">5 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Calcular no SELECT</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma coluna do resultado pode ser uma <b>conta</b>: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> e <b><code>%</code></b>, o <b>resto da divisão</b> (módulo).</p>
+<p>Atenção: entre <b>inteiros</b>, <code>/</code> dá a divisão <b>inteira</b> (<code>7 / 2</code> é <code>3</code>). Para ter a vírgula, um dos lados precisa ser real: <code>7 / 2.0</code>.</p>
+<p>O <code>SELECT</code> funciona até **sem <code>FROM</code>**, como calculadora.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> <span class="n">2</span> + <span class="n">3</span> <span class="k">AS</span> soma, <span class="n">7</span> / <span class="n">2</span> <span class="k">AS</span> div,
+       <span class="n">7</span> / <span class="n">2.0</span> <span class="k">AS</span> <span class="k">real</span>, <span class="n">7</span> % <span class="n">2</span> <span class="k">AS</span> resto;</pre>
+<pre class="term">soma │ div │ real │ resto
+─────┼─────┼──────┼──────
+   5 │   3 │  3.5 │     1
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">6 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Juntar textos com ||</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>||</code></b> (duas barras) <b>junta</b> textos: é a <b>concatenação</b> do SQL. Números também podem entrar, e viram texto.</p>
+<p>Cuidado com <b><code>NULL</code></b>: qualquer conta ou junção com <code>NULL</code> dá <code>NULL</code>. <code>NULL * 10</code> não é zero; é "não sei".</p>
+<p>No MySQL, junta-se com <code>CONCAT(a, b)</code>, que o SQLite também tem.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> <span class="s">'oi'</span> || <span class="s">' mundo'</span> <span class="k">AS</span> frase,
+       <span class="n">NULL</span> * <span class="n">10</span> <span class="k">AS</span> nulo,
+       <span class="s">'Ana'</span> || <span class="n">NULL</span> <span class="k">AS</span> junta;</pre>
+<pre class="term">frase    │ nulo │ junta
+─────────┼──────┼──────
+oi mundo │ NULL │ NULL
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">7 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Apelidos com AS</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>AS apelido</code></b> dá um <b>nome</b> à coluna do resultado. Sem ele, a coluna calculada ficaria com o nome da conta inteira.</p>
+<p>Apelidos com <b>espaço</b> ou maiúsculas vão entre <b>aspas duplas</b>. Lembre: aspas <b>simples</b> são para textos (valores); aspas <b>duplas</b>, para nomes.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome <span class="k">AS</span> "Nome <span class="k">do</span> aluno",
+       nota <span class="k">AS</span> "nota final"
+<span class="k">FROM</span> aluno;</pre>
+<pre class="term">Nome do aluno │ nota final
+──────────────┼───────────
+Ana           │        8.5
+...</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">8 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>DISTINCT: sem repetição</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>SELECT DISTINCT</code></b> (distinto) tira as <b>linhas repetidas</b> do resultado: cada valor aparece <b>uma vez só</b>. A tabela não muda.</p>
+<p>Serve para perguntas como "de quais cidades vêm os alunos?". O <code>NULL</code> também aparece, uma vez.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> <span class="k">DISTINCT</span> cidade <span class="k">FROM</span> aluno;</pre>
+<pre class="term">cidade
+──────
+Natal
+Caicó
+NULL
+3 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">9 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>DISTINCT com várias colunas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com várias colunas, o <code>DISTINCT</code> olha a <b>linha inteira</b>: o que não se repete é a <b>combinação</b> dos valores.</p>
+<p><code>1A</code> aparece duas vezes, mas com cidades diferentes; <code>1A | Natal</code>, que existia duas vezes, aparece uma.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> <span class="k">DISTINCT</span> turma, cidade
+<span class="k">FROM</span> aluno;</pre>
+<pre class="term">turma │ cidade
+──────┼───────
+1A    │ Natal
+1B    │ Caicó
+1B    │ Natal
+1A    │ NULL
+4 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">10 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Comentários e maiúsculas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>--</code></b> comenta até o fim da linha; <b><code>/* ... */</code></b> comenta um trecho de várias linhas. O banco ignora os comentários.</p>
+<p>As palavras do SQL valem em <b>maiúsculas ou minúsculas</b>: <code>select</code> é o mesmo que <code>SELECT</code>. Escrevê-las em maiúsculas é um costume que deixa a consulta mais fácil de ler. Os <b>valores</b> de texto, esses sim, diferenciam: <code>'Natal'</code> não é <code>'natal'</code>.</p></div><div class="col"><pre class=""><span class="c">/* consulta
+   de teste */</span>
+<span class="k">select</span> nome   <span class="c">-- só o nome</span>
+<span class="k">from</span> aluno;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">11 / 24</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 07</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b><code>SELECT</code></b></td><td>consulta e devolve uma tabela de resultado (DQL)</td></tr><tr><td><b><code>FROM</code></b></td><td>a tabela consultada</td></tr><tr><td><b><code>*</code></b></td><td>todas as colunas</td></tr><tr><td><b><code>%</code></b></td><td>resto da divisão (módulo)</td></tr><tr><td><b>Divisão inteira</b></td><td><code>7 / 2</code> dá <code>3</code>; use <code>7 / 2.0</code></td></tr><tr><td><b><code>||</code></b></td><td>junta textos (concatenação)</td></tr><tr><td><b><code>AS</code></b></td><td>apelido da coluna; com espaço, entre aspas duplas</td></tr><tr><td><b><code>DISTINCT</code></b></td><td>tira as linhas repetidas do resultado</td></tr><tr><td><b>Comentário</b></td><td><code>--</code> uma linha; <code>/* */</code> um trecho</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">12 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 07</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Consultar</h4> <p>· SELECT ... FROM</p></div></div><div class="srow"><div class="node"><h4>Tudo</h4><p><code>SELECT * FROM t</code></p><p>para olhar</p></div><div class="node"><h4>Escolher</h4><p><code>SELECT nome, nota</code></p><p>na ordem da lista</p></div><div class="node"><h4>Sem <code>FROM</code></h4><p><code>SELECT 2 + 3</code></p><p>calculadora</p></div></div><div class="srow"><div class="node"><h4>Contas</h4><p><code>+ - * / %</code></p><p><code>%</code> é o resto</p></div><div class="node"><h4>Inteiros</h4><p><code>7 / 2</code> dá <code>3</code></p><p>use <code>2.0</code></p></div><div class="node"><h4>Juntar</h4><p><code>nome \|\| ' ' \|\| turma</code></p><p>concatenação</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">13 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 07</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Apelidos e repetição</h4> <p>· o resultado</p></div></div><div class="srow"><div class="node"><h4>Apelido</h4><p><code>nota * 10 AS pontos</code></p><p>nome da coluna</p></div><div class="node"><h4>Com espaço</h4><p><code>AS "nota final"</code></p><p>aspas duplas</p></div><div class="node"><h4><code>NULL</code></h4><p>em contas dá <code>NULL</code></p><p>não é zero</p></div></div><div class="srow"><div class="node"><h4><code>DISTINCT</code></h4><p>cada valor uma vez</p><p>a tabela não muda</p></div><div class="node"><h4>Várias colunas</h4><p>a combinação</p><p>a linha inteira</p></div><div class="node"><h4>Comentários</h4><p><code>--</code> e <code>/* */</code></p><p>ignorados</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">14 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 07</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>consultas.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/consultas.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">id │ nome │ cidade │ turma │ nota
+───┼──────┼────────┼───────┼─────
+ 1 │ Ana  │ Natal  │ 1A    │  8.5
+ 2 │ Rui  │ Caicó  │ 1B    │    6
+ 3 │ Lia  │ Natal  │ 1A    │    9
+ 4 │ Edu  │ Natal  │ 1B    │  7.5
+ 5 │ Bia  │ NULL   │ 1A    │    5
+5 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">15 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/consultas.db</code>, que abre no editor de SQLite. A tabela <code>aluno</code>, com cidade, turma e nota.</p></div><div class="col"><pre><span class="c">-- Aula 07 · SELECT e SELECT DISTINCT</span>
+.open banco/consultas.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> aluno;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> aluno (
+  id     <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  nome   <span class="k">TEXT</span>,
+  cidade <span class="k">TEXT</span>,
+  turma  <span class="k">TEXT</span>,
+  nota   <span class="k">REAL</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">16 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Cinco alunos; a Bia está sem cidade (<code>NULL</code>).</p></div><div class="col"><pre><span class="k">INSERT</span> <span class="k">INTO</span> aluno
+  (nome, cidade, turma, nota)
+<span class="k">VALUES</span> (<span class="s">'Ana'</span>, <span class="s">'Natal'</span>, <span class="s">'1A'</span>, <span class="n">8.5</span>),
+       (<span class="s">'Rui'</span>, <span class="s">'Caicó'</span>, <span class="s">'1B'</span>, <span class="n">6</span>),
+       (<span class="s">'Lia'</span>, <span class="s">'Natal'</span>, <span class="s">'1A'</span>, <span class="n">9</span>),
+       (<span class="s">'Edu'</span>, <span class="s">'Natal'</span>, <span class="s">'1B'</span>, <span class="n">7.5</span>),
+       (<span class="s">'Bia'</span>, <span class="n">NULL</span>, <span class="s">'1A'</span>, <span class="n">5</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">17 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Primeiro todas as colunas; depois só o nome e a nota.</p></div><div class="col"><pre><span class="c">-- * : todas as colunas</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> aluno;
+
+<span class="c">-- Só as colunas escolhidas, na ordem</span>
+<span class="k">SELECT</span> nome, nota <span class="k">FROM</span> aluno;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">18 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma coluna junta o nome e a turma; a outra multiplica a nota por 10. Cada uma ganha um apelido.</p></div><div class="col"><pre><span class="c">-- Contas, textos juntos (||) e apelidos</span>
+<span class="k">SELECT</span> nome || <span class="s">' ('</span> || turma || <span class="s">')'</span>
+         <span class="k">AS</span> aluno,
+       nota * <span class="n">10</span> <span class="k">AS</span> pontos
+<span class="k">FROM</span> aluno;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">19 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As cidades sem repetir: três, contando o <code>NULL</code>.</p></div><div class="col"><pre><span class="c">-- DISTINCT: cada valor uma vez só</span>
+<span class="k">SELECT</span> <span class="k">DISTINCT</span> cidade <span class="k">FROM</span> aluno;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">20 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As combinações de turma e cidade, cada uma uma vez.</p></div><div class="col"><pre><span class="c">-- Com duas colunas: cada dupla uma vez</span>
+<span class="k">SELECT</span> <span class="k">DISTINCT</span> turma, cidade
+<span class="k">FROM</span> aluno;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">21 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 07</span></div>
+  <h2>Parte 1 · Qual é o resultado?</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Use a tabela <code>aluno</code> da aula. Diga o resultado de cada consulta.</p>
+<div class="fill"><div>a) quantas linhas?</div><div class="blank"></div><div>b) o valor da coluna?</div><div class="blank"></div><div>c) quantas linhas?</div><div class="blank"></div><div>d) o que aparece para a Bia?</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="c">-- a)</span>
+<span class="k">SELECT</span> <span class="k">DISTINCT</span> turma <span class="k">FROM</span> aluno;
+<span class="c">-- b)</span>
+<span class="k">SELECT</span> <span class="n">10</span> / <span class="n">4</span> <span class="k">AS</span> x;
+<span class="c">-- c)</span>
+<span class="k">SELECT</span> nome <span class="k">FROM</span> aluno;
+<span class="c">-- d)</span>
+<span class="k">SELECT</span> nome || <span class="s">' - '</span> || cidade
+<span class="k">FROM</span> aluno;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">22 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 07</span></div>
+  <h2>Parte 2 · Os filmes</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>filmes.sql</code> com a tabela <code>filme</code> (<code>titulo</code>, <code>genero</code>, <code>ano</code>, <code>minutos</code>) e cinco filmes.</p>
+<ol><li>Mostre o título e a duração em <b>horas</b> (<code>minutos / 60.0</code>), com o apelido <code>horas</code>.</li><li>Mostre os gêneros <b>sem repetir</b>.</li><li>Mostre uma coluna <code>ficha</code> com <code>titulo (ano)</code>.</li></ol></div><div class="col"><pre class="term">titulo  │              horas
+────────┼───────────────────
+Robôs   │ 1.5833333333333333
+...
+genero
+────────
+animação
+ação
+drama
+3 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">23 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 07</span></div>
+  <h2>As cidades dos clientes</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>cidades.sql</code> com <code>cliente</code> (<code>nome</code>, <code>cidade</code>, <code>estado</code>) e oito clientes, com cidades e estados repetidos.</p>
+<p>Mostre: os estados sem repetir; as duplas cidade e estado sem repetir, numa coluna só <code>cidade/UF</code> com o apelido <code>"Cidade e UF"</code>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>A coluna tem o nome com espaço?</li></ul></div><div class="col"><pre class="term">Cidade e UF
+──────────────
+Natal/RN
+Mossoró/RN
+João Pessoa/PB
+Fortaleza/CE
+4 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 08 · WHERE, operadores relacionais e lógicos</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 07</span><span class="pg">24 / 24</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

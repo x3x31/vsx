@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 13 · GROUP BY e HAVING · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 13 · GROUP BY e HAVING</span>
+  <div class="bar-actions">
+    <a href="13-group-having.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 13</p>
+    <h1>GROUP BY e HAVING</h1>
+    <div class="rule"></div>
+    <p class="sub">Fazer um resumo para cada grupo de registros, como a média por disciplina, e filtrar os grupos com HAVING.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>medias.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 13</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Separar os registros em <b>grupos</b> com <b><code>GROUP BY</code></b>.</li><li>Calcular uma <b>agregação por grupo</b>: a média por disciplina, o total por vendedor.</li><li>Filtrar <b>grupos</b> com <b><code>HAVING</code></b> e saber a diferença para o <code>WHERE</code>.</li><li>Conhecer a <b>ordem</b> em que o banco faz cada parte do <code>SELECT</code>.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">2 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>GROUP BY: um resumo por grupo</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Na aula passada, a agregação resumia <b>todos</b> os registros numa linha. <b><code>GROUP BY coluna</code></b> (agrupar por) separa os registros em <b>grupos</b>, um para cada valor da coluna, e faz o resumo de <b>cada grupo</b>.</p>
+<p>Aqui, um grupo para <code>Banco</code> e outro para <code>Web</code>: uma linha de resultado por disciplina.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> disciplina,
+       <span class="k">COUNT</span>(*) <span class="k">AS</span> notas,
+       round(<span class="k">AVG</span>(valor), <span class="n">1</span>) <span class="k">AS</span> media
+<span class="k">FROM</span> nota
+<span class="k">GROUP</span> <span class="k">BY</span> disciplina;</pre>
+<pre class="term">disciplina │ notas │ media
+───────────┼───────┼──────
+Banco      │     6 │   7.2
+Web        │     4 │   7.5
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">3 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Como o banco agrupa</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Pense em <b>montes</b>: o banco separa as notas em um monte por disciplina e depois aplica o <code>COUNT</code> e o <code>AVG</code> a <b>cada monte</b>.</p>
+<p>O resultado tem <b>uma linha por grupo</b>, não por registro. Dez notas viraram duas linhas.</p></div><div class="col"><table><tr><th>disciplina</th><th>valores do grupo</th></tr><tr><td><b>Banco</b></td><td>8, 5, 10, 7, 4, 9</td></tr><tr><td><b>Web</b></td><td>9, 7, 6, 8</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">4 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>A regra das colunas</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No <code>SELECT</code> de uma consulta com <code>GROUP BY</code>, cada coluna precisa ser: uma coluna do <b><code>GROUP BY</code></b> ou uma <b>agregação</b>.</p>
+<p>Uma coluna comum, como <code>aluno</code>, teria vários valores no mesmo grupo: qual mostrar? Os outros SGBDs dão erro. O SQLite deixa passar e mostra um valor qualquer do grupo: <b>não confie</b> nesse atalho.</p></div><div class="col"><pre class=""><span class="c">-- certo</span>
+<span class="k">SELECT</span> disciplina, <span class="k">AVG</span>(valor)
+<span class="k">FROM</span> nota <span class="k">GROUP</span> <span class="k">BY</span> disciplina;
+<span class="c">-- errado: aluno não está no GROUP BY</span>
+<span class="k">SELECT</span> disciplina, aluno, <span class="k">AVG</span>(valor)
+<span class="k">FROM</span> nota <span class="k">GROUP</span> <span class="k">BY</span> disciplina;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">5 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Agrupar por duas colunas</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com <b>duas colunas</b> no <code>GROUP BY</code>, cada grupo é uma <b>combinação</b>: Ana em Banco, Ana em Web, Lia em Banco...</p>
+<p>O <b><code>ORDER BY</code></b> organiza o resultado: sem ele, a ordem dos grupos não é garantida.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> aluno, disciplina,
+       round(<span class="k">AVG</span>(valor), <span class="n">1</span>) <span class="k">AS</span> media
+<span class="k">FROM</span> nota
+<span class="k">GROUP</span> <span class="k">BY</span> aluno, disciplina
+<span class="k">ORDER</span> <span class="k">BY</span> aluno, disciplina;</pre>
+<pre class="term">aluno │ disciplina │ media
+──────┼────────────┼──────
+Ana   │ Banco      │   7.5
+Ana   │ Web        │   8.5
+Lia   │ Banco      │   9.5
+...</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">6 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>HAVING: filtrar os grupos</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>WHERE</code> filtra <b>registros</b>, antes de agrupar. Para filtrar <b>grupos</b> pelo resultado da agregação, use <b><code>HAVING</code></b> (tendo), que vem <b>depois</b> do <code>GROUP BY</code>.</p>
+<p>Aqui: só as notas de Banco (<code>WHERE</code>), agrupadas por aluno, e só os alunos com média abaixo de 7 (<code>HAVING</code>).</p></div><div class="col"><pre class=""><span class="k">SELECT</span> aluno, round(<span class="k">AVG</span>(valor), <span class="n">1</span>)
+         <span class="k">AS</span> media
+<span class="k">FROM</span> nota
+<span class="k">WHERE</span> disciplina = <span class="s">'Banco'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> aluno
+<span class="k">HAVING</span> <span class="k">AVG</span>(valor) &lt; <span class="n">7</span>;</pre>
+<pre class="term">aluno │ media
+──────┼──────
+Rui   │   4.5
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">7 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Agregação no WHERE dá erro</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>WHERE</code> roda <b>antes</b> dos grupos existirem: ainda não há média para comparar. Por isso uma agregação no <code>WHERE</code> dá <b>erro</b>.</p>
+<p>Regra prática: condição sobre <b>uma coluna</b> vai no <code>WHERE</code>; condição sobre <b>uma agregação</b> (<code>COUNT</code>, <code>AVG</code>...) vai no <code>HAVING</code>.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> aluno <span class="k">FROM</span> nota
+<span class="k">WHERE</span> <span class="k">AVG</span>(valor) &lt; <span class="n">7</span>
+<span class="k">GROUP</span> <span class="k">BY</span> aluno;
+
+<span class="k">SELECT</span> aluno, <span class="k">COUNT</span>(*) <span class="k">AS</span> n
+<span class="k">FROM</span> nota <span class="k">GROUP</span> <span class="k">BY</span> aluno
+<span class="k">HAVING</span> <span class="k">COUNT</span>(*) &gt;= <span class="n">4</span>;</pre>
+<pre class="term">Erro na linha 2: misuse of
+aggregate: AVG()</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">8 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>A ordem das partes</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Escrevemos o <code>SELECT</code> primeiro, mas o banco faz as partes <b>nesta ordem</b>. Ela explica as regras da aula: o <code>WHERE</code> não vê agregações; o <code>ORDER BY</code> já pode usar os apelidos.</p>
+<p>Na escrita, as partes também têm ordem fixa: <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>ORDER BY</code>, <code>LIMIT</code>.</p></div><div class="col"><table><tr><th>Passo</th><th>Parte</th><th>Faz</th></tr><tr><td>1</td><td><code>FROM</code></td><td>pega a tabela</td></tr><tr><td>2</td><td><code>WHERE</code></td><td>filtra os registros</td></tr><tr><td>3</td><td><code>GROUP BY</code></td><td>monta os grupos</td></tr><tr><td>4</td><td><code>HAVING</code></td><td>filtra os grupos</td></tr><tr><td>5</td><td><code>SELECT</code></td><td>calcula as colunas</td></tr><tr><td>6</td><td><code>ORDER BY</code></td><td>ordena</td></tr><tr><td>7</td><td><code>LIMIT</code></td><td>corta</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">9 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Ordenar e juntar os valores</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>ORDER BY</code> pode usar a <b>agregação</b> ou o <b>apelido</b>: as maiores notas de cada bimestre, da maior para a menor.</p>
+<p><b><code>group_concat(coluna, ', ')</code></b> junta os valores do grupo num texto só: todas as notas de cada aluno. É do SQLite e do MySQL; o PostgreSQL usa <code>string_agg</code>.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> aluno,
+  group_concat(valor, <span class="s">', '</span>) <span class="k">AS</span> notas
+<span class="k">FROM</span> nota
+<span class="k">GROUP</span> <span class="k">BY</span> aluno;</pre>
+<pre class="term">aluno │ notas
+──────┼───────────────────
+Ana   │ 8.0, 9.0, 7.0, 8.0
+Lia   │ 10.0, 6.0, 9.0
+Rui   │ 5.0, 7.0, 4.0</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">10 / 22</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 13</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b><code>GROUP BY</code></b></td><td>separa os registros em grupos e resume cada um</td></tr><tr><td><b>Grupo</b></td><td>os registros com o mesmo valor nas colunas do <code>GROUP BY</code></td></tr><tr><td><b><code>HAVING</code></b></td><td>filtra os grupos pelo resultado da agregação</td></tr><tr><td>**<code>WHERE</code> x <code>HAVING</code>**</td><td>registros antes de agrupar x grupos depois</td></tr><tr><td><b>Ordem das partes</b></td><td><code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>ORDER BY</code>, <code>LIMIT</code></td></tr><tr><td><b><code>group_concat</code></b></td><td>junta os valores do grupo num texto</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">11 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 13</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>GROUP BY</h4> <p>· um resumo por grupo</p></div></div><div class="srow"><div class="node"><h4>Agrupar</h4><p><code>GROUP BY disciplina</code></p><p>uma linha por valor</p></div><div class="node"><h4>Duas colunas</h4><p><code>GROUP BY aluno, disciplina</code></p><p>cada combinação</p></div><div class="node"><h4>Regra</h4><p>coluna do grupo ou agregação</p><p>o resto é erro</p></div></div><div class="srow"><div class="node"><h4>Montes</h4><p>separa e resume</p><p><code>COUNT</code>, <code>AVG</code> por grupo</p></div><div class="node"><h4>Ordem dos grupos</h4><p><code>ORDER BY</code></p><p>senão, não garantida</p></div><div class="node"><h4>Juntar</h4><p><code>group_concat(v, ', ')</code></p><p>SQLite e MySQL</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">12 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 13</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>HAVING</h4> <p>· filtra os grupos</p></div></div><div class="srow"><div class="node"><h4><code>WHERE</code></h4><p>registros, antes</p><p>colunas</p></div><div class="node"><h4><code>HAVING</code></h4><p>grupos, depois</p><p>agregações</p></div><div class="node"><h4><code>WHERE AVG(...)</code></h4><p>erro</p><p>use <code>HAVING</code></p></div></div><div class="srow"><div class="node"><h4>Ordem do banco</h4><p><code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code></p><p>depois <code>HAVING</code></p></div><div class="node"><h4>Depois</h4><p><code>SELECT</code>, <code>ORDER BY</code></p><p>e <code>LIMIT</code></p></div><div class="node"><h4>Apelido</h4><p>vale no <code>ORDER BY</code></p><p>já existe lá</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">13 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 13</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>medias.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/boletim.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">disciplina │ notas │ media
+───────────┼───────┼──────
+Banco      │     6 │   7.2
+Web        │     4 │   7.5
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">14 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/boletim.db</code>, que abre no editor de SQLite. A tabela de notas.</p></div><div class="col"><pre><span class="c">-- Aula 13 · GROUP BY e HAVING</span>
+.open banco/boletim.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> nota;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> nota (
+  aluno      <span class="k">TEXT</span>,
+  disciplina <span class="k">TEXT</span>,
+  bimestre   <span class="k">INTEGER</span>,
+  valor      <span class="k">REAL</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">15 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Dez notas de três alunos, em duas disciplinas e dois bimestres.</p></div><div class="col"><pre><span class="k">INSERT</span> <span class="k">INTO</span> nota <span class="k">VALUES</span>
+  (<span class="s">'Ana'</span>, <span class="s">'Banco'</span>, <span class="n">1</span>, <span class="n">8</span>),
+  (<span class="s">'Ana'</span>, <span class="s">'Web'</span>, <span class="n">1</span>, <span class="n">9</span>),
+  (<span class="s">'Rui'</span>, <span class="s">'Banco'</span>, <span class="n">1</span>, <span class="n">5</span>),
+  (<span class="s">'Rui'</span>, <span class="s">'Web'</span>, <span class="n">1</span>, <span class="n">7</span>),
+  (<span class="s">'Lia'</span>, <span class="s">'Banco'</span>, <span class="n">1</span>, <span class="n">10</span>),
+  (<span class="s">'Lia'</span>, <span class="s">'Web'</span>, <span class="n">1</span>, <span class="n">6</span>),
+  (<span class="s">'Ana'</span>, <span class="s">'Banco'</span>, <span class="n">2</span>, <span class="n">7</span>),
+  (<span class="s">'Rui'</span>, <span class="s">'Banco'</span>, <span class="n">2</span>, <span class="n">4</span>),
+  (<span class="s">'Lia'</span>, <span class="s">'Banco'</span>, <span class="n">2</span>, <span class="n">9</span>),
+  (<span class="s">'Ana'</span>, <span class="s">'Web'</span>, <span class="n">2</span>, <span class="n">8</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">16 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um grupo por disciplina: quantas notas e a média de cada uma.</p></div><div class="col"><pre><span class="c">-- Um resumo por disciplina</span>
+<span class="k">SELECT</span> disciplina,
+       <span class="k">COUNT</span>(*) <span class="k">AS</span> notas,
+       round(<span class="k">AVG</span>(valor), <span class="n">1</span>) <span class="k">AS</span> media
+<span class="k">FROM</span> nota
+<span class="k">GROUP</span> <span class="k">BY</span> disciplina;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">17 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um grupo por combinação de aluno e disciplina, em ordem.</p></div><div class="col"><pre><span class="c">-- Por aluno e disciplina (duas colunas)</span>
+<span class="k">SELECT</span> aluno, disciplina,
+       round(<span class="k">AVG</span>(valor), <span class="n">1</span>) <span class="k">AS</span> media
+<span class="k">FROM</span> nota
+<span class="k">GROUP</span> <span class="k">BY</span> aluno, disciplina
+<span class="k">ORDER</span> <span class="k">BY</span> aluno, disciplina;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">18 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>WHERE</code> pega só as notas de Banco; o <code>HAVING</code> deixa só os alunos com média abaixo de 7.</p></div><div class="col"><pre><span class="c">-- WHERE filtra as notas, antes;</span>
+<span class="c">-- HAVING filtra os grupos, depois</span>
+<span class="k">SELECT</span> aluno, round(<span class="k">AVG</span>(valor), <span class="n">1</span>)
+         <span class="k">AS</span> media
+<span class="k">FROM</span> nota
+<span class="k">WHERE</span> disciplina = <span class="s">'Banco'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> aluno
+<span class="k">HAVING</span> <span class="k">AVG</span>(valor) &lt; <span class="n">7</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">19 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 13</span></div>
+  <h2>Parte 1 · Onde vai a condição?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Para cada pedido, diga se a condição vai no <b><code>WHERE</code></b> ou no <b><code>HAVING</code></b>, e escreva-a.</p>
+<div class="fill"><div>a) só as vendas de 2026</div><div class="blank"></div><div>b) só os vendedores com mais de 10 vendas</div><div class="blank"></div><div>c) só os produtos com preço acima de 50</div><div class="blank"></div><div>d) só as cidades cuja soma de vendas passa de 1000</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">SELECT</span> vendedor,
+       <span class="k">COUNT</span>(*), <span class="k">SUM</span>(valor)
+<span class="k">FROM</span> venda
+<span class="c">-- WHERE ... ?</span>
+<span class="k">GROUP</span> <span class="k">BY</span> vendedor
+<span class="c">-- HAVING ... ?</span>
+;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">20 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 13</span></div>
+  <h2>Parte 2 · Os pedidos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>pedidos.sql</code> com a tabela <code>pedido</code> (<code>cliente</code>, <code>cidade</code>, <code>valor</code>) e oito pedidos de três cidades.</p>
+<ol><li>Por cidade: quantos pedidos e o total, do maior total para o menor.</li><li>Por cliente: a média dos pedidos, só dos clientes com <b>2 pedidos ou mais</b>.</li></ol></div><div class="col"><pre class="term">cidade  │ pedidos │ total
+────────┼─────────┼──────
+Natal   │       4 │   610
+Caicó   │       2 │   330
+Mossoró │       2 │   140
+3 linha(s)
+cliente │ media
+────────┼──────
+Ana     │   150
+Rui     │    95
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">21 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 13</span></div>
+  <h2>Os empréstimos da biblioteca</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>biblioteca.sql</code> com <code>emprestimo</code> (<code>leitor</code>, <code>genero</code>, <code>dias</code>, <code>devolvido</code> 0 ou 1) e doze empréstimos.</p>
+<p>Mostre, por gênero, quantos empréstimos e a média de dias, só dos livros <b>devolvidos</b>, e só dos gêneros com média <b>acima de 7 dias</b>, do mais emprestado para o menos.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O <code>devolvido</code> está no <code>WHERE</code> e a média no <code>HAVING</code>?</li></ul></div><div class="col"><pre class="term">genero   │ emprestimos │ media
+─────────┼─────────────┼──────
+romance  │           4 │   9.5
+aventura │           3 │   8.3
+2 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 14 · INNER JOIN</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 13</span><span class="pg">22 / 22</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 18 · UNION e UNION ALL · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 18 · UNION e UNION ALL</span>
+  <div class="bar-actions">
+    <a href="18-union.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 18</p>
+    <h1>UNION e UNION ALL</h1>
+    <div class="rule"></div>
+    <p class="sub">Empilhar o resultado de duas consultas numa lista só, com ou sem as repetições.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>agenda.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 18</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li><b>Empilhar</b> os resultados de duas consultas com <b><code>UNION</code></b>.</li><li>Saber a diferença entre <b><code>UNION</code></b> (sem repetir) e <b><code>UNION ALL</code></b> (com as repetições).</li><li>Seguir as <b>regras</b>: o mesmo número de colunas e um <code>ORDER BY</code> só, no fim.</li><li>Conhecer <b><code>INTERSECT</code></b> e <b><code>EXCEPT</code></b>: o que está nas duas e o que está só numa.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">2 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>JOIN junta ao lado; UNION empilha</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b><code>JOIN</code></b> põe colunas <b>ao lado</b>: cada linha ganha as colunas da outra tabela. O <b><code>UNION</code></b> (união) põe linhas <b>embaixo</b>: o resultado de uma consulta, e depois o da outra.</p>
+<p>Use quando duas tabelas guardam coisas <b>parecidas</b>, como clientes e fornecedores, e você quer <b>uma lista só</b>, como todas as cidades da agenda.</p></div><div class="col"><table><tr><th>Operação</th><th>Junta</th><th>Resultado</th></tr><tr><td><code>JOIN</code></td><td>colunas</td><td>linhas mais largas</td></tr><tr><td><code>UNION</code></td><td>linhas</td><td>lista mais comprida</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">3 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>UNION: sem repetir</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>SELECT ... UNION SELECT ...</code></b> roda as duas consultas e <b>empilha</b> os resultados. O <code>UNION</code> também <b>tira as repetições</b>, como o <code>DISTINCT</code>.</p>
+<p>Natal aparece em três registros (dois clientes e um fornecedor), mas sai <b>uma vez só</b>.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> cidade <span class="k">FROM</span> cliente
+<span class="k">UNION</span>
+<span class="k">SELECT</span> cidade <span class="k">FROM</span> fornecedor
+<span class="k">ORDER</span> <span class="k">BY</span> cidade;</pre>
+<pre class="term">cidade
+───────
+Caicó
+Mossoró
+Natal
+3 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">4 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>UNION ALL: com as repetições</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>UNION ALL</code></b> (união de todos) empilha <b>tudo</b>, sem tirar as repetições: Natal aparece três vezes.</p>
+<p>É <b>mais rápido</b>, porque o banco não precisa comparar as linhas. Use quando as repetições importam (para contar, por exemplo) ou quando você sabe que não há repetição.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> cidade <span class="k">FROM</span> cliente
+<span class="k">UNION</span> <span class="k">ALL</span>
+<span class="k">SELECT</span> cidade <span class="k">FROM</span> fornecedor;</pre>
+<pre class="term">cidade
+───────
+Natal
+Caicó
+Natal
+Natal
+Mossoró
+5 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">5 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>As regras do UNION</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><ol><li>As consultas precisam ter o <b>mesmo número de colunas</b>, senão dá erro.</li><li>Os <b>nomes</b> das colunas vêm da <b>primeira</b> consulta: <code>empresa</code> vira <code>nome</code>.</li><li>As colunas são ligadas pela <b>posição</b>, não pelo nome: a 1ª com a 1ª, a 2ª com a 2ª.</li></ol></div><div class="col"><pre class=""><span class="k">SELECT</span> nome, cidade <span class="k">FROM</span> cliente
+<span class="k">UNION</span>
+<span class="k">SELECT</span> empresa <span class="k">FROM</span> fornecedor;</pre>
+<pre class="term">Erro na linha 1: SELECTs to
+the left and right of UNION
+do not have the same number
+of result columns</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">6 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Uma lista com o tipo</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma coluna com um <b>valor fixo</b>, como <b><code>'cliente' AS tipo</code></b>, marca de onde veio cada linha. Na segunda consulta basta o valor: o nome da coluna vem da primeira.</p>
+<p>Assim a agenda junta clientes e fornecedores numa lista só, sem perder a origem.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome, <span class="s">'cliente'</span> <span class="k">AS</span> tipo
+<span class="k">FROM</span> cliente <span class="k">UNION</span> <span class="k">ALL</span>
+<span class="k">SELECT</span> empresa, <span class="s">'fornecedor'</span>
+<span class="k">FROM</span> fornecedor <span class="k">ORDER</span> <span class="k">BY</span> nome;</pre>
+<pre class="term">nome      │ tipo
+──────────┼───────────
+Ana       │ cliente
+Lia       │ cliente
+Papelex   │ fornecedor
+Rui       │ cliente
+Tinta Boa │ fornecedor</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">7 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Um ORDER BY só, no fim</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b><code>ORDER BY</code></b> ordena o resultado <b>já empilhado</b>: vem <b>uma vez só</b>, depois da última consulta. No meio, dá erro.</p>
+<p>Para usar o resultado do <code>UNION</code> em outra conta, ponha-o numa **subconsulta no <code>FROM</code>**, como na aula passada: aqui, contar as linhas.</p></div><div class="col"><pre class=""><span class="c">-- erro: ORDER BY no meio</span>
+<span class="k">SELECT</span> cidade <span class="k">FROM</span> cliente
+<span class="k">ORDER</span> <span class="k">BY</span> cidade
+<span class="k">UNION</span>
+<span class="k">SELECT</span> cidade <span class="k">FROM</span> fornecedor;
+
+<span class="c">-- contar o resultado do UNION ALL</span>
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> n <span class="k">FROM</span> (
+  <span class="k">SELECT</span> cidade <span class="k">FROM</span> cliente
+  <span class="k">UNION</span> <span class="k">ALL</span>
+  <span class="k">SELECT</span> cidade <span class="k">FROM</span> fornecedor
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">8 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>INTERSECT e EXCEPT</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Da mesma família do <code>UNION</code>, os <b>operadores de conjunto</b>:</p>
+<ul><li><b><code>INTERSECT</code></b> (interseção): só as linhas que estão <b>nas duas</b> consultas: Natal tem cliente <b>e</b> fornecedor;</li><li><b><code>EXCEPT</code></b> (exceto): as linhas da <b>primeira</b> que <b>não estão</b> na segunda: Caicó tem cliente, mas não tem fornecedor.</li></ul>
+<p>O SQLite e o PostgreSQL têm os dois; o MySQL, desde a 8.0.31.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> cidade <span class="k">FROM</span> cliente
+<span class="k">INTERSECT</span>
+<span class="k">SELECT</span> cidade <span class="k">FROM</span> fornecedor;
+<span class="c">-- Natal</span>
+
+<span class="k">SELECT</span> cidade <span class="k">FROM</span> cliente
+<span class="k">EXCEPT</span>
+<span class="k">SELECT</span> cidade <span class="k">FROM</span> fornecedor;
+<span class="c">-- Caicó</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">9 / 20</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 18</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b><code>UNION</code></b></td><td>empilha os resultados e tira as repetições</td></tr><tr><td><b><code>UNION ALL</code></b></td><td>empilha tudo, com as repetições; mais rápido</td></tr><tr><td><b>Operador de conjunto</b></td><td>junta resultados inteiros: <code>UNION</code>, <code>INTERSECT</code>, <code>EXCEPT</code></td></tr><tr><td><b><code>INTERSECT</code></b></td><td>interseção: só o que está nas duas consultas</td></tr><tr><td><b><code>EXCEPT</code></b></td><td>o que está na primeira e não está na segunda</td></tr><tr><td><b>Valor fixo</b></td><td>coluna com um texto escrito na consulta, como <code>'cliente'</code></td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">10 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 18</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>UNION</h4> <p>· empilhar resultados</p></div></div><div class="srow"><div class="node"><h4><code>JOIN</code></h4><p>junta colunas</p><p>ao lado</p></div><div class="node"><h4><code>UNION</code></h4><p>junta linhas</p><p>embaixo</p></div><div class="node"><h4><code>UNION</code></h4><p>tira as repetições</p><p>como <code>DISTINCT</code></p></div></div><div class="srow"><div class="node"><h4><code>UNION ALL</code></h4><p>mantém as repetições</p><p>mais rápido</p></div><div class="node"><h4>Tipo</h4><p><code>'cliente' AS tipo</code></p><p>marca a origem</p></div><div class="node"><h4>Contar</h4><p><code>UNION</code> no <code>FROM</code></p><p>subconsulta</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">11 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 18</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>As regras</h4> <p>· e os outros operadores</p></div></div><div class="srow"><div class="node"><h4>Colunas</h4><p>mesmo número</p><p>senão, erro</p></div><div class="node"><h4>Nomes</h4><p>da primeira consulta</p><p>ligadas pela posição</p></div><div class="node"><h4><code>ORDER BY</code></h4><p>um só, no fim</p><p>no meio é erro</p></div></div><div class="srow"><div class="node"><h4><code>INTERSECT</code></h4><p>nas duas</p><p>interseção</p></div><div class="node"><h4><code>EXCEPT</code></h4><p>só na primeira</p><p>Oracle: <code>MINUS</code></p></div><div class="node"><h4>MySQL</h4><p><code>INTERSECT</code>, <code>EXCEPT</code></p><p>desde 8.0.31</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">12 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 18</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>agenda.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/agenda.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">cidade
+───────
+Caicó
+Mossoró
+Natal
+3 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">13 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/agenda.db</code>, que abre no editor de SQLite. Duas tabelas parecidas, com colunas de nomes diferentes.</p></div><div class="col"><pre><span class="c">-- Aula 18 · UNION e UNION ALL</span>
+.open banco/agenda.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> cliente;
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> fornecedor;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> cliente (
+  nome   <span class="k">TEXT</span>,
+  cidade <span class="k">TEXT</span>
+);
+<span class="k">CREATE</span> <span class="k">TABLE</span> fornecedor (
+  empresa <span class="k">TEXT</span>,
+  cidade  <span class="k">TEXT</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">14 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Três clientes e dois fornecedores; Natal aparece nas duas tabelas.</p></div><div class="col"><pre><span class="k">INSERT</span> <span class="k">INTO</span> cliente <span class="k">VALUES</span>
+  (<span class="s">'Ana'</span>, <span class="s">'Natal'</span>), (<span class="s">'Rui'</span>, <span class="s">'Caicó'</span>),
+  (<span class="s">'Lia'</span>, <span class="s">'Natal'</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> fornecedor <span class="k">VALUES</span>
+  (<span class="s">'Papelex'</span>, <span class="s">'Natal'</span>),
+  (<span class="s">'Tinta Boa'</span>, <span class="s">'Mossoró'</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">15 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>UNION</code> tira as repetições; o <code>UNION ALL</code> mantém.</p></div><div class="col"><pre><span class="c">-- UNION: as cidades, sem repetir</span>
+<span class="k">SELECT</span> cidade <span class="k">FROM</span> cliente
+<span class="k">UNION</span>
+<span class="k">SELECT</span> cidade <span class="k">FROM</span> fornecedor
+<span class="k">ORDER</span> <span class="k">BY</span> cidade;
+
+<span class="c">-- UNION ALL: com as repetições</span>
+<span class="k">SELECT</span> cidade <span class="k">FROM</span> cliente
+<span class="k">UNION</span> <span class="k">ALL</span>
+<span class="k">SELECT</span> cidade <span class="k">FROM</span> fornecedor;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">16 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma lista só, com a coluna <code>tipo</code> marcando a origem.</p></div><div class="col"><pre><span class="c">-- Uma lista só, com o tipo</span>
+<span class="k">SELECT</span> nome, <span class="s">'cliente'</span> <span class="k">AS</span> tipo
+<span class="k">FROM</span> cliente
+<span class="k">UNION</span> <span class="k">ALL</span>
+<span class="k">SELECT</span> empresa, <span class="s">'fornecedor'</span>
+<span class="k">FROM</span> fornecedor
+<span class="k">ORDER</span> <span class="k">BY</span> nome;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">17 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 18</span></div>
+  <h2>Parte 1 · UNION ou UNION ALL?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Tabelas <code>turma_a (nome)</code> e <code>turma_b (nome)</code>. Escolha e explique.</p>
+<div class="fill"><div>a) a lista de <b>todos</b> os nomes, sem repetir</div><div class="blank"></div><div>b) quantos <b>cadastros</b> há nas duas turmas</div><div class="blank"></div><div>c) os nomes que estão <b>nas duas</b> turmas</div><div class="blank"></div><div>d) os nomes da turma A que <b>não</b> estão na B</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">SELECT</span> nome <span class="k">FROM</span> turma_a
+___
+<span class="k">SELECT</span> nome <span class="k">FROM</span> turma_b;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">18 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 18</span></div>
+  <h2>Parte 2 · O estoque</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>estoque.sql</code> com <code>loja</code> (<code>produto</code>, <code>qtd</code>) e <code>deposito</code> (<code>produto</code>, <code>qtd</code>).</p>
+<ol><li>A lista de produtos dos dois lugares, sem repetir, em ordem.</li><li>Todos os registros com o local (<code>'loja'</code> ou <code>'depósito'</code>), em ordem de produto e local.</li></ol></div><div class="col"><pre class="term">produto
+───────
+Caneta
+Lápis
+Régua
+3 linha(s)
+produto │ local    │ qtd
+────────┼──────────┼────
+Caneta  │ depósito │  40
+Caneta  │ loja     │  12
+Lápis   │ loja     │  30
+Régua   │ depósito │   8
+4 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">19 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 18</span></div>
+  <h2>O estoque total</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No mesmo <code>estoque.sql</code>, mostre o <b>total</b> de cada produto somando a loja e o depósito.</p>
+<p>Empilhe os dois com <b><code>UNION ALL</code></b> numa subconsulta no <code>FROM</code> e agrupe por produto.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Usou <code>UNION ALL</code>? Com <code>UNION</code>, duas linhas iguais (mesmo produto e mesma quantidade) virariam uma só.</li></ul></div><div class="col"><pre class="term">produto │ total
+────────┼──────
+Caneta  │    52
+Lápis   │    30
+Régua   │     8
+3 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 19 · CASE WHEN</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 18</span><span class="pg">20 / 20</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

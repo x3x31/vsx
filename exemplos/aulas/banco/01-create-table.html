@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 01 · CREATE DATABASE, CREATE TABLE e tipos de dados · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 01 · CREATE DATABASE, CREATE TABLE e tipos de dados</span>
+  <div class="bar-actions">
+    <a href="01-create-table.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 01</p>
+    <h1>CREATE DATABASE, CREATE TABLE e tipos de dados</h1>
+    <div class="rule"></div>
+    <p class="sub">Criar o banco e a primeira tabela, escolhendo o tipo de cada coluna, e entender como o SQLite guarda cada valor.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>loja.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 01</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é um <b>banco de dados</b>, um <b>SGBD</b> e a linguagem <b>SQL</b>.</li><li>Criar um banco: com <b><code>CREATE DATABASE</code></b> nos servidores e com <b><code>.open</code></b> no SQLite.</li><li>Criar uma tabela com <b><code>CREATE TABLE</code></b>, dando nome e tipo a cada coluna.</li><li>Reconhecer as <b>cinco classes</b> de valor do SQLite e a <b>afinidade</b> das colunas.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">2 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>Banco de dados e SGBD</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>banco de dados</b> é um conjunto <b>organizado</b> de dados guardados para consulta: os alunos de uma escola, os produtos de uma loja.</p>
+<p>Quem cuida dele é o <b>SGBD</b> (Sistema Gerenciador de Banco de Dados): o programa que grava, procura, protege e devolve os dados.</p>
+<p>Nos bancos <b>relacionais</b>, os dados ficam em <b>tabelas</b>: cada <b>linha</b> (registro) é um item e cada <b>coluna</b> (campo) é uma informação dele.</p></div><div class="col"><table><tr><th>SGBD</th><th>Onde se usa</th></tr><tr><td><b>SQLite</b></td><td>celulares, apps, o vsx</td></tr><tr><td><b>MySQL</b></td><td>sites e sistemas web</td></tr><tr><td><b>PostgreSQL</b></td><td>sistemas grandes</td></tr><tr><td><b>SQL Server</b></td><td>empresas (Microsoft)</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">3 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>A linguagem SQL</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>SQL</b> (Structured Query Language, linguagem estruturada de consulta) é a língua comum dos bancos relacionais: o mesmo <code>SELECT</code> funciona no SQLite, no MySQL e no PostgreSQL, com pequenas diferenças.</p>
+<p>Os comandos se dividem em grupos, e esta disciplina passa por todos eles. Cada <b>comando</b> termina com <b>ponto e vírgula</b>.</p></div><div class="col"><table><tr><th>Grupo</th><th>Para quê</th><th>Comandos</th></tr><tr><td><b>DDL</b></td><td>definir a estrutura</td><td><code>CREATE</code>, <code>ALTER</code>, <code>DROP</code></td></tr><tr><td><b>DML</b></td><td>mexer nos dados</td><td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></td></tr><tr><td><b>DQL</b></td><td>consultar</td><td><code>SELECT</code></td></tr><tr><td><b>DCL</b></td><td>dar permissões</td><td><code>GRANT</code>, <code>REVOKE</code></td></tr><tr><td><b>TCL</b></td><td>controlar transações</td><td><code>BEGIN</code>, <code>COMMIT</code></td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">4 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>CREATE DATABASE nos servidores</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No MySQL, no PostgreSQL e no SQL Server, o SGBD é um <b>servidor</b>: um programa que fica ligado e guarda <b>vários bancos</b>.</p>
+<p>Lá, <b><code>CREATE DATABASE</code></b> cria um banco novo e vazio. No MySQL, <b><code>USE</code></b> escolhe o banco em que os próximos comandos vão agir; no PostgreSQL, você se conecta a ele.</p>
+<p>Esses comandos <b>não existem</b> no SQLite.</p></div><div class="col"><pre class=""><span class="c">-- MySQL (não roda no SQLite)</span>
+<span class="k">CREATE</span> <span class="k">DATABASE</span> escola;
+USE escola;
+
+<span class="c">-- PostgreSQL</span>
+<span class="k">CREATE</span> <span class="k">DATABASE</span> escola;
+<span class="c">-- e se conecta: \c escola</span>
+
+<span class="c">-- apagar o banco inteiro</span>
+<span class="k">DROP</span> <span class="k">DATABASE</span> escola;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">5 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>No SQLite, o banco é um arquivo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>SQLite</b> não tem servidor: o banco inteiro é <b>um arquivo</b> (<code>.db</code>, <code>.sqlite</code>). Criar o banco é criar o arquivo.</p>
+<p>O comando <b><code>.open</code></b> abre o arquivo e, se ele não existir, cria. Ele é do programa <code>sqlite3</code> e também vale no vsx. Comandos com ponto não são SQL: não levam <code>;</code>.</p>
+<p>Sem <code>.open</code>, o banco fica só na <b>memória</b> e começa vazio a cada execução.</p></div><div class="col"><pre class=""><span class="c">-- no vsx: cria banco/loja.db</span>
+<span class="c">-- dentro da pasta do projeto</span>
+.open banco/loja.db</pre>
+<pre class="term">$ sqlite3 loja.db
+sqlite&gt; .tables</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">6 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>CREATE TABLE</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>CREATE TABLE</code></b> cria uma tabela: depois do nome, entre parênteses, vem a lista de <b>colunas</b> separadas por vírgula.</p>
+<p>Cada coluna tem um <b>nome</b> e um <b>tipo</b>, que diz que tipo de valor ela guarda. Nomes sem acento e sem espaço evitam problemas.</p>
+<p><b><code>IF NOT EXISTS</code></b> (se não existir) não dá erro quando a tabela já está lá.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> produto (
+  id       <span class="k">INTEGER</span>,
+  nome     <span class="k">TEXT</span>,
+  preco    <span class="k">REAL</span>,
+  foto     <span class="k">BLOB</span>,
+  cadastro <span class="k">TEXT</span>
+);
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span>
+  cliente (nome <span class="k">TEXT</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">7 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>As cinco classes do SQLite</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Todo valor guardado no SQLite pertence a uma de <b>cinco classes</b> de armazenamento.</p>
+<p>A função <b><code>typeof(valor)</code></b> mostra a classe de um valor: é a melhor forma de conferir o que foi gravado.</p></div><div class="col"><table><tr><th>Classe</th><th>Guarda</th><th>Exemplo</th></tr><tr><td><b>NULL</b></td><td>a falta de valor</td><td><code>NULL</code></td></tr><tr><td><b>INTEGER</b></td><td>número inteiro</td><td><code>42</code>, <code>-7</code></td></tr><tr><td><b>REAL</b></td><td>número com vírgula</td><td><code>18.9</code></td></tr><tr><td><b>TEXT</b></td><td>texto, entre aspas simples</td><td><code>'Ana'</code></td></tr><tr><td><b>BLOB</b></td><td>bytes (foto, arquivo)</td><td><code>x'FF00'</code></td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">8 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>Os tipos de outros SGBDs</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O SQLite aceita os tipos dos outros bancos, como <code>VARCHAR(50)</code> ou <code>DECIMAL</code>. Ele olha o <b>nome</b> do tipo e escolhe uma <b>afinidade</b>: a classe que a coluna prefere.</p>
+<p>Não existe tipo próprio para <b>data</b> nem para <b>verdadeiro/falso</b>: datas são <code>TEXT</code> no formato <code>'AAAA-MM-DD'</code> e lógicos são <code>0</code> e <code>1</code>.</p></div><div class="col"><table><tr><th>Tipo escrito</th><th>Afinidade</th></tr><tr><td><code>INT</code>, <code>INTEGER</code>, <code>BIGINT</code></td><td>INTEGER</td></tr><tr><td><code>VARCHAR(50)</code>, <code>CHAR</code>, <code>TEXT</code></td><td>TEXT</td></tr><tr><td><code>REAL</code>, <code>DOUBLE</code>, <code>FLOAT</code></td><td>REAL</td></tr><tr><td><code>DECIMAL</code>, <code>DATE</code>, <code>BOOLEAN</code></td><td>NUMERIC</td></tr><tr><td><code>BLOB</code></td><td>BLOB</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">9 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>Afinidade: o SQLite converte</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Afinidade</b> quer dizer: a coluna <b>tenta converter</b> o valor para a sua classe. O texto <code>'7'</code> numa coluna <code>INTEGER</code> vira o número <code>7</code>; o número <code>7</code> numa coluna <code>TEXT</code> vira o texto <code>'7'</code>.</p>
+<p>Se não der para converter (<code>'sete'</code>), o valor fica como veio. E <code>VARCHAR(5)</code> <b>não limita</b> o tamanho: o SQLite guarda o texto inteiro.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> teste (n <span class="k">INTEGER</span>, t <span class="k">TEXT</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> teste <span class="k">VALUES</span> (<span class="s">'7'</span>, <span class="n">7</span>);
+<span class="k">SELECT</span> n, typeof(n) <span class="k">AS</span> tn,
+       t, typeof(t) <span class="k">AS</span> tt
+<span class="k">FROM</span> teste;</pre>
+<pre class="term">n │ tn      │ t │ tt
+──┼─────────┼───┼─────
+7 │ integer │ 7 │ text</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">10 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>STRICT: tipos de verdade</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No fim do <code>CREATE TABLE</code>, a palavra <b><code>STRICT</code></b> (rígida) faz a tabela <b>recusar</b> o valor que não é do tipo da coluna, como nos outros SGBDs.</p>
+<p>Numa tabela <code>STRICT</code>, os tipos permitidos são <code>INTEGER</code> (ou <code>INT</code>), <code>REAL</code>, <code>TEXT</code>, <code>BLOB</code> e <code>ANY</code> (qualquer um).</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> s (
+  n <span class="k">INTEGER</span>,
+  t <span class="k">TEXT</span>
+) <span class="k">STRICT</span>;
+<span class="k">INSERT</span> <span class="k">INTO</span> s <span class="k">VALUES</span> (<span class="s">'7'</span>, <span class="n">7</span>);   <span class="c">-- ok</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> s <span class="k">VALUES</span> (<span class="s">'sete'</span>, <span class="n">7</span>);</pre>
+<pre class="term">INSERT: 1 linha(s)
+Erro na linha 6: cannot store TEXT
+value in INTEGER column s.n</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">11 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>Executar de novo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com <code>.open</code>, o banco <b>continua</b> no arquivo: na segunda execução a tabela já existe, e um novo <code>CREATE TABLE</code> dá erro.</p>
+<p><b><code>DROP TABLE IF EXISTS</code></b> apaga a tabela antes, se ela existir: o script recomeça do zero. Use nos exemplos e exercícios; num banco de verdade, apagar perde os dados.</p></div><div class="col"><pre class=""><span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> produto;
+<span class="k">CREATE</span> <span class="k">TABLE</span> produto (
+  id   <span class="k">INTEGER</span>,
+  nome <span class="k">TEXT</span>
+);</pre>
+<pre class="term">DROP TABLE: feito
+CREATE TABLE: feito</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">12 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>Conferir o desenho da tabela</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>pragma_table_info('tabela')</code></b> devolve uma linha por coluna: o nome (<code>name</code>), o tipo (<code>type</code>) e mais detalhes.</p>
+<p>No vsx também dá para <b>tocar no arquivo</b> <code>banco/loja.db</code> na árvore: abre a tela do banco, com as tabelas, as colunas e um editor de SQL.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> name, type
+<span class="k">FROM</span> pragma_table_info(<span class="s">'produto'</span>);</pre>
+<pre class="term">name     │ type
+─────────┼────────
+id       │ INTEGER
+nome     │ TEXT
+preco    │ REAL
+foto     │ BLOB
+cadastro │ TEXT
+5 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">13 / 25</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 01</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Banco de dados</b></td><td>conjunto organizado de dados para consulta</td></tr><tr><td><b>SGBD</b></td><td>o programa que grava, protege e devolve os dados</td></tr><tr><td><b>SQL</b></td><td>a linguagem dos bancos relacionais</td></tr><tr><td><b>Tabela</b></td><td>linhas (registros) e colunas (campos)</td></tr><tr><td><b><code>CREATE DATABASE</code></b></td><td>cria um banco num servidor (não existe no SQLite)</td></tr><tr><td><b><code>.open</code></b></td><td>abre ou cria o arquivo do banco no SQLite</td></tr><tr><td><b><code>CREATE TABLE</code></b></td><td>cria uma tabela com as suas colunas</td></tr><tr><td><b>Classe</b></td><td>NULL, INTEGER, REAL, TEXT ou BLOB</td></tr><tr><td><b>Afinidade</b></td><td>a classe que a coluna prefere e para a qual converte</td></tr><tr><td><b><code>STRICT</code></b></td><td>tabela que recusa o tipo errado</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">14 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 01</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Criar o banco</h4> <p>· depende do SGBD</p></div></div><div class="srow"><div class="node"><h4>Servidor</h4><p><code>CREATE DATABASE x;</code></p><p>MySQL e outros</p></div><div class="node"><h4>SQLite</h4><p><code>.open loja.db</code></p><p>o banco é um arquivo</p></div><div class="node"><h4>Sem <code>.open</code></h4><p>na memória</p><p>começa vazio</p></div></div><div class="srow"><div class="node"><h4>Tabela</h4><p><code>CREATE TABLE t (...);</code></p><p>nome e tipo</p></div><div class="node"><h4>Recomeçar</h4><p><code>DROP TABLE IF EXISTS</code></p><p>apaga antes</p></div><div class="node"><h4>Conferir</h4><p><code>pragma_table_info</code></p><p>colunas e tipos</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">15 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 01</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Tipos no SQLite</h4> <p>· cinco classes</p></div></div><div class="srow"><div class="node"><h4>Classes</h4><p>NULL, INTEGER, REAL, TEXT, BLOB</p><p><code>typeof(x)</code> mostra</p></div><div class="node"><h4>Afinidade</h4><p><code>'7'</code> vira <code>7</code> em INTEGER</p><p>converte se der</p></div><div class="node"><h4><code>STRICT</code></h4><p>recusa o tipo errado</p><p>como os outros SGBDs</p></div></div><div class="srow"><div class="node"><h4>Data</h4><p>TEXT <code>'AAAA-MM-DD'</code></p><p>sem tipo DATE</p></div><div class="node"><h4>Lógico</h4><p><code>0</code> e <code>1</code></p><p>sem BOOLEAN</p></div><div class="node"><h4><code>VARCHAR(5)</code></h4><p>afinidade TEXT</p><p>não limita o tamanho</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">16 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 01</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>loja.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/loja.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">DROP TABLE: feito
+CREATE TABLE: feito
+INSERT: 2 linha(s)
+id │ nome │ preco
+───┼──────┼──────
+ 1 │ Bola │  29.9
+ 2 │ Pipa │   4.5
+2 linha(s)
+id      │ nome │ preco │ foto
+────────┼──────┼───────┼─────
+integer │ text │ real  │ null
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">17 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> cria o arquivo <code>banco/loja.db</code> dentro da pasta do projeto.</p>
+<p><code>DROP TABLE IF EXISTS</code> deixa executar de novo.</p></div><div class="col"><pre><span class="c">-- Aula 01 · CREATE TABLE e tipos de dados</span>
+<span class="c">-- No SQLite o banco é um arquivo:</span>
+<span class="c">-- o .open abre (ou cria) banco/loja.db</span>
+.open banco/loja.db
+
+<span class="c">-- Apaga a tabela, se existir: assim dá</span>
+<span class="c">-- para executar de novo do zero</span>
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> produto;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">18 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A tabela <code>produto</code>: cada coluna com o seu tipo. A foto é <code>BLOB</code>; a data de cadastro, <code>TEXT</code>.</p></div><div class="col"><pre><span class="c">-- Uma tabela: o nome e as colunas,</span>
+<span class="c">-- cada coluna com o seu tipo</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> produto (
+  id       <span class="k">INTEGER</span>,
+  nome     <span class="k">TEXT</span>,
+  preco    <span class="k">REAL</span>,
+  foto     <span class="k">BLOB</span>,
+  cadastro <span class="k">TEXT</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">19 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Dois produtos e a consulta deles. A foto ficou sem valor: <code>NULL</code>.</p></div><div class="col"><pre><span class="c">-- Dois registros para conferir</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> produto <span class="k">VALUES</span>
+  (<span class="n">1</span>, <span class="s">'Bola'</span>, <span class="n">29.9</span>, <span class="n">NULL</span>, <span class="s">'2026-02-02'</span>),
+  (<span class="n">2</span>, <span class="s">'Pipa'</span>, <span class="n">4.5</span>, <span class="n">NULL</span>, <span class="s">'2026-02-03'</span>);
+
+<span class="k">SELECT</span> id, nome, preco <span class="k">FROM</span> produto;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">20 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>typeof</code> mostra a classe de cada valor gravado.</p></div><div class="col"><pre><span class="c">-- typeof: a classe de cada valor</span>
+<span class="k">SELECT</span> typeof(id) <span class="k">AS</span> id,
+       typeof(nome) <span class="k">AS</span> nome,
+       typeof(preco) <span class="k">AS</span> preco,
+       typeof(foto) <span class="k">AS</span> foto
+<span class="k">FROM</span> produto <span class="k">WHERE</span> id = <span class="n">1</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">21 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A afinidade em ação: o texto <code>'7'</code> virou número e o número <code>7</code> virou texto. No fim, o desenho da tabela.</p></div><div class="col"><pre><span class="c">-- Afinidade: o texto '7' vira número</span>
+<span class="c">-- numa coluna INTEGER</span>
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> teste;
+<span class="k">CREATE</span> <span class="k">TABLE</span> teste (n <span class="k">INTEGER</span>, t <span class="k">TEXT</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> teste <span class="k">VALUES</span> (<span class="s">'7'</span>, <span class="n">7</span>);
+<span class="k">SELECT</span> n, typeof(n) <span class="k">AS</span> tn,
+       t, typeof(t) <span class="k">AS</span> tt
+<span class="k">FROM</span> teste;
+
+<span class="c">-- O desenho da tabela: colunas e tipos</span>
+<span class="k">SELECT</span> name, type
+<span class="k">FROM</span> pragma_table_info(<span class="s">'produto'</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">22 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 01</span></div>
+  <h2>Parte 1 · Qual é a classe?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A tabela foi criada sem <code>STRICT</code>. Escreva o que <code>typeof</code> mostra para cada coluna depois do <code>INSERT</code>.</p>
+<div class="fill"><div>a) <code>a</code></div><div class="blank"></div><div>b) <code>b</code></div><div class="blank"></div><div>c) <code>c</code></div><div class="blank"></div><div>d) <code>d</code></div><div class="blank"></div><div>e) <code>e</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> x (
+  a <span class="k">INTEGER</span>,
+  b <span class="k">TEXT</span>,
+  c <span class="k">REAL</span>,
+  d <span class="k">INTEGER</span>,
+  e VARCHAR(<span class="n">3</span>)
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> x
+<span class="k">VALUES</span> (<span class="s">'10'</span>, <span class="n">10</span>, <span class="s">'2.5'</span>,
+        <span class="s">'dez'</span>, <span class="s">'abcdef'</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">23 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 01</span></div>
+  <h2>Parte 2 · A biblioteca</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>biblioteca.sql</code> com <code>.open banco/biblioteca.db</code>.</p>
+<ol><li>Crie a tabela <code>livro</code>: <code>codigo</code> inteiro, <code>titulo</code> texto, <code>autor</code> texto, <code>ano</code> inteiro, <code>preco</code> real e <code>emprestado</code> (0 ou 1).</li><li>Grave dois livros e mostre todos.</li><li>Mostre o desenho da tabela com <code>pragma_table_info</code>.</li></ol></div><div class="col"><pre class="term">codigo │ titulo       │  ano
+───────┼──────────────┼─────
+     1 │ Dom Casmurro │ 1899
+     2 │ Vidas Secas  │ 1938
+2 linha(s)
+name       │ type
+───────────┼────────
+codigo     │ INTEGER
+titulo     │ TEXT
+...
+emprestado │ INTEGER
+6 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">24 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 01</span></div>
+  <h2>O cinema</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>cinema.sql</code> com duas tabelas <code>STRICT</code>: <code>filme</code> (código, título, duração em minutos, classificação) e <code>sessao</code> (código, filme, data, hora, preço).</p>
+<p>Grave dois filmes e três sessões e mostre as sessões. Por último, grave um filme com duração <code>'duas horas'</code>: o erro aponta esse <code>INSERT</code>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>As datas estão como <code>'AAAA-MM-DD'</code>?</li><li>O erro vem só no último comando?</li></ul></div><div class="col"><pre class="term">codigo │ filme │ data       │ hora
+───────┼───────┼────────────┼──────
+     1 │     1 │ 2026-03-06 │ 19:00
+     2 │     1 │ 2026-03-06 │ 21:30
+     3 │     2 │ 2026-03-07 │ 15:00
+3 linha(s)
+Erro na linha 35: cannot store ...</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 02 · PRIMARY KEY, FOREIGN KEY e AUTO_INCREMENT/IDENTITY</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 01</span><span class="pg">25 / 25</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

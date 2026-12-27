@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 27 · "CTE: consultas com WITH" · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 27 · "CTE: consultas com WITH"</span>
+  <div class="bar-actions">
+    <a href="27-cte.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 27</p>
+    <h1>"CTE: consultas com WITH"</h1>
+    <div class="rule"></div>
+    <p class="sub">Dar nome a partes de uma consulta com WITH, para ler de cima para baixo, e usar a CTE recursiva para sequências e hierarquias.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>vendas.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 27</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Escrever uma <b>CTE</b> com <b><code>WITH nome AS (...)</code></b> e usá-la na consulta principal.</li><li>Saber quando a CTE é <b>mais legível</b> que uma subconsulta, e usar <b>várias</b> CTEs em sequência.</li><li>Montar uma <b>CTE recursiva</b> com <code>WITH RECURSIVE</code> para gerar uma <b>sequência</b>.</li><li>Percorrer uma <b>hierarquia</b>, como o organograma de uma empresa, com a recursão.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">2 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 27</span></div>
+  <h2>CTE: uma consulta com nome</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma <b>CTE</b> (<i>Common Table Expression</i>, expressão de tabela comum) é uma consulta com <b>nome</b>, escrita <b>antes</b> da consulta principal com <b><code>WITH</code></b> (com).</p>
+<p>Ela funciona como uma <b>tabela temporária</b> que só existe durante aquela consulta: aqui, <code>total</code> guarda a soma de cada vendedor.</p></div><div class="col"><pre class=""><span class="k">WITH</span> total <span class="k">AS</span> (
+  <span class="k">SELECT</span> vendedor, <span class="k">SUM</span>(valor) <span class="k">AS</span> soma
+  <span class="k">FROM</span> venda <span class="k">GROUP</span> <span class="k">BY</span> vendedor
+)
+<span class="k">SELECT</span> vendedor, soma <span class="k">FROM</span> total
+<span class="k">WHERE</span> soma &gt; (<span class="k">SELECT</span> <span class="k">AVG</span>(soma) <span class="k">FROM</span> total)
+<span class="k">ORDER</span> <span class="k">BY</span> soma <span class="k">DESC</span>;</pre>
+<pre class="term">vendedor │ soma
+─────────┼─────
+Lia      │  850
+Ana      │  800</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">3 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 27</span></div>
+  <h2>Por que usar CTE</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O mesmo resultado sai com <b>subconsultas</b> (aula 17), mas a soma por vendedor apareceria <b>duas vezes</b>, uma dentro da outra.</p>
+<p>Com a CTE, cada passo tem <b>nome</b> e é escrito <b>uma vez só</b>; a consulta se lê <b>de cima para baixo</b>, como uma receita: primeiro os totais, depois a comparação com a média.</p></div><div class="col"><table><tr><th></th><th>Subconsulta</th><th>CTE</th></tr><tr><td>Onde fica</td><td>dentro da consulta</td><td>antes, no <code>WITH</code></td></tr><tr><td>Nome</td><td>só apelido no <code>FROM</code></td><td>nome próprio</td></tr><tr><td>Usar 2 vezes</td><td>repete o código</td><td>usa o nome</td></tr><tr><td>Leitura</td><td>de dentro para fora</td><td>de cima para baixo</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">4 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 27</span></div>
+  <h2>Várias CTEs</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um <code>WITH</code> pode ter <b>várias</b> CTEs, separadas por <b>vírgula</b>. Cada uma pode usar as anteriores.</p>
+<p>Aqui, <code>jan</code> e <code>fev</code> separam as vendas de cada mês, e a consulta principal junta as duas para calcular a <b>diferença</b> (<code>dif</code>) de um mês para o outro.</p></div><div class="col"><pre class=""><span class="k">WITH</span>
+  jan <span class="k">AS</span> (<span class="k">SELECT</span> vendedor, valor
+          <span class="k">FROM</span> venda <span class="k">WHERE</span> mes = <span class="n">1</span>),
+  fev <span class="k">AS</span> (<span class="k">SELECT</span> vendedor, valor
+          <span class="k">FROM</span> venda <span class="k">WHERE</span> mes = <span class="n">2</span>)
+<span class="k">SELECT</span> jan.vendedor,
+  fev.valor - jan.valor <span class="k">AS</span> dif
+<span class="k">FROM</span> jan <span class="k">JOIN</span> fev
+  <span class="k">ON</span> fev.vendedor = jan.vendedor
+<span class="k">ORDER</span> <span class="k">BY</span> dif <span class="k">DESC</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">5 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 27</span></div>
+  <h2>Várias CTEs: o resultado</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Cada vendedor aparece com quanto <b>vendeu a mais</b> em fevereiro do que em janeiro.</p>
+<p>O Rui vendeu <b>menos</b>: a diferença é negativa. Sem as CTEs, seriam duas subconsultas dentro do <code>FROM</code>, cada uma com seu <code>SELECT</code> inteiro.</p></div><div class="col"><pre class="term">vendedor │ dif
+─────────┼────
+Ana      │ 200
+Lia      │  50
+Rui      │ -50</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">6 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 27</span></div>
+  <h2>CTE recursiva</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma <b>CTE recursiva</b> usa <b>ela mesma</b>: <b><code>WITH RECURSIVE</code></b> e duas partes ligadas por <b><code>UNION ALL</code></b>:</p>
+<ol><li>a <b>âncora</b>, que começa: <code>SELECT 1</code>;</li><li>a <b>parte recursiva</b>, que pega a linha anterior e faz a próxima: <code>n + 1</code>.</li></ol>
+<p>O banco repete a parte recursiva até ela <b>não trazer mais linhas</b>: o <b><code>WHERE n &lt; 5</code></b> é a condição de parada.</p></div><div class="col"><pre class=""><span class="k">WITH</span> <span class="k">RECURSIVE</span> conta(n) <span class="k">AS</span> (
+  <span class="k">SELECT</span> <span class="n">1</span>         <span class="c">-- âncora</span>
+  <span class="k">UNION</span> <span class="k">ALL</span>
+  <span class="k">SELECT</span> n + <span class="n">1</span>     <span class="c">-- recursiva</span>
+  <span class="k">FROM</span> conta
+  <span class="k">WHERE</span> n &lt; <span class="n">5</span>      <span class="c">-- parada</span>
+)
+<span class="k">SELECT</span> n <span class="k">FROM</span> conta;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">7 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 27</span></div>
+  <h2>CTE recursiva: o resultado</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A âncora traz o <b>1</b>. Cada volta da parte recursiva lê a linha que acabou de sair e soma 1: 2, 3, 4, 5.</p>
+<p>Quando o <code>n</code> chega a 5, o <code>WHERE n &lt; 5</code> não deixa passar, nenhuma linha nova sai e a recursão <b>termina</b>.</p></div><div class="col"><pre class="term">n
+─
+1
+2
+3
+4
+5</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">8 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 27</span></div>
+  <h2>A parada é obrigatória</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Sem a <b>condição de parada</b>, a parte recursiva nunca para de trazer linhas e a consulta roda <b>para sempre</b> (no vsx, o botão Parar interrompe).</p>
+<p>Como no <code>enquanto</code> do Portugol, confira sempre o que faz a repetição <b>terminar</b>. Um <code>LIMIT</code> na consulta principal também serve de freio.</p></div><div class="col"><table><tr><th>Volta</th><th>Linha anterior</th><th><code>n &lt; 5</code>?</th><th>Nova linha</th></tr><tr><td>âncora</td><td>—</td><td>—</td><td>1</td></tr><tr><td>1</td><td>1</td><td>sim</td><td>2</td></tr><tr><td>2</td><td>2</td><td>sim</td><td>3</td></tr><tr><td>...</td><td>...</td><td>...</td><td>...</td></tr><tr><td>5</td><td>5</td><td><b>não</b></td><td>(para)</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">9 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 27</span></div>
+  <h2>Recursão numa hierarquia</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O uso clássico: percorrer uma <b>hierarquia</b>, como o organograma da aula 16, em que <code>chefe_id</code> aponta para a própria tabela.</p>
+<p>A âncora pega quem <b>não tem chefe</b> (nível 0); a parte recursiva busca os <b>subordinados</b> de quem já está na lista, com nível + 1. Assim saem todos os níveis, por mais fundo que seja.</p></div><div class="col"><pre class=""><span class="k">WITH</span> <span class="k">RECURSIVE</span> arvore(id, nome, nivel)
+<span class="k">AS</span> (
+  <span class="k">SELECT</span> id, nome, <span class="n">0</span> <span class="k">FROM</span> funcionario
+  <span class="k">WHERE</span> chefe_id <span class="k">IS</span> <span class="n">NULL</span>
+  <span class="k">UNION</span> <span class="k">ALL</span>
+  <span class="k">SELECT</span> f.id, f.nome, a.nivel + <span class="n">1</span>
+  <span class="k">FROM</span> funcionario <span class="k">AS</span> f
+  <span class="k">JOIN</span> arvore <span class="k">AS</span> a
+    <span class="k">ON</span> f.chefe_id = a.id
+)
+<span class="k">SELECT</span> nome, nivel <span class="k">FROM</span> arvore;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">10 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 27</span></div>
+  <h2>O organograma</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com o nível, dá para desenhar o organograma: <b><code>substr('        ', 1, nivel * 2)</code></b> pega 2 espaços por nível, e o <code>||</code> junta com o nome.</p>
+<p>Com um self join (aula 16), só se via <b>um</b> nível por <code>JOIN</code>; com a recursão, vão <b>todos</b>.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> substr(<span class="s">'        '</span>, <span class="n">1</span>,
+         nivel * <span class="n">2</span>) || nome
+         <span class="k">AS</span> organograma
+<span class="k">FROM</span> arvore;</pre>
+<pre class="term">organograma
+───────────
+Rita
+  Caio
+  Lia
+    Téo
+      Bia</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">11 / 22</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 27</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>CTE</b></td><td>expressão de tabela comum: consulta com nome, no <code>WITH</code></td></tr><tr><td><b><code>WITH nome AS (...)</code></b></td><td>define a CTE antes da consulta principal</td></tr><tr><td><b><code>WITH RECURSIVE</code></b></td><td>CTE que usa ela mesma</td></tr><tr><td><b>Âncora</b></td><td>a primeira parte da recursiva: onde começa</td></tr><tr><td><b>Parte recursiva</b></td><td>faz a próxima linha a partir da anterior</td></tr><tr><td><b>Condição de parada</b></td><td>o que faz a recursão terminar</td></tr><tr><td><b>Hierarquia</b></td><td>registros em níveis, como chefe e subordinado</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">12 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 27</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>CTE</h4> <p>· partes da consulta com nome</p></div></div><div class="srow"><div class="node"><h4><code>WITH t AS (...)</code></h4><p>antes da consulta</p><p>usada como tabela</p></div><div class="node"><h4>Existe</h4><p>só nessa consulta</p><p>temporária</p></div><div class="node"><h4>Legível</h4><p>de cima para baixo</p><p>como receita</p></div></div><div class="srow"><div class="node"><h4>Usar 2 vezes</h4><p>pelo nome</p><p>sem repetir</p></div><div class="node"><h4>Várias</h4><p>separadas por vírgula</p><p>uma usa a outra</p></div><div class="node"><h4>Subconsulta</h4><p>mesmo resultado</p><p>de dentro para fora</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">13 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 27</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Recursiva</h4> <p>· WITH RECURSIVE</p></div></div><div class="srow"><div class="node"><h4>Âncora</h4><p>onde começa</p><p><code>SELECT 1</code></p></div><div class="node"><h4><code>UNION ALL</code></h4><p>liga as partes</p><p>âncora + recursiva</p></div><div class="node"><h4>Recursiva</h4><p>da linha anterior</p><p><code>n + 1</code></p></div></div><div class="srow"><div class="node"><h4>Parada</h4><p><code>WHERE n &lt; 5</code></p><p>senão, para sempre</p></div><div class="node"><h4>Hierarquia</h4><p>chefe → subordinado</p><p>todos os níveis</p></div><div class="node"><h4>Organograma</h4><p><code>substr</code> + <code>\|\|</code></p><p>recuo por nível</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">14 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 27</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 27</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>vendas.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/vendas.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">vendedor │ soma
+─────────┼─────
+Lia      │  850
+Ana      │  800
+2 linha(s)
+n
+─
+1
+2
+3
+4
+5
+5 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">15 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 27</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/vendas.db</code>, que abre no editor de SQLite. A tabela de vendas.</p></div><div class="col"><pre><span class="c">-- Aula 27 · CTE: consultas com WITH</span>
+.open banco/vendas.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> venda;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> venda (
+  vendedor <span class="k">TEXT</span>,
+  mes      <span class="k">INTEGER</span>,
+  valor    <span class="k">REAL</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">16 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 27</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Três vendedores, dois meses.</p></div><div class="col"><pre><span class="k">INSERT</span> <span class="k">INTO</span> venda <span class="k">VALUES</span>
+  (<span class="s">'Ana'</span>, <span class="n">1</span>, <span class="n">300</span>), (<span class="s">'Ana'</span>, <span class="n">2</span>, <span class="n">500</span>),
+  (<span class="s">'Rui'</span>, <span class="n">1</span>, <span class="n">200</span>), (<span class="s">'Rui'</span>, <span class="n">2</span>, <span class="n">150</span>),
+  (<span class="s">'Lia'</span>, <span class="n">1</span>, <span class="n">400</span>), (<span class="s">'Lia'</span>, <span class="n">2</span>, <span class="n">450</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">17 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 27</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A CTE <code>total</code> e a comparação com a média dos totais.</p></div><div class="col"><pre><span class="c">-- Um passo com nome: o total de cada um</span>
+<span class="k">WITH</span> total <span class="k">AS</span> (
+  <span class="k">SELECT</span> vendedor, <span class="k">SUM</span>(valor) <span class="k">AS</span> soma
+  <span class="k">FROM</span> venda
+  <span class="k">GROUP</span> <span class="k">BY</span> vendedor
+)
+<span class="k">SELECT</span> vendedor, soma <span class="k">FROM</span> total
+<span class="k">WHERE</span> soma &gt; (
+  <span class="k">SELECT</span> <span class="k">AVG</span>(soma) <span class="k">FROM</span> total)
+<span class="k">ORDER</span> <span class="k">BY</span> soma <span class="k">DESC</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">18 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 27</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A CTE recursiva gera os números de 1 a 5.</p></div><div class="col"><pre><span class="c">-- Recursiva: os números de 1 a 5</span>
+<span class="k">WITH</span> <span class="k">RECURSIVE</span> conta(n) <span class="k">AS</span> (
+  <span class="k">SELECT</span> <span class="n">1</span>
+  <span class="k">UNION</span> <span class="k">ALL</span>
+  <span class="k">SELECT</span> n + <span class="n">1</span> <span class="k">FROM</span> conta <span class="k">WHERE</span> n &lt; <span class="n">5</span>
+)
+<span class="k">SELECT</span> n <span class="k">FROM</span> conta;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">19 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 27</span></div>
+  <h2>Parte 1 · Leia a recursão</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Diga os números que saem (âncora; recursiva; parada), como no exemplo ao lado.</p>
+<div class="fill"><div>a) <code>2</code>; <code>n * 2</code>; <code>n &lt; 20</code></div><div class="blank"></div><div>b) <code>10</code>; <code>n - 3</code>; <code>n &gt; 0</code></div><div class="blank"></div><div>c) <code>1</code>; <code>n + 1</code>; sem <code>WHERE</code></div><div class="blank"></div><div>d) <code>0</code>; <code>n + 5</code>; <code>n &lt; 20</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">WITH</span> <span class="k">RECURSIVE</span> s(n) <span class="k">AS</span> (
+  <span class="k">SELECT</span> <span class="n">2</span>
+  <span class="k">UNION</span> <span class="k">ALL</span>
+  <span class="k">SELECT</span> n * <span class="n">2</span> <span class="k">FROM</span> s <span class="k">WHERE</span> n &lt; <span class="n">20</span>
+)
+<span class="k">SELECT</span> n <span class="k">FROM</span> s;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">20 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 27</span></div>
+  <h2>Parte 2 · A tabuada</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>tabuada.sql</code>, <b>sem tabela nenhuma</b>.</p>
+<p>Com uma CTE recursiva, mostre a tabuada do 7, de 1 a 10, numa coluna <code>conta</code> (<code>7 x 1 = 7</code>).</p></div><div class="col"><pre class="term">conta
+───────────
+7 x 1 = 7
+7 x 2 = 14
+7 x 3 = 21
+...
+7 x 10 = 70
+10 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">21 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 27</span></div>
+  <h2>As notas acima da média da turma</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>turmas.sql</code> com <code>aluno</code> (<code>nome</code>, <code>turma</code>, <code>nota</code>).</p>
+<p>Com <b>duas CTEs</b>, <code>medias</code> (a média de cada turma) e <code>acima</code> (os alunos acima da média da sua turma, com um <code>JOIN</code>), mostre quantos alunos acima da média cada turma tem.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>A segunda CTE usa a primeira pelo nome?</li></ul></div><div class="col"><pre class="term">turma │ acima
+──────┼──────
+A     │     2
+B     │     1
+2 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 28 · "Funções de janela: OVER e PARTITION BY"</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 27</span><span class="pg">22 / 22</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

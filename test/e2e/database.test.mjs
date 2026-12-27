@@ -70,6 +70,10 @@ SELECT nome, nota FROM alunos;`);
     await page.locator("#db-output .db-records").evaluate((node) => (node.scrollTop = 400));
     const pinned = await page.evaluate(() => [document.querySelector("#db-output th").getBoundingClientRect().top, document.querySelector("#db-result .panel-head").getBoundingClientRect().bottom]);
     assert.ok(Math.abs(pinned[0] - pinned[1]) < 2, `cabeçalho preso: ${pinned}`);
+    // o registro não quebra na largura do título da coluna: a tabela rola para o lado
+    await run("SELECT 'um texto bem comprido que passa muito da largura do título' AS t, 1 AS n;");
+    const cells = await page.evaluate(() => [...document.querySelectorAll("#db-output th, #db-output td")].map((cell) => cell.getBoundingClientRect().height));
+    assert.ok(cells[2] <= cells[0] + 1, `linha sem quebra: ${cells}`);
     await page.click("#db-toast .db-toast-close");
     assert.ok(await page.isHidden("#db-toast"));
     // sem tabela, a mensagem fica no Resultado e não há pop-up

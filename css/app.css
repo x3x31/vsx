@@ -5090,6 +5090,8 @@ html.running body {
 }
 
 .db-records table {
+  /* a tabela cresce com o conteúdo e rola para o lado, em vez de apertar as colunas */
+  width: max-content;
   border-collapse: collapse;
   font-family: var(--font-mono);
   font-size: 12.5px;
@@ -5097,12 +5099,12 @@ html.running body {
 
 .db-records th,
 .db-records td {
-  max-width: 420px;
   padding: 5px 10px;
   border: 1px solid var(--border-strong);
   text-align: left;
   vertical-align: top;
-  white-space: pre-wrap;
+  /* o registro não quebra na largura do título da coluna; quebras do próprio texto ficam */
+  white-space: pre;
 }
 
 .db-records th {

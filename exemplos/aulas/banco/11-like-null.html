@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 11 · LIKE, curingas e IS NULL · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 11 · LIKE, curingas e IS NULL</span>
+  <div class="bar-actions">
+    <a href="11-like-null.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 11</p>
+    <h1>LIKE, curingas e IS NULL</h1>
+    <div class="rule"></div>
+    <p class="sub">Procurar por pedaços de texto com LIKE e os curingas % e _, e achar os campos sem valor com IS NULL.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>contatos.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 11</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Procurar textos por <b>padrão</b> com <b><code>LIKE</code></b>.</li><li>Usar os <b>curingas</b> <code>%</code> (qualquer quantidade de letras) e <code>_</code> (uma letra).</li><li>Achar campos <b>sem valor</b> com <b><code>IS NULL</code></b> e <code>IS NOT NULL</code>.</li><li>Mostrar um valor no lugar do <code>NULL</code> com <b><code>IFNULL</code></b> e <b><code>COALESCE</code></b>.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">2 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>LIKE: procurar por padrão</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <code>=</code> só acha o texto <b>inteiro e exato</b>. Para procurar por <b>pedaços</b> (quem começa com "Ana", quem tem "@escola"), use <b><code>LIKE</code></b> (como).</p>
+<p>O <code>LIKE</code> compara o texto com um <b>padrão</b>, que pode ter <b>curingas</b>: símbolos que valem por outras letras, como o curinga de um jogo de cartas.</p></div><div class="col"><table><tr><th>Curinga</th><th>Vale por</th><th>Exemplo</th></tr><tr><td><b><code>%</code></b></td><td>zero ou mais letras</td><td><code>'ana%'</code></td></tr><tr><td><b><code>_</code></b></td><td>exatamente uma letra</td><td><code>'_ia%'</code></td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">3 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>% no fim: começa com</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>'ana%'</code></b>: o texto <b>começa</b> com <code>ana</code> e depois vem <b>qualquer coisa</b>, até nada.</p>
+<p>No SQLite, o <code>LIKE</code> <b>não diferencia</b> maiúsculas de minúsculas nas letras sem acento: <code>'ana%'</code> achou <code>Ana Lima</code>. O <code>mariana</code> ficou de fora porque não <b>começa</b> com <code>ana</code>.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome <span class="k">FROM</span> contato
+<span class="k">WHERE</span> nome <span class="k">LIKE</span> <span class="s">'ana%'</span>;</pre>
+<pre class="term">nome
+────────
+Ana Lima
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">4 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>% dos dois lados: contém</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>'%ana%'</code></b>: qualquer coisa antes, <code>ana</code>, qualquer coisa depois. Ou seja: o texto <b>contém</b> <code>ana</code> em qualquer lugar.</p>
+<p>E <b><code>'%@escola.br'</code></b>: o texto <b>termina</b> com <code>@escola.br</code>. O lugar do <code>%</code> decide: começa com, termina com ou contém.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome <span class="k">FROM</span> contato
+<span class="k">WHERE</span> nome <span class="k">LIKE</span> <span class="s">'%ana%'</span>;</pre>
+<pre class="term">nome
+────────
+Ana Lima
+mariana
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">5 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>_: uma letra exata</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>_</code></b> (sublinhado) vale por <b>uma letra</b>, qualquer uma. <code>'_ia%'</code> quer dizer: uma letra, depois <code>ia</code>, depois qualquer coisa.</p>
+<p><code>Lia Souza</code> combina (L + ia + resto). Para três letras exatas, <code>'___'</code>, com três sublinhados.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome <span class="k">FROM</span> contato
+<span class="k">WHERE</span> nome <span class="k">LIKE</span> <span class="s">'_ia%'</span>;</pre>
+<pre class="term">nome
+─────────
+Lia Souza
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">6 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>Maiúsculas, acentos e NOT LIKE</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A regra de não diferenciar maiúsculas vale só para as letras <b>sem acento</b>: <code>'%sá%'</code> acha <code>Bruno Sá</code>, mas <code>'%SÁ%'</code> não. E <code>a</code> não é <code>á</code>.</p>
+<p><b><code>NOT LIKE</code></b> pega o que <b>não</b> combina com o padrão.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome <span class="k">FROM</span> contato
+<span class="k">WHERE</span> nome <span class="k">LIKE</span> <span class="s">'%sá%'</span>;    <span class="c">-- acha</span>
+<span class="k">SELECT</span> nome <span class="k">FROM</span> contato
+<span class="k">WHERE</span> nome <span class="k">LIKE</span> <span class="s">'%SÁ%'</span>;    <span class="c">-- não acha</span>
+<span class="k">SELECT</span> nome <span class="k">FROM</span> contato
+<span class="k">WHERE</span> email <span class="k">NOT</span> <span class="k">LIKE</span> <span class="s">'%@escola.br'</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">7 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>Procurar o próprio % ou _</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>E para procurar um <code>_</code> <b>de verdade</b>, como em <code>caio_2</code>? O <code>'%_%'</code> não serve: o <code>_</code> é curinga e combina com qualquer letra.</p>
+<p><b><code>ESCAPE '\'</code></b> escolhe um caractere de <b>escape</b>: o curinga que vem <b>depois</b> dele passa a valer como ele mesmo. Assim <code>'\_'</code> é um sublinhado comum.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> email <span class="k">FROM</span> contato
+<span class="k">WHERE</span> email <span class="k">LIKE</span> <span class="s">'%\_%'</span> <span class="k">ESCAPE</span> <span class="s">'\'</span>;</pre>
+<pre class="term">email
+───────────────
+caio_2@mail.com
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">8 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>GLOB: diferencia maiúsculas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O SQLite tem também o <b><code>GLOB</code></b>, que <b>diferencia</b> maiúsculas e usa os curingas dos nomes de arquivo: <b><code>*</code></b> (qualquer quantidade) e <b><code>?</code></b> (uma letra).</p>
+<p><code>'*ana*'</code> acha só <code>mariana</code>: em <code>Ana Lima</code> o "A" é maiúsculo. O <code>GLOB</code> não existe nos outros SGBDs; lá se usa o <code>LIKE</code> com uma regra de comparação.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome <span class="k">FROM</span> contato
+<span class="k">WHERE</span> nome <span class="k">GLOB</span> <span class="s">'*ana*'</span>;</pre>
+<pre class="term">nome
+───────
+mariana
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">9 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>IS NULL: sem valor</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Como vimos, <code>fone = NULL</code> <b>nunca</b> é verdadeiro. Para achar quem está sem valor, use <b><code>IS NULL</code></b> (é nulo); para quem tem algum valor, <b><code>IS NOT NULL</code></b>.</p>
+<p>Cuidado: o <b>texto vazio</b> <code>''</code> <b>não</b> é <code>NULL</code>. A mariana tem o telefone <code>''</code>, um texto de tamanho zero, e não apareceu.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome, fone <span class="k">FROM</span> contato
+<span class="k">WHERE</span> fone <span class="k">IS</span> <span class="n">NULL</span>;</pre>
+<pre class="term">nome      │ fone
+──────────┼─────
+Ana Lima  │ NULL
+Lia Souza │ NULL
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">10 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>IFNULL e COALESCE</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>IFNULL(a, b)</code></b> devolve <code>a</code> e, se <code>a</code> for <code>NULL</code>, devolve <code>b</code>: serve para <b>mostrar</b> algo melhor que <code>NULL</code>. A tabela não muda.</p>
+<p><b><code>COALESCE(a, b, c, ...)</code></b> devolve o **primeiro que não é <code>NULL</code>**: o e-mail; se não tiver, o telefone; se não tiver nenhum, <code>'nada'</code>. É a forma do padrão SQL.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome,
+  COALESCE(email, fone, <span class="s">'nada'</span>)
+    <span class="k">AS</span> contato
+<span class="k">FROM</span> contato;</pre>
+<pre class="term">nome      │ contato
+──────────┼────────────────
+Ana Lima  │ ana@escola.br
+Bruno Sá  │ 84 9999-0001
+mariana   │ mari@mail.com
+...</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">11 / 24</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 11</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b><code>LIKE</code></b></td><td>compara o texto com um padrão</td></tr><tr><td><b>Curinga</b></td><td>símbolo que vale por outras letras</td></tr><tr><td><b><code>%</code></b></td><td>zero ou mais letras</td></tr><tr><td><b><code>_</code></b></td><td>exatamente uma letra</td></tr><tr><td><b><code>ESCAPE</code></b></td><td>faz o curinga seguinte valer como ele mesmo</td></tr><tr><td><b><code>GLOB</code></b></td><td>padrão com <code>*</code> e <code>?</code> que diferencia maiúsculas</td></tr><tr><td><b><code>IS NULL</code></b></td><td>o campo está sem valor</td></tr><tr><td><b><code>''</code></b></td><td>texto vazio: um valor, não é <code>NULL</code></td></tr><tr><td>**<code>IFNULL</code> / <code>COALESCE</code>**</td><td>trocam o <code>NULL</code> por outro valor ao mostrar</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">12 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 11</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>LIKE</h4> <p>· padrões de texto</p></div></div><div class="srow"><div class="node"><h4>Começa com</h4><p><code>LIKE 'ana%'</code></p><p><code>%</code> no fim</p></div><div class="node"><h4>Termina com</h4><p><code>LIKE '%@escola.br'</code></p><p><code>%</code> no começo</p></div><div class="node"><h4>Contém</h4><p><code>LIKE '%ana%'</code></p><p><code>%</code> dos dois lados</p></div></div><div class="srow"><div class="node"><h4>Uma letra</h4><p><code>LIKE '_ia%'</code></p><p><code>_</code></p></div><div class="node"><h4>Maiúsculas</h4><p>iguais no <code>LIKE</code></p><p>só sem acento</p></div><div class="node"><h4>Curinga literal</h4><p><code>'%\_%' ESCAPE '\'</code></p><p>o próprio <code>_</code></p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">13 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 11</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>NULL</h4> <p>· sem valor</p></div></div><div class="srow"><div class="node"><h4>Sem valor</h4><p><code>IS NULL</code></p><p>nunca <code>= NULL</code></p></div><div class="node"><h4>Com valor</h4><p><code>IS NOT NULL</code></p><p>qualquer valor</p></div><div class="node"><h4><code>''</code></h4><p>texto vazio</p><p>não é <code>NULL</code></p></div></div><div class="srow"><div class="node"><h4>Mostrar outro</h4><p><code>IFNULL(email, '...')</code></p><p>a tabela não muda</p></div><div class="node"><h4>O primeiro</h4><p><code>COALESCE(a, b, 'nada')</code></p><p>padrão SQL</p></div><div class="node"><h4><code>GLOB</code></h4><p><code>*</code> e <code>?</code></p><p>diferencia maiúsculas</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">14 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 11</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>contatos.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/contatos.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">nome
+────────
+Ana Lima
+1 linha(s)
+nome
+────────
+Ana Lima
+mariana
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">15 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/contatos.db</code>, que abre no editor de SQLite. A tabela de contatos.</p></div><div class="col"><pre><span class="c">-- Aula 11 · LIKE, curingas e IS NULL</span>
+.open banco/contatos.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> contato;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> contato (
+  id    <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  nome  <span class="k">TEXT</span>,
+  email <span class="k">TEXT</span>,
+  fone  <span class="k">TEXT</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">16 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Cinco contatos: dois sem telefone (<code>NULL</code>), um sem e-mail e a mariana com o telefone vazio (<code>''</code>).</p></div><div class="col"><pre><span class="k">INSERT</span> <span class="k">INTO</span> contato (nome, email, fone)
+<span class="k">VALUES</span>
+  (<span class="s">'Ana Lima'</span>, <span class="s">'ana@escola.br'</span>, <span class="n">NULL</span>),
+  (<span class="s">'Bruno Sá'</span>, <span class="n">NULL</span>, <span class="s">'84 9999-0001'</span>),
+  (<span class="s">'mariana'</span>, <span class="s">'mari@mail.com'</span>, <span class="s">''</span>),
+  (<span class="s">'Lia Souza'</span>, <span class="s">'lia@escola.br'</span>, <span class="n">NULL</span>),
+  (<span class="s">'Caio'</span>, <span class="s">'caio_2@mail.com'</span>, <span class="s">'84 98'</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">17 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Começa com <code>ana</code> e contém <code>ana</code>: o <code>%</code> em lugares diferentes.</p></div><div class="col"><pre><span class="c">-- %: qualquer quantidade de letras</span>
+<span class="k">SELECT</span> nome <span class="k">FROM</span> contato
+<span class="k">WHERE</span> nome <span class="k">LIKE</span> <span class="s">'ana%'</span>;
+
+<span class="c">-- Em qualquer lugar do texto</span>
+<span class="k">SELECT</span> nome <span class="k">FROM</span> contato
+<span class="k">WHERE</span> nome <span class="k">LIKE</span> <span class="s">'%ana%'</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">18 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma letra qualquer antes de <code>ia</code>; os e-mails que terminam com <code>@escola.br</code>.</p></div><div class="col"><pre><span class="c">-- _: exatamente uma letra</span>
+<span class="k">SELECT</span> nome <span class="k">FROM</span> contato
+<span class="k">WHERE</span> nome <span class="k">LIKE</span> <span class="s">'_ia%'</span>;
+
+<span class="c">-- Termina com: os e-mails da escola</span>
+<span class="k">SELECT</span> nome, email <span class="k">FROM</span> contato
+<span class="k">WHERE</span> email <span class="k">LIKE</span> <span class="s">'%@escola.br'</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">19 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os sem telefone: a mariana, com <code>''</code>, não entra.</p></div><div class="col"><pre><span class="c">-- IS NULL: sem valor (não é o '')</span>
+<span class="k">SELECT</span> nome, fone <span class="k">FROM</span> contato
+<span class="k">WHERE</span> fone <span class="k">IS</span> <span class="n">NULL</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">20 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>IFNULL</code> mostra <code>(sem e-mail)</code> no lugar do <code>NULL</code>.</p></div><div class="col"><pre><span class="c">-- IFNULL troca o NULL ao mostrar</span>
+<span class="k">SELECT</span> nome,
+       IFNULL(email, <span class="s">'(sem e-mail)'</span>)
+         <span class="k">AS</span> email
+<span class="k">FROM</span> contato
+<span class="k">WHERE</span> email <span class="k">IS</span> <span class="n">NULL</span> <span class="k">OR</span> fone = <span class="s">''</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">21 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 11</span></div>
+  <h2>Parte 1 · Combina ou não?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Para cada padrão, diga se o texto <code>'Maria Silva'</code> <b>combina</b> (no <code>LIKE</code> do SQLite).</p>
+<div class="fill"><div>a)</div><div class="blank"></div><div>b)</div><div class="blank"></div><div>c)</div><div class="blank"></div><div>d)</div><div class="blank"></div><div>e)</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="c">-- a)</span>
+<span class="k">LIKE</span> <span class="s">'maria%'</span>
+<span class="c">-- b)</span>
+<span class="k">LIKE</span> <span class="s">'%silva'</span>
+<span class="c">-- c)</span>
+<span class="k">LIKE</span> <span class="s">'_aria%'</span>
+<span class="c">-- d)</span>
+<span class="k">LIKE</span> <span class="s">'M_ia%'</span>
+<span class="c">-- e)</span>
+<span class="k">GLOB</span> <span class="s">'maria*'</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">22 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 11</span></div>
+  <h2>Parte 2 · Os contatos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>agenda.sql</code> com a tabela <code>contato</code> (<code>nome</code>, <code>email</code>, <code>cidade</code>) e seis contatos, alguns sem e-mail.</p>
+<ol><li>Os contatos cujo nome começa com <code>'J'</code>.</li><li>Os e-mails que contêm <code>'mail'</code>.</li><li>Os sem e-mail, mostrando <code>'(pedir e-mail)'</code> no lugar.</li></ol></div><div class="col"><pre class="term">nome
+─────
+Joana
+João
+2 linha(s)
+...
+nome  │ email
+──────┼───────────────
+Paulo │ (pedir e-mail)
+Rita  │ (pedir e-mail)
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">23 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 11</span></div>
+  <h2>Os e-mails</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>emails.sql</code> com <code>usuario</code> (<code>login</code>, <code>email</code>, <code>telefone</code>) e oito usuários.</p>
+<p>Mostre os logins de <b>4 letras exatas</b>, os e-mails com <code>_</code> antes do <code>@</code> e quem está <b>sem contato</b> (sem e-mail e sem telefone; <code>''</code> conta como vazio).</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O <code>_</code> do e-mail foi procurado com <code>ESCAPE</code>?</li></ul></div><div class="col"><pre class="term">login
+─────
+lima
+rosa
+...
+login
+──────
+pedro
+marcos</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 12 · "Funções de agregação: COUNT, SUM, AVG, MIN e MAX"</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 11</span><span class="pg">24 / 24</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

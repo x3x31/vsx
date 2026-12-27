@@ -50,7 +50,7 @@ const WORDS = {
     t: "string number boolean void any unknown never object",
   },
   sql: {
-    k: "select from where and or not insert into values update set delete create table drop alter add column primary key foreign references unique null default check as join inner left right full outer on group by order asc desc having limit offset distinct count sum avg min max like in between is exists union all case when then else end index view trigger begin commit rollback transaction savepoint with integer text real blob numeric autoincrement if",
+    k: "select from where and or not insert into values update set delete create table drop alter add column primary key foreign references unique null default check as join inner left right full outer on group by order asc desc having limit offset distinct count sum avg min max like in between is exists union all case when then else end index view trigger begin commit rollback transaction savepoint with integer text real blob numeric autoincrement if cross natural using returning release recursive over partition window rows range groups preceding following current row unbounded exclude filter explain query plan pragma rename to cascade restrict conflict ignore replace abort fail glob escape instead of after before for each new old raise collate nocase strict temp temporary vacuum analyze attach database detach truncate grant revoke procedure function returns without rowid nulls first last cast except intersect true false do nothing upsert deferred immediate exclusive key",
     t: "",
   },
 };

@@ -372,7 +372,7 @@ nil`;
         }
         if (columns.length) post({ table: { columns, rows, more } });
         else {
-          const command = statement.getSQL().replace(/^(?:\s+|--[^\n]*|\/\*[\s\S]*?\*\/)*/, "").split(/\s+/).slice(0, 2).join(" ").toUpperCase();
+          const command = statement.getSQL().replace(/^(?:\s+|--[^\n]*|\/\*[\s\S]*?\*\/)*/, "").split(/[\s;]+/).filter(Boolean).slice(0, 2).join(" ").toUpperCase();
           const count = /^(INSERT|UPDATE|DELETE|REPLACE)/.test(command) ? `${db.getRowsModified()} linha(s)` : "feito";
           write(`${command.startsWith("CREATE") || command.startsWith("DROP") ? command : command.split(" ")[0]}: ${count}\n`, "info");
         }

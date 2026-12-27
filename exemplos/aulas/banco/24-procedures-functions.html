@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 24 · Procedures e Functions · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 24 · Procedures e Functions</span>
+  <div class="bar-actions">
+    <a href="24-procedures-functions.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 24</p>
+    <h1>Procedures e Functions</h1>
+    <div class="rule"></div>
+    <p class="sub">Guardar rotinas no banco para chamar pelo nome, como no MySQL e no PostgreSQL, e o equivalente que roda no SQLite.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>rotinas.sql</b></span><span class="warn">⚠ Parte fora do vsx</span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 24</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que são <b>procedures</b> (procedimentos) e <b>functions</b> (funções) armazenadas no banco.</li><li>Ler e escrever <b><code>CREATE FUNCTION</code></b> e <b><code>CREATE PROCEDURE</code></b> no <b>MySQL</b> e no <b>PostgreSQL</b>.</li><li>Saber a diferença: a função <b>devolve um valor</b>; a procedure <b>executa ações</b>.</li><li>Fazer o <b>equivalente no SQLite</b>, que não tem essas rotinas, com view, tabela de parâmetro e transação.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">2 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 24</span></div>
+  <h2>Rotinas guardadas no banco</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na programação, uma <b>função</b> é um bloco de código com nome, chamado sempre que preciso. Os bancos grandes deixam guardar blocos assim <b>dentro do banco</b>: são as <b>rotinas armazenadas</b> (<i>stored routines</i>).</p>
+<ul><li><b>Function</b> (função): recebe valores, faz uma conta e <b>devolve um valor</b>; vai dentro de um <code>SELECT</code>.</li><li><b>Procedure</b> (procedimento): recebe valores e <b>executa comandos</b> (<code>INSERT</code>, <code>UPDATE</code>...); é chamada com <b><code>CALL</code></b>.</li></ul></div><div class="col"><table><tr><th></th><th>Function</th><th>Procedure</th></tr><tr><td>Devolve</td><td>um valor</td><td>nada (ou vários resultados)</td></tr><tr><td>Chamada</td><td>dentro do <code>SELECT</code></td><td><code>CALL nome(...)</code></td></tr><tr><td>Uso típico</td><td>um cálculo</td><td>um processo com vários passos</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">3 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 24</span></div>
+  <h2>Por que guardar no banco</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ul><li><b>Reaproveitar</b>: o cálculo do desconto fica num lugar só; todos os programas chamam o mesmo.</li><li><b>Segurança</b>: o programa pode ter permissão só para <b>chamar</b> a procedure, sem mexer nas tabelas direto.</li><li><b>Desempenho</b>: vários comandos rodam <b>dentro</b> do banco, sem ir e voltar pela rede.</li></ul>
+<p>O preço: a regra fica escondida no banco, e cada SGBD tem a <b>sua</b> linguagem de rotinas.</p></div><div class="col"><table><tr><th>SGBD</th><th>Linguagem das rotinas</th></tr><tr><td>MySQL</td><td>SQL com <code>BEGIN ... END</code></td></tr><tr><td>PostgreSQL</td><td>PL/pgSQL</td></tr><tr><td>Oracle</td><td>PL/SQL</td></tr><tr><td>SQL Server</td><td>T-SQL</td></tr><tr><td>SQLite</td><td><b>não tem</b> rotinas</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">4 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 24</span></div>
+  <h2>Function no MySQL</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>CREATE FUNCTION nome(parâmetros) RETURNS tipo</code></b> cria a função; <b><code>RETURN</code></b> devolve o valor. <b><code>DETERMINISTIC</code></b> avisa que os mesmos valores de entrada dão sempre o mesmo resultado.</p>
+<p>Depois, ela é usada como qualquer função do SQL, dentro do <code>SELECT</code>.</p></div><div class="col"><pre class=""><span class="c">-- MySQL (não roda no SQLite)</span>
+<span class="k">CREATE</span> <span class="k">FUNCTION</span> com_desconto(
+  preco DECIMAL(<span class="n">10</span>,<span class="n">2</span>), tipo <span class="k">TEXT</span>
+) <span class="k">RETURNS</span> DECIMAL(<span class="n">10</span>,<span class="n">2</span>)
+DETERMINISTIC
+RETURN <span class="k">CASE</span> <span class="k">WHEN</span> tipo = <span class="s">'eletrônico'</span>
+  <span class="k">THEN</span> preco * <span class="n">0.9</span> <span class="k">ELSE</span> preco <span class="k">END</span>;
+<span class="k">SELECT</span> nome, com_desconto(preco, tipo)
+<span class="k">FROM</span> produto;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">5 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 24</span></div>
+  <h2>Procedure no MySQL</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>CREATE PROCEDURE nome(IN parâmetro tipo)</code></b> cria a procedure. <b><code>IN</code></b> marca um parâmetro de <b>entrada</b>. O corpo, entre <b><code>BEGIN</code></b> e <b><code>END</code></b>, pode ter vários comandos.</p>
+<p>No cliente do MySQL, o <b><code>DELIMITER //</code></b> troca o fim de comando para <code>//</code>, para o <code>;</code> de dentro do corpo não encerrar o <code>CREATE</code>. A chamada é com <b><code>CALL</code></b>.</p></div><div class="col"><pre class=""><span class="c">-- MySQL (não roda no SQLite)</span>
+DELIMITER //
+<span class="k">CREATE</span> <span class="k">PROCEDURE</span> reajustar(
+  <span class="k">IN</span> percentual DECIMAL(<span class="n">5</span>,<span class="n">2</span>)
+)
+<span class="k">BEGIN</span>
+  <span class="k">UPDATE</span> produto
+  <span class="k">SET</span> preco = preco
+    * (<span class="n">1</span> + percentual / <span class="n">100</span>);
+<span class="k">END</span> //
+DELIMITER ;
+
+CALL reajustar(<span class="n">10</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">6 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 24</span></div>
+  <h2>Function no PostgreSQL</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No PostgreSQL, o corpo vai entre <b><code>$$</code></b> (dois cifrões, um jeito de escrever um texto longo) e <b><code>LANGUAGE</code></b> diz a linguagem: <code>sql</code> para uma consulta, <b><code>plpgsql</code></b> para lógica com variáveis e <code>IF</code>.</p>
+<p>Desde a versão 11, o PostgreSQL também tem <b><code>CREATE PROCEDURE</code></b>, chamada com <code>CALL</code>.</p></div><div class="col"><pre class=""><span class="c">-- PostgreSQL (não roda no SQLite)</span>
+<span class="k">CREATE</span> <span class="k">FUNCTION</span> com_desconto(
+  preco <span class="k">NUMERIC</span>, tipo <span class="k">TEXT</span>
+) <span class="k">RETURNS</span> <span class="k">NUMERIC</span>
+LANGUAGE sql <span class="k">AS</span> $$
+  <span class="k">SELECT</span> <span class="k">CASE</span> <span class="k">WHEN</span> tipo = <span class="s">'eletrônico'</span>
+    <span class="k">THEN</span> preco * <span class="n">0.9</span> <span class="k">ELSE</span> preco <span class="k">END</span>;
+$$;
+<span class="k">SELECT</span> nome, com_desconto(preco, tipo)
+<span class="k">FROM</span> produto;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">7 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 24</span></div>
+  <h2>E no SQLite?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O SQLite <b>não tem</b> <code>CREATE FUNCTION</code> nem <code>CREATE PROCEDURE</code> em SQL. Ele foi feito para ficar <b>dentro</b> de um programa: as funções novas são escritas na linguagem do programa (Python, JavaScript...) e registradas no banco por ela.</p>
+<p>Com SQL puro, dá para chegar perto: a <b>"função"</b> vira uma <b>view</b> com o cálculo, e a <b>"procedure"</b> vira um <b>script</b> numa transação.</p></div><div class="col"><table><tr><th>Nos outros bancos</th><th>No SQLite</th></tr><tr><td><code>CREATE FUNCTION</code></td><td>view com o cálculo</td></tr><tr><td><code>CREATE PROCEDURE</code></td><td>script em transação</td></tr><tr><td>parâmetro <code>IN</code></td><td>tabela de parâmetro</td></tr><tr><td><code>CALL</code></td><td>executar o script</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">8 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 24</span></div>
+  <h2>A "função" no SQLite: uma view</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A view <b><code>preco_final</code></b> guarda o cálculo do desconto com um nome, como a função <code>com_desconto</code>. Quem precisa do preço com desconto consulta a view.</p>
+<p>A diferença: a view <b>não recebe parâmetros</b>. O cálculo usa as colunas de cada linha da tabela.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">VIEW</span> preco_final <span class="k">AS</span>
+<span class="k">SELECT</span> nome, preco,
+  <span class="k">CASE</span> tipo
+    <span class="k">WHEN</span> <span class="s">'eletrônico'</span> <span class="k">THEN</span> preco * <span class="n">0.9</span>
+    <span class="k">ELSE</span> preco <span class="k">END</span> <span class="k">AS</span> com_desconto
+<span class="k">FROM</span> produto;</pre>
+<pre class="term">nome    │ preco │ com_desconto
+────────┼───────┼─────────────
+Caderno │    20 │           20
+Fone    │    80 │           72
+Caneta  │     4 │            4</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">9 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 24</span></div>
+  <h2>A "procedure" no SQLite: um script</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O parâmetro <code>percentual</code> fica numa <b>tabela de parâmetro</b>: para mudar o reajuste, muda-se o valor dela. O <code>UPDATE</code> lê o valor com uma <b>subconsulta</b>.</p>
+<p>A <b>transação</b> garante o tudo ou nada; executar o script faz o papel do <code>CALL</code>. Com 10%: Caderno 22, Fone 88, Caneta 4,40.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> parametro (
+  percentual <span class="k">REAL</span>
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> parametro <span class="k">VALUES</span> (<span class="n">10</span>);
+<span class="k">BEGIN</span>;
+<span class="k">UPDATE</span> produto <span class="k">SET</span> preco = round(
+  preco * (<span class="n">1</span> + (<span class="k">SELECT</span> percentual
+    <span class="k">FROM</span> parametro) / <span class="n">100</span>), <span class="n">2</span>);
+<span class="k">COMMIT</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">10 / 21</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 24</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Rotina armazenada</b></td><td>bloco de código com nome guardado no banco</td></tr><tr><td><b>Function</b></td><td>função: recebe valores e devolve um valor</td></tr><tr><td><b>Procedure</b></td><td>procedimento: executa comandos; chamado com <code>CALL</code></td></tr><tr><td>**<code>RETURNS</code> / <code>RETURN</code>**</td><td>o tipo devolvido / devolve o valor</td></tr><tr><td><b><code>IN</code></b></td><td>parâmetro de entrada da procedure</td></tr><tr><td><b><code>DELIMITER</code></b></td><td>troca o fim de comando no cliente do MySQL</td></tr><tr><td><b>PL/pgSQL</b></td><td>a linguagem de rotinas do PostgreSQL</td></tr><tr><td><b>Tabela de parâmetro</b></td><td>no SQLite, guarda o valor que a "procedure" usa</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">11 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 24</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Rotinas</h4> <p>· código com nome no banco</p></div></div><div class="srow"><div class="node"><h4>Function</h4><p>devolve um valor</p><p>no <code>SELECT</code></p></div><div class="node"><h4>Procedure</h4><p>executa comandos</p><p><code>CALL nome(...)</code></p></div><div class="node"><h4>Por quê</h4><p>reaproveitar, segurança</p><p>menos rede</p></div></div><div class="srow"><div class="node"><h4>MySQL</h4><p><code>RETURNS</code>, <code>BEGIN ... END</code></p><p><code>DELIMITER //</code></p></div><div class="node"><h4>PostgreSQL</h4><p>corpo entre <code>$$</code></p><p><code>LANGUAGE plpgsql</code></p></div><div class="node"><h4>Cada SGBD</h4><p>uma linguagem</p><p>PL/SQL, T-SQL</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">12 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 24</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>No SQLite</h4> <p>· sem rotinas em SQL</p></div></div><div class="srow"><div class="node"><h4>Por quê</h4><p>fica dentro do programa</p><p>funções na linguagem dele</p></div><div class="node"><h4>"Função"</h4><p>view com o cálculo</p><p>sem parâmetros</p></div><div class="node"><h4>"Procedure"</h4><p>script em transação</p><p>tudo ou nada</p></div></div><div class="srow"><div class="node"><h4>Parâmetro</h4><p>tabela de parâmetro</p><p>lido por subconsulta</p></div><div class="node"><h4><code>CALL</code></h4><p>executar o script</p><p>no vsx: ▶</p></div><div class="node"><h4>Outros bancos</h4><p><code>CREATE FUNCTION</code></p><p><code>CREATE PROCEDURE</code></p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">13 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 24</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>rotinas.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/rotinas.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">nome    │ preco │ com_desconto
+────────┼───────┼─────────────
+Caderno │    20 │           20
+Fone    │    80 │           72
+Caneta  │     4 │            4
+3 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">14 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/rotinas.db</code>, que abre no editor de SQLite. A tabela dos produtos.</p></div><div class="col"><pre><span class="c">-- Aula 24 · Procedures e Functions</span>
+<span class="c">-- No SQLite: o equivalente com SQL puro</span>
+.open banco/rotinas.db
+<span class="k">DROP</span> <span class="k">VIEW</span> <span class="k">IF</span> <span class="k">EXISTS</span> preco_final;
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> parametro;
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> produto;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> produto (
+  nome  <span class="k">TEXT</span>,
+  preco <span class="k">REAL</span>,
+  tipo  <span class="k">TEXT</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">15 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Três produtos, um eletrônico.</p></div><div class="col"><pre><span class="k">INSERT</span> <span class="k">INTO</span> produto <span class="k">VALUES</span>
+  (<span class="s">'Caderno'</span>, <span class="n">20</span>, <span class="s">'papelaria'</span>),
+  (<span class="s">'Fone'</span>, <span class="n">80</span>, <span class="s">'eletrônico'</span>),
+  (<span class="s">'Caneta'</span>, <span class="n">4</span>, <span class="s">'papelaria'</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">16 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A "função": a view <code>preco_final</code> com o cálculo do desconto.</p></div><div class="col"><pre><span class="c">-- "Função": cálculo com nome (view)</span>
+<span class="k">CREATE</span> <span class="k">VIEW</span> preco_final <span class="k">AS</span>
+<span class="k">SELECT</span> nome, preco,
+  <span class="k">CASE</span> tipo
+    <span class="k">WHEN</span> <span class="s">'eletrônico'</span> <span class="k">THEN</span> preco * <span class="n">0.9</span>
+    <span class="k">ELSE</span> preco
+  <span class="k">END</span> <span class="k">AS</span> com_desconto
+<span class="k">FROM</span> produto;
+<span class="k">SELECT</span> * <span class="k">FROM</span> preco_final;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">17 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A "procedure": o percentual na tabela de parâmetro e o reajuste numa transação.</p></div><div class="col"><pre><span class="c">-- "Procedure": parâmetro numa tabela</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> parametro (
+  percentual <span class="k">REAL</span>
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> parametro <span class="k">VALUES</span> (<span class="n">10</span>);
+
+<span class="k">BEGIN</span>;
+<span class="k">UPDATE</span> produto <span class="k">SET</span> preco = round(
+  preco * (<span class="n">1</span> + (<span class="k">SELECT</span> percentual
+    <span class="k">FROM</span> parametro) / <span class="n">100</span>), <span class="n">2</span>);
+<span class="k">COMMIT</span>;
+<span class="k">SELECT</span> nome, preco <span class="k">FROM</span> produto;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">18 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 24</span></div>
+  <h2>Parte 1 · Function ou procedure?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Function</b> ou <b>procedure</b>? E no SQLite?</p>
+<div class="fill"><div>a) a idade pela data de nascimento</div><div class="blank"></div><div>b) fechar o mês: somar, gravar, zerar</div><div class="blank"></div><div>c) formatar o CPF com pontos e traço</div><div class="blank"></div><div>d) matricular: conferir vagas, inserir</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="c">-- function: devolve um valor</span>
+<span class="k">SELECT</span> nome, idade(nascimento)
+<span class="k">FROM</span> aluno;
+<span class="c">-- procedure: executa ações</span>
+CALL matricular(<span class="n">7</span>, <span class="s">'SQL'</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">19 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 24</span></div>
+  <h2>Parte 2 · A nota final</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>notas.sql</code> com <code>aluno</code> (<code>nome</code>, <code>n1</code>, <code>n2</code>).</p>
+<ol><li>Crie a view <code>boletim</code>, a "função" da média: <code>(n1 + n2) / 2</code>, e a situação (aprovado com 7 ou mais).</li><li>Mostre o boletim.</li></ol></div><div class="col"><pre class="term">nome │ media │ situacao
+─────┼───────┼──────────
+Ana  │     8 │ aprovado
+Rui  │   5.5 │ reprovado
+Lia  │     7 │ aprovado
+3 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">20 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 24</span></div>
+  <h2>O reajuste por categoria</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>reajuste.sql</code> com <code>produto</code> (<code>nome</code>, <code>tipo</code>, <code>preco</code>) e uma <b>tabela de parâmetro</b> <code>reajuste</code> (<code>tipo</code>, <code>percentual</code>), com um percentual para cada tipo.</p>
+<p>Numa transação, aplique a cada produto o percentual <b>do seu tipo</b> (subconsulta correlacionada) e mostre os preços novos.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Mudar um percentual na tabela <code>reajuste</code> muda o resultado sem mexer no <code>UPDATE</code>?</li></ul></div><div class="col"><pre class="term">nome    │ tipo       │ preco
+────────┼────────────┼──────
+Caderno │ papelaria  │    21
+Fone    │ eletrônico │    88
+Caneta  │ papelaria  │   4.2
+3 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 25 · "Triggers: gatilhos"</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 24</span><span class="pg">21 / 21</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

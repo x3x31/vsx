@@ -77,6 +77,9 @@ const lessons = only.length ? all.filter((l) => only.includes(two(l.number))) : 
 const PAGES = ["html", "css"];
 const RODA = { sim: "Roda no vsx", parcial: "Parte fora do vsx", nao: "Fora do vsx" };
 
+/** O arquivo do banco que o exemplo de SQL abre com .open (relativo à pasta da aula). */
+const dbOf = (lesson) => /^[ \t]*\.open[ \t]+(\S+)/m.exec(lesson.files[lesson.open] || "")?.[1];
+
 function steps(lesson) {
   const { meta, folder, open } = lesson;
   const items = [
@@ -89,10 +92,19 @@ function steps(lesson) {
         ? `Toque em [[▶ Executar]]: a página abre em tela cheia.`
         : disc.lang === "typescript"
           ? `Na primeira vez, toque em [[Instalar TypeScript e React]]. Depois, toque em [[▶ Executar]]: o console aparece na tela.`
+          : disc.lang === "sql"
+          ? `Toque em [[▶ Executar]] (na primeira vez, em [[Instalar SQL]]): cada comando mostra o que fez${dbOf(lesson) ? ` e o banco fica em **${dbOf(lesson)}**` : ""}.`
           : disc.lang === "javascript"
           ? `Toque em [[▶ Executar]]${list(meta.entradas).length ? " e responda às perguntas" : ""}: o console aparece na tela.`
           : `Toque em [[▶ Executar]]${list(meta.entradas).length ? " e responda às perguntas" : ""}.`,
   ];
+  // SQL: três passos; o banco que o script criou abre no editor de SQLite do vsx
+  if (disc.lang === "sql" && meta.roda !== "nao" && dbOf(lesson))
+    items.splice(0, items.length,
+      `Em [[Exemplos]], pesquise **Aula ${two(lesson.number)}**, toque em [[Baixar]] e escolha [[Baixar o código]].`,
+      `Abra **${open}** e toque em [[▶ Executar]] (na primeira vez, em [[Instalar SQL]]).`,
+      `Toque em **${dbOf(lesson)}**: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em [[▶ Executar]].`,
+    );
   return `<ol class="steps">${items.map((t) => `<li>${inline(t)}</li>`).join("")}</ol>`;
 }
 

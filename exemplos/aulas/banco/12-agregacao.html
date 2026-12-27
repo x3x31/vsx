@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 12 · "Funções de agregação: COUNT, SUM, AVG, MIN e MAX" · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 12 · "Funções de agregação: COUNT, SUM, AVG, MIN e MAX"</span>
+  <div class="bar-actions">
+    <a href="12-agregacao.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 12</p>
+    <h1>"Funções de agregação: COUNT, SUM, AVG, MIN e MAX"</h1>
+    <div class="rule"></div>
+    <p class="sub">Resumir muitos registros num número só: contar, somar, tirar a média e achar o menor e o maior.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>vendas.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 12</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é uma <b>função de agregação</b>.</li><li><b>Contar</b> registros e valores com <code>COUNT(*)</code>, <code>COUNT(coluna)</code> e <code>COUNT(DISTINCT coluna)</code>.</li><li><b>Somar</b> com <code>SUM</code>, tirar a <b>média</b> com <code>AVG</code> e achar o <b>menor</b> e o <b>maior</b> com <code>MIN</code> e <code>MAX</code>.</li><li>Saber como cada uma trata o <b><code>NULL</code></b> e o resultado <b>vazio</b>.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">2 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Agregar: resumir num número</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Até aqui, o resultado tinha <b>uma linha por registro</b>. Uma <b>função de agregação</b> junta <b>muitos registros num valor só</b>: quantas vendas, quanto vendeu, qual a média.</p>
+<p>O resultado vira <b>uma linha</b>, com o resumo de todos os registros que passaram pelo <code>WHERE</code>.</p></div><div class="col"><table><tr><th>Função</th><th>Devolve</th></tr><tr><td><b><code>COUNT</code></b></td><td>quantos</td></tr><tr><td><b><code>SUM</code></b></td><td>a soma</td></tr><tr><td><b><code>AVG</code></b></td><td>a média</td></tr><tr><td><b><code>MIN</code></b></td><td>o menor</td></tr><tr><td><b><code>MAX</code></b></td><td>o maior</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">3 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>COUNT: contar</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>COUNT(*)</code></b> conta as <b>linhas</b>, todas. <b><code>COUNT(coluna)</code></b> conta só as linhas em que a coluna **não é <code>NULL</code>**: o cabo sem valor não entrou.</p>
+<p><b><code>COUNT(DISTINCT coluna)</code></b> conta os <b>valores diferentes</b>: três vendedores, mesmo com seis vendas.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> vendas,
+       <span class="k">COUNT</span>(valor) <span class="k">AS</span> com_valor,
+       <span class="k">COUNT</span>(<span class="k">DISTINCT</span> vendedor)
+         <span class="k">AS</span> pessoas
+<span class="k">FROM</span> venda;</pre>
+<pre class="term">vendas │ com_valor │ pessoas
+───────┼───────────┼────────
+     6 │         5 │       3
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">4 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>SUM e AVG</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>SUM(coluna)</code></b> soma os valores; <b><code>AVG(coluna)</code></b> (<i>average</i>, média) soma e divide pela <b>quantidade de valores</b>.</p>
+<p>As duas **ignoram o <code>NULL</code>**: a média é 1250 ÷ 5 = 250, não 1250 ÷ 6. <code>round(x, 2)</code> arredonda a média em duas casas (aula 16).</p></div><div class="col"><pre class=""><span class="k">SELECT</span> <span class="k">SUM</span>(valor) <span class="k">AS</span> total,
+       round(<span class="k">AVG</span>(valor), <span class="n">2</span>) <span class="k">AS</span> media
+<span class="k">FROM</span> venda;</pre>
+<pre class="term">total │ media
+──────┼──────
+ 1250 │   250
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">5 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>O NULL muda a média</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Dividir a soma por <code>COUNT(*)</code> daria <b>outra</b> média: o <code>NULL</code> contaria como uma venda de valor zero.</p>
+<p>Qual está certa depende da pergunta: "média das vendas com valor" (<code>AVG</code>) ou "média contando a venda sem valor como zero". Na segunda, use <code>SUM(valor) / COUNT(*)</code> ou troque o <code>NULL</code> por 0 antes.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> <span class="k">AVG</span>(valor) <span class="k">AS</span> media
+<span class="k">FROM</span> venda;
+<span class="k">SELECT</span> <span class="k">SUM</span>(valor) / <span class="k">COUNT</span>(*)
+         <span class="k">AS</span> errada
+<span class="k">FROM</span> venda;</pre>
+<pre class="term">media
+──────
+   250
+            errada
+──────────────────
+208.33333333333334</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">6 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>MIN e MAX</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>MIN(coluna)</code></b> devolve o <b>menor</b> valor e <b><code>MAX(coluna)</code></b>, o <b>maior</b>. Também ignoram o <code>NULL</code>.</p>
+<p>Valem para números, para <b>textos</b> (o primeiro e o último na ordem alfabética) e para <b>datas</b> em <code>'AAAA-MM-DD'</code>: a primeira e a última venda.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> <span class="k">MIN</span>(valor) <span class="k">AS</span> menor,
+       <span class="k">MAX</span>(valor) <span class="k">AS</span> maior,
+       <span class="k">MIN</span>(data) <span class="k">AS</span> primeira,
+       <span class="k">MAX</span>(data) <span class="k">AS</span> ultima
+<span class="k">FROM</span> venda;</pre>
+<pre class="term">menor │ maior │ primeira   │ ultima
+──────┼───────┼────────────┼───────────
+   50 │   900 │ 2026-05-02 │ 2026-05-28</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">7 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Agregar com WHERE</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O **<code>WHERE</code> vem antes<b>: primeiro ele escolhe os registros, depois a agregação resume </b>só esses**.</p>
+<p>Aqui, as três vendas da Ana: 50 + 900 + 130 = 1080.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> vendas,
+       <span class="k">SUM</span>(valor) <span class="k">AS</span> total
+<span class="k">FROM</span> venda
+<span class="k">WHERE</span> vendedor = <span class="s">'Ana'</span>;</pre>
+<pre class="term">vendas │ total
+───────┼──────
+     3 │  1080
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">8 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Quando nada passa pelo WHERE</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Se nenhum registro passa pelo <code>WHERE</code>, o <code>COUNT</code> dá <b>0</b>, mas <code>SUM</code>, <code>AVG</code>, <code>MIN</code> e <code>MAX</code> dão <b><code>NULL</code></b>: não há o que somar.</p>
+<p>Para mostrar 0 no lugar, use <b><code>IFNULL(SUM(valor), 0)</code></b> (aula 11). O SQLite também tem <code>TOTAL(valor)</code>, que soma e devolve 0.0 quando não há nada.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> n,
+       <span class="k">SUM</span>(valor) <span class="k">AS</span> soma,
+       IFNULL(<span class="k">SUM</span>(valor), <span class="n">0</span>) <span class="k">AS</span> zero
+<span class="k">FROM</span> venda
+<span class="k">WHERE</span> vendedor = <span class="s">'Edu'</span>;</pre>
+<pre class="term">n │ soma │ zero
+──┼──────┼─────
+0 │ NULL │    0</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">9 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Agregação e colunas comuns</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Misturar uma agregação com uma coluna <b>comum</b> é um erro na maioria dos SGBDs: com seis vendas e um <code>MAX</code>, de <b>qual</b> venda seria o <code>produto</code>?</p>
+<p>O SQLite aceita e, com <code>MAX</code> ou <code>MIN</code>, mostra o produto do registro do maior valor. É um atalho só do SQLite: para "o resumo <b>por</b> vendedor", o caminho certo é o <code>GROUP BY</code>, da próxima aula.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> produto, <span class="k">MAX</span>(valor) <span class="k">AS</span> maior
+<span class="k">FROM</span> venda;
+<span class="c">-- PostgreSQL: column "produto"</span>
+<span class="c">-- must appear in the GROUP BY</span></pre>
+<pre class="term">produto │ maior
+────────┼──────
+Monitor │   900</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">10 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 12</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Agregação</b></td><td>resume muitos registros num valor só</td></tr><tr><td><b><code>COUNT(*)</code></b></td><td>conta as linhas</td></tr><tr><td><b><code>COUNT(coluna)</code></b></td><td>conta os valores que não são <code>NULL</code></td></tr><tr><td><b><code>COUNT(DISTINCT c)</code></b></td><td>conta os valores diferentes</td></tr><tr><td>**<code>SUM</code> / <code>AVG</code>**</td><td>soma / média, ignorando o <code>NULL</code></td></tr><tr><td>**<code>MIN</code> / <code>MAX</code>**</td><td>menor / maior; vale para texto e data</td></tr><tr><td><b><code>TOTAL</code></b></td><td>soma do SQLite que dá 0.0 quando não há nada</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">11 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 12</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Contar</h4> <p>· COUNT</p></div></div><div class="srow"><div class="node"><h4><code>COUNT(*)</code></h4><p>todas as linhas</p><p>com <code>NULL</code></p></div><div class="node"><h4><code>COUNT(valor)</code></h4><p>sem os <code>NULL</code></p><p>só os com valor</p></div><div class="node"><h4><code>COUNT(DISTINCT v)</code></h4><p>valores diferentes</p><p>sem repetir</p></div></div><div class="srow"><div class="node"><h4>Somar</h4><p><code>SUM(valor)</code></p><p>ignora <code>NULL</code></p></div><div class="node"><h4>Média</h4><p><code>AVG(valor)</code></p><p>divide pelos com valor</p></div><div class="node"><h4>Menor e maior</h4><p><code>MIN</code>, <code>MAX</code></p><p>números, textos, datas</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">12 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 12</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· NULL e vazio</p></div></div><div class="srow"><div class="node"><h4><code>WHERE</code> antes</h4><p>escolhe os registros</p><p>depois resume</p></div><div class="node"><h4>Nada passou</h4><p><code>COUNT</code> 0, <code>SUM</code> <code>NULL</code></p><p><code>IFNULL(SUM(v), 0)</code></p></div><div class="node"><h4>Média com zero</h4><p><code>SUM(v) / COUNT(*)</code></p><p>outra pergunta</p></div></div><div class="srow"><div class="node"><h4>Coluna comum</h4><p>erro nos outros SGBDs</p><p>o SQLite aceita</p></div><div class="node"><h4>Resumo por grupo</h4><p><code>GROUP BY</code></p><p>próxima aula</p></div><div class="node"><h4>Arredondar</h4><p><code>round(AVG(v), 2)</code></p><p>aula 16</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">13 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 12</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>vendas.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/vendas.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">vendas │ com_valor │ pessoas
+───────┼───────────┼────────
+     6 │         5 │       3
+1 linha(s)
+total │ media
+──────┼──────
+ 1250 │   250
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">14 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/vendas.db</code>, que abre no editor de SQLite. A tabela de vendas.</p></div><div class="col"><pre><span class="c">-- Aula 12 · COUNT, SUM, AVG, MIN e MAX</span>
+.open banco/vendas.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> venda;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> venda (
+  id       <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  vendedor <span class="k">TEXT</span>,
+  produto  <span class="k">TEXT</span>,
+  valor    <span class="k">REAL</span>,
+  data     <span class="k">TEXT</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">15 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Seis vendas; a do cabo está sem valor (<code>NULL</code>).</p></div><div class="col"><pre><span class="k">INSERT</span> <span class="k">INTO</span> venda
+  (vendedor, produto, valor, data)
+<span class="k">VALUES</span>
+  (<span class="s">'Ana'</span>, <span class="s">'Mouse'</span>, <span class="n">50</span>, <span class="s">'2026-05-02'</span>),
+  (<span class="s">'Rui'</span>, <span class="s">'Teclado'</span>, <span class="n">120</span>, <span class="s">'2026-05-02'</span>),
+  (<span class="s">'Ana'</span>, <span class="s">'Monitor'</span>, <span class="n">900</span>, <span class="s">'2026-05-10'</span>),
+  (<span class="s">'Lia'</span>, <span class="s">'Mouse'</span>, <span class="n">50</span>, <span class="s">'2026-05-15'</span>),
+  (<span class="s">'Rui'</span>, <span class="s">'Cabo'</span>, <span class="n">NULL</span>, <span class="s">'2026-05-20'</span>),
+  (<span class="s">'Ana'</span>, <span class="s">'Teclado'</span>, <span class="n">130</span>, <span class="s">'2026-05-28'</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">16 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Seis linhas, cinco valores e três vendedores.</p></div><div class="col"><pre><span class="c">-- COUNT(*) conta linhas; COUNT(coluna)</span>
+<span class="c">-- conta só os valores que não são NULL</span>
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> vendas,
+       <span class="k">COUNT</span>(valor) <span class="k">AS</span> com_valor,
+       <span class="k">COUNT</span>(<span class="k">DISTINCT</span> vendedor)
+         <span class="k">AS</span> pessoas
+<span class="k">FROM</span> venda;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">17 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A soma e a média, que ignoram o valor <code>NULL</code>.</p></div><div class="col"><pre><span class="c">-- SUM soma, AVG tira a média</span>
+<span class="k">SELECT</span> <span class="k">SUM</span>(valor) <span class="k">AS</span> total,
+       round(<span class="k">AVG</span>(valor), <span class="n">2</span>) <span class="k">AS</span> media
+<span class="k">FROM</span> venda;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">18 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O menor e o maior valor, a primeira e a última data.</p></div><div class="col"><pre><span class="c">-- MIN e MAX: o menor e o maior</span>
+<span class="k">SELECT</span> <span class="k">MIN</span>(valor) <span class="k">AS</span> menor,
+       <span class="k">MAX</span>(valor) <span class="k">AS</span> maior,
+       <span class="k">MIN</span>(data) <span class="k">AS</span> primeira,
+       <span class="k">MAX</span>(data) <span class="k">AS</span> ultima
+<span class="k">FROM</span> venda;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Só as vendas da Ana: o <code>WHERE</code> vem antes de resumir.</p></div><div class="col"><pre><span class="c">-- Com WHERE: só as vendas da Ana</span>
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> vendas,
+       <span class="k">SUM</span>(valor) <span class="k">AS</span> total
+<span class="k">FROM</span> venda
+<span class="k">WHERE</span> vendedor = <span class="s">'Ana'</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">20 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 12</span></div>
+  <h2>Parte 1 · Qual o resultado?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A tabela <code>nota</code> tem a coluna <code>valor</code> com os registros **8, 6, <code>NULL</code>, 10 e 6**. Diga o resultado de cada consulta.</p>
+<div class="fill"><div>a)</div><div class="blank"></div><div>b)</div><div class="blank"></div><div>c)</div><div class="blank"></div><div>d)</div><div class="blank"></div><div>e)</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="c">-- a)</span>
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">FROM</span> nota;
+<span class="c">-- b)</span>
+<span class="k">SELECT</span> <span class="k">COUNT</span>(valor) <span class="k">FROM</span> nota;
+<span class="c">-- c)</span>
+<span class="k">SELECT</span> <span class="k">COUNT</span>(<span class="k">DISTINCT</span> valor)
+<span class="k">FROM</span> nota;
+<span class="c">-- d)</span>
+<span class="k">SELECT</span> <span class="k">AVG</span>(valor) <span class="k">FROM</span> nota;
+<span class="c">-- e)</span>
+<span class="k">SELECT</span> <span class="k">SUM</span>(valor) <span class="k">FROM</span> nota
+<span class="k">WHERE</span> valor &gt; <span class="n">10</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">21 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 12</span></div>
+  <h2>Parte 2 · A turma</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>estatisticas.sql</code> com a tabela <code>aluno</code> (<code>nome</code>, <code>turma</code>, <code>nota</code>, <code>faltas</code>) e sete alunos, um <b>sem nota</b>.</p>
+<ol><li>Quantos alunos há, e quantos têm nota.</li><li>A média das notas, em 2 casas, a maior e a menor.</li><li>O total de faltas da turma <code>'1B'</code>.</li></ol></div><div class="col"><pre class="term">alunos │ com_nota
+───────┼─────────
+     7 │        6
+1 linha(s)
+media │ maior │ menor
+──────┼───────┼──────
+ 7.17 │    10 │     4
+1 linha(s)
+faltas
+──────
+    17
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">22 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 12</span></div>
+  <h2>A academia</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>academia.sql</code> com <code>treino</code> (<code>aluno</code>, <code>modalidade</code>, <code>minutos</code>, <code>data</code>) e dez treinos de maio de 2026, com três modalidades.</p>
+<p>Mostre numa consulta só: quantos treinos, quantos alunos diferentes, o total de horas (minutos ÷ 60.0, em 1 casa), o treino mais longo e a data do último. Depois, o mesmo resumo só da <code>'natação'</code>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>As horas saíram com vírgula?</li></ul></div><div class="col"><table><tr><th>Coluna</th><th>Todos</th><th>Natação</th></tr><tr><td><code>treinos</code></td><td>10</td><td>4</td></tr><tr><td><code>alunos</code></td><td>4</td><td>3</td></tr><tr><td><code>horas</code></td><td>9.5</td><td>4.7</td></tr><tr><td><code>maior</code></td><td>90</td><td>90</td></tr><tr><td><code>ultimo</code></td><td>2026-05-30</td><td>2026-05-30</td></tr></table>
+<div class="box goal"><b>Próxima aula</b><p>Aula 13 · GROUP BY e HAVING</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 12</span><span class="pg">23 / 23</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

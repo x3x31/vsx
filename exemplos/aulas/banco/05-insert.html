@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 05 · INSERT INTO · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 05 · INSERT INTO</span>
+  <div class="bar-actions">
+    <a href="05-insert.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 05</p>
+    <h1>INSERT INTO</h1>
+    <div class="rule"></div>
+    <p class="sub">Gravar registros de todas as formas: uma linha, várias linhas, só algumas colunas, copiando de outra tabela e atualizando o que já existe.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>turma.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 05</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Gravar registros com <b><code>INSERT INTO ... VALUES</code></b>, com e sem a lista de colunas.</li><li>Gravar <b>vários registros</b> num comando só e escrever textos com <b>apóstrofo</b>.</li><li><b>Copiar</b> registros de outra tabela com <code>INSERT INTO ... SELECT</code>.</li><li>Ver o que foi gravado com <b><code>RETURNING</code></b> e atualizar o que já existe com <b>UPSERT</b>.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">2 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>INSERT: gravar um registro</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>INSERT INTO tabela VALUES (...)</code></b> grava um registro novo. <code>INSERT</code> faz parte da <b>DML</b>, o grupo que mexe nos dados.</p>
+<p>Sem a lista de colunas, os valores vão <b>na ordem</b> em que as colunas foram criadas, e é preciso dar <b>todos</b>. Faltou um, dá erro.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> aluno (
+  id <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>, nome <span class="k">TEXT</span>,
+  nota <span class="k">REAL</span>, turma <span class="k">TEXT</span> <span class="k">DEFAULT</span> <span class="s">'1A'</span>
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno
+<span class="k">VALUES</span> (<span class="n">1</span>, <span class="s">'Ana'</span>, <span class="n">9</span>, <span class="s">'1B'</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno <span class="k">VALUES</span> (<span class="s">'Leo'</span>, <span class="n">7</span>);</pre>
+<pre class="term">Erro na linha 7: table aluno has 4
+columns but 2 values were supplied</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">3 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Escolher as colunas</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Depois do nome da tabela, entre parênteses, vai a <b>lista das colunas</b> que você vai preencher. Os valores seguem <b>essa</b> ordem.</p>
+<p>As colunas de fora ganham o <code>DEFAULT</code> ou ficam <code>NULL</code>; o <code>id</code> é numerado. É a forma <b>recomendada</b>: o comando continua certo mesmo se a tabela ganhar colunas novas.</p></div><div class="col"><pre class=""><span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome, nota)
+<span class="k">VALUES</span> (<span class="s">'Rui'</span>, <span class="n">7.5</span>);
+
+<span class="c">-- a lista e os valores têm de bater</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome, nota, turma)
+<span class="k">VALUES</span> (<span class="s">'Leo'</span>, <span class="n">7</span>);</pre>
+<pre class="term">INSERT: 1 linha(s)
+Erro na linha 5: 2 values for
+3 columns</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">4 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Vários registros de uma vez</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um <code>INSERT</code> pode gravar <b>vários registros</b>: cada um entre parênteses, separados por <b>vírgula</b>. É mais rápido que vários comandos.</p>
+<p>O vsx mostra quantas linhas o comando gravou.</p></div><div class="col"><pre class=""><span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome, nota, turma)
+<span class="k">VALUES</span> (<span class="s">'Lia'</span>, <span class="n">8</span>, <span class="s">'1B'</span>),
+       (<span class="s">'Caio'</span>, <span class="n">5.5</span>, <span class="s">'1A'</span>),
+       (<span class="s">'Joana D''Arc'</span>, <span class="n">10</span>, <span class="s">'1A'</span>);</pre>
+<pre class="term">INSERT: 3 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">5 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Textos e o apóstrofo</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Textos vão entre <b>aspas simples</b>: <code>'Ana'</code>. Números vão <b>sem</b> aspas: <code>7.5</code>, com <b>ponto</b> no lugar da vírgula. <code>NULL</code> também vai sem aspas.</p>
+<p>Um apóstrofo <b>dentro</b> do texto fecharia as aspas antes da hora. Para escrevê-lo, use <b>dois</b> apóstrofos seguidos: <code>'D''Arc'</code> grava <code>D'Arc</code>.</p></div><div class="col"><pre class=""><span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome)
+<span class="k">VALUES</span> (<span class="s">'D'</span>Arc');      <span class="c">-- errado</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome)
+<span class="k">VALUES</span> (<span class="s">'D''Arc'</span>);     <span class="c">-- certo</span></pre>
+<pre class="term">Erro na linha 2: near "Arc":
+syntax error</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">6 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>DEFAULT VALUES</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>INSERT INTO tabela DEFAULT VALUES</code></b> grava um registro <b>só com os padrões</b>: cada coluna ganha o seu <code>DEFAULT</code>, ou <code>NULL</code>.</p>
+<p>É útil em tabelas que só registram que algo aconteceu, como uma visita, com a data e a hora como padrão.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> visita (
+  id    <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  quando <span class="k">TEXT</span> <span class="k">DEFAULT</span> (datetime(<span class="s">'now'</span>))
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> visita <span class="k">DEFAULT</span> <span class="k">VALUES</span>;</pre>
+<pre class="term">INSERT: 1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">7 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>RETURNING: o que foi gravado</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No fim do <code>INSERT</code>, <b><code>RETURNING colunas</code></b> (devolvendo) mostra o registro <b>como ficou gravado</b>: o <code>id</code> numerado, os valores padrão.</p>
+<p>O vsx mostra o resultado como a tabela de um <code>SELECT</code>. O PostgreSQL também tem <code>RETURNING</code>; o SQL Server usa <code>OUTPUT</code>.</p></div><div class="col"><pre class=""><span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome, nota)
+<span class="k">VALUES</span> (<span class="s">'Davi'</span>, <span class="n">6</span>)
+<span class="k">RETURNING</span> id, nome, turma;</pre>
+<pre class="term">id │ nome │ turma
+───┼──────┼──────
+ 6 │ Davi │ 1A
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">8 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Copiar com INSERT ... SELECT</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No lugar do <code>VALUES</code>, um <b><code>SELECT</code></b> escolhe registros de outra tabela, e o <code>INSERT</code> grava todos eles de uma vez.</p>
+<p>As colunas do <code>SELECT</code> vão para as colunas da lista, na ordem. O <code>WHERE</code> (aula 8) escolhe quais registros copiar: aqui, as notas a partir de 9.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> destaque (
+  nome <span class="k">TEXT</span>, nota <span class="k">REAL</span>
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> destaque (nome, nota)
+  <span class="k">SELECT</span> nome, nota <span class="k">FROM</span> aluno
+  <span class="k">WHERE</span> nota &gt;= <span class="n">9</span>;
+<span class="k">SELECT</span> * <span class="k">FROM</span> destaque;</pre>
+<pre class="term">nome        │ nota
+────────────┼─────
+Ana         │    9
+Joana D'Arc │   10</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">9 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>OR REPLACE: troca o registro</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Gravar um <code>id</code> que já existe dá erro. <b><code>INSERT OR REPLACE</code></b> (ou substitua) <b>apaga</b> o registro antigo e grava o novo no lugar.</p>
+<p>Cuidado: o registro é trocado <b>inteiro</b>. As colunas que o <code>INSERT</code> não disse voltam ao padrão: a turma da Ana era <code>'1B'</code> e virou <code>'1A'</code>.</p></div><div class="col"><pre class=""><span class="k">INSERT</span> <span class="k">OR</span> <span class="k">REPLACE</span>
+  <span class="k">INTO</span> aluno (id, nome, nota)
+<span class="k">VALUES</span> (<span class="n">1</span>, <span class="s">'Ana Paula'</span>, <span class="n">9.5</span>);
+<span class="k">SELECT</span> * <span class="k">FROM</span> aluno <span class="k">WHERE</span> id = <span class="n">1</span>;</pre>
+<pre class="term">id │ nome      │ nota │ turma
+───┼───────────┼──────┼──────
+ 1 │ Ana Paula │  9.5 │ 1A</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">10 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>UPSERT: grava ou atualiza</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>UPSERT</b> junta <i>update</i> e <i>insert</i>: grava se não existe e <b>atualiza</b> se já existe. No SQLite e no PostgreSQL, escreve-se <b><code>ON CONFLICT (coluna) DO UPDATE SET ...</code></b>.</p>
+<p><b><code>excluded</code></b> é o registro que <b>tentou</b> entrar: <code>excluded.nota</code> é a nota nova. Só as colunas do <code>SET</code> mudam; a turma fica como estava.</p></div><div class="col"><pre class=""><span class="k">INSERT</span> <span class="k">INTO</span> aluno (id, nome, nota)
+<span class="k">VALUES</span> (<span class="n">2</span>, <span class="s">'Rui'</span>, <span class="n">8.5</span>)
+<span class="k">ON</span> <span class="k">CONFLICT</span> (id) <span class="k">DO</span> <span class="k">UPDATE</span>
+  <span class="k">SET</span> nota = excluded.nota;</pre>
+<pre class="term">INSERT: 1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">11 / 25</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 05</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b><code>INSERT INTO</code></b></td><td>grava registros novos (DML)</td></tr><tr><td><b>Lista de colunas</b></td><td>quais colunas o <code>INSERT</code> preenche, e em que ordem</td></tr><tr><td><b><code>VALUES</code></b></td><td>os valores, um registro por parênteses</td></tr><tr><td><b><code>''</code></b></td><td>dois apóstrofos: um apóstrofo dentro do texto</td></tr><tr><td><b><code>DEFAULT VALUES</code></b></td><td>grava um registro só com os padrões</td></tr><tr><td><b><code>RETURNING</code></b></td><td>mostra o registro como ficou gravado</td></tr><tr><td><b><code>INSERT ... SELECT</code></b></td><td>copia registros de uma consulta</td></tr><tr><td><b><code>OR REPLACE</code></b></td><td>apaga o registro antigo e grava o novo</td></tr><tr><td><b>UPSERT</b></td><td>grava ou atualiza: <code>ON CONFLICT DO UPDATE</code></td></tr><tr><td><b><code>excluded</code></b></td><td>o registro que tentou entrar</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">12 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 05</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Gravar</h4> <p>· INSERT INTO</p></div></div><div class="srow"><div class="node"><h4>Sem lista</h4><p><code>VALUES (1, 'Ana', 9, '1B')</code></p><p>todas, na ordem</p></div><div class="node"><h4>Com lista</h4><p><code>(nome, nota) VALUES (...)</code></p><p>recomendado</p></div><div class="node"><h4>Vários</h4><p><code>VALUES (...), (...)</code></p><p>um comando só</p></div></div><div class="srow"><div class="node"><h4>Texto</h4><p><code>'Ana'</code></p><p>aspas simples</p></div><div class="node"><h4>Apóstrofo</h4><p><code>'D''Arc'</code></p><p>dois seguidos</p></div><div class="node"><h4>Só padrões</h4><p><code>DEFAULT VALUES</code></p><p>cada coluna no <code>DEFAULT</code></p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">13 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 05</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Mais formas</h4> <p>· copiar, ver, atualizar</p></div></div><div class="srow"><div class="node"><h4>Copiar</h4><p><code>INSERT INTO t SELECT ...</code></p><p>de outra tabela</p></div><div class="node"><h4>Ver</h4><p><code>RETURNING id, nome</code></p><p>o que ficou gravado</p></div><div class="node"><h4>Trocar</h4><p><code>OR REPLACE</code></p><p>o registro inteiro</p></div></div><div class="srow"><div class="node"><h4>UPSERT</h4><p><code>ON CONFLICT (id) DO UPDATE</code></p><p>grava ou atualiza</p></div><div class="node"><h4>Valor novo</h4><p><code>excluded.nota</code></p><p>o que tentou entrar</p></div><div class="node"><h4>Só o <code>SET</code> muda</h4><p>o resto fica</p><p>diferente do <code>REPLACE</code></p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">14 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 05</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>turma.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/turma.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">INSERT: 1 linha(s)
+INSERT: 1 linha(s)
+INSERT: 3 linha(s)
+id │ nome        │ nota │ turma
+───┼─────────────┼──────┼──────
+ 1 │ Ana         │    9 │ 1B
+ 2 │ Rui         │  7.5 │ 1A
+ 3 │ Lia         │    8 │ 1B
+ 4 │ Caio        │  5.5 │ 1A
+ 5 │ Joana D'Arc │   10 │ 1A
+5 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">15 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/turma.db</code>, que abre no editor de SQLite. A tabela do exemplo: a turma tem padrão <code>'1A'</code>.</p></div><div class="col"><pre><span class="c">-- Aula 05 · INSERT INTO: gravar registros</span>
+.open banco/turma.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> aluno;
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> destaque;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> aluno (
+  id    <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  nome  <span class="k">TEXT</span> <span class="k">NOT</span> <span class="n">NULL</span>,
+  nota  <span class="k">REAL</span>,
+  turma <span class="k">TEXT</span> <span class="k">DEFAULT</span> <span class="s">'1A'</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">16 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Sem lista, os quatro valores na ordem; com lista, só nome e nota, e o resto vem do padrão.</p></div><div class="col"><pre><span class="c">-- 1. Todas as colunas, na ordem</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno
+<span class="k">VALUES</span> (<span class="n">1</span>, <span class="s">'Ana'</span>, <span class="n">9</span>, <span class="s">'1B'</span>);
+
+<span class="c">-- 2. Só as colunas escolhidas</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome, nota)
+<span class="k">VALUES</span> (<span class="s">'Rui'</span>, <span class="n">7.5</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">17 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Três alunos num comando só; o apóstrofo vai dobrado.</p></div><div class="col"><pre><span class="c">-- 3. Vários registros num INSERT só</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome, nota, turma)
+<span class="k">VALUES</span> (<span class="s">'Lia'</span>, <span class="n">8</span>, <span class="s">'1B'</span>),
+       (<span class="s">'Caio'</span>, <span class="n">5.5</span>, <span class="s">'1A'</span>),
+       (<span class="s">'Joana D''Arc'</span>, <span class="n">10</span>, <span class="s">'1A'</span>);
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> aluno;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">18 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>RETURNING</code> mostra o <code>id</code> numerado e a turma que veio do padrão.</p></div><div class="col"><pre><span class="c">-- 4. RETURNING: devolve o gravado</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome, nota)
+<span class="k">VALUES</span> (<span class="s">'Davi'</span>, <span class="n">6</span>)
+<span class="k">RETURNING</span> id, nome, turma;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">19 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma tabela nova recebe a cópia dos alunos com nota a partir de 9.</p></div><div class="col"><pre><span class="c">-- 5. INSERT ... SELECT: copia de outra</span>
+<span class="c">--    tabela os registros escolhidos</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> destaque (
+  nome <span class="k">TEXT</span>,
+  nota <span class="k">REAL</span>
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> destaque (nome, nota)
+  <span class="k">SELECT</span> nome, nota <span class="k">FROM</span> aluno
+  <span class="k">WHERE</span> nota &gt;= <span class="n">9</span>;
+<span class="k">SELECT</span> * <span class="k">FROM</span> destaque;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">20 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O id 2 já existe: o UPSERT só atualiza a nota do Rui.</p></div><div class="col"><pre><span class="c">-- 6. UPSERT: se o id existe, atualiza</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno (id, nome, nota)
+<span class="k">VALUES</span> (<span class="n">2</span>, <span class="s">'Rui'</span>, <span class="n">8.5</span>)
+<span class="k">ON</span> <span class="k">CONFLICT</span> (id) <span class="k">DO</span> <span class="k">UPDATE</span>
+  <span class="k">SET</span> nota = excluded.nota;
+<span class="k">SELECT</span> id, nome, nota <span class="k">FROM</span> aluno
+<span class="k">WHERE</span> id = <span class="n">2</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">21 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 05</span></div>
+  <h2>Parte 1 · Passa ou dá erro? (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A tabela tem <code>id INTEGER PRIMARY KEY</code>, <code>nome TEXT NOT NULL</code> e <code>preco REAL</code>, e o id 1 já existe. O que acontece em cada comando?</p>
+<div class="fill"><div>a)</div><div class="blank"></div><div>b)</div><div class="blank"></div><div>c)</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="c">-- a)</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> prato <span class="k">VALUES</span> (<span class="s">'Sopa'</span>, <span class="n">12</span>);
+<span class="c">-- b)</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> prato (nome) <span class="k">VALUES</span> (<span class="s">'Suco'</span>);
+<span class="c">-- c)</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> prato (nome, preco)
+<span class="k">VALUES</span> (<span class="s">'Pão d''água'</span>, <span class="n">3</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">22 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 05</span></div>
+  <h2>Parte 1 · Passa ou dá erro? (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A mesma tabela, com o id 1 já gravado. O que acontece agora?</p>
+<div class="fill"><div>d)</div><div class="blank"></div><div>e)</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="c">-- d)</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> prato <span class="k">VALUES</span> (<span class="n">1</span>, <span class="s">'Bolo'</span>, <span class="n">8</span>);
+<span class="c">-- e)</span>
+<span class="k">INSERT</span> <span class="k">OR</span> <span class="k">REPLACE</span> <span class="k">INTO</span> prato
+<span class="k">VALUES</span> (<span class="n">1</span>, <span class="s">'Bolo'</span>, <span class="n">8</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">23 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 05</span></div>
+  <h2>Parte 2 · O cardápio</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>cardapio.sql</code>.</p>
+<ol><li>Crie <code>prato</code> (<code>id</code>, <code>nome</code> obrigatório, <code>preco</code>, <code>categoria</code> com padrão <code>'principal'</code>).</li><li>Grave quatro pratos num <code>INSERT</code> só, um deles com apóstrofo no nome, e um quinto sem categoria, com <code>RETURNING</code>.</li><li>Mostre todos os pratos.</li></ol></div><div class="col"><pre class="term">INSERT: 4 linha(s)
+id │ categoria
+───┼──────────
+ 5 │ principal
+1 linha(s)
+id │ nome       │ preco
+───┼────────────┼──────
+ 1 │ Arroz      │     6
+ 2 │ Feijão     │     5
+ 3 │ Pão d'água │     3
+...</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">24 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 05</span></div>
+  <h2>A cópia de segurança</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>copia.sql</code> com a tabela <code>contato</code> (<code>id</code>, <code>nome</code>, <code>fone</code>) e três contatos. Crie <code>contato_copia</code> e <b>copie</b> os contatos para ela com <code>INSERT ... SELECT</code>.</p>
+<p>Depois, com <b>UPSERT</b>, grave na cópia o contato 2 com um telefone novo e um contato 4 que não existia. Mostre a cópia.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>A tabela <code>contato</code> continua com os telefones antigos?</li></ul></div><div class="col"><pre class="term">INSERT: 3 linha(s)
+INSERT: 2 linha(s)
+id │ nome │ fone
+───┼──────┼──────────
+ 1 │ Ana  │ 9999-0001
+ 2 │ Rui  │ 9888-7777
+ 3 │ Lia  │ 9999-0003
+ 4 │ Edu  │ 9999-0004
+4 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 06 · UPDATE e DELETE</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 05</span><span class="pg">25 / 25</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

@@ -91,15 +91,20 @@ test("exemplos: escolhe a linguagem e o tipo, baixa, executa e guarda o banco", 
     await page.waitForSelector('.tree-folder[data-path="EstruturadaAula012"]', { state: "attached" });
 
     // SQL: precisa instalar; o banco é um arquivo binário e continua de uma execução para outra
-    await get("sql", "ProjetoExemploSQLBanco");
+    await menu("#btn-examples");
+    await page.click('#examples-list [data-lang="sql"]');
+    await page.click('[data-example="BancoAula02"] .btn');
+    await page.waitForSelector("#modal-menu:not([hidden])");
+    await page.click('#menu-options [data-id="codigo"]');
+    await page.waitForSelector("#modal-examples", { state: "hidden" });
     assert.match(await page.textContent("#toast"), /Instalar SQL/);
     await openFloat(page);
     await page.click("#btn-install");
     await page.waitForSelector("#btn-run:not([hidden])", { state: "attached" });
     await run();
-    const db = "ProjetoExemploSQLBanco/banco/escola.db";
+    const db = "BancoAula02/banco/escola.db";
     assert.ok((await saved(db)).startsWith("\u0000vsx-base64,"));
-    assert.match(await run(), /INSERT: 0 linha\(s\)/);
+    assert.match(await run(), /INSERT: \d+ linha\(s\)/);
     await page.locator(`.tree-file[data-path="${db}"]`).evaluate((node) => node.click());
     await page.waitForSelector("#btn-db-run:not([disabled])"); // o .db abre na tela do banco
     assert.ok(await page.locator("#db-tree [data-table]").count());
@@ -115,7 +120,7 @@ test("exemplos: escolhe a linguagem e o tipo, baixa, executa e guarda o banco", 
       assert.equal(await page.locator(".modal-backdrop:visible").count(), 0, id);
     }
     assert.equal(context.pages().length, 1);
-    assert.match(await run(), /Fim do programa/); // executar continua funcionando
+    assert.match(await run(), /INSERT: \d+ linha\(s\)/); // executar continua funcionando (o SQL da aula)
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

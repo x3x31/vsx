@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 22 · "Transações: BEGIN, COMMIT e ROLLBACK" · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 22 · "Transações: BEGIN, COMMIT e ROLLBACK"</span>
+  <div class="bar-actions">
+    <a href="22-transacoes.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 22</p>
+    <h1>"Transações: BEGIN, COMMIT e ROLLBACK"</h1>
+    <div class="rule"></div>
+    <p class="sub">Agrupar vários comandos para que aconteçam todos juntos ou nenhum, como numa transferência entre contas.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>banco.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 22</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é uma <b>transação</b> e por que ela é <b>"tudo ou nada"</b>.</li><li>Usar <b><code>BEGIN</code></b>, <b><code>COMMIT</code></b> e <b><code>ROLLBACK</code></b> para confirmar ou desfazer um grupo de comandos.</li><li>Conhecer as quatro garantias <b>ACID</b>.</li><li>Saber o que acontece com a transação quando um comando <b>dá erro</b>, no vsx e no SQLite.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">2 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>O problema: a transferência pela metade</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma transferência de R$ 200 da Ana para o Rui são <b>dois</b> comandos: tirar da Ana e pôr no Rui.</p>
+<p>E se a luz acabar <b>entre</b> os dois? A Ana perdeu R$ 200 e o Rui não recebeu: o dinheiro <b>sumiu</b>. Os dois comandos precisam acontecer <b>juntos</b>, ou <b>nenhum</b> deles.</p></div><div class="col"><pre class=""><span class="c">-- 1. tira da Ana</span>
+<span class="k">UPDATE</span> conta <span class="k">SET</span> saldo = saldo - <span class="n">200</span>
+<span class="k">WHERE</span> nome = <span class="s">'Ana'</span>;
+<span class="c">-- !! a luz acaba aqui...</span>
+<span class="c">-- 2. põe no Rui: nunca roda</span>
+<span class="k">UPDATE</span> conta <span class="k">SET</span> saldo = saldo + <span class="n">200</span>
+<span class="k">WHERE</span> nome = <span class="s">'Rui'</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">3 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>Transação: tudo ou nada</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>transação</b> é um grupo de comandos tratado como <b>um só</b>: ou todos ficam gravados, ou nenhum fica.</p>
+<ul><li><b><code>BEGIN</code></b> (começar) abre a transação;</li><li><b><code>COMMIT</code></b> (confirmar) grava tudo de uma vez;</li><li><b><code>ROLLBACK</code></b> (voltar) desfaz tudo o que foi feito desde o <code>BEGIN</code>.</li></ul>
+<p>Até o <code>COMMIT</code>, as mudanças são <b>provisórias</b>.</p></div><div class="col"><table><tr><th>Comando</th><th>O que faz</th></tr><tr><td><code>BEGIN</code></td><td>abre a transação</td></tr><tr><td><code>COMMIT</code></td><td>grava todas as mudanças</td></tr><tr><td><code>ROLLBACK</code></td><td>desfaz todas as mudanças</td></tr><tr><td><code>BEGIN TRANSACTION</code></td><td>o mesmo que <code>BEGIN</code></td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">4 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>COMMIT: confirmar</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Entre o <code>BEGIN</code> e o <code>COMMIT</code>, os dois <code>UPDATE</code> ficam juntos. Se algo der errado no meio, nada é gravado; com o <code>COMMIT</code>, os dois valem.</p>
+<p>O total de dinheiro continua R$ 600: a Ana ficou com 300 e o Rui com 300.</p></div><div class="col"><pre class=""><span class="k">BEGIN</span>;
+<span class="k">UPDATE</span> conta <span class="k">SET</span> saldo = saldo - <span class="n">200</span>
+<span class="k">WHERE</span> nome = <span class="s">'Ana'</span>;
+<span class="k">UPDATE</span> conta <span class="k">SET</span> saldo = saldo + <span class="n">200</span>
+<span class="k">WHERE</span> nome = <span class="s">'Rui'</span>;
+<span class="k">COMMIT</span>;
+<span class="k">SELECT</span> nome, saldo <span class="k">FROM</span> conta;</pre>
+<pre class="term">nome │ saldo
+─────┼──────
+Ana  │   300
+Rui  │   300</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">5 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>ROLLBACK: desfazer</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Na transação, o <code>DELETE</code> apagou <b>tudo</b>: a contagem dá 0.</p>
+<p>O <b><code>ROLLBACK</code></b> desfaz tudo desde o <code>BEGIN</code>: as duas contas <b>voltam</b>. É a rede de segurança para testar um comando perigoso.</p></div><div class="col"><pre class=""><span class="k">BEGIN</span>;
+<span class="k">DELETE</span> <span class="k">FROM</span> conta;
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> contas <span class="k">FROM</span> conta;
+<span class="k">ROLLBACK</span>;
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> contas <span class="k">FROM</span> conta;</pre>
+<pre class="term">contas
+──────
+     0
+contas
+──────
+     2</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">6 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>Sem BEGIN, cada comando é uma transação</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Sem <code>BEGIN</code>, o SQLite trata <b>cada comando</b> como uma transação sozinha, e já grava no fim dele: é o <b>autocommit</b> (confirmação automática).</p>
+<p>Por isso um <code>UPDATE</code> comum não precisa de <code>COMMIT</code>. O <code>BEGIN</code> só é necessário quando <b>vários</b> comandos precisam ficar juntos.</p></div><div class="col"><table><tr><th>Situação</th><th>Quando grava</th></tr><tr><td>sem <code>BEGIN</code></td><td>no fim de cada comando</td></tr><tr><td>com <code>BEGIN</code></td><td>só no <code>COMMIT</code></td></tr><tr><td><code>ROLLBACK</code></td><td>nunca: desfaz</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">7 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>ACID: as quatro garantias</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>As transações dos bancos seguem quatro garantias, conhecidas pela sigla <b>ACID</b>:</p>
+<ul><li><b>Atomicidade</b>: tudo ou nada, como um átomo que não se divide;</li><li><b>Consistência</b>: as regras (<code>CHECK</code>, chaves) são sempre respeitadas;</li><li><b>Isolamento</b>: quem está de fora não vê as mudanças provisórias;</li><li><b>Durabilidade</b>: depois do <code>COMMIT</code>, a mudança não se perde, nem se a luz acabar.</li></ul></div><div class="col"><table><tr><th>Letra</th><th>Garantia</th><th>Na transferência</th></tr><tr><td><b>A</b></td><td>atomicidade</td><td>os 2 <code>UPDATE</code> ou nenhum</td></tr><tr><td><b>C</b></td><td>consistência</td><td>saldo nunca negativo</td></tr><tr><td><b>I</b></td><td>isolamento</td><td>ninguém vê pela metade</td></tr><tr><td><b>D</b></td><td>durabilidade</td><td>gravado é gravado</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">8 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>E se um comando der erro?</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A regra <code>CHECK (saldo &gt;= 0)</code> não deixa o saldo ficar negativo. Tirar R$ 600 de quem tem 300 dá <b>erro</b>, e esse comando <b>não acontece</b>.</p>
+<p>Mas a transação <b>continua aberta</b>: as mudanças anteriores a ela ainda esperam um <code>COMMIT</code> ou um <code>ROLLBACK</code>. O certo, depois do erro, é dar <b><code>ROLLBACK</code></b>.</p></div><div class="col"><pre class=""><span class="k">BEGIN</span>;
+<span class="k">UPDATE</span> conta <span class="k">SET</span> saldo = saldo + <span class="n">600</span>
+<span class="k">WHERE</span> nome = <span class="s">'Rui'</span>;
+<span class="k">UPDATE</span> conta <span class="k">SET</span> saldo = saldo - <span class="n">600</span>
+<span class="k">WHERE</span> nome = <span class="s">'Ana'</span>;
+<span class="c">-- erro: CHECK constraint failed</span>
+<span class="k">ROLLBACK</span>; <span class="c">-- desfaz o +600 do Rui</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">9 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>Transações no vsx</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No <b>editor de SQLite</b> do vsx, um script que termina com a transação <b>aberta</b> mostra o aviso <b>"Há uma transação aberta"</b>, e o banco <b>não é guardado</b> no projeto até você executar <code>COMMIT</code> ou <code>ROLLBACK</code>.</p>
+<p>Ao fechar o banco com a transação aberta, o vsx pergunta antes: sem <code>COMMIT</code>, as mudanças dela se perdem.</p></div><div class="col"><table><tr><th>No editor de SQLite</th><th>O que acontece</th></tr><tr><td>script sem <code>BEGIN</code></td><td>grava no projeto ao executar</td></tr><tr><td><code>BEGIN</code> sem <code>COMMIT</code></td><td>aviso e nada guardado</td></tr><tr><td><code>COMMIT</code></td><td>guarda no projeto</td></tr><tr><td>fechar aberta</td><td>pergunta antes</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">10 / 20</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 22</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Transação</b></td><td>grupo de comandos tratado como um só: tudo ou nada</td></tr><tr><td><b><code>BEGIN</code></b></td><td>começar: abre a transação</td></tr><tr><td><b><code>COMMIT</code></b></td><td>confirmar: grava as mudanças</td></tr><tr><td><b><code>ROLLBACK</code></b></td><td>voltar: desfaz as mudanças desde o <code>BEGIN</code></td></tr><tr><td><b>Autocommit</b></td><td>sem <code>BEGIN</code>, cada comando grava sozinho</td></tr><tr><td><b>ACID</b></td><td>atomicidade, consistência, isolamento, durabilidade</td></tr><tr><td><b>Provisório</b></td><td>mudança feita, mas ainda não confirmada</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">11 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 22</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Transação</h4> <p>· tudo ou nada</p></div></div><div class="srow"><div class="node"><h4>Problema</h4><p>2 comandos, falha no meio</p><p>dinheiro some</p></div><div class="node"><h4><code>BEGIN</code></h4><p>abre</p><p>mudanças provisórias</p></div><div class="node"><h4><code>COMMIT</code></h4><p>grava tudo</p><p>de uma vez</p></div></div><div class="srow"><div class="node"><h4><code>ROLLBACK</code></h4><p>desfaz tudo</p><p>desde o <code>BEGIN</code></p></div><div class="node"><h4>Autocommit</h4><p>sem <code>BEGIN</code></p><p>cada comando grava</p></div><div class="node"><h4>Uso</h4><p>comando perigoso</p><p>teste e desfaça</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">12 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 22</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>ACID e erros</h4> <p>· as garantias</p></div></div><div class="srow"><div class="node"><h4>A</h4><p>atomicidade</p><p>tudo ou nada</p></div><div class="node"><h4>C</h4><p>consistência</p><p>regras respeitadas</p></div><div class="node"><h4>I e D</h4><p>isolamento e durabilidade</p><p>ninguém vê, nada se perde</p></div></div><div class="srow"><div class="node"><h4>Erro no meio</h4><p>o comando não acontece</p><p>a transação fica aberta</p></div><div class="node"><h4>Depois do erro</h4><p><code>ROLLBACK</code></p><p>desfaz o resto</p></div><div class="node"><h4>No vsx</h4><p>aviso de transação aberta</p><p>guarda só no <code>COMMIT</code></p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">13 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 22</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>banco.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/contas.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">BEGIN: feito
+UPDATE: 1 linha(s)
+UPDATE: 1 linha(s)
+COMMIT: feito
+nome │ saldo
+─────┼──────
+Ana  │   300
+Rui  │   300
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">14 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
+  <h2>O coração do exemplo (1/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/contas.db</code>, que abre no editor de SQLite. O <code>CHECK</code> não deixa saldo negativo.</p></div><div class="col"><pre><span class="c">-- Aula 22 · Transações</span>
+.open banco/contas.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> conta;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> conta (
+  id    <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  nome  <span class="k">TEXT</span>,
+  saldo <span class="k">REAL</span> <span class="k">CHECK</span> (saldo &gt;= <span class="n">0</span>)
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> conta (nome, saldo) <span class="k">VALUES</span>
+  (<span class="s">'Ana'</span>, <span class="n">500</span>), (<span class="s">'Rui'</span>, <span class="n">100</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">15 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
+  <h2>O coração do exemplo (2/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A transferência entre o <code>BEGIN</code> e o <code>COMMIT</code>.</p></div><div class="col"><pre><span class="c">-- Transferência: tudo ou nada</span>
+<span class="k">BEGIN</span>;
+<span class="k">UPDATE</span> conta <span class="k">SET</span> saldo = saldo - <span class="n">200</span>
+<span class="k">WHERE</span> nome = <span class="s">'Ana'</span>;
+<span class="k">UPDATE</span> conta <span class="k">SET</span> saldo = saldo + <span class="n">200</span>
+<span class="k">WHERE</span> nome = <span class="s">'Rui'</span>;
+<span class="k">COMMIT</span>;
+<span class="k">SELECT</span> nome, saldo <span class="k">FROM</span> conta;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">16 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
+  <h2>O coração do exemplo (3/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um <code>DELETE</code> provisório, desfeito pelo <code>ROLLBACK</code>.</p></div><div class="col"><pre><span class="c">-- Mudou de ideia: ROLLBACK desfaz</span>
+<span class="k">BEGIN</span>;
+<span class="k">DELETE</span> <span class="k">FROM</span> conta;
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> contas <span class="k">FROM</span> conta;
+<span class="k">ROLLBACK</span>;
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> contas <span class="k">FROM</span> conta;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">17 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 22</span></div>
+  <h2>Parte 1 · O que fica gravado?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Ana e Rui começam com 300. Diga os saldos no fim.</p>
+<div class="fill"><div>a) <code>BEGIN</code>; Ana − 50; <code>COMMIT</code></div><div class="blank"></div><div>b) <code>BEGIN</code>; Ana − 50; <code>ROLLBACK</code></div><div class="blank"></div><div>c) Ana − 50; <code>ROLLBACK</code>, sem <code>BEGIN</code></div><div class="blank"></div><div>d) <code>BEGIN</code>; Rui + 50; Ana − 50; <code>COMMIT</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">BEGIN</span>;
+<span class="k">UPDATE</span> conta
+<span class="k">SET</span> saldo = saldo - <span class="n">50</span>
+<span class="k">WHERE</span> nome = <span class="s">'Ana'</span>;
+<span class="k">COMMIT</span>; <span class="c">-- ou ROLLBACK</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">18 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 22</span></div>
+  <h2>Parte 2 · O estoque</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>estoque.sql</code> com <code>produto</code> (<code>nome</code>, <code>qtd</code>) e <code>movimento</code> (<code>produto</code>, <code>qtd</code>).</p>
+<ol><li>Numa transação, registre a <b>venda</b> de 3 canetas: diminua o estoque <b>e</b> grave o movimento; confirme.</li><li>Numa outra, apague todos os movimentos, confira a contagem e desfaça.</li></ol></div><div class="col"><pre class="term">nome   │ qtd
+───────┼────
+Caneta │  17
+Lápis  │  30
+2 linha(s)
+movimentos
+──────────
+         0
+1 linha(s)
+movimentos
+──────────
+         1
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">19 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 22</span></div>
+  <h2>A reserva de assentos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>reserva.sql</code> com <code>assento</code> (<code>numero</code>, <code>livre</code> 0 ou 1) e <code>reserva</code> (<code>numero</code>, <code>cliente</code>).</p>
+<p>Numa transação, reserve os assentos 3 e 4 para a Lia: marque os dois como ocupados <b>e</b> grave as duas reservas, e confirme. Mostre os assentos livres no fim.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Os quatro comandos estão entre um <code>BEGIN</code> e um <code>COMMIT</code>?</li></ul></div><div class="col"><pre class="term">numero
+──────
+     1
+     2
+     5
+3 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 23 · "SAVEPOINT: pontos de volta"</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 22</span><span class="pg">20 / 20</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

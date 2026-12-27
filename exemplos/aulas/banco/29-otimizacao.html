@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 29 · Otimização de consultas e índices · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 29 · Otimização de consultas e índices</span>
+  <div class="bar-actions">
+    <a href="29-otimizacao.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 29</p>
+    <h1>Otimização de consultas e índices</h1>
+    <div class="rule"></div>
+    <p class="sub">Ler o plano da consulta, escrever condições que aproveitam o índice e escolher os índices certos para WHERE, JOIN e ORDER BY.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>otimizar.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 29</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Seguir o método <b>medir, mudar, medir de novo</b> com o <code>EXPLAIN QUERY PLAN</code>.</li><li>Ler as palavras do plano: <b><code>SCAN</code></b>, <b><code>SEARCH</code></b>, <b><code>COVERING INDEX</code></b> e <b><code>TEMP B-TREE</code></b>.</li><li>Reescrever condições para que <b>aproveitem o índice</b>, sem mudar o resultado.</li><li>Escolher índices para <b><code>JOIN</code></b>, <b><code>ORDER BY</code></b> e índices <b>compostos</b>.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">2 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 29</span></div>
+  <h2>Otimizar é medir</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Otimizar</b> uma consulta é fazê-la dar o <b>mesmo resultado</b> gastando <b>menos trabalho</b> do banco. Não se otimiza no chute: primeiro se <b>mede</b>.</p>
+<p>A medida é o <b><code>EXPLAIN QUERY PLAN</code></b> (aula 21): ele mostra <b>o plano</b>, o caminho que o banco escolheu para buscar os dados. O método tem três passos.</p></div><div class="col"><ol><li><b>Medir</b>: rodar o <code>EXPLAIN QUERY PLAN</code> e ler a coluna <code>detail</code>.</li><li><b>Mudar</b>: reescrever a consulta ou criar um índice.</li><li><b>Medir de novo</b>: o plano melhorou? O resultado é o <b>mesmo</b>?</li></ol></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">3 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 29</span></div>
+  <h2>As palavras do plano</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Cada linha da coluna <b><code>detail</code></b> diz o que o banco faz com uma tabela. As que mais aparecem estão ao lado.</p>
+<p><code>SCAN</code> numa tabela <b>grande</b> é o primeiro sinal de que falta um índice ou de que a condição o <b>esconde</b>.</p></div><div class="col"><table><tr><th>No <code>detail</code></th><th>O banco</th></tr><tr><td><code>SCAN</code></td><td>lê a tabela inteira</td></tr><tr><td><code>SEARCH ... INDEX</code></td><td>vai pelo índice</td></tr><tr><td><code>COVERING INDEX</code></td><td>nem abre a tabela</td></tr><tr><td><code>INTEGER PRIMARY KEY</code></td><td>busca pela chave</td></tr><tr><td><code>TEMP B-TREE</code></td><td>monta rascunho para ordenar</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">4 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 29</span></div>
+  <h2>A função esconde a coluna</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Há um índice na <code>data</code>, mas com <b><code>substr(data, 1, 7)</code></b> (o mês, como texto) o plano é <code>SCAN</code>: o índice guarda a <b>data</b>, não o pedaço dela que a função calcula.</p>
+<p>Como na aula 21 com o <code>lower</code>, a função <b>em volta da coluna</b> impede o banco de ir direto ao índice.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">INDEX</span> idx_pedido_data
+  <span class="k">ON</span> pedido (data);
+
+<span class="k">EXPLAIN</span> <span class="k">QUERY</span> <span class="k">PLAN</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> substr(data, <span class="n">1</span>, <span class="n">7</span>) = <span class="s">'2026-02'</span>;</pre>
+<pre class="term">... │ detail
+... │ SCAN pedido</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">5 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 29</span></div>
+  <h2>Reescreva como intervalo</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O mesmo filtro, "pedidos de fevereiro", vira um <b>intervalo</b> na coluna <b>sozinha</b>: <code>data &gt;= '2026-02-01' AND data &lt; '2026-03-01'</code>.</p>
+<p>Agora o plano é <code>SEARCH ... (data&gt;? AND data&lt;?)</code>. A regra: deixe a coluna <b>limpa</b> de um lado e faça a conta do <b>outro lado</b>. Uma condição assim, que aproveita o índice, é chamada de <b>sargável</b> (do inglês <i>SARGable</i>).</p></div><div class="col"><pre class=""><span class="k">EXPLAIN</span> <span class="k">QUERY</span> <span class="k">PLAN</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> data &gt;= <span class="s">'2026-02-01'</span>
+  <span class="k">AND</span> data &lt;  <span class="s">'2026-03-01'</span>;</pre>
+<pre class="term">... │ detail
+... │ SEARCH pedido USING INDEX
+      idx_pedido_data
+      (data&gt;? AND data&lt;?)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">6 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 29</span></div>
+  <h2>Mais reescritas</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A mesma ideia vale para contas: em vez de mexer na coluna, mexa no <b>valor</b> do outro lado.</p>
+<p>As duas colunas do quadro dão o <b>mesmo resultado</b>; só a da direita deixa o banco usar o índice da coluna. No <code>lower</code>, a troca vale se a cidade for <b>gravada sempre igual</b>.</p></div><div class="col"><table><tr><th>Esconde o índice</th><th>Aproveita o índice</th></tr><tr><td><code>total * 2 &gt; 100</code></td><td><code>total &gt; 50</code></td></tr><tr><td><code>total / 2 &lt; 30</code></td><td><code>total &lt; 60</code></td></tr><tr><td><code>lower(cidade) = 'natal'</code></td><td><code>cidade = 'Natal'</code></td></tr><tr><td><code>total + 0 &gt; 100</code></td><td><code>total &gt; 100</code></td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">7 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 29</span></div>
+  <h2>Índice para o JOIN</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No <code>JOIN</code>, o banco pega cada pedido e procura os <b>itens</b> dele por <code>item.pedido_id</code>. Sem índice nessa coluna, ele faz <b><code>SCAN i</code></b>: lê a tabela de itens inteira.</p>
+<p>A chave estrangeira (aula 2) <b>não</b> cria índice sozinha no SQLite. Crie um nela: com o índice na <code>cidade</code> já criado, o plano vira <b><code>SEARCH</code></b> nas duas tabelas.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">INDEX</span> idx_item_pedido
+  <span class="k">ON</span> item (pedido_id);
+<span class="k">EXPLAIN</span> <span class="k">QUERY</span> <span class="k">PLAN</span>
+<span class="k">SELECT</span> p.cliente, i.produto
+<span class="k">FROM</span> pedido <span class="k">AS</span> p
+<span class="k">JOIN</span> item <span class="k">AS</span> i <span class="k">ON</span> i.pedido_id = p.id
+<span class="k">WHERE</span> p.cidade = <span class="s">'Natal'</span>;</pre>
+<pre class="term">... │ SEARCH p USING INDEX
+      idx_pedido_cidade (cidade=?)
+... │ SEARCH i USING INDEX
+      idx_item_pedido (pedido_id=?)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">8 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 29</span></div>
+  <h2>Índice para o ORDER BY</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para ordenar por uma coluna <b>sem índice</b>, o banco lê tudo e monta um <b>rascunho temporário</b>: <b><code>USE TEMP B-TREE FOR ORDER BY</code></b> (<i>B-tree</i> é a árvore em que o banco guarda dados em ordem).</p>
+<p>Com índice na coluna do <code>ORDER BY</code>, as linhas já saem <b>em ordem</b> pelo índice e o rascunho some.</p></div><div class="col"><pre class=""><span class="c">-- total sem índice: rascunho</span>
+<span class="k">EXPLAIN</span> <span class="k">QUERY</span> <span class="k">PLAN</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> pedido <span class="k">ORDER</span> <span class="k">BY</span> total;
+
+<span class="c">-- data com índice: já em ordem</span>
+<span class="k">EXPLAIN</span> <span class="k">QUERY</span> <span class="k">PLAN</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> pedido <span class="k">ORDER</span> <span class="k">BY</span> data;</pre>
+<pre class="term">... │ SCAN pedido
+... │ USE TEMP B-TREE FOR ORDER BY
+... │ SCAN pedido USING INDEX
+      idx_pedido_data</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">9 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 29</span></div>
+  <h2>Índice composto: igualdade primeiro</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Num índice de várias colunas, ponha <b>primeiro</b> a coluna comparada com <b><code>=</code></b> e <b>depois</b> a de <b>intervalo</b> (<code>&gt;=</code>, <code>&lt;</code>, <code>BETWEEN</code>).</p>
+<p>Com <code>(cidade, data)</code>, o banco vai à cidade e, <b>dentro dela</b>, ao intervalo de datas: o plano usa as duas, <code>(cidade=? AND data&gt;?)</code>.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">INDEX</span> idx_cidade_data
+  <span class="k">ON</span> pedido (cidade, data);
+
+<span class="k">EXPLAIN</span> <span class="k">QUERY</span> <span class="k">PLAN</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> cidade = <span class="s">'Natal'</span>
+  <span class="k">AND</span> data &gt;= <span class="s">'2026-02-01'</span>;</pre>
+<pre class="term">... │ SEARCH pedido USING INDEX
+      idx_cidade_data
+      (cidade=? AND data&gt;?)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">10 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 29</span></div>
+  <h2>Índice de cobertura</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Se o índice já tem <b>todas as colunas</b> que a consulta pede, o banco responde <b>só com o índice</b>, sem abrir a tabela: é o <b>índice de cobertura</b> (<i>covering index</i>).</p>
+<p>Por isso, evite <b><code>SELECT *</code></b>: peça só as colunas que vai usar. Com <code>*</code>, o banco precisa abrir a tabela para buscar as outras.</p></div><div class="col"><pre class=""><span class="k">EXPLAIN</span> <span class="k">QUERY</span> <span class="k">PLAN</span>
+<span class="k">SELECT</span> cidade, data
+<span class="k">FROM</span> pedido
+<span class="k">WHERE</span> cidade = <span class="s">'Natal'</span>;</pre>
+<pre class="term">... │ SEARCH pedido USING
+      COVERING INDEX idx_cidade_data
+      (cidade=?)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">11 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 29</span></div>
+  <h2>ANALYZE e o bom senso</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>ANALYZE</code></b> (analise) conta quantas linhas e valores diferentes cada índice tem e guarda na tabela <b><code>sqlite_stat1</code></b>. Com essas <b>estatísticas</b>, o banco escolhe melhor entre dois índices.</p>
+<p>E o bom senso: em tabela <b>pequena</b>, <code>SCAN</code> é rápido; cada índice deixa a <b>gravação</b> mais lenta (aula 21). Otimize as consultas que <b>demoram</b> ou rodam <b>muito</b>, medindo com dados de verdade.</p></div><div class="col"><pre class=""><span class="k">ANALYZE</span>;
+<span class="k">SELECT</span> * <span class="k">FROM</span> sqlite_stat1;</pre>
+<pre class="term">tbl    │ idx             │ stat
+───────┼─────────────────┼──────
+pedido │ idx_cidade_data │ 3 2 1</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">12 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 29</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Otimizar</b></td><td>mesmo resultado, menos trabalho do banco</td></tr><tr><td><b>Plano da consulta</b></td><td>o caminho que o banco escolhe para buscar</td></tr><tr><td><b>Sargável</b></td><td>condição que aproveita o índice: coluna limpa de um lado</td></tr><tr><td><b>Índice composto</b></td><td>índice de várias colunas: <code>=</code> primeiro, intervalo depois</td></tr><tr><td><b>Índice de cobertura</b></td><td>já tem todas as colunas pedidas: nem abre a tabela</td></tr><tr><td><b><code>TEMP B-TREE</code></b></td><td>rascunho temporário que o banco monta para ordenar</td></tr><tr><td><b><code>ANALYZE</code></b></td><td>guarda estatísticas para o banco escolher o índice</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">13 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 29</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Otimizar</h4> <p>· medir, mudar, medir de novo</p></div></div><div class="srow"><div class="node"><h4><code>EXPLAIN QUERY PLAN</code></h4><p>mostra o plano</p><p>coluna <code>detail</code></p></div><div class="node"><h4><code>SCAN</code></h4><p>tabela inteira</p><p>sinal de alerta</p></div><div class="node"><h4><code>SEARCH</code></h4><p>pelo índice</p><p>direto</p></div></div><div class="srow"><div class="node"><h4>Função na coluna</h4><p>esconde o índice</p><p><code>substr</code>, <code>lower</code></p></div><div class="node"><h4>Intervalo</h4><p>coluna limpa</p><p><code>&gt;=</code> e <code>&lt;</code></p></div><div class="node"><h4>Conta</h4><p>do outro lado</p><p><code>total &gt; 50</code></p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">14 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 29</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Índices certos</h4> <p>· para cada parte</p></div></div><div class="srow"><div class="node"><h4><code>JOIN</code></h4><p>índice na chave estrangeira</p><p><code>SEARCH i</code></p></div><div class="node"><h4><code>ORDER BY</code></h4><p>índice na coluna</p><p>sem <code>TEMP B-TREE</code></p></div><div class="node"><h4>Composto</h4><p><code>=</code> primeiro</p><p>intervalo depois</p></div></div><div class="srow"><div class="node"><h4>Cobertura</h4><p>só o índice</p><p>evite <code>SELECT *</code></p></div><div class="node"><h4><code>ANALYZE</code></h4><p>estatísticas</p><p><code>sqlite_stat1</code></p></div><div class="node"><h4>Bom senso</h4><p>tabela pequena</p><p>gravação mais lenta</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">15 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 29</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 29</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>otimizar.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/otimizar.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">CREATE INDEX: feito
+... │ detail
+... │ SCAN pedido
+... │ detail
+... │ SEARCH pedido USING INDEX
+      idx_pedido_data
+      (data&gt;? AND data&lt;?)
+cliente │ data
+────────┼───────────
+Rui     │ 2026-02-10
+Lia     │ 2026-02-11</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">16 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 29</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/otimizar.db</code>, que abre no editor de SQLite. A tabela dos pedidos.</p></div><div class="col"><pre><span class="c">-- Aula 29 · Otimizar consultas</span>
+.open banco/otimizar.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> pedido;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> pedido (
+  id      <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  cliente <span class="k">TEXT</span>,
+  cidade  <span class="k">TEXT</span>,
+  data    <span class="k">TEXT</span>,
+  total   <span class="k">REAL</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">17 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 29</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Três pedidos e o índice na <code>data</code>.</p></div><div class="col"><pre><span class="k">INSERT</span> <span class="k">INTO</span> pedido
+  (cliente, cidade, data, total)
+<span class="k">VALUES</span>
+  (<span class="s">'Ana'</span>, <span class="s">'Natal'</span>, <span class="s">'2026-01-05'</span>, <span class="n">120</span>),
+  (<span class="s">'Rui'</span>, <span class="s">'Caicó'</span>, <span class="s">'2026-02-10'</span>, <span class="n">80</span>),
+  (<span class="s">'Lia'</span>, <span class="s">'Natal'</span>, <span class="s">'2026-02-11'</span>, <span class="n">200</span>);
+<span class="k">CREATE</span> <span class="k">INDEX</span> idx_pedido_data
+  <span class="k">ON</span> pedido (data);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">18 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 29</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com a função, o plano é <code>SCAN</code>; em intervalo, o mesmo filtro vira <code>SEARCH</code>.</p></div><div class="col"><pre><span class="c">-- Ruim: a função esconde a coluna</span>
+<span class="k">EXPLAIN</span> <span class="k">QUERY</span> <span class="k">PLAN</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> substr(data, <span class="n">1</span>, <span class="n">7</span>) = <span class="s">'2026-02'</span>;
+
+<span class="c">-- Melhor: o mesmo filtro em intervalo</span>
+<span class="k">EXPLAIN</span> <span class="k">QUERY</span> <span class="k">PLAN</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> data &gt;= <span class="s">'2026-02-01'</span>
+  <span class="k">AND</span> data &lt;  <span class="s">'2026-03-01'</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 29</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O resultado do intervalo: os pedidos de fevereiro.</p></div><div class="col"><pre><span class="c">-- O resultado é o mesmo</span>
+<span class="k">SELECT</span> cliente, data <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> data &gt;= <span class="s">'2026-02-01'</span>
+  <span class="k">AND</span> data &lt;  <span class="s">'2026-03-01'</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">20 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 29</span></div>
+  <h2>Parte 1 · Reescreva a condição</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Há índice em <code>nascimento</code> (texto <code>AAAA-MM-DD</code>) e em <code>preco</code>. Reescreva cada condição ao lado para aproveitar o índice, <b>sem mudar o resultado</b>, como em <code>total * 2 &gt; 100</code> → <code>total &gt; 50</code>.</p>
+<div class="fill"><div>a) ___ b) ___ c)</div><div class="blank"></div><div>d) dá para reescrever?</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="c">-- a)</span>
+substr(nascimento, <span class="n">1</span>, <span class="n">4</span>) = <span class="s">'2008'</span>
+<span class="c">-- b)</span>
+preco * <span class="n">2</span> &gt; <span class="n">110</span>
+<span class="c">-- c)</span>
+preco - <span class="n">10</span> &gt;= <span class="n">40</span>
+<span class="c">-- d) maio de qualquer ano</span>
+substr(nascimento, <span class="n">6</span>, <span class="n">2</span>) = <span class="s">'05'</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">21 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 29</span></div>
+  <h2>Parte 2 · Os itens do pedido</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>itens.sql</code> com <code>pedido</code> e <code>item</code> (<code>pedido_id</code> aponta para o pedido).</p>
+<p>Rode o <code>EXPLAIN QUERY PLAN</code> do <code>JOIN</code> que lista os produtos da cliente <b>Ana</b>, <b>antes</b> e <b>depois</b> de criar o índice em <code>item.pedido_id</code>.</p></div><div class="col"><pre class="term">... │ SCAN i
+... │ SEARCH p USING INTEGER
+      PRIMARY KEY (rowid=?)
+CREATE INDEX: feito
+... │ SCAN p
+... │ SEARCH i USING INDEX
+      idx_item_pedido (pedido_id=?)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">22 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 29</span></div>
+  <h2>A agenda sem rascunho</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>agenda.sql</code> com <code>consulta</code> (<code>medico</code>, <code>dia</code>, <code>paciente</code>).</p>
+<p>Crie <b>um índice</b> para que a consulta <code>SELECT dia, paciente FROM consulta WHERE medico = 'Dra. Ana' ORDER BY dia</code> não tenha <code>TEMP B-TREE</code> e use <b><code>COVERING INDEX</code></b>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Que coluna vem primeiro no índice?</li></ul></div><div class="col"><pre class="term">... │ SEARCH consulta USING
+      COVERING INDEX
+      idx_consulta_agenda
+      (medico=?)</pre>
+<div class="box goal"><b>Fim da disciplina</b><p>Esta foi a última aula de Banco de Dados e SQL.</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 29</span><span class="pg">23 / 23</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

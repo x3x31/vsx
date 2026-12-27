@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 06 · UPDATE e DELETE · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 06 · UPDATE e DELETE</span>
+  <div class="bar-actions">
+    <a href="06-update-delete.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 06</p>
+    <h1>UPDATE e DELETE</h1>
+    <div class="rule"></div>
+    <p class="sub">Corrigir registros com UPDATE e remover com DELETE, sempre escolhendo quais com o WHERE, e o perigo de esquecê-lo.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>correcoes.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 06</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Mudar valores de registros com <b><code>UPDATE ... SET</code></b>.</li><li>Calcular o valor novo a partir do <b>valor atual</b> da coluna.</li><li>Apagar registros com <b><code>DELETE FROM</code></b>.</li><li>Escolher os registros com <b><code>WHERE</code></b> e evitar o maior perigo: <b>esquecê-lo</b>.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">2 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>UPDATE: mudar valores</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>UPDATE tabela SET coluna = valor</code></b> muda o valor de uma coluna em registros que <b>já existem</b>. É o comando para corrigir um preço, um telefone, um nome digitado errado.</p>
+<p><b><code>WHERE condição</code></b> (onde) escolhe <b>quais</b> registros mudam: aqui, só o de <code>id</code> 2. O vsx mostra quantas linhas mudaram.</p></div><div class="col"><pre class=""><span class="k">UPDATE</span> produto <span class="k">SET</span> preco = <span class="n">19.9</span>
+<span class="k">WHERE</span> id = <span class="n">2</span>;</pre>
+<pre class="term">UPDATE: 1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">3 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>Várias colunas e o valor atual</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Depois do <code>SET</code>, várias colunas vão <b>separadas por vírgula</b>.</p>
+<p>O valor novo pode ser uma <b>conta</b> com o valor que já está lá: <code>qtd = qtd + 10</code> soma 10 ao estoque de agora; <code>preco = preco * 1.1</code> aumenta o preço em 10%.</p>
+<p>Cada registro usa o <b>seu</b> valor: num <code>UPDATE</code> de vários registros, cada um soma a partir do que tinha.</p></div><div class="col"><pre class=""><span class="k">UPDATE</span> produto
+<span class="k">SET</span> qtd = qtd + <span class="n">10</span>, preco = preco * <span class="n">1.1</span>
+<span class="k">WHERE</span> id = <span class="n">1</span>;
+<span class="k">SELECT</span> nome, preco, qtd <span class="k">FROM</span> produto
+<span class="k">WHERE</span> id = <span class="n">1</span>;</pre>
+<pre class="term">nome  │ preco │ qtd
+──────┼───────┼────
+Lápis │   2.2 │ 110</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">4 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>DELETE: apagar registros</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>DELETE FROM tabela WHERE condição</code></b> apaga os registros que atendem à condição. O registro sai <b>inteiro</b>: não existe apagar "só uma coluna" (para isso, <code>UPDATE ... SET coluna = NULL</code>).</p>
+<p>Se nenhum registro atende ao <code>WHERE</code>, nada é apagado e o comando <b>não dá erro</b>: só mostra <code>0 linha(s)</code>.</p></div><div class="col"><pre class=""><span class="k">DELETE</span> <span class="k">FROM</span> produto <span class="k">WHERE</span> qtd = <span class="n">0</span>;
+<span class="k">DELETE</span> <span class="k">FROM</span> produto <span class="k">WHERE</span> id = <span class="n">99</span>;</pre>
+<pre class="term">DELETE: 2 linha(s)
+DELETE: 0 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">5 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>O perigo de esquecer o WHERE</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>**Sem <code>WHERE</code>**, o <code>UPDATE</code> muda <b>todos</b> os registros da tabela e o <code>DELETE</code> apaga <b>todos</b>. O banco não pergunta "tem certeza?".</p>
+<p>No vsx, como no <code>sqlite3</code>, <b>não há desfazer</b>: o que foi gravado no arquivo fica. Muitos sistemas reais já perderam dados assim.</p></div><div class="col"><pre class=""><span class="c">-- queria zerar só a mochila...</span>
+<span class="k">UPDATE</span> produto <span class="k">SET</span> qtd = <span class="n">0</span>;
+<span class="k">SELECT</span> nome, qtd <span class="k">FROM</span> produto;</pre>
+<pre class="term">UPDATE: 3 linha(s)
+nome    │ qtd
+────────┼────
+Lápis   │   0
+Caderno │   0
+Mochila │   0</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">6 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>Conferir antes de mudar</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O hábito que protege: escreva primeiro um **<code>SELECT</code> com o mesmo <code>WHERE</code>** e veja quais registros aparecem. Só então troque o <code>SELECT</code> pelo <code>UPDATE</code> ou pelo <code>DELETE</code>.</p>
+<p>Para mudanças grandes, use uma <b>transação</b> (aula 22): dá para voltar atrás com <code>ROLLBACK</code> se o resultado não for o esperado.</p></div><div class="col"><pre class=""><span class="c">-- 1. confere quem vai mudar</span>
+<span class="k">SELECT</span> id, nome, preco <span class="k">FROM</span> produto
+<span class="k">WHERE</span> preco &gt; <span class="n">100</span>;
+<span class="c">-- 2. muda com o MESMO WHERE</span>
+<span class="k">UPDATE</span> produto <span class="k">SET</span> preco = preco - <span class="n">20</span>
+<span class="k">WHERE</span> preco &gt; <span class="n">100</span>;</pre>
+<pre class="term">id │ nome    │ preco
+───┼─────────┼──────
+ 4 │ Mochila │   120</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">7 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>RETURNING no UPDATE e no DELETE</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Como no <code>INSERT</code>, <b><code>RETURNING</code></b> no fim do <code>UPDATE</code> mostra os registros <b>depois</b> da mudança; no <code>DELETE</code>, mostra os que <b>foram apagados</b>.</p>
+<p>É um jeito de conferir na hora o que o comando fez, sem um <code>SELECT</code> a mais.</p></div><div class="col"><pre class=""><span class="k">UPDATE</span> produto <span class="k">SET</span> preco = preco - <span class="n">20</span>
+<span class="k">WHERE</span> preco &gt; <span class="n">100</span>
+<span class="k">RETURNING</span> id, nome, preco;</pre>
+<pre class="term">id │ nome    │ preco
+───┼─────────┼──────
+ 4 │ Mochila │   100
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">8 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>As regras continuam valendo</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As restrições da aula 3 também valem no <code>UPDATE</code>: um valor que fere um <code>CHECK</code>, um <code>NOT NULL</code> ou um <code>UNIQUE</code> é recusado.</p>
+<p>E o comando é <b>tudo ou nada</b>: se um só registro falha, <b>nenhum</b> muda. Aqui, o primeiro preço (8 − 6 = 2) passaria, mas o segundo (5 − 6) não, e os dois ficam como estavam.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> p (
+  id    <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  preco <span class="k">REAL</span> <span class="k">CHECK</span> (preco &gt; <span class="n">0</span>)
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> p (preco) <span class="k">VALUES</span> (<span class="n">8</span>), (<span class="n">5</span>);
+<span class="k">UPDATE</span> p <span class="k">SET</span> preco = preco - <span class="n">6</span>;</pre>
+<pre class="term">Erro na linha 6: CHECK constraint
+failed: preco &gt; 0</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">9 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>Apagar a mãe de outros registros</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com as chaves estrangeiras ligadas (aula 2), apagar um registro que outros apontam dá erro, a não ser que a chave tenha <code>ON DELETE CASCADE</code> ou <code>SET NULL</code>.</p>
+<p>Mudar o <code>id</code> de uma mãe também é recusado se houver filhos. Por isso, chaves primárias <b>não se mudam</b>: escolha um <code>id</code> que nunca precise ser corrigido.</p></div><div class="col"><pre class=""><span class="k">PRAGMA</span> foreign_keys = <span class="k">ON</span>;
+<span class="k">DELETE</span> <span class="k">FROM</span> turma <span class="k">WHERE</span> id = <span class="n">1</span>;
+<span class="k">UPDATE</span> turma <span class="k">SET</span> id = <span class="n">10</span>
+<span class="k">WHERE</span> id = <span class="n">1</span>;</pre>
+<pre class="term">Erro na linha 2: FOREIGN KEY
+constraint failed</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">10 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 06</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b><code>UPDATE</code></b></td><td>muda valores de registros que já existem</td></tr><tr><td><b><code>SET</code></b></td><td>as colunas e os valores novos</td></tr><tr><td><b><code>DELETE FROM</code></b></td><td>apaga registros inteiros</td></tr><tr><td><b><code>WHERE</code></b></td><td>escolhe quais registros o comando atinge</td></tr><tr><td><b>Valor atual</b></td><td><code>qtd = qtd + 10</code>: conta com o que já está lá</td></tr><tr><td>**Sem <code>WHERE</code>**</td><td>o comando vale para todos os registros</td></tr><tr><td><b><code>RETURNING</code></b></td><td>mostra o que mudou ou o que foi apagado</td></tr><tr><td><b>Tudo ou nada</b></td><td>se um registro falha, nenhum muda</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">11 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 06</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Mudar e apagar</h4> <p>· DML</p></div></div><div class="srow"><div class="node"><h4>Mudar</h4><p><code>UPDATE t SET col = valor</code></p><p>registros que existem</p></div><div class="node"><h4>Várias colunas</h4><p><code>SET a = 1, b = 2</code></p><p>com vírgula</p></div><div class="node"><h4>Valor atual</h4><p><code>qtd = qtd + 10</code></p><p>cada um com o seu</p></div></div><div class="srow"><div class="node"><h4>Apagar</h4><p><code>DELETE FROM t WHERE ...</code></p><p>o registro inteiro</p></div><div class="node"><h4>Nenhum atende</h4><p><code>0 linha(s)</code></p><p>sem erro</p></div><div class="node"><h4>Uma coluna só</h4><p><code>SET col = NULL</code></p><p>não é DELETE</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">12 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 06</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· não há desfazer</p></div></div><div class="srow"><div class="node"><h4>Sem <code>WHERE</code></h4><p>todos os registros</p><p>o maior perigo</p></div><div class="node"><h4>Antes</h4><p><code>SELECT</code> com o mesmo <code>WHERE</code></p><p>confira quem muda</p></div><div class="node"><h4>Grande mudança</h4><p>transação</p><p><code>ROLLBACK</code> volta</p></div></div><div class="srow"><div class="node"><h4>Ver o que mudou</h4><p><code>RETURNING</code></p><p>sem outro SELECT</p></div><div class="node"><h4>Regras</h4><p>valem no <code>UPDATE</code></p><p>tudo ou nada</p></div><div class="node"><h4>Chave primária</h4><p>não se muda</p><p>filhos apontam</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">13 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 06</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>correcoes.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/correcoes.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">UPDATE: 1 linha(s)
+UPDATE: 1 linha(s)
+id │ nome     │ preco │ qtd
+───┼──────────┼───────┼────
+ 1 │ Lápis    │   2.2 │ 110
+ 2 │ Caderno  │  19.9 │  40
+ 3 │ Borracha │   1.5 │   0
+ 4 │ Mochila  │   120 │   5
+ 5 │ Régua    │     3 │   0</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">14 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/correcoes.db</code>, que abre no editor de SQLite. A tabela de produtos, apagada antes para poder executar de novo.</p></div><div class="col"><pre><span class="c">-- Aula 06 · UPDATE e DELETE: corrigir</span>
+.open banco/correcoes.db
+<span class="c">-- e remover registros</span>
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> produto;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> produto (
+  id    <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  nome  <span class="k">TEXT</span> <span class="k">NOT</span> <span class="n">NULL</span>,
+  preco <span class="k">REAL</span>,
+  qtd   <span class="k">INTEGER</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">15 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Cinco produtos; dois estão sem estoque.</p></div><div class="col"><pre><span class="k">INSERT</span> <span class="k">INTO</span> produto (nome, preco, qtd)
+<span class="k">VALUES</span> (<span class="s">'Lápis'</span>, <span class="n">2</span>, <span class="n">100</span>),
+       (<span class="s">'Caderno'</span>, <span class="n">18</span>, <span class="n">40</span>),
+       (<span class="s">'Borracha'</span>, <span class="n">1.5</span>, <span class="n">0</span>),
+       (<span class="s">'Mochila'</span>, <span class="n">120</span>, <span class="n">5</span>),
+       (<span class="s">'Régua'</span>, <span class="n">3</span>, <span class="n">0</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">16 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O primeiro <code>UPDATE</code> corrige um preço; o segundo soma ao estoque e aumenta o preço, contando com os valores atuais.</p></div><div class="col"><pre><span class="c">-- UPDATE com WHERE: só o produto 2</span>
+<span class="k">UPDATE</span> produto <span class="k">SET</span> preco = <span class="n">19.9</span>
+<span class="k">WHERE</span> id = <span class="n">2</span>;
+
+<span class="c">-- Várias colunas e conta com o valor</span>
+<span class="c">-- que já estava lá</span>
+<span class="k">UPDATE</span> produto
+<span class="k">SET</span> qtd = qtd + <span class="n">10</span>, preco = preco * <span class="n">1.1</span>
+<span class="k">WHERE</span> id = <span class="n">1</span>;
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> produto;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">17 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>DELETE</code> apaga só os produtos com estoque zero.</p></div><div class="col"><pre><span class="c">-- DELETE com WHERE: os sem estoque</span>
+<span class="k">DELETE</span> <span class="k">FROM</span> produto <span class="k">WHERE</span> qtd = <span class="n">0</span>;
+<span class="k">SELECT</span> id, nome <span class="k">FROM</span> produto;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">18 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Primeiro o <code>SELECT</code> confere quem tem preço acima de 100; depois o <code>UPDATE</code>, com o mesmo <code>WHERE</code>, mostra o resultado.</p></div><div class="col"><pre><span class="c">-- Antes de mudar, confira com um SELECT</span>
+<span class="c">-- usando o mesmo WHERE</span>
+<span class="k">SELECT</span> id, nome, preco <span class="k">FROM</span> produto
+<span class="k">WHERE</span> preco &gt; <span class="n">100</span>;
+<span class="k">UPDATE</span> produto <span class="k">SET</span> preco = preco - <span class="n">20</span>
+<span class="k">WHERE</span> preco &gt; <span class="n">100</span>
+<span class="k">RETURNING</span> id, nome, preco;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>UPDATE</code> sem <code>WHERE</code> zera o estoque de <b>todos</b>.</p></div><div class="col"><pre><span class="c">-- Sem WHERE, vale para TODOS</span>
+<span class="k">UPDATE</span> produto <span class="k">SET</span> qtd = <span class="n">0</span>;
+<span class="k">SELECT</span> nome, qtd <span class="k">FROM</span> produto;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">20 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 06</span></div>
+  <h2>Parte 1 · Quantas linhas?</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A tabela <code>aluno</code> tem 4 registros: notas 4, 6, 7 e 9, todos da turma <code>'1A'</code>. Diga quantas linhas cada comando atinge e o que muda.</p>
+<div class="fill"><div>a)</div><div class="blank"></div><div>b)</div><div class="blank"></div><div>c)</div><div class="blank"></div><div>d)</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="c">-- a)</span>
+<span class="k">UPDATE</span> aluno <span class="k">SET</span> nota = nota + <span class="n">1</span>
+<span class="k">WHERE</span> nota &lt; <span class="n">6</span>;
+<span class="c">-- b)</span>
+<span class="k">DELETE</span> <span class="k">FROM</span> aluno <span class="k">WHERE</span> nota &gt; <span class="n">10</span>;
+<span class="c">-- c)</span>
+<span class="k">UPDATE</span> aluno <span class="k">SET</span> turma = <span class="s">'1B'</span>;
+<span class="c">-- d)</span>
+<span class="k">DELETE</span> <span class="k">FROM</span> aluno;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">21 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 06</span></div>
+  <h2>Parte 2 · Os preços</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>precos.sql</code> com a tabela <code>servico</code> (<code>id</code>, <code>nome</code>, <code>preco</code>, <code>ativo</code>) e cinco serviços.</p>
+<ol><li>Aumente em 10% o preço dos serviços abaixo de 50 com <code>round(preco * 1.1, 2)</code>: o <code>round</code> arredonda em 2 casas (aula 16).</li><li>Desative (<code>ativo = 0</code>) o serviço 3, com <code>RETURNING</code>.</li><li>Apague os serviços inativos e mostre os que sobraram.</li></ol></div><div class="col"><pre class="term">UPDATE: 2 linha(s)
+id │ nome    │ ativo
+───┼─────────┼──────
+ 3 │ Pintura │     0
+1 linha(s)
+DELETE: 2 linha(s)
+id │ nome     │ preco
+───┼──────────┼──────
+ 1 │ Corte    │    33
+ 2 │ Barba    │  27.5
+ 4 │ Hidratar │    80
+3 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">22 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 06</span></div>
+  <h2>A limpeza do cadastro</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>limpeza.sql</code> com <code>cliente</code> (<code>id</code>, <code>nome</code>, <code>email</code>, <code>cidade</code>) e seis clientes: alguns sem e-mail (<code>NULL</code>) e com a cidade <code>'natal'</code>, sem maiúscula.</p>
+<p>Confira cada mudança antes com um <code>SELECT</code>. Corrija as cidades para <code>'Natal'</code> e apague quem não tem e-mail: <code>WHERE email IS NULL</code> (o <code>= NULL</code> não funciona; aula 11).</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Cada mudança usa o <code>WHERE</code> do <code>SELECT</code>?</li></ul></div><div class="col"><pre class="term">id │ nome │ cidade
+───┼──────┼────────
+ 1 │ Ana  │ Natal
+ 2 │ Rui  │ Natal
+ 4 │ Edu  │ Mossoró
+ 6 │ Gil  │ Natal
+4 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 07 · SELECT e SELECT DISTINCT</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 06</span><span class="pg">23 / 23</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

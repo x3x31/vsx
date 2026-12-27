@@ -1323,48 +1323,415 @@
     },
     {
       "id": "sql",
-      "name": "SQL",
+      "name": "SQLite",
       "ext": "sql",
+      "discipline": "Banco de Dados e SQL",
       "items": [
         {
-          "name": "Condicionais",
-          "about": "WHERE, IN, BETWEEN, CASE WHEN, COALESCE e HAVING",
-          "path": "sql/condicionais",
-          "folder": "ProjetoExemploSQLCondicionais",
-          "open": "condicionais.sql",
+          "name": "Aula 01 · CREATE DATABASE, CREATE TABLE e tipos de dados",
+          "about": "Criar o banco e a primeira tabela, escolhendo o tipo de cada coluna, e entender como o SQLite guarda cada valor.",
+          "path": "aulas/banco/01-create-table",
+          "folder": "BancoAula01",
+          "open": "loja.sql",
           "files": [
-            "condicionais.sql"
-          ]
+            "loja.sql"
+          ],
+          "aula": 1,
+          "roda": "sim",
+          "page": "aulas/banco/01-create-table.html",
+          "pdf": "aulas/banco/01-create-table.pdf"
         },
         {
-          "name": "Laços de repetição",
-          "about": "WITH RECURSIVE e as contas que dispensam um laço",
-          "path": "sql/lacos",
-          "folder": "ProjetoExemploSQLLacos",
-          "open": "lacos.sql",
-          "files": [
-            "lacos.sql"
-          ]
-        },
-        {
-          "name": "Projeto completo",
-          "about": "Biblioteca com três tabelas ligadas, JOIN e VIEW",
-          "path": "sql/projeto",
-          "folder": "ProjetoExemploSQLCompleto",
-          "open": "biblioteca.sql",
-          "files": [
-            "biblioteca.sql"
-          ]
-        },
-        {
-          "name": "Banco de dados",
-          "about": "Um banco que continua de uma execução para outra, em banco/escola.db",
-          "path": "sql/banco",
-          "folder": "ProjetoExemploSQLBanco",
+          "name": "Aula 02 · PRIMARY KEY, FOREIGN KEY e AUTO_INCREMENT/IDENTITY",
+          "about": "Identificar cada registro com a chave primária, ligar tabelas com a chave estrangeira e deixar o banco numerar sozinho.",
+          "path": "aulas/banco/02-chaves",
+          "folder": "BancoAula02",
           "open": "escola.sql",
           "files": [
             "escola.sql"
-          ]
+          ],
+          "aula": 2,
+          "roda": "sim",
+          "page": "aulas/banco/02-chaves.html",
+          "pdf": "aulas/banco/02-chaves.pdf"
+        },
+        {
+          "name": "Aula 03 · NOT NULL, UNIQUE, DEFAULT e CHECK",
+          "about": "Regras que o próprio banco confere a cada gravação: campo obrigatório, valor sem repetição, valor padrão e condição.",
+          "path": "aulas/banco/03-restricoes",
+          "folder": "BancoAula03",
+          "open": "cadastro.sql",
+          "files": [
+            "cadastro.sql"
+          ],
+          "aula": 3,
+          "roda": "sim",
+          "page": "aulas/banco/03-restricoes.html",
+          "pdf": "aulas/banco/03-restricoes.pdf"
+        },
+        {
+          "name": "Aula 04 · ALTER TABLE, DROP TABLE e TRUNCATE TABLE",
+          "about": "Mudar uma tabela que já tem dados, apagar a tabela inteira e esvaziar todos os registros de uma vez.",
+          "path": "aulas/banco/04-alter-drop",
+          "folder": "BancoAula04",
+          "open": "contatos.sql",
+          "files": [
+            "contatos.sql"
+          ],
+          "aula": 4,
+          "roda": "sim",
+          "page": "aulas/banco/04-alter-drop.html",
+          "pdf": "aulas/banco/04-alter-drop.pdf"
+        },
+        {
+          "name": "Aula 05 · INSERT INTO",
+          "about": "Gravar registros de todas as formas: uma linha, várias linhas, só algumas colunas, copiando de outra tabela e atualizando o que já existe.",
+          "path": "aulas/banco/05-insert",
+          "folder": "BancoAula05",
+          "open": "turma.sql",
+          "files": [
+            "turma.sql"
+          ],
+          "aula": 5,
+          "roda": "sim",
+          "page": "aulas/banco/05-insert.html",
+          "pdf": "aulas/banco/05-insert.pdf"
+        },
+        {
+          "name": "Aula 06 · UPDATE e DELETE",
+          "about": "Corrigir registros com UPDATE e remover com DELETE, sempre escolhendo quais com o WHERE, e o perigo de esquecê-lo.",
+          "path": "aulas/banco/06-update-delete",
+          "folder": "BancoAula06",
+          "open": "correcoes.sql",
+          "files": [
+            "correcoes.sql"
+          ],
+          "aula": 6,
+          "roda": "sim",
+          "page": "aulas/banco/06-update-delete.html",
+          "pdf": "aulas/banco/06-update-delete.pdf"
+        },
+        {
+          "name": "Aula 07 · SELECT e SELECT DISTINCT",
+          "about": "Consultar os dados: escolher colunas, calcular, dar apelidos e mostrar cada valor uma vez só.",
+          "path": "aulas/banco/07-select",
+          "folder": "BancoAula07",
+          "open": "consultas.sql",
+          "files": [
+            "consultas.sql"
+          ],
+          "aula": 7,
+          "roda": "sim",
+          "page": "aulas/banco/07-select.html",
+          "pdf": "aulas/banco/07-select.pdf"
+        },
+        {
+          "name": "Aula 08 · WHERE, operadores relacionais e lógicos",
+          "about": "Escolher quais registros aparecem com o WHERE, comparando valores e juntando condições com AND, OR e NOT.",
+          "path": "aulas/banco/08-where",
+          "folder": "BancoAula08",
+          "open": "notas.sql",
+          "files": [
+            "notas.sql"
+          ],
+          "aula": 8,
+          "roda": "sim",
+          "page": "aulas/banco/08-where.html",
+          "pdf": "aulas/banco/08-where.pdf"
+        },
+        {
+          "name": "Aula 09 · ORDER BY, LIMIT/TOP",
+          "about": "Ordenar o resultado, desempatar por outra coluna e mostrar só os primeiros registros ou uma página deles.",
+          "path": "aulas/banco/09-order-limit",
+          "folder": "BancoAula09",
+          "open": "ranking.sql",
+          "files": [
+            "ranking.sql"
+          ],
+          "aula": 9,
+          "roda": "sim",
+          "page": "aulas/banco/09-order-limit.html",
+          "pdf": "aulas/banco/09-order-limit.pdf"
+        },
+        {
+          "name": "Aula 10 · BETWEEN, IN e NOT IN",
+          "about": "Filtrar por uma faixa de valores com BETWEEN e por uma lista de valores com IN e NOT IN, e a armadilha do NULL.",
+          "path": "aulas/banco/10-between-in",
+          "folder": "BancoAula10",
+          "open": "pedidos.sql",
+          "files": [
+            "pedidos.sql"
+          ],
+          "aula": 10,
+          "roda": "sim",
+          "page": "aulas/banco/10-between-in.html",
+          "pdf": "aulas/banco/10-between-in.pdf"
+        },
+        {
+          "name": "Aula 11 · LIKE, curingas e IS NULL",
+          "about": "Procurar por pedaços de texto com LIKE e os curingas % e _, e achar os campos sem valor com IS NULL.",
+          "path": "aulas/banco/11-like-null",
+          "folder": "BancoAula11",
+          "open": "contatos.sql",
+          "files": [
+            "contatos.sql"
+          ],
+          "aula": 11,
+          "roda": "sim",
+          "page": "aulas/banco/11-like-null.html",
+          "pdf": "aulas/banco/11-like-null.pdf"
+        },
+        {
+          "name": "Aula 12 · \"Funções de agregação: COUNT, SUM, AVG, MIN e MAX\"",
+          "about": "Resumir muitos registros num número só: contar, somar, tirar a média e achar o menor e o maior.",
+          "path": "aulas/banco/12-agregacao",
+          "folder": "BancoAula12",
+          "open": "vendas.sql",
+          "files": [
+            "vendas.sql"
+          ],
+          "aula": 12,
+          "roda": "sim",
+          "page": "aulas/banco/12-agregacao.html",
+          "pdf": "aulas/banco/12-agregacao.pdf"
+        },
+        {
+          "name": "Aula 13 · GROUP BY e HAVING",
+          "about": "Fazer um resumo para cada grupo de registros, como a média por disciplina, e filtrar os grupos com HAVING.",
+          "path": "aulas/banco/13-group-having",
+          "folder": "BancoAula13",
+          "open": "medias.sql",
+          "files": [
+            "medias.sql"
+          ],
+          "aula": 13,
+          "roda": "sim",
+          "page": "aulas/banco/13-group-having.html",
+          "pdf": "aulas/banco/13-group-having.pdf"
+        },
+        {
+          "name": "Aula 14 · INNER JOIN",
+          "about": "Juntar duas tabelas numa consulta só, ligando a chave estrangeira de uma à chave primária da outra.",
+          "path": "aulas/banco/14-inner-join",
+          "folder": "BancoAula14",
+          "open": "escola.sql",
+          "files": [
+            "escola.sql"
+          ],
+          "aula": 14,
+          "roda": "sim",
+          "page": "aulas/banco/14-inner-join.html",
+          "pdf": "aulas/banco/14-inner-join.pdf"
+        },
+        {
+          "name": "Aula 15 · LEFT JOIN e RIGHT JOIN",
+          "about": "Juntar tabelas sem perder os registros que não têm par, como os clientes que nunca compraram.",
+          "path": "aulas/banco/15-left-right-join",
+          "folder": "BancoAula15",
+          "open": "clientes.sql",
+          "files": [
+            "clientes.sql"
+          ],
+          "aula": 15,
+          "roda": "sim",
+          "page": "aulas/banco/15-left-right-join.html",
+          "pdf": "aulas/banco/15-left-right-join.pdf"
+        },
+        {
+          "name": "Aula 16 · CROSS JOIN e SELF JOIN",
+          "about": "Montar todas as combinações entre duas tabelas e juntar uma tabela com ela mesma, como o funcionário e o seu chefe.",
+          "path": "aulas/banco/16-cross-self-join",
+          "folder": "BancoAula16",
+          "open": "empresa.sql",
+          "files": [
+            "empresa.sql"
+          ],
+          "aula": 16,
+          "roda": "sim",
+          "page": "aulas/banco/16-cross-self-join.html",
+          "pdf": "aulas/banco/16-cross-self-join.pdf"
+        },
+        {
+          "name": "Aula 17 · Subconsultas, EXISTS e NOT EXISTS",
+          "about": "Usar o resultado de uma consulta dentro de outra, e perguntar se existe ou não um registro ligado.",
+          "path": "aulas/banco/17-subconsultas",
+          "folder": "BancoAula17",
+          "open": "produtos.sql",
+          "files": [
+            "produtos.sql"
+          ],
+          "aula": 17,
+          "roda": "sim",
+          "page": "aulas/banco/17-subconsultas.html",
+          "pdf": "aulas/banco/17-subconsultas.pdf"
+        },
+        {
+          "name": "Aula 18 · UNION e UNION ALL",
+          "about": "Empilhar o resultado de duas consultas numa lista só, com ou sem as repetições.",
+          "path": "aulas/banco/18-union",
+          "folder": "BancoAula18",
+          "open": "agenda.sql",
+          "files": [
+            "agenda.sql"
+          ],
+          "aula": 18,
+          "roda": "sim",
+          "page": "aulas/banco/18-union.html",
+          "pdf": "aulas/banco/18-union.pdf"
+        },
+        {
+          "name": "Aula 19 · CASE WHEN",
+          "about": "Decidir dentro da consulta, como um se/senão: classificar, traduzir valores e contar por condição.",
+          "path": "aulas/banco/19-case-when",
+          "folder": "BancoAula19",
+          "open": "boletim.sql",
+          "files": [
+            "boletim.sql"
+          ],
+          "aula": 19,
+          "roda": "sim",
+          "page": "aulas/banco/19-case-when.html",
+          "pdf": "aulas/banco/19-case-when.pdf"
+        },
+        {
+          "name": "Aula 20 · \"Views: CREATE VIEW e DROP VIEW\"",
+          "about": "Guardar uma consulta com nome e usá-la como se fosse uma tabela, sempre com os dados atuais.",
+          "path": "aulas/banco/20-views",
+          "folder": "BancoAula20",
+          "open": "loja.sql",
+          "files": [
+            "loja.sql"
+          ],
+          "aula": 20,
+          "roda": "sim",
+          "page": "aulas/banco/20-views.html",
+          "pdf": "aulas/banco/20-views.pdf"
+        },
+        {
+          "name": "Aula 21 · \"Índices: CREATE INDEX e DROP INDEX\"",
+          "about": "Criar índices para o banco achar os registros sem ler a tabela inteira, e conferir com EXPLAIN QUERY PLAN.",
+          "path": "aulas/banco/21-indices",
+          "folder": "BancoAula21",
+          "open": "cadastro.sql",
+          "files": [
+            "cadastro.sql"
+          ],
+          "aula": 21,
+          "roda": "sim",
+          "page": "aulas/banco/21-indices.html",
+          "pdf": "aulas/banco/21-indices.pdf"
+        },
+        {
+          "name": "Aula 22 · \"Transações: BEGIN, COMMIT e ROLLBACK\"",
+          "about": "Agrupar vários comandos para que aconteçam todos juntos ou nenhum, como numa transferência entre contas.",
+          "path": "aulas/banco/22-transacoes",
+          "folder": "BancoAula22",
+          "open": "banco.sql",
+          "files": [
+            "banco.sql"
+          ],
+          "aula": 22,
+          "roda": "sim",
+          "page": "aulas/banco/22-transacoes.html",
+          "pdf": "aulas/banco/22-transacoes.pdf"
+        },
+        {
+          "name": "Aula 23 · \"SAVEPOINT: pontos de volta\"",
+          "about": "Marcar pontos dentro de uma transação para desfazer só uma parte dela, sem perder o resto.",
+          "path": "aulas/banco/23-savepoint",
+          "folder": "BancoAula23",
+          "open": "carrinho.sql",
+          "files": [
+            "carrinho.sql"
+          ],
+          "aula": 23,
+          "roda": "sim",
+          "page": "aulas/banco/23-savepoint.html",
+          "pdf": "aulas/banco/23-savepoint.pdf"
+        },
+        {
+          "name": "Aula 24 · Procedures e Functions",
+          "about": "Guardar rotinas no banco para chamar pelo nome, como no MySQL e no PostgreSQL, e o equivalente que roda no SQLite.",
+          "path": "aulas/banco/24-procedures-functions",
+          "folder": "BancoAula24",
+          "open": "rotinas.sql",
+          "files": [
+            "rotinas.sql"
+          ],
+          "aula": 24,
+          "roda": "parcial",
+          "page": "aulas/banco/24-procedures-functions.html",
+          "pdf": "aulas/banco/24-procedures-functions.pdf"
+        },
+        {
+          "name": "Aula 25 · \"Triggers: gatilhos\"",
+          "about": "Fazer o banco reagir sozinho a um INSERT, UPDATE ou DELETE, como baixar o estoque a cada venda.",
+          "path": "aulas/banco/25-triggers",
+          "folder": "BancoAula25",
+          "open": "estoque.sql",
+          "files": [
+            "estoque.sql"
+          ],
+          "aula": 25,
+          "roda": "sim",
+          "page": "aulas/banco/25-triggers.html",
+          "pdf": "aulas/banco/25-triggers.pdf"
+        },
+        {
+          "name": "Aula 26 · GRANT e REVOKE",
+          "about": "Dar e tirar permissões de usuários nos bancos com servidor, e como proteger os dados no SQLite, que não tem usuários.",
+          "path": "aulas/banco/26-grant-revoke",
+          "folder": "BancoAula26",
+          "open": "permissoes.sql",
+          "files": [
+            "permissoes.sql"
+          ],
+          "aula": 26,
+          "roda": "parcial",
+          "page": "aulas/banco/26-grant-revoke.html",
+          "pdf": "aulas/banco/26-grant-revoke.pdf"
+        },
+        {
+          "name": "Aula 27 · \"CTE: consultas com WITH\"",
+          "about": "Dar nome a partes de uma consulta com WITH, para ler de cima para baixo, e usar a CTE recursiva para sequências e hierarquias.",
+          "path": "aulas/banco/27-cte",
+          "folder": "BancoAula27",
+          "open": "vendas.sql",
+          "files": [
+            "vendas.sql"
+          ],
+          "aula": 27,
+          "roda": "sim",
+          "page": "aulas/banco/27-cte.html",
+          "pdf": "aulas/banco/27-cte.pdf"
+        },
+        {
+          "name": "Aula 28 · \"Funções de janela: OVER e PARTITION BY\"",
+          "about": "Calcular posições, totais e comparações sem juntar as linhas, com ROW_NUMBER, RANK, SUM e LAG sobre uma janela.",
+          "path": "aulas/banco/28-window-functions",
+          "folder": "BancoAula28",
+          "open": "ranking.sql",
+          "files": [
+            "ranking.sql"
+          ],
+          "aula": 28,
+          "roda": "sim",
+          "page": "aulas/banco/28-window-functions.html",
+          "pdf": "aulas/banco/28-window-functions.pdf"
+        },
+        {
+          "name": "Aula 29 · Otimização de consultas e índices",
+          "about": "Ler o plano da consulta, escrever condições que aproveitam o índice e escolher os índices certos para WHERE, JOIN e ORDER BY.",
+          "path": "aulas/banco/29-otimizacao",
+          "folder": "BancoAula29",
+          "open": "otimizar.sql",
+          "files": [
+            "otimizar.sql"
+          ],
+          "aula": 29,
+          "roda": "sim",
+          "page": "aulas/banco/29-otimizacao.html",
+          "pdf": "aulas/banco/29-otimizacao.pdf"
         }
       ]
     },

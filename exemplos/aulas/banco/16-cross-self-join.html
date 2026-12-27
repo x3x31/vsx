@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 16 · CROSS JOIN e SELF JOIN · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 16 · CROSS JOIN e SELF JOIN</span>
+  <div class="bar-actions">
+    <a href="16-cross-self-join.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 16</p>
+    <h1>CROSS JOIN e SELF JOIN</h1>
+    <div class="rule"></div>
+    <p class="sub">Montar todas as combinações entre duas tabelas e juntar uma tabela com ela mesma, como o funcionário e o seu chefe.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>empresa.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 16</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Montar <b>todas as combinações</b> entre duas tabelas com <b><code>CROSS JOIN</code></b>.</li><li>Calcular quantas linhas um <code>CROSS JOIN</code> gera e evitar o <b>produto cartesiano</b> sem querer.</li><li>Juntar uma tabela com <b>ela mesma</b> (<b>self join</b>) usando dois apelidos.</li><li>Resolver casos clássicos: o <b>chefe</b> de cada funcionário e os <b>pares</b> de uma lista.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">2 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>CROSS JOIN: todas as combinações</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>CROSS JOIN</code></b> (junção cruzada) junta <b>cada</b> registro da primeira tabela com <b>cada</b> registro da segunda. Não tem <code>ON</code>: não há condição, entram <b>todos</b> os pares.</p>
+<p>Uma loja de camisetas com 3 tamanhos e 2 cores tem 3 × 2 = <b>6</b> produtos. O <code>CROSS JOIN</code> gera essa lista.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> t.sigla, c.nome <span class="k">AS</span> cor
+<span class="k">FROM</span> tamanho t <span class="k">CROSS</span> <span class="k">JOIN</span> cor c
+<span class="k">ORDER</span> <span class="k">BY</span> c.nome, t.<span class="k">rowid</span>;</pre>
+<pre class="term">sigla │ cor
+──────┼──────
+P     │ azul
+M     │ azul
+G     │ azul
+P     │ preta
+M     │ preta
+G     │ preta</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">3 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>O produto cartesiano</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O resultado do <code>CROSS JOIN</code> tem um nome: <b>produto cartesiano</b>, da matemática, o conjunto de todos os pares possíveis.</p>
+<p>O número de linhas é a <b>multiplicação</b>: 3 linhas × 2 linhas = 6. Com tabelas grandes, cresce rápido: 1.000 clientes × 1.000 pedidos = <b>um milhão</b> de linhas.</p></div><div class="col"><table><tr><th>tamanho \ cor</th><th>azul</th><th>preta</th></tr><tr><td><b>P</b></td><td>P azul</td><td>P preta</td></tr><tr><td><b>M</b></td><td>M azul</td><td>M preta</td></tr><tr><td><b>G</b></td><td>G azul</td><td>G preta</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">4 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>O CROSS JOIN sem querer</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Escrever duas tabelas com <b>vírgula</b> e <b>esquecer</b> o <code>WHERE</code> que as liga dá um <code>CROSS JOIN</code> sem querer: cada cliente aparece com <b>todos</b> os pedidos.</p>
+<p>É um erro comum. Se o resultado tiver linhas <b>demais</b>, confira se toda tabela tem a sua ligação no <code>ON</code> ou no <code>WHERE</code>.</p></div><div class="col"><pre class=""><span class="c">-- esqueceu a ligação: 3 x 2 = 6</span>
+<span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> n
+<span class="k">FROM</span> tamanho, cor;</pre>
+<pre class="term">n
+─
+6
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">5 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Juntar texto das combinações</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O operador <b><code>||</code></b> (concatenação), visto na aula 7, junta textos: <code>t.sigla || '-' || c.nome</code> dá <code>P-azul</code>. Assim cada combinação vira um código de produto.</p>
+<p>No MySQL a concatenação é a função <code>concat(...)</code>; o SQLite e o PostgreSQL usam o <code>||</code>.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> t.sigla || <span class="s">'-'</span> || c.nome
+         <span class="k">AS</span> item
+<span class="k">FROM</span> tamanho t
+<span class="k">CROSS</span> <span class="k">JOIN</span> cor c
+<span class="k">LIMIT</span> <span class="n">3</span>;</pre>
+<pre class="term">item
+───────
+P-azul
+P-preta
+M-azul
+3 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">6 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>SELF JOIN: a tabela com ela mesma</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Às vezes a chave estrangeira aponta para a <b>mesma tabela</b>: o <code>chefe_id</code> de um funcionário é o <code>id</code> de <b>outro funcionário</b>.</p>
+<p>Para ligar, a tabela entra <b>duas vezes</b> no <code>FROM</code>, com <b>dois apelidos</b>: <code>f</code> (o funcionário) e <code>c</code> (o chefe). Isso é o <b>self join</b> (junção consigo mesma); não é uma palavra do SQL, é um <code>JOIN</code> comum.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> funcionario (
+  id       <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  nome     <span class="k">TEXT</span>,
+  chefe_id <span class="k">INTEGER</span>
+    <span class="k">REFERENCES</span> funcionario (id)
+);</pre>
+<table><tr><th>id</th><th>nome</th><th>chefe_id</th></tr><tr><td>1</td><td>Rita</td><td>NULL</td></tr><tr><td>2</td><td>Caio</td><td>1</td></tr><tr><td>4</td><td>Téo</td><td>2</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">7 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Cada funcionário e o seu chefe</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>ON f.chefe_id = c.id</code> liga o funcionário ao registro do chefe. Os apelidos dizem <b>qual papel</b> cada cópia faz.</p>
+<p>O <b><code>LEFT JOIN</code></b> mantém a <b>Rita</b>, que não tem chefe (<code>NULL</code>). Com <code>INNER JOIN</code>, ela sumiria.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> f.nome <span class="k">AS</span> funcionario,
+       c.nome <span class="k">AS</span> chefe
+<span class="k">FROM</span> funcionario <span class="k">AS</span> f
+<span class="k">LEFT</span> <span class="k">JOIN</span> funcionario <span class="k">AS</span> c
+  <span class="k">ON</span> f.chefe_id = c.id <span class="k">ORDER</span> <span class="k">BY</span> f.id;</pre>
+<pre class="term">funcionario │ chefe
+────────────┼──────
+Rita        │ NULL
+Caio        │ Rita
+Lia         │ Rita
+Téo         │ Caio</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">8 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Pares de uma lista</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Outro uso do self join: montar <b>pares</b> da mesma tabela, como os jogos de um campeonato. A condição <b><code>a.nome &lt; b.nome</code></b> evita o time contra ele mesmo e o par repetido (Azul x Roxo e Roxo x Azul).</p>
+<p>Com <b><code>&lt;&gt;</code></b> (diferente), saem os dois sentidos: os jogos de ida e volta.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> a.nome <span class="k">AS</span> casa,
+       b.nome <span class="k">AS</span> fora
+<span class="k">FROM</span> time <span class="k">AS</span> a
+<span class="k">JOIN</span> time <span class="k">AS</span> b
+  <span class="k">ON</span> a.nome &lt; b.nome;</pre>
+<pre class="term">casa │ fora
+─────┼──────
+Azul │ Roxo
+Azul │ Verde
+Roxo │ Verde
+3 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">9 / 21</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 16</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b><code>CROSS JOIN</code></b></td><td>junção cruzada: cada registro com cada registro</td></tr><tr><td><b>Produto cartesiano</b></td><td>todos os pares possíveis; linhas = A × B</td></tr><tr><td><b>Self join</b></td><td>uma tabela juntada com ela mesma, com dois apelidos</td></tr><tr><td><b>Autorreferência</b></td><td>chave estrangeira que aponta para a própria tabela</td></tr><tr><td><b><code>||</code></b></td><td>concatenação: junta textos</td></tr><tr><td><b><code>rowid</code></b></td><td>número que o SQLite dá a cada linha, na ordem de inserção</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">10 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 16</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>CROSS JOIN</h4> <p>· todas as combinações</p></div></div><div class="srow"><div class="node"><h4>Sem <code>ON</code></h4><p>cada um com cada um</p><p>3 × 2 = 6</p></div><div class="node"><h4>Produto cartesiano</h4><p>todos os pares</p><p>cresce rápido</p></div><div class="node"><h4>Sem querer</h4><p>vírgula sem <code>WHERE</code></p><p>linhas demais</p></div></div><div class="srow"><div class="node"><h4>Uso</h4><p>tamanhos × cores</p><p>grade de produtos</p></div><div class="node"><h4>Juntar texto</h4><p><code>a \|\| '-' \|\| b</code></p><p><code>P-azul</code></p></div><div class="node"><h4>MySQL</h4><p><code>concat(...)</code></p><p>no lugar do <code>\|\|</code></p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">11 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 16</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>SELF JOIN</h4> <p>· a tabela com ela mesma</p></div></div><div class="srow"><div class="node"><h4>Autorreferência</h4><p><code>chefe_id</code> → <code>id</code></p><p>mesma tabela</p></div><div class="node"><h4>Dois apelidos</h4><p><code>f</code> e <code>c</code></p><p>um papel cada</p></div><div class="node"><h4>Sem chefe</h4><p><code>LEFT JOIN</code></p><p>não some</p></div></div><div class="srow"><div class="node"><h4>Pares</h4><p><code>a.nome &lt; b.nome</code></p><p>sem repetir</p></div><div class="node"><h4>Ida e volta</h4><p><code>a.nome &lt;&gt; b.nome</code></p><p>os dois sentidos</p></div><div class="node"><h4>Não é palavra</h4><p>é um <code>JOIN</code> comum</p><p>com a mesma tabela</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">12 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 16</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>empresa.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/empresa.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">sigla │ cor
+──────┼──────
+P     │ azul
+M     │ azul
+G     │ azul
+P     │ preta
+M     │ preta
+G     │ preta
+6 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">13 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/empresa.db</code>, que abre no editor de SQLite. Três tamanhos e duas cores.</p></div><div class="col"><pre><span class="c">-- Aula 16 · CROSS JOIN e SELF JOIN</span>
+.open banco/empresa.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> tamanho;
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> cor;
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> funcionario;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> tamanho (sigla <span class="k">TEXT</span>);
+<span class="k">CREATE</span> <span class="k">TABLE</span> cor (nome <span class="k">TEXT</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> tamanho <span class="k">VALUES</span>
+  (<span class="s">'P'</span>), (<span class="s">'M'</span>), (<span class="s">'G'</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> cor <span class="k">VALUES</span>
+  (<span class="s">'azul'</span>), (<span class="s">'preta'</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">14 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>CROSS JOIN</code> monta as seis camisetas. O <b><code>rowid</code></b> é o número que o SQLite dá a cada linha: ordena os tamanhos na ordem em que entraram.</p></div><div class="col"><pre><span class="c">-- CROSS JOIN: todas as combinações</span>
+<span class="k">SELECT</span> t.sigla, c.nome <span class="k">AS</span> cor
+<span class="k">FROM</span> tamanho <span class="k">AS</span> t
+<span class="k">CROSS</span> <span class="k">JOIN</span> cor <span class="k">AS</span> c
+<span class="k">ORDER</span> <span class="k">BY</span> c.nome, t.<span class="k">rowid</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">15 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>chefe_id</code> aponta para a própria tabela. Rita não tem chefe; Caio e Lia respondem a ela; Téo e Bia, a Caio.</p></div><div class="col"><pre><span class="k">CREATE</span> <span class="k">TABLE</span> funcionario (
+  id       <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  nome     <span class="k">TEXT</span>,
+  chefe_id <span class="k">INTEGER</span>
+    <span class="k">REFERENCES</span> funcionario (id)
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> funcionario
+  (nome, chefe_id) <span class="k">VALUES</span>
+  (<span class="s">'Rita'</span>, <span class="n">NULL</span>), (<span class="s">'Caio'</span>, <span class="n">1</span>),
+  (<span class="s">'Lia'</span>, <span class="n">1</span>), (<span class="s">'Téo'</span>, <span class="n">2</span>), (<span class="s">'Bia'</span>, <span class="n">2</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">16 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A tabela entra duas vezes: <code>f</code> é o funcionário, <code>c</code> é o chefe.</p></div><div class="col"><pre><span class="c">-- SELF JOIN: cada um com o seu chefe</span>
+<span class="k">SELECT</span> f.nome <span class="k">AS</span> funcionario,
+       c.nome <span class="k">AS</span> chefe
+<span class="k">FROM</span> funcionario <span class="k">AS</span> f
+<span class="k">LEFT</span> <span class="k">JOIN</span> funcionario <span class="k">AS</span> c
+  <span class="k">ON</span> f.chefe_id = c.id
+<span class="k">ORDER</span> <span class="k">BY</span> f.id;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">17 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O mesmo self join, agrupado pelo chefe, conta a equipe de cada um.</p></div><div class="col"><pre><span class="c">-- Quantas pessoas cada chefe tem</span>
+<span class="k">SELECT</span> c.nome <span class="k">AS</span> chefe,
+       <span class="k">COUNT</span>(*) <span class="k">AS</span> equipe
+<span class="k">FROM</span> funcionario <span class="k">AS</span> f
+<span class="k">JOIN</span> funcionario <span class="k">AS</span> c
+  <span class="k">ON</span> f.chefe_id = c.id
+<span class="k">GROUP</span> <span class="k">BY</span> c.id
+<span class="k">ORDER</span> <span class="k">BY</span> c.id;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">18 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 16</span></div>
+  <h2>Parte 1 · Quantas linhas?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Diga quantas linhas cada consulta gera.</p>
+<div class="fill"><div>a) 4 pratos <code>CROSS JOIN</code> 3 bebidas</div><div class="blank"></div><div>b) 30 alunos, 8 disciplinas, vírgula <b>sem</b> <code>WHERE</code></div><div class="blank"></div><div>c) 6 times, self join com <code>&lt;</code></div><div class="blank"></div><div>d) 6 times, self join com <code>&lt;&gt;</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">SELECT</span> <span class="k">COUNT</span>(*)
+<span class="k">FROM</span> cardapio
+<span class="k">CROSS</span> <span class="k">JOIN</span> bebida;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">19 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 16</span></div>
+  <h2>Parte 2 · Os combos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>combos.sql</code> com <code>lanche</code> (<code>nome</code>, <code>preco</code>) e <code>bebida</code> (<code>nome</code>, <code>preco</code>).</p>
+<p>Monte todos os combos com um <code>CROSS JOIN</code>: o nome do combo (<code>lanche + bebida</code>, com <code>||</code>) e o preço somado, do mais barato para o mais caro.</p></div><div class="col"><pre class="term">combo             │ preco
+──────────────────┼──────
+Misto + Suco      │    13
+Misto + Refri     │    14
+X-Burguer + Suco  │    20
+X-Burguer + Refri │    21
+4 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">20 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 16</span></div>
+  <h2>A árvore genealógica</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>familia.sql</code> com <code>pessoa</code> (<code>id</code>, <code>nome</code>, <code>mae_id</code>), em que <code>mae_id</code> aponta para a própria tabela, com três gerações.</p>
+<p>Mostre cada pessoa, a <b>mãe</b> e a <b>avó</b> (a mãe da mãe), com dois self joins, em ordem de <code>id</code>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Usou três apelidos da mesma tabela e <code>LEFT JOIN</code> para não perder ninguém?</li></ul></div><div class="col"><pre class="term">nome  │ mae   │ avo
+──────┼───────┼──────
+Maria │ NULL  │ NULL
+Clara │ Maria │ NULL
+Paulo │ Maria │ NULL
+Júlia │ Clara │ Maria
+4 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 17 · Subconsultas, EXISTS e NOT EXISTS</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 16</span><span class="pg">21 / 21</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

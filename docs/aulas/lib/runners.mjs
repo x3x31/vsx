@@ -44,7 +44,64 @@ export async function runExample({ lang, files, open, answers = [], size, styles
   if (lang === "html" || lang === "css") return runPage({ files, open, size, styles, net });
   if (lang === "javascript") return runPage({ files, open, size, styles, net, answers, clicks, wait, script: !/\.html?$/i.test(open) });
   if (lang === "typescript") return runPage({ files, open, size, styles, net, answers, clicks, wait, typescript: true });
+  if (lang === "sql") return runSql({ files, open });
   return null; // as outras linguagens entram com as próximas disciplinas
+}
+
+/* ------------------------------------------------------------------ SQLite */
+
+let SQL = null;
+
+/** Uma tabela do resultado em texto, como a do vsx: cabeçalho, registros e a contagem. */
+function drawTable(columns, rows) {
+  const show = (cell) => (cell === null ? "NULL" : cell instanceof Uint8Array ? "(binário)" : String(cell));
+  const cells = rows.map((row) => row.map(show));
+  const width = columns.map((name, i) => Math.max(name.length, ...cells.map((row) => row[i].length)));
+  const number = columns.map((_, i) => rows.some((row) => typeof row[i] === "number") && rows.every((row) => row[i] === null || typeof row[i] === "number"));
+  const pad = (text, i) => (number[i] ? text.padStart(width[i]) : text.padEnd(width[i]));
+  const line = (row) => row.map(pad).join(" │ ").trimEnd();
+  return [line(columns), width.map((w) => "─".repeat(w)).join("─┼─"), ...cells.map(line), `${rows.length} linha(s)`, ""].join("\n");
+}
+
+/** Executa o script como o vsx (js/lang-runtime.js): comando por comando, com .open. */
+async function runSql({ files, open }) {
+  if (!SQL) {
+    (0, eval)(readFileSync(resolve(root, "vendor/langs/sql-wasm.js"), "utf8") + ";globalThis.initSqlJs = initSqlJs;");
+    SQL = await globalThis.initSqlJs({ wasmBinary: readFileSync(resolve(root, "vendor/langs/sql-wasm.wasm")) });
+  }
+  let code = files[open];
+  // ".open banco/x.db": o banco fica num arquivo do projeto; aqui começa sempre vazio
+  code = code.replace(/^[ \t]*\.open[ \t]+.*$/m, (line) => `--${line.slice(2)}`);
+  const db = new SQL.Database();
+  let out = "";
+  let from = 0;
+  const SKIP = /^(?:\s+|--[^\n]*|\/\*[\s\S]*?\*\/)*/;
+  const statements = db.iterateStatements(code);
+  try {
+    for (;;) {
+      const step = statements.next();
+      if (step.done) break;
+      const statement = step.value;
+      const columns = statement.getColumnNames();
+      const rows = [];
+      while (statement.step()) rows.push(statement.get());
+      if (columns.length) out += drawTable(columns, rows);
+      else {
+        const command = statement.getSQL().replace(SKIP, "").split(/[\s;]+/).filter(Boolean).slice(0, 2).join(" ").toUpperCase();
+        const count = /^(INSERT|UPDATE|DELETE|REPLACE)/.test(command) ? `${db.getRowsModified()} linha(s)` : "feito";
+        out += `${command.startsWith("CREATE") || command.startsWith("DROP") ? command : command.split(" ")[0]}: ${count}\n`;
+      }
+      from = code.length - statements.getRemainingSQL().length;
+    }
+  } catch (err) {
+    const skipped = SKIP.exec(code.slice(from))[0].length;
+    const line = code.slice(0, from + skipped).split("\n").length;
+    out += `⟪Erro na linha ${line}: ${err.message}⟫\n`;
+    return { out, error: err };
+  } finally {
+    db.close();
+  }
+  return { out };
 }
 
 /* ------------------------------------------------------------ páginas HTML */

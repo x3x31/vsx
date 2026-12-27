@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 28 · "Funções de janela: OVER e PARTITION BY" · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 28 · "Funções de janela: OVER e PARTITION BY"</span>
+  <div class="bar-actions">
+    <a href="28-window-functions.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 28</p>
+    <h1>"Funções de janela: OVER e PARTITION BY"</h1>
+    <div class="rule"></div>
+    <p class="sub">Calcular posições, totais e comparações sem juntar as linhas, com ROW_NUMBER, RANK, SUM e LAG sobre uma janela.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>ranking.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 28</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é uma <b>função de janela</b> e a diferença para o <code>GROUP BY</code>.</li><li>Numerar e classificar linhas com <b><code>ROW_NUMBER</code></b>, <b><code>RANK</code></b> e <b><code>DENSE_RANK</code></b>.</li><li>Separar a janela em grupos com <b><code>PARTITION BY</code></b> e somar com <b>total acumulado</b>.</li><li>Comparar uma linha com a anterior usando <b><code>LAG</code></b> e <b><code>LEAD</code></b>.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">2 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 28</span></div>
+  <h2>GROUP BY junta as linhas</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b><code>GROUP BY</code></b> (aula 13) <b>junta</b> as linhas de cada grupo numa só: a soma da equipe aparece, mas os jogadores <b>somem</b> do resultado.</p>
+<p>Às vezes queremos as <b>duas coisas</b>: cada jogador na sua linha <b>e</b>, ao lado, a soma da equipe ou a sua posição no ranking.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> equipe, <span class="k">SUM</span>(pontos) <span class="k">AS</span> total
+<span class="k">FROM</span> jogo
+<span class="k">GROUP</span> <span class="k">BY</span> equipe;</pre>
+<pre class="term">equipe │ total
+───────┼──────
+azul   │    65
+verde  │    55</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">3 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 28</span></div>
+  <h2>Função de janela</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma <b>função de janela</b> (<i>window function</i>) calcula sobre um <b>conjunto de linhas</b>, a <b>janela</b>, mas <b>não junta</b> as linhas: cada uma continua no resultado, com o cálculo ao lado.</p>
+<p>Quem transforma uma função em função de janela é o <b><code>OVER</code></b> (sobre). Aqui, o <code>SUM</code> com <code>OVER</code> e <b><code>PARTITION BY equipe</code></b> (divide por equipe) soma os pontos da equipe de cada jogador.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> jogador, equipe, pontos,
+  <span class="k">SUM</span>(pontos) <span class="k">OVER</span> (
+    <span class="k">PARTITION</span> <span class="k">BY</span> equipe) <span class="k">AS</span> da_equipe
+<span class="k">FROM</span> jogo;</pre>
+<pre class="term">jogador │ equipe │ pontos │ da_equipe
+────────┼────────┼────────┼──────────
+Ana     │ azul   │     30 │        65
+Rui     │ azul   │     20 │        65
+Téo     │ azul   │     15 │        65
+Lia     │ verde  │     30 │        55
+Bia     │ verde  │     25 │        55</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">4 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 28</span></div>
+  <h2>As partes do OVER</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Dentro do <code>OVER</code> vão duas partes, as duas opcionais:</p>
+<ul><li><b><code>PARTITION BY</code></b>: divide as linhas em <b>grupos</b>; a função recomeça em cada um. Sem ele, a janela é a tabela inteira.</li><li><b><code>ORDER BY</code></b>: a <b>ordem</b> dentro da janela: quem é o 1º, o 2º...</li></ul></div><div class="col"><table><tr><th>Dentro do <code>OVER</code></th><th>A janela</th></tr><tr><td><code>()</code></td><td>todas as linhas</td></tr><tr><td><code>(PARTITION BY equipe)</code></td><td>as da equipe</td></tr><tr><td><code>(ORDER BY pontos DESC)</code></td><td>todas, em ordem</td></tr><tr><td>os dois juntos</td><td>as da equipe, em ordem</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">5 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 28</span></div>
+  <h2>Numerar e classificar</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Três funções dão a <b>posição</b> de cada linha na ordem do <code>OVER</code>. Elas só se diferenciam no <b>empate</b>:</p>
+<ul><li><b><code>ROW_NUMBER</code></b> (número da linha): numera 1, 2, 3... e <b>desempata</b> do seu jeito;</li><li><b><code>RANK</code></b> (classificação): empatados ficam iguais e <b>pula</b> o número seguinte;</li><li><b><code>DENSE_RANK</code></b> (classificação densa): empatados iguais, <b>sem pular</b>.</li></ul></div><div class="col"><pre class=""><span class="k">SELECT</span> jogador, pontos,
+  ROW_NUMBER() <span class="k">OVER</span> (
+    <span class="k">ORDER</span> <span class="k">BY</span> pontos <span class="k">DESC</span>) <span class="k">AS</span> lin,
+  RANK() <span class="k">OVER</span> (
+    <span class="k">ORDER</span> <span class="k">BY</span> pontos <span class="k">DESC</span>) <span class="k">AS</span> rk,
+  DENSE_RANK() <span class="k">OVER</span> (
+    <span class="k">ORDER</span> <span class="k">BY</span> pontos <span class="k">DESC</span>) <span class="k">AS</span> dr
+<span class="k">FROM</span> jogo;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">6 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 28</span></div>
+  <h2>O empate</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Ana e Lia têm <b>30</b> cada. O <code>ROW_NUMBER</code> dá 1 e 2 mesmo assim; <code>RANK</code> e <code>DENSE_RANK</code> dão <b>1</b> às duas.</p>
+<p>Depois delas, a Bia: o <code>RANK</code> dá <b>3</b> (há duas na frente) e o <code>DENSE_RANK</code> dá <b>2</b> (é o segundo valor).</p></div><div class="col"><pre class="term">jogador │ pontos │ lin │ rk │ dr
+────────┼────────┼─────┼────┼───
+Ana     │     30 │   1 │  1 │  1
+Lia     │     30 │   2 │  1 │  1
+Bia     │     25 │   3 │  3 │  2
+Rui     │     20 │   4 │  4 │  3
+Téo     │     15 │   5 │  5 │  4</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">7 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 28</span></div>
+  <h2>A posição dentro de cada grupo</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com <b><code>PARTITION BY</code></b> e <b><code>ORDER BY</code></b> juntos, a numeração <b>recomeça</b> em cada equipe: Ana é a 1ª da azul e Lia, a 1ª da verde.</p>
+<p>É assim que se monta o "melhor de cada grupo", que veremos no fim da explicação.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> jogador, equipe,
+  ROW_NUMBER() <span class="k">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span>
+    equipe <span class="k">ORDER</span> <span class="k">BY</span> pontos <span class="k">DESC</span>) <span class="k">AS</span> n
+<span class="k">FROM</span> jogo <span class="k">ORDER</span> <span class="k">BY</span> equipe, n;</pre>
+<pre class="term">jogador │ equipe │ n
+────────┼────────┼──
+Ana     │ azul   │ 1
+Rui     │ azul   │ 2
+Téo     │ azul   │ 3
+Lia     │ verde  │ 1
+Bia     │ verde  │ 2</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">8 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 28</span></div>
+  <h2>Total acumulado</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um <b><code>SUM</code></b> com <b><code>ORDER BY</code></b> no <code>OVER</code> soma <b>da primeira linha até a atual</b>: é o <b>total acumulado</b>, como o saldo de um extrato.</p>
+<p>No dia 2, o saldo é 100 − 30 = 70; no dia 3, 70 + 50 = 120.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> dia, valor,
+  <span class="k">SUM</span>(valor) <span class="k">OVER</span> (
+    <span class="k">ORDER</span> <span class="k">BY</span> dia) <span class="k">AS</span> saldo
+<span class="k">FROM</span> caixa;</pre>
+<pre class="term">dia │ valor │ saldo
+────┼───────┼──────
+  1 │   100 │   100
+  2 │   -30 │    70
+  3 │    50 │   120
+  4 │   -20 │   100</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">9 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 28</span></div>
+  <h2>LAG e LEAD: a linha vizinha</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>LAG(coluna)</code></b> (atraso) traz o valor da linha <b>anterior</b> na ordem do <code>OVER</code>; <b><code>LEAD(coluna)</code></b> (dianteira) traz o da <b>próxima</b>.</p>
+<p>A primeira linha não tem anterior: o <code>LAG</code> dá <b><code>NULL</code></b>, e a conta com <code>NULL</code> também dá <code>NULL</code> (aula 11).</p></div><div class="col"><pre class=""><span class="k">SELECT</span> dia, valor,
+  LAG(valor) <span class="k">OVER</span> (
+    <span class="k">ORDER</span> <span class="k">BY</span> dia) <span class="k">AS</span> antes
+<span class="k">FROM</span> caixa;</pre>
+<pre class="term">dia │ valor │ antes
+────┼───────┼──────
+  1 │   100 │  NULL
+  2 │   -30 │   100
+  3 │    50 │   -30
+  4 │   -20 │    50</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">10 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 28</span></div>
+  <h2>O melhor de cada grupo</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A função de janela é calculada <b>depois</b> do <code>WHERE</code>, por isso <b>não pode</b> ir no <code>WHERE</code> da mesma consulta.</p>
+<p>A saída: calcular a posição numa <b>CTE</b> (aula 27) e filtrar <code>n = 1</code> na consulta de fora.</p></div><div class="col"><pre class=""><span class="k">WITH</span> r <span class="k">AS</span> (
+  <span class="k">SELECT</span> *, ROW_NUMBER() <span class="k">OVER</span> (
+    <span class="k">PARTITION</span> <span class="k">BY</span> equipe
+    <span class="k">ORDER</span> <span class="k">BY</span> pontos <span class="k">DESC</span>) <span class="k">AS</span> n
+  <span class="k">FROM</span> jogo)
+<span class="k">SELECT</span> equipe, jogador, pontos
+<span class="k">FROM</span> r <span class="k">WHERE</span> n = <span class="n">1</span>;</pre>
+<pre class="term">equipe │ jogador │ pontos
+───────┼─────────┼───────
+azul   │ Ana     │     30
+verde  │ Lia     │     30</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">11 / 22</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 28</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Função de janela</b></td><td>calcula sobre várias linhas sem juntá-las</td></tr><tr><td><b>Janela</b></td><td>as linhas que entram no cálculo de cada linha</td></tr><tr><td><b><code>OVER (...)</code></b></td><td>diz que a função é de janela e qual é a janela</td></tr><tr><td><b><code>PARTITION BY</code></b></td><td>divide a janela em grupos</td></tr><tr><td>**<code>ROW_NUMBER</code> / <code>RANK</code> / <code>DENSE_RANK</code>**</td><td>numera / classifica pulando / sem pular</td></tr><tr><td><b>Total acumulado</b></td><td>soma da primeira linha até a atual</td></tr><tr><td>**<code>LAG</code> / <code>LEAD</code>**</td><td>o valor da linha anterior / da próxima</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">12 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 28</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Função de janela</h4> <p>· calcula sem juntar</p></div></div><div class="srow"><div class="node"><h4><code>GROUP BY</code></h4><p>junta as linhas</p><p>uma por grupo</p></div><div class="node"><h4><code>OVER</code></h4><p>mantém as linhas</p><p>cálculo ao lado</p></div><div class="node"><h4>Janela</h4><p>linhas do cálculo</p><p><code>OVER ()</code> = todas</p></div></div><div class="srow"><div class="node"><h4><code>PARTITION BY</code></h4><p>grupos</p><p>recomeça em cada</p></div><div class="node"><h4><code>ORDER BY</code></h4><p>ordem na janela</p><p>quem é o 1º</p></div><div class="node"><h4>Filtrar</h4><p>não no <code>WHERE</code></p><p>CTE + <code>n = 1</code></p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">13 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 28</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>As funções</h4> <p>· posição, soma, vizinha</p></div></div><div class="srow"><div class="node"><h4><code>ROW_NUMBER</code></h4><p>1, 2, 3</p><p>sem empate</p></div><div class="node"><h4><code>RANK</code></h4><p>1, 1, 3</p><p>pula</p></div><div class="node"><h4><code>DENSE_RANK</code></h4><p>1, 1, 2</p><p>não pula</p></div></div><div class="srow"><div class="node"><h4><code>SUM</code> + <code>ORDER BY</code></h4><p>acumulado</p><p>saldo do extrato</p></div><div class="node"><h4><code>LAG</code></h4><p>linha anterior</p><p>1ª dá <code>NULL</code></p></div><div class="node"><h4><code>LEAD</code></h4><p>próxima linha</p><p>última dá <code>NULL</code></p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">14 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 28</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 28</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>ranking.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/ranking.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">jogador │ pontos │ pos
+────────┼────────┼────
+Ana     │     30 │   1
+Lia     │     30 │   1
+Bia     │     25 │   3
+Rui     │     20 │   4
+Téo     │     15 │   5
+5 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">15 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 28</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/ranking.db</code>, que abre no editor de SQLite. A tabela dos jogos.</p></div><div class="col"><pre><span class="c">-- Aula 28 · Funções de janela</span>
+.open banco/ranking.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> jogo;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> jogo (
+  jogador <span class="k">TEXT</span>,
+  equipe  <span class="k">TEXT</span>,
+  pontos  <span class="k">INTEGER</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">16 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 28</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Cinco jogadores em duas equipes; Ana e Lia empatam com 30.</p></div><div class="col"><pre><span class="k">INSERT</span> <span class="k">INTO</span> jogo <span class="k">VALUES</span>
+  (<span class="s">'Ana'</span>, <span class="s">'azul'</span>, <span class="n">30</span>),
+  (<span class="s">'Rui'</span>, <span class="s">'azul'</span>, <span class="n">20</span>),
+  (<span class="s">'Lia'</span>, <span class="s">'verde'</span>, <span class="n">30</span>),
+  (<span class="s">'Bia'</span>, <span class="s">'verde'</span>, <span class="n">25</span>),
+  (<span class="s">'Téo'</span>, <span class="s">'azul'</span>, <span class="n">15</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">17 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 28</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>RANK</code> dá a posição no geral: as duas empatadas ficam em 1º e ninguém fica em 2º.</p></div><div class="col"><pre><span class="c">-- A posição de cada um no geral</span>
+<span class="k">SELECT</span> jogador, pontos,
+  RANK() <span class="k">OVER</span> (
+    <span class="k">ORDER</span> <span class="k">BY</span> pontos <span class="k">DESC</span>) <span class="k">AS</span> pos
+<span class="k">FROM</span> jogo
+<span class="k">ORDER</span> <span class="k">BY</span> pos, jogador;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">18 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 28</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>SUM</code> com <code>PARTITION BY</code> põe o total da equipe ao lado de cada jogador.</p></div><div class="col"><pre><span class="c">-- O total da equipe ao lado de cada um</span>
+<span class="k">SELECT</span> jogador, equipe, pontos,
+  <span class="k">SUM</span>(pontos) <span class="k">OVER</span> (
+    <span class="k">PARTITION</span> <span class="k">BY</span> equipe) <span class="k">AS</span> da_equipe
+<span class="k">FROM</span> jogo
+<span class="k">ORDER</span> <span class="k">BY</span> equipe, pontos <span class="k">DESC</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">19 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 28</span></div>
+  <h2>Parte 1 · Qual é a posição?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Notas em ordem decrescente: <b>10, 9, 9, 8, 8, 7</b>.</p>
+<p>Escreva a coluna que cada função dá:</p>
+<div class="fill"><div>a) <code>ROW_NUMBER()</code></div><div class="blank"></div><div>b) <code>RANK()</code></div><div class="blank"></div><div>c) <code>DENSE_RANK()</code></div><div class="blank"></div><div>d) <code>LAG(nota)</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">SELECT</span> nota,
+  RANK() <span class="k">OVER</span> (
+    <span class="k">ORDER</span> <span class="k">BY</span> nota <span class="k">DESC</span>) <span class="k">AS</span> rk
+<span class="k">FROM</span> prova;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">20 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 28</span></div>
+  <h2>Parte 2 · O extrato</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>extrato.sql</code> com <code>movimento</code> (<code>dia</code>, <code>descricao</code>, <code>valor</code>): salário de 2000 e três gastos.</p>
+<p>Mostre cada movimento com o <b>saldo acumulado</b> ao lado, em ordem de dia.</p></div><div class="col"><pre class="term">dia │ descricao │ valor │ saldo
+────┼───────────┼───────┼──────
+  1 │ salário   │  2000 │  2000
+  3 │ aluguel   │  -800 │  1200
+  5 │ mercado   │  -350 │   850
+  9 │ farmácia  │   -90 │   760
+4 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">21 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 28</span></div>
+  <h2>O melhor aluno de cada turma</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>melhores.sql</code> com <code>aluno</code> (<code>nome</code>, <code>turma</code>, <code>nota</code>), duas turmas.</p>
+<p>Mostre só o aluno de <b>maior nota de cada turma</b>, com <code>ROW_NUMBER</code> e <code>PARTITION BY</code> numa CTE.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O filtro <code>n = 1</code> está fora da CTE?</li></ul></div><div class="col"><pre class="term">turma │ nome │ nota
+──────┼──────┼─────
+A     │ Ana  │    9
+B     │ Bia  │    8
+2 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 29 · Otimização de consultas e índices</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 28</span><span class="pg">22 / 22</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

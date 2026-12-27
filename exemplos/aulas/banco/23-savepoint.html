@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 23 · "SAVEPOINT: pontos de volta" · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 23 · "SAVEPOINT: pontos de volta"</span>
+  <div class="bar-actions">
+    <a href="23-savepoint.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 23</p>
+    <h1>"SAVEPOINT: pontos de volta"</h1>
+    <div class="rule"></div>
+    <p class="sub">Marcar pontos dentro de uma transação para desfazer só uma parte dela, sem perder o resto.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>carrinho.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 23</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é um <b>savepoint</b> (ponto de salvamento) dentro de uma transação.</li><li>Voltar a um ponto com <b><code>ROLLBACK TO</code></b>, desfazendo só o que veio <b>depois</b> dele.</li><li>Liberar um ponto com <b><code>RELEASE</code></b> e confirmar tudo com <code>COMMIT</code>.</li><li>Usar <b>vários</b> pontos e saber o que acontece com os pontos <b>depois</b> do que você voltou.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">2 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>O problema: desfazer só um pedaço</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na aula passada, o <b><code>ROLLBACK</code></b> desfazia <b>tudo</b> desde o <code>BEGIN</code>. Às vezes, isso é demais.</p>
+<p>Num carrinho de compras, o cliente pôs 2 cadernos e, sem querer, <b>50 canetas</b>. Queremos desfazer <b>só as canetas</b>, sem perder os cadernos: é para isso que existe o <b>savepoint</b>.</p></div><div class="col"><table><tr><th>Comando</th><th>Desfaz</th></tr><tr><td><code>ROLLBACK</code></td><td>tudo desde o <code>BEGIN</code></td></tr><tr><td><code>ROLLBACK TO ponto</code></td><td>só o que veio depois do ponto</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">3 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>SAVEPOINT: marcar um ponto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>SAVEPOINT nome</code></b> (ponto de salvamento) marca um ponto <b>dentro</b> da transação, como um marcador de página. As mudanças <b>antes</b> dele ficam protegidas.</p>
+<p>Pense nos jogos que salvam antes de uma fase difícil: se der errado, você volta <b>ao último ponto salvo</b>, não ao começo do jogo.</p></div><div class="col"><pre class=""><span class="k">BEGIN</span>;
+<span class="k">INSERT</span> <span class="k">INTO</span> item <span class="k">VALUES</span> (<span class="s">'Caderno'</span>, <span class="n">2</span>);
+<span class="k">SAVEPOINT</span> antes_canetas;
+<span class="k">INSERT</span> <span class="k">INTO</span> item <span class="k">VALUES</span> (<span class="s">'Caneta'</span>, <span class="n">50</span>);
+<span class="k">SELECT</span> * <span class="k">FROM</span> item;</pre>
+<pre class="term">produto │ qtd
+────────┼────
+Caderno │   2
+Caneta  │  50</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">4 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>ROLLBACK TO: voltar ao ponto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>ROLLBACK TO nome</code></b> desfaz só o que foi feito <b>depois</b> do ponto: as 50 canetas saem, os cadernos ficam.</p>
+<p>A transação <b>continua aberta</b>, e o ponto <b>continua existindo</b>: dá para fazer outra coisa no lugar (5 canetas) e até voltar a ele de novo.</p></div><div class="col"><pre class=""><span class="k">ROLLBACK</span> <span class="k">TO</span> antes_canetas;
+<span class="k">INSERT</span> <span class="k">INTO</span> item
+<span class="k">VALUES</span> (<span class="s">'Caneta'</span>, <span class="n">5</span>);</pre>
+<pre class="term">ROLLBACK: feito
+INSERT: 1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">5 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>RELEASE: liberar o ponto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>RELEASE nome</code></b> (liberar) apaga o <b>ponto</b>, mas <b>mantém as mudanças</b>: elas passam a fazer parte da transação, sem marcador.</p>
+<p>Ele <b>não grava</b> nada: quem grava continua sendo o <b><code>COMMIT</code></b> da transação.</p></div><div class="col"><pre class=""><span class="k">RELEASE</span> antes_canetas;
+<span class="k">COMMIT</span>;
+<span class="k">SELECT</span> * <span class="k">FROM</span> item;</pre>
+<pre class="term">produto │ qtd
+────────┼────
+Caderno │   2
+Caneta  │   5
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">6 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>Os três comandos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Os savepoints vivem <b>dentro</b> de uma transação e não substituem o <code>BEGIN</code>, o <code>COMMIT</code> e o <code>ROLLBACK</code>: eles os complementam.</p>
+<p>Um <code>ROLLBACK</code> comum, sem <code>TO</code>, ainda desfaz <b>tudo</b>, com todos os pontos.</p></div><div class="col"><table><tr><th>Comando</th><th>O ponto</th><th>As mudanças</th></tr><tr><td><code>SAVEPOINT p</code></td><td>cria</td><td>ficam</td></tr><tr><td><code>ROLLBACK TO p</code></td><td>continua</td><td>as de depois saem</td></tr><tr><td><code>RELEASE p</code></td><td>some</td><td>ficam</td></tr><tr><td><code>ROLLBACK</code></td><td>todos somem</td><td>todas saem</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">7 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>Vários pontos</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma transação pode ter <b>vários</b> pontos, um depois do outro. Voltar a um ponto <b>antigo</b> desfaz tudo depois dele, <b>inclusive os pontos</b> criados depois: aqui, voltar a <code>s1</code> apaga também o <code>s2</code>.</p>
+<p>Por isso, dê nomes que expliquem o momento, como <code>antes_canetas</code>.</p></div><div class="col"><pre class=""><span class="k">BEGIN</span>;
+<span class="k">SAVEPOINT</span> s1;
+<span class="k">INSERT</span> <span class="k">INTO</span> item <span class="k">VALUES</span> (<span class="s">'A'</span>, <span class="n">1</span>);
+<span class="k">SAVEPOINT</span> s2;
+<span class="k">INSERT</span> <span class="k">INTO</span> item <span class="k">VALUES</span> (<span class="s">'B'</span>, <span class="n">2</span>);
+<span class="k">ROLLBACK</span> <span class="k">TO</span> s1; <span class="c">-- A e B saem</span>
+<span class="c">-- s2 não existe mais</span>
+<span class="k">ROLLBACK</span> <span class="k">TO</span> s2; <span class="c">-- erro</span></pre>
+<pre class="term">Erro na linha 8: no such
+savepoint: s2</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">8 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>SAVEPOINT sem BEGIN</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No SQLite, um <code>SAVEPOINT</code> fora de transação <b>abre uma</b> sozinho, como um <code>BEGIN</code> com nome. Nesse caso, o <b><code>RELEASE</code></b> desse primeiro ponto faz o papel do <code>COMMIT</code> e grava tudo.</p>
+<p>É assim que programas aninham transações: cada parte do código usa o seu ponto. No dia a dia, prefira o <code>BEGIN</code> explícito, que deixa claro onde a transação começa.</p></div><div class="col"><pre class=""><span class="k">SAVEPOINT</span> tudo; <span class="c">-- abre a transação</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> item
+<span class="k">VALUES</span> (<span class="s">'Lápis'</span>, <span class="n">3</span>);
+<span class="k">RELEASE</span> tudo;   <span class="c">-- grava, como COMMIT</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">9 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>Nos outros bancos</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>SAVEPOINT</code> faz parte do padrão SQL e existe no PostgreSQL, no MySQL, no Oracle e no SQL Server, com pequenas diferenças:</p>
+<ul><li>PostgreSQL e MySQL: <code>ROLLBACK TO SAVEPOINT p</code> e <code>RELEASE SAVEPOINT p</code>;</li><li>SQL Server: <code>SAVE TRANSACTION p</code> e <code>ROLLBACK TRANSACTION p</code>.</li></ul></div><div class="col"><pre class=""><span class="c">-- forma completa, aceita no SQLite</span>
+<span class="k">SAVEPOINT</span> p;
+<span class="k">ROLLBACK</span> <span class="k">TO</span> <span class="k">SAVEPOINT</span> p;
+<span class="k">RELEASE</span> <span class="k">SAVEPOINT</span> p;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">10 / 20</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 23</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Savepoint</b></td><td>ponto de salvamento dentro de uma transação</td></tr><tr><td><b><code>SAVEPOINT nome</code></b></td><td>marca um ponto para onde voltar</td></tr><tr><td><b><code>ROLLBACK TO nome</code></b></td><td>desfaz só o que veio depois do ponto</td></tr><tr><td><b><code>RELEASE nome</code></b></td><td>libera o ponto; as mudanças ficam</td></tr><tr><td><b>Aninhar</b></td><td>pôr uma coisa dentro de outra, como pontos dentro da transação</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">11 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 23</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>SAVEPOINT</h4> <p>· desfazer só um pedaço</p></div></div><div class="srow"><div class="node"><h4>Problema</h4><p><code>ROLLBACK</code> desfaz tudo</p><p>demais</p></div><div class="node"><h4><code>SAVEPOINT p</code></h4><p>marca um ponto</p><p>como salvar o jogo</p></div><div class="node"><h4><code>ROLLBACK TO p</code></h4><p>desfaz depois do ponto</p><p>o ponto continua</p></div></div><div class="srow"><div class="node"><h4><code>RELEASE p</code></h4><p>apaga o ponto</p><p>mudanças ficam</p></div><div class="node"><h4>Gravar</h4><p>só o <code>COMMIT</code></p><p><code>RELEASE</code> não grava</p></div><div class="node"><h4><code>ROLLBACK</code></h4><p>sem <code>TO</code></p><p>desfaz tudo</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">12 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 23</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Detalhes</h4> <p>· vários pontos e outros bancos</p></div></div><div class="srow"><div class="node"><h4>Vários pontos</h4><p>voltar a um antigo</p><p>apaga os de depois</p></div><div class="node"><h4>Sem <code>BEGIN</code></h4><p><code>SAVEPOINT</code> abre a transação</p><p><code>RELEASE</code> grava</p></div><div class="node"><h4>Nomes</h4><p><code>antes_canetas</code></p><p>explicam o momento</p></div></div><div class="srow"><div class="node"><h4>Padrão SQL</h4><p>PostgreSQL, MySQL, Oracle</p><p><code>ROLLBACK TO SAVEPOINT</code></p></div><div class="node"><h4>SQL Server</h4><p><code>SAVE TRANSACTION</code></p><p>outro nome</p></div><div class="node"><h4>SQLite</h4><p>palavra <code>SAVEPOINT</code></p><p>opcional</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">13 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 23</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>carrinho.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/carrinho.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">BEGIN: feito
+INSERT: 1 linha(s)
+SAVEPOINT: feito
+INSERT: 1 linha(s)
+produto │ qtd
+────────┼────
+Caderno │   2
+Caneta  │  50
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">14 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (1/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/carrinho.db</code>, que abre no editor de SQLite. A transação começa com 2 cadernos.</p></div><div class="col"><pre><span class="c">-- Aula 23 · SAVEPOINT</span>
+.open banco/carrinho.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> item;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> item (
+  produto <span class="k">TEXT</span>,
+  qtd     <span class="k">INTEGER</span>
+);
+
+<span class="k">BEGIN</span>;
+<span class="k">INSERT</span> <span class="k">INTO</span> item <span class="k">VALUES</span> (<span class="s">'Caderno'</span>, <span class="n">2</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">15 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (2/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O ponto <code>antes_canetas</code> e as 50 canetas por engano.</p></div><div class="col"><pre><span class="c">-- Um ponto para onde voltar</span>
+<span class="k">SAVEPOINT</span> antes_canetas;
+<span class="k">INSERT</span> <span class="k">INTO</span> item <span class="k">VALUES</span> (<span class="s">'Caneta'</span>, <span class="n">50</span>);
+<span class="k">SELECT</span> * <span class="k">FROM</span> item;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">16 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (3/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Volta ao ponto, põe 5 canetas, libera o ponto e confirma.</p></div><div class="col"><pre><span class="c">-- Volta ao ponto: só a caneta sai</span>
+<span class="k">ROLLBACK</span> <span class="k">TO</span> antes_canetas;
+<span class="k">INSERT</span> <span class="k">INTO</span> item <span class="k">VALUES</span> (<span class="s">'Caneta'</span>, <span class="n">5</span>);
+
+<span class="c">-- Libera o ponto e confirma tudo</span>
+<span class="k">RELEASE</span> antes_canetas;
+<span class="k">COMMIT</span>;
+<span class="k">SELECT</span> * <span class="k">FROM</span> item;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">17 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 23</span></div>
+  <h2>Parte 1 · O que sobra?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Tabela vazia; cada letra é um <code>INSERT</code>. O que sobra?</p>
+<div class="fill"><div>a) A, <code>SAVEPOINT p</code>, B, <code>ROLLBACK TO p</code></div><div class="blank"></div><div>b) A, <code>SAVEPOINT p</code>, B, <code>RELEASE p</code></div><div class="blank"></div><div>c) A, <code>SAVEPOINT p</code>, B, <code>ROLLBACK</code></div><div class="blank"></div><div>d) <code>p</code>, A, <code>q</code>, B, <code>ROLLBACK TO p</code>, C</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="c">-- todos começam com BEGIN e,</span>
+<span class="c">-- menos o c), terminam com COMMIT</span>
+<span class="k">BEGIN</span>;
+<span class="k">INSERT</span> <span class="k">INTO</span> t <span class="k">VALUES</span> (<span class="s">'A'</span>);
+<span class="k">SAVEPOINT</span> p;
+<span class="c">-- ...</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">18 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 23</span></div>
+  <h2>Parte 2 · A matrícula</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>matricula.sql</code> com <code>inscricao</code> (<code>aluno</code>, <code>curso</code>).</p>
+<p>Numa transação: inscreva a Ana em <b>SQL</b>, marque um ponto, inscreva-a em <b>Python</b> e <b>Web</b>, desista dessas duas voltando ao ponto, inscreva-a em <b>Redes</b> e confirme. Mostre as inscrições.</p></div><div class="col"><pre class="term">aluno │ curso
+──────┼──────
+Ana   │ SQL
+Ana   │ Redes
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">19 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 23</span></div>
+  <h2>Os dois pontos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>pontos.sql</code> com <code>log</code> (<code>passo</code>). Numa transação, grave os passos 1 a 4 com um ponto <b>antes</b> do 2 (<code>p2</code>) e outro <b>antes</b> do 4 (<code>p4</code>).</p>
+<p>Volte ao <code>p4</code>, grave o passo 5, libere os pontos e confirme. Mostre os passos.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O passo 4 saiu, e os passos 2 e 3 ficaram?</li></ul></div><div class="col"><pre class="term">passo
+─────
+    1
+    2
+    3
+    5
+4 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 24 · Procedures e Functions</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 23</span><span class="pg">20 / 20</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

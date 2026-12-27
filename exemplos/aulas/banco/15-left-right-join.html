@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 15 · LEFT JOIN e RIGHT JOIN · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 15 · LEFT JOIN e RIGHT JOIN</span>
+  <div class="bar-actions">
+    <a href="15-left-right-join.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 15</p>
+    <h1>LEFT JOIN e RIGHT JOIN</h1>
+    <div class="rule"></div>
+    <p class="sub">Juntar tabelas sem perder os registros que não têm par, como os clientes que nunca compraram.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>clientes.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 15</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Manter <b>todos</b> os registros de uma tabela com <b><code>LEFT JOIN</code></b>, mesmo os sem par.</li><li>Encontrar quem <b>não tem par</b>, como os clientes que nunca compraram.</li><li>Contar com <b>zero</b> usando <code>LEFT JOIN</code> e <code>COUNT(coluna)</code>.</li><li>Usar <b><code>RIGHT JOIN</code></b> e <b><code>FULL JOIN</code></b>, e saber a diferença entre condição no <code>ON</code> e no <code>WHERE</code>.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">2 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>O problema do INNER JOIN</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na aula passada, o <b><code>INNER JOIN</code></b> mostrava só os pares que <b>combinam</b>. Quem não tinha par sumia.</p>
+<p>Às vezes queremos o contrário: a lista de <b>todos</b> os clientes, inclusive <b>Lia</b> e <b>Edu</b>, que nunca fizeram pedido. Eles sumiriam no <code>INNER JOIN</code>.</p></div><div class="col"><table><tr><th>cliente</th><th>pedidos</th></tr><tr><td>Ana</td><td>120, 80</td></tr><tr><td>Rui</td><td>45</td></tr><tr><td>Lia</td><td>(nenhum)</td></tr><tr><td>Edu</td><td>(nenhum)</td></tr><tr><td>(sem cliente)</td><td>30</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">3 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>LEFT JOIN: todos da esquerda</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>LEFT JOIN</code></b> (junção à esquerda) mantém <b>todos</b> os registros da tabela da <b>esquerda</b>, a que vem no <code>FROM</code>. Os que têm par recebem as colunas da direita; os que não têm recebem <b><code>NULL</code></b> nelas.</p>
+<p>Também se escreve <code>LEFT OUTER JOIN</code>: <b><code>OUTER</code></b> (externa) quer dizer que entram os registros de fora dos pares.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> c.nome, p.valor
+<span class="k">FROM</span> cliente c <span class="k">LEFT</span> <span class="k">JOIN</span> pedido p
+  <span class="k">ON</span> p.cliente_id = c.id
+<span class="k">ORDER</span> <span class="k">BY</span> c.id, p.valor;</pre>
+<pre class="term">nome │ valor
+─────┼──────
+Ana  │    80
+Ana  │   120
+Rui  │    45
+Lia  │  NULL
+Edu  │  NULL</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">4 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Esquerda e direita</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Esquerda</b> é a tabela escrita <b>antes</b> do <code>JOIN</code>; <b>direita</b>, a escrita <b>depois</b>. Trocar a ordem muda o resultado.</p>
+<p>O pedido de R$ 30 não tem cliente (<code>cliente_id</code> <code>NULL</code>): no <code>LEFT JOIN</code> a partir de <code>cliente</code>, ele <b>some</b>, porque está na tabela da direita.</p></div><div class="col"><table><tr><th>Junção</th><th>Quem fica</th></tr><tr><td><code>INNER JOIN</code></td><td>só os pares</td></tr><tr><td><code>LEFT JOIN</code></td><td>pares + todos da esquerda</td></tr><tr><td><code>RIGHT JOIN</code></td><td>pares + todos da direita</td></tr><tr><td><code>FULL JOIN</code></td><td>pares + todos dos dois lados</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">5 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Quem não tem par</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Depois do <code>LEFT JOIN</code>, quem não tem pedido fica com <b><code>NULL</code></b> nas colunas do pedido. Basta filtrar com <b><code>WHERE p.id IS NULL</code></b>.</p>
+<p>Use uma coluna que <b>nunca</b> é <code>NULL</code> num pedido de verdade, como a chave primária <code>id</code>. É o jeito de achar o que <b>falta</b>: clientes sem compra, alunos sem nota.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> c.nome
+<span class="k">FROM</span> cliente <span class="k">AS</span> c
+<span class="k">LEFT</span> <span class="k">JOIN</span> pedido <span class="k">AS</span> p
+  <span class="k">ON</span> p.cliente_id = c.id
+<span class="k">WHERE</span> p.id <span class="k">IS</span> <span class="n">NULL</span>;</pre>
+<pre class="term">nome
+────
+Lia
+Edu
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">6 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Contar com zero</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para contar os pedidos de cada cliente, inclusive os que têm <b>zero</b>, use <code>LEFT JOIN</code> e <b><code>COUNT(p.id)</code></b>.</p>
+<p><code>COUNT(*)</code> contaria <b>linhas</b>: Lia tem uma linha, com <code>NULL</code>, e apareceria com 1. <b><code>COUNT(coluna)</code></b> ignora os <code>NULL</code> e dá o 0 certo.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> c.nome,
+       <span class="k">COUNT</span>(p.id) <span class="k">AS</span> pedidos
+<span class="k">FROM</span> cliente c <span class="k">LEFT</span> <span class="k">JOIN</span> pedido p
+  <span class="k">ON</span> p.cliente_id = c.id
+<span class="k">GROUP</span> <span class="k">BY</span> c.id <span class="k">ORDER</span> <span class="k">BY</span> c.id;</pre>
+<pre class="term">nome │ pedidos
+─────┼────────
+Ana  │       2
+Rui  │       1
+Lia  │       0
+Edu  │       0</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">7 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>RIGHT JOIN: todos da direita</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>RIGHT JOIN</code></b> (junção à direita) é o espelho: mantém <b>todos</b> da tabela da <b>direita</b>. Aqui, todos os pedidos, até o de R$ 30, que não tem cliente.</p>
+<p>O mesmo resultado sai de um <code>LEFT JOIN</code> com as tabelas trocadas: <code>FROM pedido LEFT JOIN cliente</code>. O SQLite tem <code>RIGHT JOIN</code> desde a versão 3.39 (2022).</p></div><div class="col"><pre class=""><span class="k">SELECT</span> p.id, p.valor, c.nome
+<span class="k">FROM</span> cliente c <span class="k">RIGHT</span> <span class="k">JOIN</span> pedido p
+  <span class="k">ON</span> p.cliente_id = c.id
+<span class="k">ORDER</span> <span class="k">BY</span> p.id;</pre>
+<pre class="term">id │ valor │ nome
+───┼───────┼─────
+ 1 │   120 │ Ana
+ 2 │    45 │ Rui
+ 3 │    80 │ Ana
+ 4 │    30 │ NULL
+4 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">8 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>FULL JOIN: todos dos dois lados</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>FULL JOIN</code></b> (junção completa, ou <code>FULL OUTER JOIN</code>) junta o <code>LEFT</code> e o <code>RIGHT</code>: os pares, os clientes sem pedido <b>e</b> o pedido sem cliente.</p>
+<p>O MySQL não tem; o SQLite e o PostgreSQL têm.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> c.nome, p.valor
+<span class="k">FROM</span> cliente c <span class="k">FULL</span> <span class="k">JOIN</span> pedido p
+  <span class="k">ON</span> p.cliente_id = c.id <span class="k">ORDER</span> <span class="k">BY</span> c.id;</pre>
+<pre class="term">nome │ valor
+─────┼──────
+NULL │    30
+Ana  │   120
+Ana  │    80
+Rui  │    45
+Lia  │  NULL
+Edu  │  NULL</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">9 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Condição no ON ou no WHERE?</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No <code>LEFT JOIN</code>, isso <b>muda o resultado</b>:</p>
+<ul><li>no <b><code>ON</code></b>, a condição escolhe <b>quais pedidos</b> se juntam; todos os clientes <b>continuam</b>;</li><li>no <b><code>WHERE</code></b>, ela filtra <b>depois</b>: as linhas com <code>NULL</code> falham e os clientes sem par <b>somem</b>, como num <code>INNER JOIN</code>.</li></ul>
+<p><b><code>coalesce(valor, 0)</code></b> troca o <code>NULL</code> por 0.</p></div><div class="col"><pre class=""><span class="c">-- ON: todos os clientes ficam</span>
+<span class="k">SELECT</span> c.nome,
+  coalesce(p.valor, <span class="n">0</span>) <span class="k">AS</span> valor
+<span class="k">FROM</span> cliente c
+<span class="k">LEFT</span> <span class="k">JOIN</span> pedido p
+  <span class="k">ON</span> p.cliente_id = c.id
+  <span class="k">AND</span> p.valor &gt; <span class="n">50</span>;
+<span class="c">-- WHERE: só Ana fica</span>
+<span class="k">SELECT</span> c.nome, p.valor
+<span class="k">FROM</span> cliente c
+<span class="k">LEFT</span> <span class="k">JOIN</span> pedido p
+  <span class="k">ON</span> p.cliente_id = c.id
+<span class="k">WHERE</span> p.valor &gt; <span class="n">50</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">10 / 24</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 15</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b><code>LEFT JOIN</code></b></td><td>pares + todos da tabela da esquerda</td></tr><tr><td><b><code>RIGHT JOIN</code></b></td><td>pares + todos da tabela da direita</td></tr><tr><td><b><code>FULL JOIN</code></b></td><td>pares + todos dos dois lados</td></tr><tr><td><b><code>OUTER</code></b></td><td>externa: inclui os registros sem par</td></tr><tr><td><b>Esquerda / direita</b></td><td>a tabela antes / depois do <code>JOIN</code></td></tr><tr><td>**<code>IS NULL</code> após <code>LEFT JOIN</code>**</td><td>acha quem não tem par</td></tr><tr><td><b><code>COUNT(coluna)</code></b></td><td>conta sem os <code>NULL</code>: dá o zero certo</td></tr><tr><td><b><code>coalesce(a, b)</code></b></td><td>o primeiro valor que não é <code>NULL</code></td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">11 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 15</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>LEFT JOIN</h4> <p>· ninguém da esquerda some</p></div></div><div class="srow"><div class="node"><h4><code>LEFT JOIN</code></h4><p>todos da esquerda</p><p>sem par: <code>NULL</code></p></div><div class="node"><h4>Esquerda</h4><p>tabela antes do <code>JOIN</code></p><p>a do <code>FROM</code></p></div><div class="node"><h4><code>OUTER</code></h4><p>entra quem não tem par</p><p><code>LEFT OUTER JOIN</code></p></div></div><div class="srow"><div class="node"><h4>Sem par</h4><p><code>WHERE p.id IS NULL</code></p><p>clientes sem compra</p></div><div class="node"><h4>Contar o zero</h4><p><code>COUNT(p.id)</code></p><p>não <code>COUNT(*)</code></p></div><div class="node"><h4><code>coalesce</code></h4><p>troca o <code>NULL</code></p><p><code>coalesce(v, 0)</code></p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">12 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 15</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>RIGHT e FULL</h4> <p>· os outros lados</p></div></div><div class="srow"><div class="node"><h4><code>RIGHT JOIN</code></h4><p>todos da direita</p><p>= <code>LEFT</code> invertido</p></div><div class="node"><h4><code>FULL JOIN</code></h4><p>todos dos dois lados</p><p>MySQL não tem</p></div><div class="node"><h4>SQLite</h4><p><code>RIGHT</code> e <code>FULL</code></p><p>desde 3.39</p></div></div><div class="srow"><div class="node"><h4><code>ON</code></h4><p>escolhe os pares</p><p>todos ficam</p></div><div class="node"><h4><code>WHERE</code></h4><p>filtra depois</p><p>sem par some</p></div><div class="node"><h4><code>INNER</code></h4><p>só os pares</p><p>aula passada</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">13 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 15</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>clientes.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/clientes.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">nome │ valor
+─────┼──────
+Ana  │    80
+Ana  │   120
+Rui  │    45
+Lia  │  NULL
+Edu  │  NULL
+5 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">14 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (1/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/clientes.db</code>, que abre no editor de SQLite. A tabela dos clientes.</p></div><div class="col"><pre><span class="c">-- Aula 15 · LEFT JOIN e RIGHT JOIN</span>
+.open banco/clientes.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> pedido;
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> cliente;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> cliente (
+  id   <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  nome <span class="k">TEXT</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">15 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (2/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O pedido aponta para o cliente pela chave estrangeira <code>cliente_id</code>.</p></div><div class="col"><pre><span class="k">CREATE</span> <span class="k">TABLE</span> pedido (
+  id         <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  cliente_id <span class="k">INTEGER</span>
+    <span class="k">REFERENCES</span> cliente (id),
+  valor      <span class="k">REAL</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">16 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (3/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Quatro clientes e quatro pedidos: Lia e Edu sem pedido, e um pedido sem cliente.</p></div><div class="col"><pre><span class="k">INSERT</span> <span class="k">INTO</span> cliente (nome) <span class="k">VALUES</span>
+  (<span class="s">'Ana'</span>), (<span class="s">'Rui'</span>), (<span class="s">'Lia'</span>), (<span class="s">'Edu'</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> pedido
+  (cliente_id, valor) <span class="k">VALUES</span>
+  (<span class="n">1</span>, <span class="n">120</span>), (<span class="n">2</span>, <span class="n">45</span>), (<span class="n">1</span>, <span class="n">80</span>),
+  (<span class="n">NULL</span>, <span class="n">30</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">17 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (4/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>LEFT JOIN</code> mantém todos os clientes.</p></div><div class="col"><pre><span class="c">-- LEFT JOIN: todos os clientes</span>
+<span class="k">SELECT</span> c.nome, p.valor
+<span class="k">FROM</span> cliente <span class="k">AS</span> c
+<span class="k">LEFT</span> <span class="k">JOIN</span> pedido <span class="k">AS</span> p
+  <span class="k">ON</span> p.cliente_id = c.id
+<span class="k">ORDER</span> <span class="k">BY</span> c.id, p.valor;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">18 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (5/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Quem nunca comprou: o <code>LEFT JOIN</code> e o <code>IS NULL</code>.</p></div><div class="col"><pre><span class="c">-- Só quem nunca comprou</span>
+<span class="k">SELECT</span> c.nome
+<span class="k">FROM</span> cliente <span class="k">AS</span> c
+<span class="k">LEFT</span> <span class="k">JOIN</span> pedido <span class="k">AS</span> p
+  <span class="k">ON</span> p.cliente_id = c.id
+<span class="k">WHERE</span> p.id <span class="k">IS</span> <span class="n">NULL</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">19 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (6/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A contagem com o zero, por <code>COUNT(p.id)</code>.</p></div><div class="col"><pre><span class="c">-- Pedidos por cliente, com o zero</span>
+<span class="k">SELECT</span> c.nome,
+       <span class="k">COUNT</span>(p.id) <span class="k">AS</span> pedidos
+<span class="k">FROM</span> cliente <span class="k">AS</span> c
+<span class="k">LEFT</span> <span class="k">JOIN</span> pedido <span class="k">AS</span> p
+  <span class="k">ON</span> p.cliente_id = c.id
+<span class="k">GROUP</span> <span class="k">BY</span> c.id
+<span class="k">ORDER</span> <span class="k">BY</span> c.id;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">20 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (7/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>RIGHT JOIN</code> mantém todos os pedidos.</p></div><div class="col"><pre><span class="c">-- RIGHT JOIN: todos os pedidos</span>
+<span class="k">SELECT</span> p.id, p.valor, c.nome
+<span class="k">FROM</span> cliente <span class="k">AS</span> c
+<span class="k">RIGHT</span> <span class="k">JOIN</span> pedido <span class="k">AS</span> p
+  <span class="k">ON</span> p.cliente_id = c.id
+<span class="k">ORDER</span> <span class="k">BY</span> p.id;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">21 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 15</span></div>
+  <h2>Parte 1 · Quantas linhas?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Tabelas: <code>aluno</code> com Ana, Rui e Lia; <code>nota</code> com duas notas da Ana, uma do Rui e uma sem aluno (<code>aluno_id</code> <code>NULL</code>). Diga quantas linhas saem.</p>
+<div class="fill"><div>a) <code>aluno INNER JOIN nota</code></div><div class="blank"></div><div>b) <code>aluno LEFT JOIN nota</code></div><div class="blank"></div><div>c) <code>aluno RIGHT JOIN nota</code></div><div class="blank"></div><div>d) <code>aluno FULL JOIN nota</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">SELECT</span> a.nome, n.valor
+<span class="k">FROM</span> aluno <span class="k">AS</span> a
+___ <span class="k">JOIN</span> nota <span class="k">AS</span> n
+  <span class="k">ON</span> n.aluno_id = a.id;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">22 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 15</span></div>
+  <h2>Parte 2 · Os livros</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>biblioteca.sql</code> com <code>leitor</code> (<code>id</code>, <code>nome</code>) e <code>emprestimo</code> (<code>id</code>, <code>leitor_id</code>, <code>livro</code>).</p>
+<ol><li>Quantos empréstimos cada leitor fez, inclusive <b>zero</b>.</li><li>Os leitores que <b>nunca</b> pegaram livro.</li></ol></div><div class="col"><pre class="term">nome │ emprestimos
+─────┼────────────
+Ana  │           2
+Bia  │           0
+Rui  │           1
+Téo  │           0
+4 linha(s)
+nome
+────
+Bia
+Téo
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">23 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 15</span></div>
+  <h2>As duas listas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>presenca.sql</code> com <code>inscrito</code> (<code>nome</code>) e <code>presente</code> (<code>nome</code>): quem se inscreveu e quem foi ao evento.</p>
+<p>Com um <b><code>FULL JOIN</code></b> pelo nome, mostre lado a lado quem se inscreveu e quem foi, em ordem de nome. Depois, só as pessoas que estão em <b>uma lista só</b>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Ordenou por <code>coalesce(i.nome, p.nome)</code>?</li></ul></div><div class="col"><pre class="term">inscrito │ presente
+─────────┼─────────
+Ana      │ Ana
+Bia      │ NULL
+NULL     │ Caio
+Rui      │ Rui
+Téo      │ NULL
+5 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 16 · CROSS JOIN e SELF JOIN</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 15</span><span class="pg">24 / 24</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

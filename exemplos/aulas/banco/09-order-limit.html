@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 09 · ORDER BY, LIMIT/TOP · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 09 · ORDER BY, LIMIT/TOP</span>
+  <div class="bar-actions">
+    <a href="09-order-limit.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 09</p>
+    <h1>ORDER BY, LIMIT/TOP</h1>
+    <div class="rule"></div>
+    <p class="sub">Ordenar o resultado, desempatar por outra coluna e mostrar só os primeiros registros ou uma página deles.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>ranking.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 09</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Ordenar o resultado com <b><code>ORDER BY</code></b>, em ordem crescente (<code>ASC</code>) ou decrescente (<code>DESC</code>).</li><li><b>Desempatar</b> a ordem com uma segunda coluna.</li><li>Mostrar só os primeiros registros com <b><code>LIMIT</code></b> (o <code>TOP</code> do SQL Server).</li><li>Dividir o resultado em <b>páginas</b> com <b><code>OFFSET</code></b>.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">2 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
+  <h2>Sem ORDER BY, sem ordem</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O banco <b>não garante</b> a ordem dos registros de um <code>SELECT</code>. Muitas vezes eles saem na ordem em que foram gravados, mas isso pode mudar com um índice, um <code>UPDATE</code> ou outro SGBD.</p>
+<p>Quando a ordem importa (um ranking, uma lista alfabética), ela precisa ser <b>pedida</b> com <b><code>ORDER BY</code></b> (ordenar por).</p></div><div class="col"><pre class=""><span class="k">SELECT</span> colunas
+<span class="k">FROM</span> tabela
+<span class="k">WHERE</span> condição
+<span class="k">ORDER</span> <span class="k">BY</span> coluna
+<span class="k">LIMIT</span> quantidade;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">3 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
+  <h2>ORDER BY: crescente</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>ORDER BY coluna</code></b> ordena o resultado por aquela coluna. O padrão é <b><code>ASC</code></b> (<i>ascending</i>, crescente): do menor para o maior, de A a Z, da data mais antiga para a mais nova.</p>
+<p>No SQLite, o <b><code>NULL</code></b> vem <b>antes</b> de todos na ordem crescente: a Bia, sem pontos, ficou em primeiro.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome, pontos <span class="k">FROM</span> jogador
+<span class="k">ORDER</span> <span class="k">BY</span> pontos;</pre>
+<pre class="term">nome  │ pontos
+──────┼───────
+Bia   │   NULL
+Caio  │     80
+bruno │     95
+Ana   │    120
+Lia   │    120
+Edu   │    150</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">4 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
+  <h2>DESC e o desempate</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>DESC</code></b> (<i>descending</i>, decrescente) inverte: do maior para o menor. Cada coluna do <code>ORDER BY</code> tem o seu <code>ASC</code> ou <code>DESC</code>.</p>
+<p>Depois de uma vírgula vem o <b>desempate</b>: Ana e Lia têm 120 pontos, e quem jogou <b>menos partidas</b> fica na frente. A segunda coluna só é olhada quando a primeira empata.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome, pontos, partidas
+<span class="k">FROM</span> jogador
+<span class="k">ORDER</span> <span class="k">BY</span> pontos <span class="k">DESC</span>, partidas;</pre>
+<pre class="term">nome  │ pontos │ partidas
+──────┼────────┼─────────
+Edu   │    150 │       10
+Ana   │    120 │       10
+Lia   │    120 │       12
+bruno │     95 │        8
+Caio  │     80 │        9
+Bia   │   NULL │        2</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">5 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
+  <h2>Onde fica o NULL</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>NULLS LAST</code></b> (nulos por último) põe os <code>NULL</code> no <b>fim</b>, e <b><code>NULLS FIRST</code></b>, no começo, seja a ordem crescente ou decrescente.</p>
+<p>Assim, quem não tem pontos não aparece no topo de uma lista em ordem crescente.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome, pontos <span class="k">FROM</span> jogador
+<span class="k">ORDER</span> <span class="k">BY</span> pontos <span class="k">NULLS</span> <span class="k">LAST</span>;</pre>
+<pre class="term">nome  │ pontos
+──────┼───────
+Caio  │     80
+bruno │     95
+Ana   │    120
+Lia   │    120
+Edu   │    150
+Bia   │   NULL</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">6 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
+  <h2>Ordenar textos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Textos seguem a ordem dos <b>códigos</b> das letras: todas as <b>maiúsculas vêm antes</b> das minúsculas, e o <code>bruno</code>, escrito em minúscula, foi para o fim.</p>
+<p><b><code>COLLATE NOCASE</code></b> (sem diferenciar maiúsculas) ordena como no dicionário. Um <b>collate</b> é a regra de comparação dos textos.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome <span class="k">FROM</span> jogador
+<span class="k">ORDER</span> <span class="k">BY</span> nome;
+<span class="c">-- Ana Bia Caio Edu Lia bruno</span>
+
+<span class="k">SELECT</span> nome <span class="k">FROM</span> jogador
+<span class="k">ORDER</span> <span class="k">BY</span> nome <span class="k">COLLATE</span> <span class="k">NOCASE</span>;
+<span class="c">-- Ana Bia bruno Caio Edu Lia</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">7 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
+  <h2>Ordenar por uma conta</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>ORDER BY</code> aceita uma <b>conta</b> ou o <b>apelido</b> de uma coluna calculada: aqui, a média de pontos por partida, com uma casa (<code>round</code>, aula 16).</p>
+<p>Também aceita o <b>número</b> da coluna no <code>SELECT</code> (<code>ORDER BY 2</code>), mas o nome deixa a consulta mais clara.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome, round(pontos * <span class="n">1.0</span>
+         / partidas, <span class="n">1</span>) <span class="k">AS</span> media
+<span class="k">FROM</span> jogador
+<span class="k">ORDER</span> <span class="k">BY</span> media <span class="k">DESC</span>;</pre>
+<pre class="term">nome  │ media
+──────┼──────
+Edu   │    15
+Ana   │    12
+bruno │  11.9
+Lia   │    10
+...</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">8 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
+  <h2>LIMIT: só os primeiros</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>LIMIT n</code></b> (limite) mostra só os <b>n primeiros</b> registros do resultado, <b>depois</b> de ordenar. Com <code>ORDER BY ... DESC</code>, dá o pódio, os mais vendidos, os mais recentes.</p>
+<p>Sem <code>ORDER BY</code>, o <code>LIMIT</code> pega registros quaisquer: quase sempre os dois andam juntos.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome, pontos <span class="k">FROM</span> jogador
+<span class="k">ORDER</span> <span class="k">BY</span> pontos <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="n">3</span>;</pre>
+<pre class="term">nome │ pontos
+─────┼───────
+Edu  │    150
+Ana  │    120
+Lia  │    120
+3 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">9 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
+  <h2>LIMIT, TOP e FETCH</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Cada SGBD escreve o limite do seu jeito. O <b><code>TOP</code></b> do SQL Server vem logo depois do <code>SELECT</code>.</p>
+<p>O padrão SQL tem <b><code>FETCH FIRST n ROWS ONLY</code></b>, aceito no PostgreSQL e no SQL Server (com <code>OFFSET</code>). O SQLite e o MySQL usam <code>LIMIT</code>.</p></div><div class="col"><pre class=""><span class="c">-- SQLite, MySQL, PostgreSQL</span>
+<span class="k">SELECT</span> nome <span class="k">FROM</span> jogador
+<span class="k">ORDER</span> <span class="k">BY</span> pontos <span class="k">DESC</span> <span class="k">LIMIT</span> <span class="n">3</span>;
+<span class="c">-- SQL Server</span>
+<span class="k">SELECT</span> TOP <span class="n">3</span> nome <span class="k">FROM</span> jogador
+<span class="k">ORDER</span> <span class="k">BY</span> pontos <span class="k">DESC</span>;
+<span class="c">-- padrão SQL (PostgreSQL)</span>
+<span class="k">SELECT</span> nome <span class="k">FROM</span> jogador
+<span class="k">ORDER</span> <span class="k">BY</span> pontos <span class="k">DESC</span>
+FETCH <span class="k">FIRST</span> <span class="n">3</span> <span class="k">ROWS</span> ONLY;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">10 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
+  <h2>OFFSET: páginas de resultado</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>OFFSET n</code></b> (deslocamento) <b>pula</b> os n primeiros registros. Junto com o <code>LIMIT</code>, divide o resultado em <b>páginas</b>, como numa loja virtual com 20 produtos por página.</p>
+<p>Para a página <code>p</code> com <code>t</code> registros por página: <code>LIMIT t OFFSET (p - 1) * t</code>. A página 2, de 2 em 2, pula 2 e mostra 2.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome <span class="k">FROM</span> jogador
+<span class="k">ORDER</span> <span class="k">BY</span> nome <span class="k">COLLATE</span> <span class="k">NOCASE</span>
+<span class="k">LIMIT</span> <span class="n">2</span> <span class="k">OFFSET</span> <span class="n">2</span>;</pre>
+<pre class="term">nome
+─────
+bruno
+Caio
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">11 / 24</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 09</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b><code>ORDER BY</code></b></td><td>ordena o resultado</td></tr><tr><td><b><code>ASC</code></b></td><td>crescente (o padrão)</td></tr><tr><td><b><code>DESC</code></b></td><td>decrescente</td></tr><tr><td><b>Desempate</b></td><td>a coluna seguinte do <code>ORDER BY</code>, olhada quando a anterior empata</td></tr><tr><td><b><code>NULLS LAST</code></b></td><td>os <code>NULL</code> no fim da ordem</td></tr><tr><td><b><code>COLLATE NOCASE</code></b></td><td>compara textos sem diferenciar maiúsculas</td></tr><tr><td><b><code>LIMIT</code></b></td><td>mostra só os primeiros registros</td></tr><tr><td><b><code>TOP</code></b></td><td>o <code>LIMIT</code> do SQL Server</td></tr><tr><td><b><code>OFFSET</code></b></td><td>pula registros: as páginas</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">12 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 09</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Ordenar</h4> <p>· ORDER BY</p></div></div><div class="srow"><div class="node"><h4>Sem <code>ORDER BY</code></h4><p>ordem não garantida</p><p>peça sempre</p></div><div class="node"><h4>Crescente</h4><p><code>ORDER BY pontos</code></p><p><code>ASC</code> é o padrão</p></div><div class="node"><h4>Decrescente</h4><p><code>ORDER BY pontos DESC</code></p><p>maior primeiro</p></div></div><div class="srow"><div class="node"><h4>Desempate</h4><p><code>pontos DESC, partidas</code></p><p>só se empatar</p></div><div class="node"><h4><code>NULL</code></h4><p>vem antes no <code>ASC</code></p><p><code>NULLS LAST</code></p></div><div class="node"><h4>Textos</h4><p>maiúsculas antes</p><p><code>COLLATE NOCASE</code></p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">13 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 09</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Limitar</h4> <p>· os primeiros e as páginas</p></div></div><div class="srow"><div class="node"><h4><code>LIMIT 3</code></h4><p>os 3 primeiros</p><p>depois de ordenar</p></div><div class="node"><h4><code>TOP 3</code></h4><p>SQL Server</p><p>logo após o SELECT</p></div><div class="node"><h4><code>FETCH FIRST</code></h4><p>padrão SQL</p><p>PostgreSQL</p></div></div><div class="srow"><div class="node"><h4>Páginas</h4><p><code>LIMIT t OFFSET (p-1)*t</code></p><p>página p</p></div><div class="node"><h4>Conta</h4><p><code>ORDER BY media DESC</code></p><p>apelido vale</p></div><div class="node"><h4>Ordem das partes</h4><p><code>WHERE</code>, <code>ORDER BY</code>, <code>LIMIT</code></p><p>nessa ordem</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">14 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 09</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>ranking.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/ranking.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">nome  │ pontos
+──────┼───────
+Bia   │   NULL
+Caio  │     80
+bruno │     95
+Ana   │    120
+Lia   │    120
+Edu   │    150</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">15 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/ranking.db</code>, que abre no editor de SQLite. A tabela dos jogadores.</p></div><div class="col"><pre><span class="c">-- Aula 09 · ORDER BY, LIMIT e OFFSET</span>
+.open banco/ranking.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> jogador;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> jogador (
+  nome    <span class="k">TEXT</span>,
+  equipe  <span class="k">TEXT</span>,
+  pontos  <span class="k">INTEGER</span>,
+  partidas <span class="k">INTEGER</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">16 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Seis jogadores: dois empatados com 120, um nome em minúscula e a Bia sem pontos.</p></div><div class="col"><pre><span class="k">INSERT</span> <span class="k">INTO</span> jogador <span class="k">VALUES</span>
+  (<span class="s">'Ana'</span>, <span class="s">'Azul'</span>, <span class="n">120</span>, <span class="n">10</span>),
+  (<span class="s">'bruno'</span>, <span class="s">'Verde'</span>, <span class="n">95</span>, <span class="n">8</span>),
+  (<span class="s">'Lia'</span>, <span class="s">'Azul'</span>, <span class="n">120</span>, <span class="n">12</span>),
+  (<span class="s">'Edu'</span>, <span class="s">'Verde'</span>, <span class="n">150</span>, <span class="n">10</span>),
+  (<span class="s">'Bia'</span>, <span class="s">'Azul'</span>, <span class="n">NULL</span>, <span class="n">2</span>),
+  (<span class="s">'Caio'</span>, <span class="s">'Verde'</span>, <span class="n">80</span>, <span class="n">9</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">17 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Em ordem crescente, o <code>NULL</code> da Bia vem primeiro.</p></div><div class="col"><pre><span class="c">-- ASC (crescente) é o padrão</span>
+<span class="k">SELECT</span> nome, pontos <span class="k">FROM</span> jogador
+<span class="k">ORDER</span> <span class="k">BY</span> pontos;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">18 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Decrescente por pontos; no empate, quem jogou menos partidas.</p></div><div class="col"><pre><span class="c">-- DESC: decrescente; empate desfeito</span>
+<span class="c">-- pela segunda coluna</span>
+<span class="k">SELECT</span> nome, pontos, partidas
+<span class="k">FROM</span> jogador
+<span class="k">ORDER</span> <span class="k">BY</span> pontos <span class="k">DESC</span>, partidas;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">19 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O pódio: ordena e fica com os três primeiros.</p></div><div class="col"><pre><span class="c">-- LIMIT: só os 3 primeiros (o pódio)</span>
+<span class="k">SELECT</span> nome, pontos <span class="k">FROM</span> jogador
+<span class="k">ORDER</span> <span class="k">BY</span> pontos <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="n">3</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">20 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A segunda página, de dois em dois, em ordem de dicionário.</p></div><div class="col"><pre><span class="c">-- OFFSET: pula 2 e mostra 2 (página 2)</span>
+<span class="k">SELECT</span> nome <span class="k">FROM</span> jogador
+<span class="k">ORDER</span> <span class="k">BY</span> nome <span class="k">COLLATE</span> <span class="k">NOCASE</span>
+<span class="k">LIMIT</span> <span class="n">2</span> <span class="k">OFFSET</span> <span class="n">2</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">21 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 09</span></div>
+  <h2>Parte 1 · Qual a ordem?</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Use os seis jogadores da aula. Escreva os nomes na ordem do resultado.</p>
+<div class="fill"><div>a)</div><div class="blank"></div><div>b)</div><div class="blank"></div><div>c)</div><div class="blank"></div><div>d)</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="c">-- a)</span>
+<span class="k">ORDER</span> <span class="k">BY</span> partidas <span class="k">DESC</span>, nome <span class="k">LIMIT</span> <span class="n">2</span>
+<span class="c">-- b)</span>
+<span class="k">ORDER</span> <span class="k">BY</span> equipe, pontos <span class="k">DESC</span>, nome
+<span class="c">-- c)</span>
+<span class="k">ORDER</span> <span class="k">BY</span> pontos <span class="k">DESC</span>, partidas
+<span class="k">LIMIT</span> <span class="n">2</span> <span class="k">OFFSET</span> <span class="n">1</span>
+<span class="c">-- d)</span>
+<span class="k">ORDER</span> <span class="k">BY</span> nome <span class="k">LIMIT</span> <span class="n">1</span> <span class="k">OFFSET</span> <span class="n">5</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">22 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 09</span></div>
+  <h2>Parte 2 · Os jogos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>jogos.sql</code> com a tabela <code>jogo</code> (<code>titulo</code>, <code>ano</code>, <code>nota</code>, <code>vendas</code> em milhões) e sete jogos.</p>
+<ol><li>Os jogos do mais novo para o mais antigo; no empate do ano, pela maior nota.</li><li>Os 3 mais vendidos.</li><li>O jogo com a <b>menor</b> nota.</li></ol></div><div class="col"><pre class="term">titulo  │  ano │ nota
+────────┼──────┼─────
+Estrela │ 2024 │  9.1
+Mar     │ 2024 │  7.8
+Quiz    │ 2023 │  7.2
+...
+titulo  │ vendas
+────────┼───────
+Bloco   │     30
+...
+3 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">23 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 09</span></div>
+  <h2>As páginas da loja</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>paginas.sql</code> com a tabela <code>produto</code> (<code>nome</code>, <code>preco</code>) e dez produtos. A loja mostra <b>3 produtos por página</b>, do mais barato para o mais caro, e os de mesmo preço em ordem alfabética.</p>
+<p>Mostre as páginas 1, 2 e 4. Quantos produtos a página 4 tem?</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Cada página usa <code>OFFSET (p - 1) * 3</code>?</li></ul></div><div class="col"><pre class="term">nome     │ preco
+─────────┼──────
+Borracha │   1.5
+...
+nome    │ preco
+────────┼──────
+Mochila │   120
+1 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 10 · BETWEEN, IN e NOT IN</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 09</span><span class="pg">24 / 24</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

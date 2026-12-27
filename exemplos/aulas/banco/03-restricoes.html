@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 03 · NOT NULL, UNIQUE, DEFAULT e CHECK · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 03 · NOT NULL, UNIQUE, DEFAULT e CHECK</span>
+  <div class="bar-actions">
+    <a href="03-restricoes.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 03</p>
+    <h1>NOT NULL, UNIQUE, DEFAULT e CHECK</h1>
+    <div class="rule"></div>
+    <p class="sub">Regras que o próprio banco confere a cada gravação: campo obrigatório, valor sem repetição, valor padrão e condição.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>cadastro.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 03</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é uma <b>restrição</b> e por que deixar o banco conferir.</li><li>Usar <b><code>NOT NULL</code></b> e <b><code>UNIQUE</code></b> para campos obrigatórios e sem repetição.</li><li>Dar um valor <b>padrão</b> com <b><code>DEFAULT</code></b>.</li><li>Escrever condições com <b><code>CHECK</code></b> e dar <b>nome</b> às restrições.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">2 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Restrições: o banco confere</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>restrição</b> (em inglês, <i>constraint</i>) é uma <b>regra</b> escrita no <code>CREATE TABLE</code> que o banco confere <b>a cada gravação</b>.</p>
+<p>Se o valor fere a regra, o banco <b>recusa</b> o <code>INSERT</code> (ou o <code>UPDATE</code>) e avisa qual regra foi. Assim nenhum programa consegue gravar um dado errado, nem por engano.</p>
+<p>A chave primária, da aula passada, já é uma restrição.</p></div><div class="col"><table><tr><th>Restrição</th><th>Garante que</th></tr><tr><td><b><code>NOT NULL</code></b></td><td>o campo não fica vazio</td></tr><tr><td><b><code>UNIQUE</code></b></td><td>o valor não se repete</td></tr><tr><td><b><code>DEFAULT</code></b></td><td>há um valor quando ninguém diz</td></tr><tr><td><b><code>CHECK</code></b></td><td>a condição é verdadeira</td></tr><tr><td><b><code>PRIMARY KEY</code></b></td><td><code>NOT NULL</code> + <code>UNIQUE</code></td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">3 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>NULL: a falta de valor</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>NULL</code></b> quer dizer <b>sem valor</b>: não é zero nem texto vazio, é "não informado".</p>
+<p>Uma coluna que <b>não aparece</b> no <code>INSERT</code> fica <code>NULL</code>, a não ser que tenha <code>DEFAULT</code>. A idade do Rui não foi dita e ficou <code>NULL</code>.</p></div><div class="col"><pre class=""><span class="k">INSERT</span> <span class="k">INTO</span> usuario (email, nome, plano)
+<span class="k">VALUES</span> (<span class="s">'rui@x.com'</span>, <span class="s">'Rui'</span>, <span class="s">'pro'</span>);
+<span class="k">SELECT</span> nome, idade <span class="k">FROM</span> usuario;</pre>
+<pre class="term">nome │ idade
+─────┼──────
+Rui  │  NULL</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">4 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>NOT NULL: obrigatório</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>NOT NULL</code></b> (não nulo) torna o campo <b>obrigatório</b>: gravar sem ele dá erro.</p>
+<p>A mensagem diz a tabela e a coluna: <code>u.nome</code>. Use em tudo que o sistema não funciona sem: nome, e-mail, preço.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> u (
+  email <span class="k">TEXT</span> <span class="k">NOT</span> <span class="n">NULL</span>,
+  nome  <span class="k">TEXT</span> <span class="k">NOT</span> <span class="n">NULL</span>
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> u (email) <span class="k">VALUES</span> (<span class="s">'x'</span>);</pre>
+<pre class="term">Erro na linha 5: NOT NULL
+constraint failed: u.nome</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">5 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>UNIQUE: sem repetição</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>UNIQUE</code></b> (único) impede que dois registros tenham o <b>mesmo valor</b> naquela coluna: dois usuários com o mesmo e-mail, dois alunos com o mesmo CPF.</p>
+<p>Diferente da chave primária, uma tabela pode ter <b>várias</b> colunas <code>UNIQUE</code>. E <code>NULL</code> não conta como repetição: vários registros podem ficar sem CPF.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> u (
+  email <span class="k">TEXT</span> <span class="k">NOT</span> <span class="n">NULL</span> <span class="k">UNIQUE</span>,
+  cpf   <span class="k">TEXT</span> <span class="k">UNIQUE</span>
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> u (email)
+<span class="k">VALUES</span> (<span class="s">'a'</span>), (<span class="s">'a'</span>);</pre>
+<pre class="term">Erro na linha 5: UNIQUE constraint
+failed: u.email</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">6 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>UNIQUE de duas colunas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No fim do <code>CREATE TABLE</code>, <b><code>UNIQUE (a, b)</code></b> impede que a <b>dupla</b> se repita, mas deixa cada valor se repetir sozinho.</p>
+<p>Na sala de aula, a mesma cadeira aparece em várias salas e a mesma sala tem várias cadeiras; o que não pode é a mesma cadeira na mesma sala duas vezes.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> lugar (
+  sala    <span class="k">TEXT</span>,
+  cadeira <span class="k">INTEGER</span>,
+  aluno   <span class="k">TEXT</span>,
+  <span class="k">UNIQUE</span> (sala, cadeira)
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">7 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>DEFAULT: o valor padrão</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>DEFAULT</code></b> (padrão) diz o valor que a coluna recebe quando o <code>INSERT</code> <b>não diz</b> nada sobre ela.</p>
+<p>O padrão pode ser um valor fixo (<code>'gratis'</code>, <code>1</code>) ou, entre parênteses, uma expressão calculada na hora, como a data de hoje: <code>DEFAULT (date('now'))</code>. <code>CURRENT_DATE</code> também dá a data.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> usuario (
+  plano  <span class="k">TEXT</span> <span class="k">DEFAULT</span> <span class="s">'gratis'</span>,
+  ativo  <span class="k">INTEGER</span> <span class="k">DEFAULT</span> <span class="n">1</span>,
+  criado <span class="k">TEXT</span> <span class="k">DEFAULT</span> (date(<span class="s">'now'</span>))
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">8 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>CHECK: uma condição</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>CHECK (condição)</code></b> (conferir) só aceita o registro se a condição for <b>verdadeira</b>. Na condição valem as comparações <code>&gt;=</code>, <code>&lt;</code>, <code>=</code> e as palavras <code>AND</code> e <code>OR</code>.</p>
+<p>Atenção: se a coluna estiver <code>NULL</code>, o <code>CHECK</code> <b>passa</b>. Para obrigar, junte com <code>NOT NULL</code>.</p></div><div class="col"><pre class="">plano <span class="k">TEXT</span> <span class="k">NOT</span> <span class="n">NULL</span> <span class="k">DEFAULT</span> <span class="s">'gratis'</span>
+  <span class="k">CHECK</span> (plano = <span class="s">'gratis'</span>
+         <span class="k">OR</span> plano = <span class="s">'pro'</span>)</pre>
+<pre class="term">Erro na linha 2: CHECK constraint
+failed: plano = 'gratis' OR
+plano = 'pro'</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">9 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Dar nome à restrição</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>CONSTRAINT nome</code></b> antes da regra dá um <b>nome</b> a ela. A mensagem de erro passa a dizer o nome, que é mais claro que a condição inteira.</p>
+<p>Nomes de restrição ajudam também a apagar ou mudar a regra nos SGBDs que permitem (<code>ALTER TABLE ... DROP CONSTRAINT</code>).</p></div><div class="col"><pre class="">idade <span class="k">INTEGER</span>
+  CONSTRAINT idade_minima
+  <span class="k">CHECK</span> (idade &gt;= <span class="n">13</span>)
+
+<span class="k">INSERT</span> <span class="k">INTO</span> usuario (email, nome, idade)
+<span class="k">VALUES</span> (<span class="s">'leo@x.com'</span>, <span class="s">'Leo'</span>, <span class="n">9</span>);</pre>
+<pre class="term">Erro na linha 5: CHECK constraint
+failed: idade_minima</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">10 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>OR IGNORE: pular sem parar</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No vsx, como no programa <code>sqlite3</code>, um erro <b>para o script</b>: os comandos de baixo não rodam.</p>
+<p><b><code>INSERT OR IGNORE</code></b> (ou ignore) pula o registro que fere uma regra e <b>segue</b>: a mensagem mostra <code>0 linha(s)</code>. Isso vale para <code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code> e a chave primária, mas <b>não</b> para a chave estrangeira.</p></div><div class="col"><pre class=""><span class="k">INSERT</span> <span class="k">OR</span> <span class="k">IGNORE</span> <span class="k">INTO</span> usuario
+  (email, nome)
+<span class="k">VALUES</span> (<span class="s">'ana@x.com'</span>, <span class="s">'Outra Ana'</span>);</pre>
+<pre class="term">INSERT: 0 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">11 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 03</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Restrição</b></td><td>regra que o banco confere a cada gravação (<i>constraint</i>)</td></tr><tr><td><b><code>NULL</code></b></td><td>sem valor: não informado</td></tr><tr><td><b><code>NOT NULL</code></b></td><td>o campo é obrigatório</td></tr><tr><td><b><code>UNIQUE</code></b></td><td>o valor (ou a dupla) não se repete</td></tr><tr><td><b><code>DEFAULT</code></b></td><td>valor usado quando o INSERT não diz</td></tr><tr><td><b><code>CHECK</code></b></td><td>só aceita se a condição for verdadeira</td></tr><tr><td><b><code>CONSTRAINT nome</code></b></td><td>dá nome à restrição</td></tr><tr><td><b><code>OR IGNORE</code></b></td><td>pula o registro que fere a regra e segue</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">12 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 03</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Restrições</h4> <p>· o banco confere cada gravação</p></div></div><div class="srow"><div class="node"><h4><code>NOT NULL</code></h4><p>obrigatório</p><p>erro se faltar</p></div><div class="node"><h4><code>UNIQUE</code></h4><p>sem repetição</p><p><code>NULL</code> pode repetir</p></div><div class="node"><h4><code>UNIQUE (a, b)</code></h4><p>a dupla não repete</p><p>no fim da tabela</p></div></div><div class="srow"><div class="node"><h4><code>DEFAULT 'x'</code></h4><p>valor fixo</p><p>quando ninguém diz</p></div><div class="node"><h4><code>DEFAULT (date('now'))</code></h4><p>calculado</p><p>entre parênteses</p></div><div class="node"><h4><code>PRIMARY KEY</code></h4><p><code>NOT NULL</code> + <code>UNIQUE</code></p><p>identifica</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">13 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 03</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>CHECK e nomes</h4> <p>· condições</p></div></div><div class="srow"><div class="node"><h4><code>CHECK (idade &gt;= 13)</code></h4><p>condição verdadeira</p><p>senão, erro</p></div><div class="node"><h4>Com <code>NULL</code></h4><p>o <code>CHECK</code> passa</p><p>junte <code>NOT NULL</code></p></div><div class="node"><h4><code>CONSTRAINT nome</code></h4><p>nome na mensagem</p><p>mais claro</p></div></div><div class="srow"><div class="node"><h4>Erro</h4><p>para o script</p><p>no vsx e no <code>sqlite3</code></p></div><div class="node"><h4><code>INSERT OR IGNORE</code></h4><p>pula e segue</p><p><code>0 linha(s)</code></p></div><div class="node"><h4>Chave estrangeira</h4><p>não é ignorada</p><p>sempre para</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">14 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 03</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>cadastro.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/cadastro.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">INSERT: 1 linha(s)
+INSERT: 1 linha(s)
+nome │ idade │ plano  │ ativo
+─────┼───────┼────────┼──────
+Ana  │    16 │ gratis │     1
+Rui  │  NULL │ pro    │     1
+2 linha(s)
+INSERT: 0 linha(s)
+INSERT: 0 linha(s)
+INSERT: 0 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">15 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/cadastro.db</code>, que abre no editor de SQLite. <code>email</code> é obrigatório e único; <code>nome</code>, obrigatório.</p></div><div class="col"><pre><span class="c">-- Aula 03 · NOT NULL, UNIQUE, DEFAULT</span>
+.open banco/cadastro.db
+<span class="c">-- e CHECK: regras que o banco confere</span>
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> usuario;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> usuario (
+  id     <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  email  <span class="k">TEXT</span> <span class="k">NOT</span> <span class="n">NULL</span> <span class="k">UNIQUE</span>,
+  nome   <span class="k">TEXT</span> <span class="k">NOT</span> <span class="n">NULL</span>,</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">16 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>idade</code> tem um <code>CHECK</code> com nome; <code>plano</code> tem padrão e só aceita dois valores; <code>ativo</code> começa em 1.</p></div><div class="col"><pre>  idade  <span class="k">INTEGER</span>
+         CONSTRAINT idade_minima
+         <span class="k">CHECK</span> (idade &gt;= <span class="n">13</span>),
+  plano  <span class="k">TEXT</span> <span class="k">NOT</span> <span class="n">NULL</span> <span class="k">DEFAULT</span> <span class="s">'gratis'</span>
+         <span class="k">CHECK</span> (plano = <span class="s">'gratis'</span>
+                <span class="k">OR</span> plano = <span class="s">'pro'</span>),
+  ativo  <span class="k">INTEGER</span> <span class="k">DEFAULT</span> <span class="n">1</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">17 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Quem não diz o plano ganha <code>'gratis'</code>; o Rui não disse a idade e ficou <code>NULL</code>.</p></div><div class="col"><pre><span class="c">-- Sem plano e sem ativo: vale o DEFAULT</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> usuario (email, nome, idade)
+<span class="k">VALUES</span> (<span class="s">'ana@x.com'</span>, <span class="s">'Ana'</span>, <span class="n">16</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> usuario (email, nome, plano)
+<span class="k">VALUES</span> (<span class="s">'rui@x.com'</span>, <span class="s">'Rui'</span>, <span class="s">'pro'</span>);
+
+<span class="k">SELECT</span> nome, idade, plano, ativo
+<span class="k">FROM</span> usuario;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">18 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>E-mail repetido, nome faltando e plano <code>'ouro'</code>: os três são pulados.</p></div><div class="col"><pre><span class="c">-- OR IGNORE: o que fere uma regra</span>
+<span class="c">-- é pulado, sem parar o script</span>
+<span class="k">INSERT</span> <span class="k">OR</span> <span class="k">IGNORE</span> <span class="k">INTO</span> usuario
+  (email, nome)
+<span class="k">VALUES</span> (<span class="s">'ana@x.com'</span>, <span class="s">'Outra Ana'</span>);
+<span class="k">INSERT</span> <span class="k">OR</span> <span class="k">IGNORE</span> <span class="k">INTO</span> usuario (email)
+<span class="k">VALUES</span> (<span class="s">'sem@nome.com'</span>);
+<span class="k">INSERT</span> <span class="k">OR</span> <span class="k">IGNORE</span> <span class="k">INTO</span> usuario
+  (email, nome, plano)
+<span class="k">VALUES</span> (<span class="s">'lia@x.com'</span>, <span class="s">'Lia'</span>, <span class="s">'ouro'</span>);
+
+<span class="k">SELECT</span> id, email, plano <span class="k">FROM</span> usuario;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Sem <code>OR IGNORE</code>, a idade 9 para o script, e a mensagem diz o nome da regra.</p></div><div class="col"><pre><span class="c">-- Sem OR IGNORE, a regra para o script</span>
+<span class="c">-- e a mensagem diz qual regra foi</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> usuario (email, nome, idade)
+<span class="k">VALUES</span> (<span class="s">'leo@x.com'</span>, <span class="s">'Leo'</span>, <span class="n">9</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">20 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 03</span></div>
+  <h2>Parte 1 · Passa ou não?</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A tabela já tem o produto de código <code>'A1'</code>. Diga se cada <code>INSERT</code> <b>passa</b> ou <b>é recusado</b>, e por qual regra.</p>
+<div class="fill"><div>a)</div><div class="blank"></div><div>b)</div><div class="blank"></div><div>c)</div><div class="blank"></div><div>d)</div><div class="blank"></div><div>e)</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> produto (
+  codigo <span class="k">TEXT</span> <span class="k">NOT</span> <span class="n">NULL</span> <span class="k">UNIQUE</span>,
+  nome   <span class="k">TEXT</span> <span class="k">NOT</span> <span class="n">NULL</span>,
+  preco  <span class="k">REAL</span> <span class="k">CHECK</span> (preco &gt; <span class="n">0</span>),
+  qtd    <span class="k">INTEGER</span> <span class="k">DEFAULT</span> <span class="n">0</span>
+);
+<span class="c">-- a) ('A2', 'Lápis', 2, NULL)</span>
+<span class="c">-- b) ('A1', 'Borracha', 1, 5)</span>
+<span class="c">-- c) ('A3', NULL, 4, 1)</span>
+<span class="c">-- d) ('A4', 'Cola', 0, 3)</span>
+<span class="c">-- e) ('A5', 'Tinta', NULL, 2)</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">21 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 03</span></div>
+  <h2>Parte 2 · O estoque</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>produtos.sql</code>.</p>
+<ol><li>Crie <code>produto</code> com <code>codigo</code> obrigatório e único, <code>nome</code> obrigatório, <code>preco</code> maior que zero (restrição <code>preco_positivo</code>) e <code>qtd</code> com padrão 0.</li><li>Grave dois produtos, um deles sem <code>qtd</code>, e mostre todos.</li><li>Use <code>OR IGNORE</code> com um código repetido.</li><li>Por último, grave um preço negativo.</li></ol></div><div class="col"><pre class="term">codigo │ nome  │ preco │ qtd
+───────┼───────┼───────┼────
+A1     │ Lápis │   2.5 │  10
+A2     │ Cola  │     4 │   0
+2 linha(s)
+INSERT: 0 linha(s)
+Erro na linha 24: CHECK
+constraint failed:
+preco_positivo</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">22 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 03</span></div>
+  <h2>As inscrições</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>inscricoes.sql</code> para as inscrições de um campeonato. Cada inscrição tem <code>aluno</code>, <code>modalidade</code> (só <code>'futsal'</code>, <code>'volei'</code> ou <code>'xadrez'</code>), <code>idade</code> (de 12 a 17) e <code>pago</code> (0 ou 1, padrão 0).</p>
+<p>O mesmo aluno pode jogar várias modalidades, mas <b>não</b> a mesma duas vezes. Teste cada regra com <code>OR IGNORE</code> e mostre o que entrou.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Cada regra recusou um registro (<code>0 linha(s)</code>)?</li></ul></div><div class="col"><pre class="term">INSERT: 3 linha(s)
+INSERT: 0 linha(s)   ← 4 vezes
+aluno │ modalidade │ idade │ pago
+──────┼────────────┼───────┼─────
+Ana   │ futsal     │    14 │    1
+Ana   │ xadrez     │    14 │    0
+Bia   │ volei      │    16 │    0
+3 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 04 · ALTER TABLE, DROP TABLE e TRUNCATE TABLE</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 03</span><span class="pg">23 / 23</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

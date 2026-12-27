@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 14 · INNER JOIN · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 14 · INNER JOIN</span>
+  <div class="bar-actions">
+    <a href="14-inner-join.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 14</p>
+    <h1>INNER JOIN</h1>
+    <div class="rule"></div>
+    <p class="sub">Juntar duas tabelas numa consulta só, ligando a chave estrangeira de uma à chave primária da outra.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>escola.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 14</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar <b>por que</b> os dados ficam em várias tabelas e precisam ser <b>juntados</b>.</li><li>Juntar duas tabelas com <b><code>INNER JOIN ... ON</code></b>.</li><li>Usar o <b>nome da tabela</b> e <b>apelidos</b> para dizer de onde vem cada coluna.</li><li>Saber <b>quais registros somem</b> num <code>INNER JOIN</code> e combinar o <code>JOIN</code> com <code>WHERE</code>, <code>ORDER BY</code> e <code>GROUP BY</code>.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">2 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Por que juntar tabelas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na aula 2, separamos os dados em tabelas ligadas por <b>chaves</b>: o aluno guarda só o <b>número</b> da turma (<code>turma_id</code>), uma <b>chave estrangeira</b> que aponta para o <code>id</code> da turma.</p>
+<p>Assim o nome da turma é escrito <b>uma vez só</b>. Mas, para mostrar o aluno com o nome da turma, é preciso <b>juntar</b> as duas tabelas: é o <b><code>JOIN</code></b> (junção).</p></div><div class="col"><table><tr><th>aluno.nome</th><th>aluno.turma_id</th><th>→ turma.nome</th></tr><tr><td>Ana</td><td>1</td><td>1A</td></tr><tr><td>Rui</td><td>2</td><td>1B</td></tr><tr><td>Lia</td><td>1</td><td>1A</td></tr><tr><td>Bia</td><td>NULL</td><td>(nenhuma)</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">3 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>INNER JOIN ... ON</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>FROM aluno INNER JOIN turma</code></b> junta as duas tabelas. O <b><code>ON</code></b> (sobre) diz <b>como</b> ligar: o <code>turma_id</code> do aluno igual ao <code>id</code> da turma.</p>
+<p>Para cada aluno, o banco procura a turma com aquele <code>id</code> e monta <b>uma linha</b> com as colunas das duas.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> aluno.nome, turma.nome, turno
+<span class="k">FROM</span> aluno
+<span class="k">INNER</span> <span class="k">JOIN</span> turma
+  <span class="k">ON</span> aluno.turma_id = turma.id;</pre>
+<pre class="term">nome │ nome │ turno
+─────┼──────┼──────
+Ana  │ 1A   │ manhã
+Rui  │ 1B   │ tarde
+Lia  │ 1A   │ manhã
+Edu  │ 1B   │ tarde
+4 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">4 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Dizer de qual tabela é a coluna</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As duas tabelas têm uma coluna <b><code>nome</code></b>. Escrito só <code>nome</code>, o banco não sabe qual: dá o erro <b>ambiguous column name</b> (nome de coluna ambíguo, que tem dois sentidos).</p>
+<p>A solução é <b>qualificar</b> a coluna: <code>tabela.coluna</code>, como <code>aluno.nome</code>. Uma coluna que só existe numa tabela, como <code>turno</code>, pode ir sem o nome da tabela.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> nome
+<span class="k">FROM</span> aluno
+<span class="k">JOIN</span> turma
+  <span class="k">ON</span> aluno.turma_id = turma.id;</pre>
+<pre class="term">Erro na linha 1: ambiguous
+column name: nome</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">5 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Apelidos para as tabelas</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Escrever <code>aluno.</code> e <code>turma.</code> em todo lugar cansa. <b><code>FROM aluno AS a</code></b> dá à tabela um <b>apelido</b> curto (o <code>AS</code> pode ser omitido: <code>FROM turma t</code>).</p>
+<p><code>a.nome AS aluno</code> dá apelido à coluna. Só <b><code>JOIN</code></b> é o mesmo que <code>INNER JOIN</code>.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> a.nome <span class="k">AS</span> aluno,
+       t.nome <span class="k">AS</span> turma
+<span class="k">FROM</span> aluno <span class="k">AS</span> a
+<span class="k">JOIN</span> turma <span class="k">AS</span> t <span class="k">ON</span> a.turma_id = t.id
+<span class="k">ORDER</span> <span class="k">BY</span> a.nome;</pre>
+<pre class="term">aluno │ turma
+──────┼──────
+Ana   │ 1A
+Edu   │ 1B
+Lia   │ 1A
+Rui   │ 1B</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">6 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Quem some no INNER JOIN</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>INNER</code></b> quer dizer <b>interno</b>: só entram os pares que <b>combinam</b> dos dois lados.</p>
+<ul><li><b>Bia</b> tem <code>turma_id</code> <code>NULL</code>: não combina com nenhuma turma e <b>some</b>.</li><li>A turma <b>2A</b> não tem aluno: também <b>some</b>.</li></ul>
+<p>Para manter quem não combina, existe o <code>LEFT JOIN</code>, da próxima aula.</p></div><div class="col"><table><tr><th>Registro</th><th>Combina?</th><th>No resultado</th></tr><tr><td>Ana → 1A</td><td>sim</td><td>entra</td></tr><tr><td>Edu → 1B</td><td>sim</td><td>entra</td></tr><tr><td>Bia → NULL</td><td>não</td><td>some</td></tr><tr><td>turma 2A</td><td>sem aluno</td><td>some</td></tr></table></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">7 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>JOIN com WHERE e ORDER BY</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Depois do <code>JOIN</code>, a consulta continua como antes: o <b><code>WHERE</code></b> filtra as linhas juntadas, e pode usar colunas das <b>duas</b> tabelas; o <b><code>ORDER BY</code></b> ordena.</p>
+<p>Aqui, só os alunos do turno da <b>tarde</b>, em ordem de nome.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> a.nome <span class="k">AS</span> aluno,
+       t.nome <span class="k">AS</span> turma
+<span class="k">FROM</span> aluno <span class="k">AS</span> a
+<span class="k">JOIN</span> turma <span class="k">AS</span> t <span class="k">ON</span> a.turma_id = t.id
+<span class="k">WHERE</span> t.turno = <span class="s">'tarde'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> a.nome;</pre>
+<pre class="term">aluno │ turma
+──────┼──────
+Edu   │ 1B
+Rui   │ 1B
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">8 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>JOIN com GROUP BY</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>GROUP BY</code> também funciona sobre as linhas juntadas: um grupo por turma, e o <b><code>COUNT(*)</code></b> conta os alunos de cada uma.</p>
+<p>A turma 2A não aparece: sem aluno, ela sumiu no <code>INNER JOIN</code> <b>antes</b> de agrupar.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> t.nome <span class="k">AS</span> turma,
+       <span class="k">COUNT</span>(*) <span class="k">AS</span> alunos
+<span class="k">FROM</span> turma t
+<span class="k">JOIN</span> aluno a <span class="k">ON</span> a.turma_id = t.id
+<span class="k">GROUP</span> <span class="k">BY</span> t.nome;</pre>
+<pre class="term">turma │ alunos
+──────┼───────
+1A    │      2
+1B    │      2
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">9 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Juntar três tabelas</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Cada <b><code>JOIN</code></b> a mais traz outra tabela, com o seu próprio <code>ON</code>. Aqui, uma tabela <code>nota</code> aponta para o aluno, e o aluno aponta para a turma.</p>
+<p>O banco junta da esquerda para a direita: nota com aluno, e o resultado com turma.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> a.nome, t.nome <span class="k">AS</span> turma,
+       n.valor
+<span class="k">FROM</span> nota <span class="k">AS</span> n
+<span class="k">JOIN</span> aluno <span class="k">AS</span> a
+  <span class="k">ON</span> n.aluno_id = a.id
+<span class="k">JOIN</span> turma <span class="k">AS</span> t
+  <span class="k">ON</span> a.turma_id = t.id;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">10 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Outras formas de escrever</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Vírgula + WHERE</b>: a forma antiga põe as tabelas separadas por vírgula e a ligação no <code>WHERE</code>. Dá o mesmo resultado, mas mistura ligação com filtro: prefira o <code>JOIN ... ON</code>.</p>
+<p><b><code>USING (coluna)</code></b> (usando): quando a coluna tem o <b>mesmo nome</b> nas duas tabelas, <code>USING (curso_id)</code> troca o <code>ON a.curso_id = c.curso_id</code>.</p></div><div class="col"><pre class=""><span class="c">-- forma antiga</span>
+<span class="k">SELECT</span> aluno.nome, turma.nome
+<span class="k">FROM</span> aluno, turma
+<span class="k">WHERE</span> aluno.turma_id = turma.id;
+
+<span class="c">-- USING: mesmo nome dos 2 lados</span>
+<span class="k">SELECT</span> a.nome, c.titulo
+<span class="k">FROM</span> aluno a
+<span class="k">JOIN</span> curso c <span class="k">USING</span> (curso_id);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">11 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 14</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b><code>JOIN</code></b></td><td>junção: junta registros de duas tabelas numa linha</td></tr><tr><td><b><code>INNER JOIN</code></b></td><td>só os pares que combinam dos dois lados</td></tr><tr><td><b><code>ON</code></b></td><td>a condição que liga as tabelas, como <code>a.turma_id = t.id</code></td></tr><tr><td><b>Qualificar</b></td><td>escrever <code>tabela.coluna</code> para dizer de onde vem a coluna</td></tr><tr><td><b>Ambiguous column name</b></td><td>erro: a coluna existe nas duas tabelas</td></tr><tr><td><b>Apelido de tabela</b></td><td>nome curto: <code>FROM aluno AS a</code></td></tr><tr><td><b><code>USING</code></b></td><td>liga pela coluna de mesmo nome nos dois lados</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">12 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 14</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>INNER JOIN</h4> <p>· juntar duas tabelas</p></div></div><div class="srow"><div class="node"><h4>Por quê</h4><p>dados em tabelas separadas</p><p>ligadas por chave</p></div><div class="node"><h4>Como</h4><p><code>FROM a JOIN b ON ...</code></p><p>FK = PK</p></div><div class="node"><h4><code>INNER</code></h4><p>só o que combina</p><p><code>JOIN</code> sozinho é igual</p></div></div><div class="srow"><div class="node"><h4>Mesma coluna</h4><p><code>tabela.coluna</code></p><p>senão, ambiguous</p></div><div class="node"><h4>Apelido</h4><p><code>FROM aluno AS a</code></p><p><code>a.nome</code></p></div><div class="node"><h4>Quem some</h4><p>sem par dos dois lados</p><p>NULL e turma vazia</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">13 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 14</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Junto com o resto</h4> <p>· depois do JOIN, tudo vale</p></div></div><div class="srow"><div class="node"><h4><code>WHERE</code></h4><p>filtra as linhas juntadas</p><p>colunas das duas</p></div><div class="node"><h4><code>ORDER BY</code></h4><p>ordena</p><p>como antes</p></div><div class="node"><h4><code>GROUP BY</code></h4><p>agrupa o que sobrou</p><p><code>COUNT</code> por turma</p></div></div><div class="srow"><div class="node"><h4>Três tabelas</h4><p>um <code>JOIN</code> + <code>ON</code> por tabela</p><p>da esquerda à direita</p></div><div class="node"><h4>Vírgula + <code>WHERE</code></h4><p>forma antiga</p><p>prefira <code>ON</code></p></div><div class="node"><h4><code>USING (col)</code></h4><p>mesmo nome</p><p>nos dois lados</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">14 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 14</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>escola.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/escola.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">nome │ nome │ turno
+─────┼──────┼──────
+Ana  │ 1A   │ manhã
+Rui  │ 1B   │ tarde
+Lia  │ 1A   │ manhã
+Edu  │ 1B   │ tarde
+4 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">15 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/escola.db</code>, que abre no editor de SQLite. A tabela das turmas.</p></div><div class="col"><pre><span class="c">-- Aula 14 · INNER JOIN: juntar tabelas</span>
+.open banco/escola.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> aluno;
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> turma;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> turma (
+  id    <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  nome  <span class="k">TEXT</span>,
+  turno <span class="k">TEXT</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">16 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O aluno aponta para a turma pela chave estrangeira <code>turma_id</code>.</p></div><div class="col"><pre><span class="k">CREATE</span> <span class="k">TABLE</span> aluno (
+  id       <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  nome     <span class="k">TEXT</span>,
+  turma_id <span class="k">INTEGER</span> <span class="k">REFERENCES</span> turma (id)
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">17 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Três turmas e cinco alunos: Bia sem turma, e a 2A sem aluno.</p></div><div class="col"><pre><span class="k">INSERT</span> <span class="k">INTO</span> turma (nome, turno) <span class="k">VALUES</span>
+  (<span class="s">'1A'</span>, <span class="s">'manhã'</span>), (<span class="s">'1B'</span>, <span class="s">'tarde'</span>),
+  (<span class="s">'2A'</span>, <span class="s">'noite'</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome, turma_id)
+<span class="k">VALUES</span>
+  (<span class="s">'Ana'</span>, <span class="n">1</span>), (<span class="s">'Rui'</span>, <span class="n">2</span>), (<span class="s">'Lia'</span>, <span class="n">1</span>),
+  (<span class="s">'Edu'</span>, <span class="n">2</span>), (<span class="s">'Bia'</span>, <span class="n">NULL</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">18 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>INNER JOIN</code> liga cada aluno à sua turma.</p></div><div class="col"><pre><span class="c">-- Cada aluno com o nome da sua turma</span>
+<span class="k">SELECT</span> aluno.nome, turma.nome, turno
+<span class="k">FROM</span> aluno
+<span class="k">INNER</span> <span class="k">JOIN</span> turma
+  <span class="k">ON</span> aluno.turma_id = turma.id;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com apelidos, <code>WHERE</code> e <code>ORDER BY</code>; depois, o <code>JOIN</code> com <code>GROUP BY</code> conta os alunos por turma.</p></div><div class="col"><pre><span class="c">-- Apelidos curtos para as tabelas</span>
+<span class="k">SELECT</span> a.nome <span class="k">AS</span> aluno, t.nome <span class="k">AS</span> turma
+<span class="k">FROM</span> aluno <span class="k">AS</span> a
+<span class="k">JOIN</span> turma <span class="k">AS</span> t <span class="k">ON</span> a.turma_id = t.id
+<span class="k">WHERE</span> t.turno = <span class="s">'tarde'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> a.nome;
+
+<span class="c">-- JOIN com GROUP BY: alunos por turma</span>
+<span class="k">SELECT</span> t.nome <span class="k">AS</span> turma,
+       <span class="k">COUNT</span>(*) <span class="k">AS</span> alunos
+<span class="k">FROM</span> turma t
+<span class="k">JOIN</span> aluno a <span class="k">ON</span> a.turma_id = t.id
+<span class="k">GROUP</span> <span class="k">BY</span> t.nome;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">20 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 14</span></div>
+  <h2>Parte 1 · Complete o JOIN</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>As tabelas são <code>livro (id, titulo, autor_id)</code> e <code>autor (id, nome)</code>. Complete as lacunas.</p>
+<ul><li>a) <code>SELECT livro.titulo, autor.___</code></li><li>b) <code>FROM livro JOIN autor ___ livro.autor_id = autor.___</code></li><li>c) Um livro com <code>autor_id</code> <code>NULL</code> aparece no resultado? ___</li><li>d) Reescreva com os apelidos <code>l</code> e <code>au</code> ___</li></ul></div><div class="col"><pre class=""><span class="k">SELECT</span> livro.titulo, autor.___
+<span class="k">FROM</span> livro
+<span class="k">JOIN</span> autor
+  ___ livro.autor_id = autor.___;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">21 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 14</span></div>
+  <h2>Parte 2 · Os produtos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>loja.sql</code> com <code>categoria</code> (<code>id</code>, <code>nome</code>) e <code>produto</code> (<code>id</code>, <code>nome</code>, <code>preco</code>, <code>categoria_id</code>).</p>
+<ol><li>Cada produto com o nome da categoria, em ordem de produto.</li><li>Por categoria: quantos produtos e o preço médio.</li></ol></div><div class="col"><pre class="term">produto │ categoria
+────────┼───────────
+Caderno │ papelaria
+Caneta  │ papelaria
+Fone    │ eletrônico
+Mouse   │ eletrônico
+4 linha(s)
+categoria  │ itens │ media
+───────────┼───────┼──────
+eletrônico │     2 │    65
+papelaria  │     2 │    11
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">22 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 14</span></div>
+  <h2>As matrículas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>matriculas.sql</code> com <code>aluno</code> (<code>id</code>, <code>nome</code>), <code>curso</code> (<code>id</code>, <code>titulo</code>) e <code>matricula</code> (<code>aluno_id</code>, <code>curso_id</code>), ligando alunos a cursos.</p>
+<p>Junte as <b>três</b> tabelas e mostre quantos alunos tem cada curso, do maior para o menor.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Há um <code>JOIN</code> e um <code>ON</code> para cada tabela?</li></ul></div><div class="col"><pre class="term">curso  │ alunos
+───────┼───────
+SQL    │      3
+Python │      2
+Web    │      1
+3 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 15 · LEFT JOIN e RIGHT JOIN</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 14</span><span class="pg">23 / 23</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

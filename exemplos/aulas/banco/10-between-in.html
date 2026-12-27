@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 10 · BETWEEN, IN e NOT IN · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 10 · BETWEEN, IN e NOT IN</span>
+  <div class="bar-actions">
+    <a href="10-between-in.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 10</p>
+    <h1>BETWEEN, IN e NOT IN</h1>
+    <div class="rule"></div>
+    <p class="sub">Filtrar por uma faixa de valores com BETWEEN e por uma lista de valores com IN e NOT IN, e a armadilha do NULL.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>pedidos.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 10</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Filtrar uma <b>faixa</b> de valores com <b><code>BETWEEN</code></b>, incluindo as duas pontas.</li><li>Usar <code>BETWEEN</code> com <b>datas</b> e textos.</li><li>Filtrar por uma <b>lista</b> de valores com <b><code>IN</code></b> e <b><code>NOT IN</code></b>.</li><li>Evitar a armadilha do <b><code>NULL</code></b> no <code>NOT IN</code>.</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">2 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>BETWEEN: uma faixa</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>coluna BETWEEN a AND b</code></b> (entre) é verdadeiro quando o valor está **de <code>a</code> até <code>b</code><b>, com as </b>duas pontas incluídas**.</p>
+<p>É o mesmo que <code>valor &gt;= 60 AND valor &lt;= 150</code>, mais curto e mais fácil de ler. O 60 e o 150 entraram.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> id, valor <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> valor <span class="k">BETWEEN</span> <span class="n">60</span> <span class="k">AND</span> <span class="n">150</span>;</pre>
+<pre class="term">id │ valor
+───┼──────
+ 1 │    80
+ 2 │   150
+ 5 │   120
+ 6 │    60
+4 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">3 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>O menor vem primeiro</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No <code>BETWEEN</code>, o <b>menor</b> valor vem antes do <code>AND</code>. Ao contrário (<code>BETWEEN 150 AND 60</code>), nenhum número é ao mesmo tempo maior que 150 e menor que 60, e o resultado fica <b>vazio</b>, sem erro.</p>
+<p><b><code>NOT BETWEEN</code></b> pega o que está <b>fora</b> da faixa.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> id, valor <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> valor <span class="k">BETWEEN</span> <span class="n">150</span> <span class="k">AND</span> <span class="n">60</span>;
+<span class="k">SELECT</span> id, valor <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> valor <span class="k">NOT</span> <span class="k">BETWEEN</span> <span class="n">60</span> <span class="k">AND</span> <span class="n">150</span>;</pre>
+<pre class="term">id │ valor
+───┼──────
+0 linha(s)
+id │ valor
+───┼──────
+ 3 │    45
+ 4 │   200</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">4 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>BETWEEN com datas</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Datas no formato <b><code>'AAAA-MM-DD'</code></b> (ano, mês e dia, com zeros) ficam na <b>ordem certa</b> também como texto: <code>'2026-03-10'</code> vem antes de <code>'2026-03-15'</code>.</p>
+<p>Por isso o <code>BETWEEN</code> acha os pedidos de um mês. Num outro formato, como <code>'10/03/2026'</code>, a comparação de textos daria errado: guarde sempre como <code>'AAAA-MM-DD'</code>.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> id, data <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> data <span class="k">BETWEEN</span> <span class="s">'2026-03-01'</span>
+               <span class="k">AND</span> <span class="s">'2026-03-31'</span>;</pre>
+<pre class="term">id │ data
+───┼───────────
+ 1 │ 2026-03-02
+ 2 │ 2026-03-15
+ 4 │ 2026-03-31
+ 6 │ 2026-03-10
+4 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">5 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>BETWEEN com textos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com textos, vale a <b>ordem alfabética</b>. Mas atenção à ponta de cima: <code>'Mossoró'</code> vem <b>depois</b> de <code>'M'</code>, porque tem mais letras, e ficou de fora.</p>
+<p>Para "começa com A até L", prefira <code>BETWEEN 'A' AND 'L'</code> e confira o resultado, ou use o <code>LIKE</code> da próxima aula.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> id, cidade <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> cidade <span class="k">BETWEEN</span> <span class="s">'A'</span> <span class="k">AND</span> <span class="s">'M'</span>;</pre>
+<pre class="term">id │ cidade
+───┼───────
+ 2 │ Caicó
+ 4 │ Assu
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">6 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>IN: um dos valores da lista</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>coluna IN (a, b, c)</code></b> (em) é verdadeiro quando o valor é <b>igual a um</b> dos itens da lista.</p>
+<p>É o mesmo que vários <code>=</code> ligados por <code>OR</code>, bem mais curto quando a lista cresce. A lista pode ter números ou textos.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> id, cidade <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> cidade <span class="k">IN</span> (<span class="s">'Assu'</span>, <span class="s">'Caicó'</span>);
+<span class="c">-- o mesmo que:</span>
+<span class="k">WHERE</span> cidade = <span class="s">'Assu'</span>
+   <span class="k">OR</span> cidade = <span class="s">'Caicó'</span>;</pre>
+<pre class="term">id │ cidade
+───┼───────
+ 2 │ Caicó
+ 4 │ Assu</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">7 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>NOT IN: nenhum da lista</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>NOT IN</code></b> é verdadeiro quando o valor <b>não é nenhum</b> dos itens: os pedidos que não são de Natal nem de Assu.</p>
+<p>Repare: o pedido 5, <b>sem cidade</b>, também não é de Natal nem de Assu, mas <b>não apareceu</b>. Comparar <code>NULL</code> dá "não sei", e o <code>WHERE</code> só aceita verdadeiro.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> id, cidade <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> cidade <span class="k">NOT</span> <span class="k">IN</span> (<span class="s">'Natal'</span>, <span class="s">'Assu'</span>);</pre>
+<pre class="term">id │ cidade
+───┼────────
+ 2 │ Caicó
+ 6 │ Mossoró
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">8 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>A armadilha do NULL na lista</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Pior ainda: se a <b>lista</b> do <code>NOT IN</code> tiver um <code>NULL</code>, o resultado fica <b>sempre vazio</b>. Para cada pedido, o banco não sabe se a cidade é diferente do <code>NULL</code>.</p>
+<p>Isso acontece muito quando a lista vem de uma subconsulta (aula 17). Para incluir quem está sem valor, junte <b><code>OR cidade IS NULL</code></b> (aula 11).</p></div><div class="col"><pre class=""><span class="k">SELECT</span> id <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> cidade <span class="k">NOT</span> <span class="k">IN</span> (<span class="s">'Natal'</span>, <span class="n">NULL</span>);</pre>
+<pre class="term">id
+──
+0 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">9 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Juntando com o que já sabe</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>BETWEEN</code> e <code>IN</code> são condições como as outras: juntam-se com <code>AND</code>, <code>OR</code> e <code>NOT</code>, e valem no <code>UPDATE</code> e no <code>DELETE</code>.</p>
+<p>Aqui: pedidos de março, de Assu ou de Caicó, a partir de 100 reais.</p></div><div class="col"><pre class=""><span class="k">SELECT</span> id <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> data <span class="k">BETWEEN</span> <span class="s">'2026-03-01'</span>
+               <span class="k">AND</span> <span class="s">'2026-03-31'</span>
+  <span class="k">AND</span> cidade <span class="k">IN</span> (<span class="s">'Assu'</span>, <span class="s">'Caicó'</span>)
+  <span class="k">AND</span> valor &gt;= <span class="n">100</span>;
+<span class="c">-- 2 e 4</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">10 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 10</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b><code>BETWEEN a AND b</code></b></td><td>de <code>a</code> até <code>b</code>, com as duas pontas</td></tr><tr><td><b><code>NOT BETWEEN</code></b></td><td>fora da faixa</td></tr><tr><td><b><code>'AAAA-MM-DD'</code></b></td><td>o formato de data que fica em ordem como texto</td></tr><tr><td><b><code>IN (...)</code></b></td><td>igual a um dos itens da lista</td></tr><tr><td><b><code>NOT IN (...)</code></b></td><td>nenhum dos itens da lista</td></tr><tr><td>**Armadilha do <code>NULL</code>**</td><td>valores <code>NULL</code> somem; um <code>NULL</code> na lista esvazia o <code>NOT IN</code></td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">11 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 10</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>BETWEEN</h4> <p>· uma faixa</p></div></div><div class="srow"><div class="node"><h4><code>BETWEEN 60 AND 150</code></h4><p>com as pontas</p><p><code>&gt;= 60 AND &lt;= 150</code></p></div><div class="node"><h4>Ao contrário</h4><p><code>BETWEEN 150 AND 60</code></p><p>vazio, sem erro</p></div><div class="node"><h4>Fora</h4><p><code>NOT BETWEEN</code></p><p>o resto</p></div></div><div class="srow"><div class="node"><h4>Datas</h4><p><code>'AAAA-MM-DD'</code></p><p>ordem certa como texto</p></div><div class="node"><h4>Um mês</h4><p><code>BETWEEN '2026-03-01' AND '2026-03-31'</code></p><p>inclui o dia 31</p></div><div class="node"><h4>Textos</h4><p>ordem alfabética</p><p><code>'Mossoró'</code> &gt; <code>'M'</code></p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">12 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 10</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>IN</h4> <p>· uma lista</p></div></div><div class="srow"><div class="node"><h4><code>IN ('Assu', 'Caicó')</code></h4><p>um dos itens</p><p>vários <code>OR</code></p></div><div class="node"><h4><code>NOT IN</code></h4><p>nenhum dos itens</p><p>o <code>NULL</code> some</p></div><div class="node"><h4><code>NULL</code> na lista</h4><p><code>NOT IN</code> vazio</p><p>sempre</p></div></div><div class="srow"><div class="node"><h4>Incluir os <code>NULL</code></h4><p><code>OR cidade IS NULL</code></p><p>aula 11</p></div><div class="node"><h4>Juntar</h4><p><code>AND</code>, <code>OR</code>, <code>NOT</code></p><p>como as outras</p></div><div class="node"><h4>Também</h4><p><code>UPDATE</code> e <code>DELETE</code></p><p>mesmo <code>WHERE</code></p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">13 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 10</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>pedidos.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/pedidos.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">id │ valor
+───┼──────
+ 1 │    80
+ 2 │   150
+ 5 │   120
+ 6 │    60
+4 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">14 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/pedidos.db</code>, que abre no editor de SQLite. A data é texto no formato <code>'AAAA-MM-DD'</code>.</p></div><div class="col"><pre><span class="c">-- Aula 10 · BETWEEN, IN e NOT IN</span>
+.open banco/pedidos.db
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> pedido;
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> pedido (
+  id     <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  valor  <span class="k">REAL</span>,
+  data   <span class="k">TEXT</span>,  <span class="c">-- 'AAAA-MM-DD'</span>
+  cidade <span class="k">TEXT</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">15 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Seis pedidos; o pedido 5 está sem cidade.</p></div><div class="col"><pre><span class="k">INSERT</span> <span class="k">INTO</span> pedido (valor, data, cidade)
+<span class="k">VALUES</span> (<span class="n">80</span>, <span class="s">'2026-03-02'</span>, <span class="s">'Natal'</span>),
+       (<span class="n">150</span>, <span class="s">'2026-03-15'</span>, <span class="s">'Caicó'</span>),
+       (<span class="n">45</span>, <span class="s">'2026-04-01'</span>, <span class="s">'Natal'</span>),
+       (<span class="n">200</span>, <span class="s">'2026-03-31'</span>, <span class="s">'Assu'</span>),
+       (<span class="n">120</span>, <span class="s">'2026-02-27'</span>, <span class="n">NULL</span>),
+       (<span class="n">60</span>, <span class="s">'2026-03-10'</span>, <span class="s">'Mossoró'</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">16 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Valores de 60 a 150, com as duas pontas.</p></div><div class="col"><pre><span class="c">-- BETWEEN: de 60 a 150, com os dois</span>
+<span class="k">SELECT</span> id, valor <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> valor <span class="k">BETWEEN</span> <span class="n">60</span> <span class="k">AND</span> <span class="n">150</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">17 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os pedidos de março: do dia 1 ao 31.</p></div><div class="col"><pre><span class="c">-- Datas 'AAAA-MM-DD': o mês de março</span>
+<span class="k">SELECT</span> id, data <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> data <span class="k">BETWEEN</span> <span class="s">'2026-03-01'</span>
+               <span class="k">AND</span> <span class="s">'2026-03-31'</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">18 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As cidades que estão na lista.</p></div><div class="col"><pre><span class="c">-- IN: igual a um dos valores da lista</span>
+<span class="k">SELECT</span> id, cidade <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> cidade <span class="k">IN</span> (<span class="s">'Assu'</span>, <span class="s">'Caicó'</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As cidades fora da lista: o pedido sem cidade não aparece.</p></div><div class="col"><pre><span class="c">-- NOT IN: nenhum da lista; o NULL some</span>
+<span class="k">SELECT</span> id, cidade <span class="k">FROM</span> pedido
+<span class="k">WHERE</span> cidade <span class="k">NOT</span> <span class="k">IN</span> (<span class="s">'Natal'</span>, <span class="s">'Assu'</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">20 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 10</span></div>
+  <h2>Parte 1 · Quantos aparecem?</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Use os seis pedidos da aula: valores 80, 150, 45, 200, 120 e 60; cidades Natal, Caicó, Natal, Assu, <code>NULL</code> e Mossoró.</p>
+<div class="fill"><div>a)</div><div class="blank"></div><div>b)</div><div class="blank"></div><div>c)</div><div class="blank"></div><div>d)</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="c">-- a)</span>
+<span class="k">WHERE</span> valor <span class="k">BETWEEN</span> <span class="n">45</span> <span class="k">AND</span> <span class="n">80</span>
+<span class="c">-- b)</span>
+<span class="k">WHERE</span> valor <span class="k">NOT</span> <span class="k">IN</span> (<span class="n">80</span>, <span class="n">120</span>)
+<span class="c">-- c)</span>
+<span class="k">WHERE</span> cidade <span class="k">IN</span> (<span class="s">'Natal'</span>, <span class="s">'Recife'</span>)
+<span class="c">-- d)</span>
+<span class="k">WHERE</span> cidade <span class="k">NOT</span> <span class="k">IN</span> (<span class="s">'Natal'</span>)
+   <span class="k">OR</span> cidade <span class="k">IS</span> <span class="n">NULL</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">21 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 10</span></div>
+  <h2>Parte 2 · As viagens</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>viagens.sql</code> com a tabela <code>viagem</code> (<code>destino</code>, <code>estado</code>, <code>dias</code>, <code>saida</code> em <code>'AAAA-MM-DD'</code>) e seis viagens.</p>
+<ol><li>As viagens de 3 a 7 dias.</li><li>As que saem no segundo semestre de 2026.</li><li>As que <b>não</b> são para <code>'PE'</code> nem <code>'CE'</code>.</li></ol></div><div class="col"><pre class="term">destino │ dias
+────────┼─────
+Pipa    │    3
+Recife  │    5
+...
+destino   │ saida
+──────────┼───────────
+Recife    │ 2026-08-20
+Fortaleza │ 2026-07-12
+...</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">22 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 10</span></div>
+  <h2>As entregas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>entregas.sql</code> com <code>entrega</code> (<code>id</code>, <code>bairro</code>, <code>peso</code>, <code>prazo</code> em <code>'AAAA-MM-DD'</code>) e oito entregas, duas <b>sem bairro</b>.</p>
+<p>Mostre as entregas com peso de 1 a 5 kg, prazo <b>fora</b> da primeira semana de maio de 2026 e bairro <b>fora</b> da lista <code>('Centro', 'Tirol')</code>, <b>incluindo</b> as sem bairro.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>As entregas sem bairro apareceram?</li></ul></div><div class="col"><pre class="term">id │ bairro │ peso │ prazo
+───┼────────┼──────┼───────────
+ 2 │ Lagoa  │  2.5 │ 2026-05-12
+ 4 │ NULL   │    4 │ 2026-05-09
+ 7 │ Ponta  │    5 │ 2026-04-28
+3 linha(s)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 11 · LIKE, curingas e IS NULL</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 10</span><span class="pg">23 / 23</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

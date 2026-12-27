@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 02 · PRIMARY KEY, FOREIGN KEY e AUTO_INCREMENT/IDENTITY · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 02 · PRIMARY KEY, FOREIGN KEY e AUTO_INCREMENT/IDENTITY</span>
+  <div class="bar-actions">
+    <a href="02-chaves.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Banco de Dados e SQL</p>
+    <p class="num">Aula 02</p>
+    <h1>PRIMARY KEY, FOREIGN KEY e AUTO_INCREMENT/IDENTITY</h1>
+    <div class="rule"></div>
+    <p class="sub">Identificar cada registro com a chave primária, ligar tabelas com a chave estrangeira e deixar o banco numerar sozinho.</p>
+    <div class="meta"><span>Linguagem <b>SQLite</b></span><span>Exemplo <b>escola.sql</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Objetivos</span><span class="num">Aula 02</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Definir a <b>chave primária</b> (<code>PRIMARY KEY</code>) de uma tabela.</li><li>Deixar o banco <b>numerar</b> os registros: <code>AUTOINCREMENT</code> no SQLite, <code>AUTO_INCREMENT</code> e <code>IDENTITY</code> nos outros.</li><li>Ligar duas tabelas com a <b>chave estrangeira</b> (<code>FOREIGN KEY</code>).</li><li>Escolher o que acontece com os filhos quando o pai é apagado (<code>ON DELETE</code>).</li></ol></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">2 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>A chave primária</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A <b>chave primária</b> (<code>PRIMARY KEY</code>) é a coluna que <b>identifica</b> cada registro: não se repete e não fica vazia. É como o número de matrícula de um aluno.</p>
+<p>Nomes repetem (duas Anas na escola); por isso a chave costuma ser um número, o <code>id</code>.</p>
+<p>Gravar uma chave que já existe dá erro.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> turma (
+  id   <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  nome <span class="k">TEXT</span>
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> turma <span class="k">VALUES</span> (<span class="n">1</span>, <span class="s">'1A'</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> turma <span class="k">VALUES</span> (<span class="n">1</span>, <span class="s">'1B'</span>);</pre>
+<pre class="term">Erro na linha 6: UNIQUE constraint
+failed: turma.id</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">3 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>INTEGER PRIMARY KEY numera sozinho</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Todo registro do SQLite tem um número escondido, o <b><code>rowid</code></b> (número da linha). Uma coluna <b><code>INTEGER PRIMARY KEY</code></b> vira um outro nome para ele.</p>
+<p>Se o <code>INSERT</code> não disser o <code>id</code>, o SQLite usa o <b>maior id + 1</b>. Para não dizer o <code>id</code>, liste só as outras colunas depois do nome da tabela.</p></div><div class="col"><pre class=""><span class="k">INSERT</span> <span class="k">INTO</span> turma (nome)
+<span class="k">VALUES</span> (<span class="s">'1A'</span>), (<span class="s">'1B'</span>);
+<span class="k">SELECT</span> * <span class="k">FROM</span> turma;</pre>
+<pre class="term">id │ nome
+───┼─────
+ 1 │ 1A
+ 2 │ 1B
+2 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">4 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>AUTOINCREMENT: nunca repetir</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Sem <code>AUTOINCREMENT</code>, se o <b>último</b> registro for apagado, o número dele pode <b>voltar</b> a ser usado.</p>
+<p>Com <b><code>AUTOINCREMENT</code></b> (aumento automático), o SQLite guarda o maior número já usado e <b>nunca</b> o repete. Use quando um id antigo não pode ser confundido com um novo, como num número de pedido.</p></div><div class="col"><pre class=""><span class="c">-- sem AUTOINCREMENT</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> t (n)
+<span class="k">VALUES</span> (<span class="s">'a'</span>), (<span class="s">'b'</span>), (<span class="s">'c'</span>);
+<span class="k">DELETE</span> <span class="k">FROM</span> t <span class="k">WHERE</span> id = <span class="n">3</span>;
+<span class="k">INSERT</span> <span class="k">INTO</span> t (n) <span class="k">VALUES</span> (<span class="s">'d'</span>);
+<span class="k">SELECT</span> * <span class="k">FROM</span> t;</pre>
+<pre class="term"> 3 │ d      ← o 3 voltou</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">5 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>AUTO_INCREMENT e IDENTITY</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Cada SGBD escreve a numeração automática do seu jeito. A ideia é a mesma: o banco escolhe o próximo número.</p>
+<p><b><code>IDENTITY(1, 1)</code></b> quer dizer: começa em 1 e soma 1. O <code>GENERATED ... AS IDENTITY</code> é a forma do padrão SQL, aceita no PostgreSQL.</p></div><div class="col"><pre class=""><span class="c">-- MySQL</span>
+id INT <span class="k">PRIMARY</span> <span class="k">KEY</span> AUTO_INCREMENT
+<span class="c">-- SQL Server</span>
+id INT <span class="k">PRIMARY</span> <span class="k">KEY</span> IDENTITY(<span class="n">1</span>, <span class="n">1</span>)
+<span class="c">-- PostgreSQL</span>
+id SERIAL <span class="k">PRIMARY</span> <span class="k">KEY</span>
+id INT GENERATED ALWAYS
+       <span class="k">AS</span> IDENTITY <span class="k">PRIMARY</span> <span class="k">KEY</span>
+<span class="c">-- SQLite</span>
+id <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span> <span class="k">AUTOINCREMENT</span></pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">6 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>O id que acabou de ser gerado</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Depois de um <code>INSERT</code> sem o id, o programa muitas vezes precisa saber <b>qual número</b> o banco escolheu, para gravar algo ligado a ele.</p>
+<p><b><code>last_insert_rowid()</code></b> devolve o id do último registro gravado. No MySQL é <code>LAST_INSERT_ID()</code>; no SQL Server, <code>SCOPE_IDENTITY()</code>.</p></div><div class="col"><pre class=""><span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome, turma_id)
+<span class="k">VALUES</span> (<span class="s">'Davi'</span>, <span class="n">2</span>);
+<span class="k">SELECT</span> last_insert_rowid() <span class="k">AS</span> novo_id;</pre>
+<pre class="term">novo_id
+───────
+      4
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">7 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>A chave estrangeira</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>chave estrangeira</b> (<code>FOREIGN KEY</code>) é uma coluna que guarda a <b>chave primária de outra tabela</b>: o <code>turma_id</code> do aluno aponta para o <code>id</code> da turma.</p>
+<p><b><code>REFERENCES turma (id)</code></b> diz para onde ela aponta. Assim o banco <b>recusa</b> um aluno numa turma que não existe.</p>
+<p>A tabela apontada (<code>turma</code>) é a <b>mãe</b>; a que aponta (<code>aluno</code>), a <b>filha</b>.</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> aluno (
+  id       <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  nome     <span class="k">TEXT</span>,
+  turma_id <span class="k">INTEGER</span>
+           <span class="k">REFERENCES</span> turma (id)
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">8 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Ligar a conferência no SQLite</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Por compatibilidade com bancos antigos, o SQLite <b>só confere</b> as chaves estrangeiras com <b><code>PRAGMA foreign_keys = ON</code></b>. Um <b><code>PRAGMA</code></b> é um comando de configuração do SQLite.</p>
+<p>O PRAGMA vale para a conexão: rode no <b>começo de cada script</b>. Nos outros SGBDs a conferência já vem ligada.</p></div><div class="col"><pre class=""><span class="k">PRAGMA</span> foreign_keys = <span class="k">ON</span>;
+
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome, turma_id)
+<span class="k">VALUES</span> (<span class="s">'Fábio'</span>, <span class="n">9</span>);</pre>
+<pre class="term">PRAGMA: feito
+Erro na linha 3: FOREIGN KEY
+constraint failed</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">9 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>A forma com FOREIGN KEY</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A chave estrangeira também pode ser escrita <b>no fim</b> do <code>CREATE TABLE</code>, com <b><code>FOREIGN KEY (coluna)</code></b>. É a forma que todos os SGBDs aceitam.</p>
+<p>No fim também se escreve a <b>chave composta</b>: uma chave primária de <b>duas colunas</b>, quando só a dupla não se repete (álbum 1, faixa 2).</p></div><div class="col"><pre class=""><span class="k">CREATE</span> <span class="k">TABLE</span> faixa (
+  album_id <span class="k">INTEGER</span>,
+  numero   <span class="k">INTEGER</span>,
+  nome     <span class="k">TEXT</span>,
+  <span class="k">PRIMARY</span> <span class="k">KEY</span> (album_id, numero),
+  <span class="k">FOREIGN</span> <span class="k">KEY</span> (album_id)
+    <span class="k">REFERENCES</span> album (id)
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">10 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Apagar a mãe: ON DELETE</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Por padrão, apagar uma turma que ainda tem alunos dá erro: os filhos ficariam apontando para o nada.</p>
+<p><b><code>ON DELETE</code></b> escolhe outra regra: <b><code>CASCADE</code></b> (em cascata) apaga os filhos junto; <b><code>SET NULL</code></b> deixa a coluna dos filhos vazia; <b><code>RESTRICT</code></b> recusa, como o padrão.</p></div><div class="col"><pre class="">album_id <span class="k">INTEGER</span>
+  <span class="k">REFERENCES</span> album (id)
+  <span class="k">ON</span> <span class="k">DELETE</span> <span class="k">CASCADE</span>
+
+<span class="k">DELETE</span> <span class="k">FROM</span> album <span class="k">WHERE</span> id = <span class="n">1</span>;
+<span class="k">SELECT</span> * <span class="k">FROM</span> faixa;</pre>
+<pre class="term">album_id │ numero │ nome
+─────────┼────────┼─────
+       2 │      1 │ C
+1 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">11 / 24</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Vocabulário</span><span class="num">Aula 02</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Chave primária</b></td><td><code>PRIMARY KEY</code>: identifica cada registro, sem repetir</td></tr><tr><td><b><code>rowid</code></b></td><td>o número escondido de cada linha no SQLite</td></tr><tr><td><b><code>AUTOINCREMENT</code></b></td><td>numeração que nunca repete um número usado</td></tr><tr><td>**<code>AUTO_INCREMENT</code> / <code>IDENTITY</code>**</td><td>a numeração automática no MySQL / SQL Server</td></tr><tr><td><b>Chave estrangeira</b></td><td><code>FOREIGN KEY</code>: guarda a chave de outra tabela</td></tr><tr><td><b><code>REFERENCES</code></b></td><td>diz a tabela e a coluna para onde a chave aponta</td></tr><tr><td><b>Mãe e filha</b></td><td>a tabela apontada e a que aponta</td></tr><tr><td><b><code>PRAGMA</code></b></td><td>comando de configuração do SQLite</td></tr><tr><td><b>Chave composta</b></td><td>chave primária de duas ou mais colunas</td></tr><tr><td><b><code>ON DELETE CASCADE</code></b></td><td>apagar a mãe apaga os filhos</td></tr></table></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">12 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 02</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Chave primária</h4> <p>· identifica cada registro</p></div></div><div class="srow"><div class="node"><h4><code>PRIMARY KEY</code></h4><p>não repete, não fica vazia</p><p>erro se repetir</p></div><div class="node"><h4>Numerar</h4><p><code>INTEGER PRIMARY KEY</code></p><p>maior id + 1</p></div><div class="node"><h4>Nunca repetir</h4><p><code>AUTOINCREMENT</code></p><p>nem depois de apagar</p></div></div><div class="srow"><div class="node"><h4>Outros SGBDs</h4><p><code>AUTO_INCREMENT</code>, <code>IDENTITY</code></p><p>MySQL, SQL Server</p></div><div class="node"><h4>Id gerado</h4><p><code>last_insert_rowid()</code></p><p>depois do INSERT</p></div><div class="node"><h4>Composta</h4><p><code>PRIMARY KEY (a, b)</code></p><p>a dupla não repete</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">13 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Resumo esquematizado</span><span class="num">Aula 02</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Chave estrangeira</h4> <p>· liga duas tabelas</p></div></div><div class="srow"><div class="node"><h4>Apontar</h4><p><code>REFERENCES turma (id)</code></p><p>a mãe tem de existir</p></div><div class="node"><h4>No fim</h4><p><code>FOREIGN KEY (col)</code></p><p>forma de todos</p></div><div class="node"><h4>SQLite</h4><p><code>PRAGMA foreign_keys = ON</code></p><p>no começo do script</p></div></div><div class="srow"><div class="node"><h4>Padrão</h4><p>apagar a mãe com filhos</p><p>dá erro</p></div><div class="node"><h4><code>CASCADE</code></h4><p>apaga os filhos junto</p><p>cuidado</p></div><div class="node"><h4><code>SET NULL</code></h4><p>filhos sem mãe</p><p>coluna vazia</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">14 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 02</b>, toque em <span class="btn">Baixar</span> e escolha <span class="btn">Baixar o código</span>.</li><li>Abra <b>escola.sql</b> e toque em <span class="btn">▶ Executar</span> (na primeira vez, em <span class="btn">Instalar SQL</span>).</li><li>Toque em <b>banco/escola.db</b>: abre o editor de SQLite, com as tabelas. Escreva uma consulta e toque em <span class="btn">▶ Executar</span>.</li></ol></div><div class="col"><pre class="term">id │ nome
+───┼─────
+ 1 │ 1A
+ 2 │ 1B
+2 linha(s)
+id │ nome  │ turma_id
+───┼───────┼─────────
+ 1 │ Ana   │        1
+ 2 │ Bruno │        1
+ 3 │ Carla │        2
+3 linha(s)</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">15 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>.open</code> grava o banco em <code>banco/escola.db</code>, que abre no editor de SQLite. O PRAGMA liga a conferência das chaves estrangeiras. A filha é apagada antes da mãe.</p></div><div class="col"><pre><span class="c">-- Aula 02 · PRIMARY KEY e FOREIGN KEY</span>
+.open banco/escola.db
+<span class="c">-- O SQLite só confere as chaves</span>
+<span class="c">-- estrangeiras com este PRAGMA ligado</span>
+<span class="k">PRAGMA</span> foreign_keys = <span class="k">ON</span>;
+
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> aluno;
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">EXISTS</span> turma;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">16 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A turma tem a chave primária <code>id</code>, numerada pelo SQLite.</p></div><div class="col"><pre><span class="c">-- PRIMARY KEY: identifica cada turma</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> turma (
+  id   <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  nome <span class="k">TEXT</span>
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">17 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O aluno tem o <code>id</code> com <code>AUTOINCREMENT</code> e o <code>turma_id</code>, que aponta para a turma.</p></div><div class="col"><pre><span class="c">-- AUTOINCREMENT: o id nunca se repete;</span>
+<span class="c">-- REFERENCES: a turma tem de existir</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> aluno (
+  id       <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>
+           <span class="k">AUTOINCREMENT</span>,
+  nome     <span class="k">TEXT</span>,
+  turma_id <span class="k">INTEGER</span> <span class="k">REFERENCES</span> turma (id)
+);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">18 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os <code>INSERT</code> não dizem o <code>id</code>: o SQLite numera 1, 2, 3.</p></div><div class="col"><pre><span class="c">-- Sem o id: o SQLite escolhe o próximo</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> turma (nome)
+<span class="k">VALUES</span> (<span class="s">'1A'</span>), (<span class="s">'1B'</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome, turma_id)
+<span class="k">VALUES</span> (<span class="s">'Ana'</span>, <span class="n">1</span>), (<span class="s">'Bruno'</span>, <span class="n">1</span>),
+       (<span class="s">'Carla'</span>, <span class="n">2</span>);
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> turma;
+<span class="k">SELECT</span> * <span class="k">FROM</span> aluno;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">19 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O Davi ganha o id 4. Apagado o 4, a Elisa ganha o 5: o <code>AUTOINCREMENT</code> não repete.</p></div><div class="col"><pre><span class="c">-- last_insert_rowid: o id que acabou</span>
+<span class="c">-- de ser gerado</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome, turma_id)
+<span class="k">VALUES</span> (<span class="s">'Davi'</span>, <span class="n">2</span>);
+<span class="k">SELECT</span> last_insert_rowid() <span class="k">AS</span> novo_id;
+
+<span class="c">-- Apaga o 4: o próximo é 5, não 4</span>
+<span class="k">DELETE</span> <span class="k">FROM</span> aluno <span class="k">WHERE</span> id = <span class="n">4</span>;
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome, turma_id)
+<span class="k">VALUES</span> (<span class="s">'Elisa'</span>, <span class="n">1</span>);
+<span class="k">SELECT</span> id, nome <span class="k">FROM</span> aluno
+<span class="k">WHERE</span> id &gt; <span class="n">3</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">20 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A turma 9 não existe: a chave estrangeira recusa o aluno.</p></div><div class="col"><pre><span class="c">-- A turma 9 não existe: a chave</span>
+<span class="c">-- estrangeira recusa e o script para</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome, turma_id)
+<span class="k">VALUES</span> (<span class="s">'Fábio'</span>, <span class="n">9</span>);</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">21 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 02</span></div>
+  <h2>Parte 1 · Passa ou dá erro?</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As chaves estrangeiras estão ligadas, a turma 1 existe e a 5 não. Diga se cada comando <b>passa</b> ou <b>dá erro</b>, e por quê.</p>
+<div class="fill"><div>a)</div><div class="blank"></div><div>b)</div><div class="blank"></div><div>c)</div><div class="blank"></div><div>d)</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="c">-- turma 1 existe; aluno 1 também</span>
+<span class="c">-- a)</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome, turma_id)
+<span class="k">VALUES</span> (<span class="s">'Lia'</span>, <span class="n">1</span>);
+<span class="c">-- b)</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno <span class="k">VALUES</span> (<span class="n">1</span>, <span class="s">'Rui'</span>, <span class="n">1</span>);
+<span class="c">-- c)</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> aluno (nome, turma_id)
+<span class="k">VALUES</span> (<span class="s">'Leo'</span>, <span class="n">5</span>);
+<span class="c">-- d)</span>
+<span class="k">DELETE</span> <span class="k">FROM</span> turma <span class="k">WHERE</span> id = <span class="n">1</span>;</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">22 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Exercício</span><span class="num">Aula 02</span></div>
+  <h2>Parte 2 · Clientes e pedidos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>pedidos.sql</code>.</p>
+<ol><li>Ligue o PRAGMA das chaves estrangeiras.</li><li>Crie <code>cliente</code> (<code>id</code> com <code>AUTOINCREMENT</code>, <code>nome</code>) e <code>pedido</code> (<code>id</code>, <code>cliente_id</code> apontando para o cliente, <code>total</code>).</li><li>Grave dois clientes e três pedidos e mostre os pedidos.</li><li>Por último, grave um pedido do cliente 7.</li></ol></div><div class="col"><pre class="term">id │ cliente_id │ total
+───┼────────────┼──────
+ 1 │          1 │    50
+ 2 │          2 │  32.5
+ 3 │          1 │    18
+3 linha(s)
+Erro na linha 27: FOREIGN KEY
+constraint failed</pre></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">23 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Banco de Dados e SQL<span class="sec">Desafio</span><span class="num">Aula 02</span></div>
+  <h2>As músicas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>musica.sql</code> com <code>album</code> e <code>faixa</code>. A faixa tem <b>chave composta</b> (álbum e número) e é apagada <b>junto</b> com o álbum.</p>
+<p>Grave dois álbuns com faixas e mostre as faixas. Apague um álbum e mostre de novo. Por último, tente repetir uma faixa.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O PRAGMA está no começo?</li><li>As faixas do álbum sumiram junto?</li></ul></div><div class="col"><pre class="term">...
+5 linha(s)
+DELETE: 1 linha(s)
+album_id │ numero │ nome
+─────────┼────────┼────────
+       2 │      1 │ Noite
+       2 │      2 │ Estrela
+2 linha(s)
+Erro na linha 36: UNIQUE constraint
+failed: faixa.album_id, ...</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 03 · NOT NULL, UNIQUE, DEFAULT e CHECK</p></div></div></div></div>
+  <div class="foot"><span>Banco de Dados e SQL · Aula 02</span><span class="pg">24 / 24</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>
