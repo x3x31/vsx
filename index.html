@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.32.0" />
+    <meta name="vsx-version" content="2.33.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -946,8 +946,13 @@
         <div class="db-main">
           <section class="panel db-panel" id="db-sql">
             <div class="panel-head">
-              <button class="panel-title panel-name" title="Ampliar o editor de SQL">SQL</button>
+              <button class="panel-title panel-name db-tab active" id="db-tab-0" title="Ampliar o editor de SQL">SQL</button>
+              <div class="db-tabs" id="db-tabs" aria-label="Outras abas de SQL"></div>
               <div class="panel-head-actions">
+                <button class="icon-btn" id="btn-db-new-tab" title="Nova aba de SQL, com o seu próprio Resultado" aria-label="Nova aba de SQL">＋</button>
+                <button class="icon-btn" id="btn-db-clear" title="Limpar todo o SQL desta aba" aria-label="Limpar todo o SQL desta aba" disabled>
+                  <svg class="i" aria-hidden="true"><use href="#i-trash" /></svg>
+                </button>
                 <button class="icon-btn" id="btn-db-history" title="Últimos scripts executados" aria-label="Últimos scripts executados" aria-expanded="false">
                   <span class="codicon codicon-history" aria-hidden="true"></span>
                 </button>
@@ -957,9 +962,8 @@
             <div class="db-sql-body">
               <div class="editor-host" id="db-editor"></div>
               <div class="editor-float">
-                <button class="btn btn-primary float-button" id="btn-db-run" title="Executar o script (Ctrl+Enter)" disabled>
+                <button class="btn btn-primary float-button float-round" id="btn-db-run" title="Executar o script (Ctrl+Enter)" aria-label="Executar o script" disabled>
                   <svg class="i" aria-hidden="true"><use href="#i-play" /></svg>
-                  <span>Executar</span>
                 </button>
                 <button class="btn btn-danger float-button" id="btn-db-stop" title="Interromper a execução" hidden><span>Parar</span></button>
               </div>

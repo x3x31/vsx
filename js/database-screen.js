@@ -27,6 +27,11 @@ const MAX_DATABASES = 20;
 const MIN_HEIGHT = 80;
 const MAX_CELL = 2000;
 
+const ZOOM_KEY = "vsx.dbCodeSize";
+const ZOOM_MIN = 10;
+const ZOOM_MAX = 32;
+const ZOOM_NORMAL = 13;
+
 const $ = (id) => document.getElementById(id);
 const stacked = () => window.matchMedia("(max-width: 860px)").matches;
 const plural = (count, one, many) => `${count.toLocaleString("pt-BR")} ${count === 1 ? one : many}`;
@@ -209,6 +214,7 @@ function setupPanels({ root, onResize }) {
   return {
     render,
     show,
+    fill,
     foldTables,
     setTyping(on) {
       if (typing === on) return;
@@ -216,6 +222,86 @@ function setupPanels({ root, onResize }) {
       render();
     },
   };
+}
+
+/* ------------------------------------------------------------------- zoom */
+
+/**
+ * Zoom do editor de SQL: a pinça, o Ctrl+roda e o Ctrl + / Ctrl - / Ctrl 0
+ * mudam o tamanho da letra do SQL (e dos números das linhas), guardado no aparelho.
+ */
+function setupZoom(cm, area, visible) {
+  const clamp = (value) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value * 2) / 2));
+  const distance = (touches) => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+  let size = clamp(Number(load(ZOOM_KEY)) || ZOOM_NORMAL);
+  let frame = 0;
+  const apply = () => {
+    area.style.setProperty("--db-code-size", `${size}px`);
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => cm.refresh());
+  };
+  const save = () => store(ZOOM_KEY, size);
+  const resize = (next) => {
+    size = clamp(next);
+    apply();
+  };
+  apply();
+
+  area.addEventListener(
+    "wheel",
+    (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      resize(size * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+      save();
+    },
+    { passive: false },
+  );
+  document.addEventListener("keydown", (event) => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || !visible() || !area.contains(document.activeElement)) return;
+    const step = { "+": 1, "=": 1, "-": -1, _: -1, 0: 0 }[event.key];
+    if (step === undefined) return;
+    event.preventDefault();
+    resize(step === 0 ? ZOOM_NORMAL : size + step);
+    save();
+  });
+
+  // pinça: o CodeMirror redesenha as linhas e a tocada sai da página, então
+  // os toques seguintes são ouvidos nos próprios alvos (como em js/expand.js)
+  let pinch = null;
+  let movedAt = -1;
+  const move = (event) => {
+    if (!pinch || event.touches.length < 2 || event.timeStamp === movedAt) return;
+    movedAt = event.timeStamp;
+    event.preventDefault();
+    resize(pinch.size * (distance(event.touches) / pinch.from));
+  };
+  const stop = (event) => {
+    if (!pinch || event.touches.length >= 2) return;
+    for (const target of pinch.targets) {
+      target.removeEventListener("touchmove", move);
+      target.removeEventListener("touchend", stop);
+      target.removeEventListener("touchcancel", stop);
+    }
+    pinch = null;
+    save();
+  };
+  area.addEventListener(
+    "touchstart",
+    (event) => {
+      if (pinch || event.touches.length !== 2) return;
+      event.preventDefault();
+      const targets = new Set([...event.touches].map((touch) => touch.target));
+      pinch = { from: distance(event.touches), size, targets };
+      for (const target of targets) {
+        target.addEventListener("touchmove", move, { passive: false });
+        target.addEventListener("touchend", stop);
+        target.addEventListener("touchcancel", stop);
+      }
+    },
+    { passive: false },
+  );
+  return { get size() { return size; } };
 }
 
 /* ------------------------------------------------------------------- tela */
@@ -262,14 +348,127 @@ export function setupDatabase({ read, save, idOf }) {
   });
   setupTouchDelete(cm);
   holdGutter(cm);
+  setupZoom(cm, $("db-editor"), () => !root.hidden);
 
   const panels = setupPanels({ root, onResize: () => cm.refresh() });
+
+  /* ------------------------------------------------------- abas de SQL */
+
+  // SQL, SQL1, SQL2...: cada aba tem o seu texto (um Doc do CodeMirror) e o seu Resultado
+  const tabsBox = $("db-tabs");
+  const firstTab = $("db-tab-0");
+  const resultName = $("db-result").querySelector(".panel-name");
+  const newDoc = (text = "") => new window.CodeMirror.Doc(text, "text/x-sqlite");
+  /** { name, doc, nodes, grids, scroll } */
+  let sessions = [{ name: "SQL", doc: cm.getDoc(), nodes: [], grids: false, scroll: 0 }];
+  let active = 0;
+
+  function renderTabs() {
+    firstTab.classList.toggle("active", active === 0);
+    firstTab.title = active === 0 ? "Ampliar o editor de SQL" : "Ir para a aba SQL";
+    firstTab.disabled = running && active !== 0;
+    clear(tabsBox);
+    sessions.slice(1).forEach((session, i) => {
+      const index = i + 1;
+      const on = index === active;
+      const close = el("span", { class: "db-tab-close", role: "button", title: `Fechar ${session.name}`, "aria-label": `Fechar ${session.name}`, text: "×" });
+      const tab = el("button", { class: `panel-title db-tab${on ? " active" : ""}`, type: "button", title: on ? "Ampliar o editor de SQL" : `Ir para a aba ${session.name}`, dataset: { tab: session.name }, disabled: running && !on }, [el("span", { text: session.name }), close]);
+      tab.addEventListener("click", (event) => {
+        if (event.target === close) return closeTab(index);
+        if (on) panels.fill("sql");
+        else switchTab(index);
+      });
+      tabsBox.append(tab);
+    });
+    resultName.textContent = active === 0 ? "Resultado" : `Resultado ${sessions[active].name}`;
+    tabsBox.querySelector(".db-tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function switchTab(index) {
+    if (running || index === active || !sessions[index]) return;
+    const from = sessions[active];
+    from.nodes = [...output.childNodes];
+    from.grids = output.classList.contains("db-grids");
+    from.scroll = output.scrollTop;
+    if (markedLine) cm.removeLineClass(markedLine, "background", "db-error-line");
+    markedLine = null;
+    hideToast();
+    closeHistory();
+    active = index;
+    const to = sessions[index];
+    cm.swapDoc(to.doc);
+    clear(output).append(...to.nodes);
+    output.classList.toggle("db-grids", to.grids);
+    output.scrollTop = to.scroll;
+    renderTabs();
+    panels.show("sql");
+    if (!stacked()) cm.focus();
+  }
+
+  function addTab() {
+    if (running) return;
+    const used = new Set(sessions.map((session) => session.name));
+    let n = 1;
+    while (used.has(`SQL${n}`)) n++;
+    sessions.push({ name: `SQL${n}`, doc: newDoc(), nodes: [emptyResult(`SQL${n}`)], grids: false, scroll: 0 });
+    switchTab(sessions.length - 1);
+    keepScripts();
+  }
+
+  async function closeTab(index) {
+    const session = sessions[index];
+    if (!session || index === 0 || running) return;
+    if (session.doc.getValue().trim() && !(await ask({ title: `Fechar ${session.name}?`, text: "O SQL desta aba e o Resultado dela saem da tela.", confirmLabel: "Fechar a aba", danger: true }))) return;
+    if (index === active) switchTab(index - 1);
+    else if (index < active) active--;
+    sessions.splice(index, 1);
+    renderTabs();
+    keepScripts();
+  }
+
+  /** Começa as abas do banco aberto: a SQL e as que ficaram guardadas. */
+  function startTabs() {
+    active = 0;
+    sessions = [{ name: "SQL", doc: newDoc(scripts.text), nodes: [], grids: false, scroll: 0 }];
+    for (const tab of scripts.tabs || []) sessions.push({ name: tab.name, doc: newDoc(tab.text), nodes: [emptyResult(tab.name)], grids: false, scroll: 0 });
+    cm.swapDoc(sessions[0].doc);
+    renderTabs();
+    syncClear();
+  }
+
+  const emptyResult = (name) => el("p", { class: "db-note", text: `O Resultado de ${name} aparece aqui quando você executar o SQL desta aba.` });
+
+  firstTab.addEventListener(
+    "click",
+    (event) => {
+      if (active === 0) return; // na aba ativa, o nome amplia o painel
+      event.stopImmediatePropagation();
+      switchTab(0);
+    },
+    { capture: true },
+  );
+  $("btn-db-new-tab").addEventListener("click", addTab);
+
+  // limpar a aba: apaga todo o SQL dela (o Desfazer do editor traz de volta)
+  const clearButton = $("btn-db-clear");
+  const syncClear = () => (clearButton.disabled = !cm.getValue());
+  cm.on("change", syncClear);
+  cm.on("swapDoc", syncClear);
+  clearButton.addEventListener("click", async () => {
+    if (!cm.getValue()) return;
+    const name = sessions[active].name;
+    if (!(await ask({ title: `Limpar ${name}?`, text: "Todo o SQL desta aba será apagado. O Resultado continua na tela.", confirmLabel: "Limpar", danger: true }))) return;
+    cm.setValue("");
+    keepScripts();
+    if (!stacked()) cm.focus();
+  });
 
   /* ---------------------------------------------------------- scripts */
 
   function keepScripts() {
     if (!path) return;
-    scripts.text = cm.getValue();
+    scripts.text = sessions[0].doc.getValue();
+    scripts.tabs = sessions.slice(1).map((session) => ({ name: session.name, text: session.doc.getValue() }));
     const all = load(SCRIPTS_KEY);
     const id = idOf(path);
     delete all[id]; // o usado por último fica no fim
@@ -352,6 +551,7 @@ export function setupDatabase({ read, save, idOf }) {
     const empty = !column.required && !column.key;
     const marks = [
       column.key && ["key", "Chave primária"],
+      column.auto && ["list-ordered", column.auto === "autoincrement" ? "Autoincremento" : "Numeração automática"],
       link && ["key-foreign", `Chave estrangeira: ${link.table}`],
       column.unique && ["verified", "Único"],
       empty ? ["circle-slash", "Aceita NULL"] : ["pass", "Obrigatório"],
@@ -363,6 +563,8 @@ export function setupDatabase({ read, save, idOf }) {
     if (!open) return;
     tree.append(leaf(5, TYPE_ICONS[kind], column.type || "Sem tipo", label));
     if (column.key) tree.append(leaf(5, "key", "Chave primária", "identifica cada registro"));
+    if (column.auto === "autoincrement") tree.append(leaf(5, "list-ordered", "Autoincremento", "AUTOINCREMENT: o banco numera sozinho e nunca reusa um número"));
+    else if (column.auto) tree.append(leaf(5, "list-ordered", "Numeração automática", "INTEGER PRIMARY KEY: o banco numera sozinho"));
     if (link) {
       tree.append(leaf(5, "key-foreign", "Chave estrangeira", `→ ${link.table}${link.column ? `.${link.column}` : ""}`));
       for (const [rule, name] of [[link.remove, "Ao apagar"], [link.update, "Ao atualizar"]]) {
@@ -416,6 +618,7 @@ export function setupDatabase({ read, save, idOf }) {
     el("div", { class: `db-summary ${kind}`, role: kind === "error" ? "alert" : "status" }, [el("strong", { text: title }), detail ? el("span", { text: detail }) : null]);
 
   function show(...nodes) {
+    output.classList.remove("db-grids");
     clear(output).append(...nodes.filter(Boolean));
     output.scrollTop = 0;
   }
@@ -428,6 +631,16 @@ export function setupDatabase({ read, save, idOf }) {
     return el("div", { class: "db-records", tabindex: "0" }, [
       el("table", {}, [el("thead", {}, head), el("tbody", {}, body)]),
       total > rows.length ? el("p", { class: "db-note", text: `Mostrando as primeiras ${rows.length} de ${lines(total)}.` }) : null,
+    ]);
+  }
+
+  /** A linha de cima de um comando: o que foi, quanto deu e onde está no script. */
+  function resultHead(item, browse) {
+    const outcome = item.columns ? lines(item.total) : item.affected !== null ? plural(item.affected, "linha afetada", "linhas afetadas") : "feito";
+    return el("p", { class: "db-result-head" }, [
+      el("b", { text: browse ? `Registros de ${browse}` : item.command }),
+      el("span", { text: outcome }),
+      browse ? null : el("small", { text: `linha ${item.line} do script` }),
     ]);
   }
 
@@ -445,12 +658,55 @@ export function setupDatabase({ read, save, idOf }) {
     ]);
   }
 
+  /* ------------------------------------------- avisos em pop-up, embaixo */
+
+  // com uma tabela no resultado, as mensagens saem da frente: vão para um pop-up
+  const toast = el("div", { class: "db-toast", id: "db-toast", role: "status", hidden: true });
+  const toastBody = el("div", { class: "db-toast-body" });
+  const toastClose = el("button", { class: "icon-btn db-toast-close", title: "Fechar o aviso", "aria-label": "Fechar o aviso", text: "×" });
+  toast.append(toastBody, toastClose);
+  root.append(toast);
+  let toastTimer = 0;
+  const hideToast = () => {
+    clearTimeout(toastTimer);
+    toast.hidden = true;
+    clear(toastBody);
+  };
+  toastClose.addEventListener("click", hideToast);
+  function showToast(nodes, { stay }) {
+    clearTimeout(toastTimer);
+    clear(toastBody).append(...nodes.filter(Boolean));
+    toast.hidden = false;
+    // só sucesso some sozinho; erro e aviso ficam até fechar
+    if (!stay) toastTimer = setTimeout(hideToast, 8000);
+  }
+
   function showOutcome({ results, error, ms, transaction }, { browse, notSaved }) {
     const affected = results.reduce((sum, item) => sum + (item.affected ?? 0), 0);
     const writes = results.some((item) => item.affected !== null);
     const done = plural(results.length, "comando executado", "comandos executados");
     const detail = [done, writes && plural(affected, "linha afetada", "linhas afetadas"), `${ms} ms`].filter(Boolean).join(" · ");
     const friendly = error && explain(error.message);
+    const grids = results.filter((item) => item.columns && item.total);
+    if (grids.length) {
+      // em Resultado, só as tabelas; o resto vira o aviso de baixo
+      show(...grids.map((item) => el("section", { class: "db-result" }, [tableNode(item)])));
+      // o cabeçalho fica preso embaixo da barra Resultado e as linhas rolam por trás dele
+      output.classList.add("db-grids");
+      showToast(
+        [
+          error
+            ? summary("error", `Erro na linha ${error.line}: ${friendly || error.message}`, [friendly && `SQLite: ${error.message}`, `Antes do erro: ${detail}`].filter(Boolean).join(" · "))
+            : summary("ok", "Executado com sucesso", detail),
+          notSaved ? summary("error", "O banco mudou, mas não foi guardado no projeto", notSaved) : null,
+          transaction ? summary("warn", "Há uma transação aberta", "Execute COMMIT para guardar as mudanças no projeto, ou ROLLBACK para desfazer.") : null,
+          ...results.map((item) => resultHead(item, browse)),
+        ],
+        { stay: Boolean(error || notSaved || transaction) },
+      );
+      return;
+    }
+    hideToast();
     show(
       error
         ? summary("error", `Erro na linha ${error.line}: ${friendly || error.message}`, [friendly && `SQLite: ${error.message}`, results.length ? `Antes do erro: ${detail}` : "Nada foi executado"].filter(Boolean).join(" · "))
@@ -468,6 +724,7 @@ export function setupDatabase({ read, save, idOf }) {
   function setRunning(on) {
     running = on;
     runButton.disabled = on || !ready;
+    renderTabs(); // executando, as outras abas esperam
     clearTimeout(setRunning.timer);
     if (!on) {
       runButton.hidden = false;
@@ -486,6 +743,7 @@ export function setupDatabase({ read, save, idOf }) {
     if (running || !ready) return;
     const target = path;
     closeHistory();
+    hideToast();
     if (stacked()) cm.getInputField().blur(); // o teclado sai da frente do resultado
     panels.foldTables();
     panels.show("result");
@@ -576,8 +834,7 @@ export function setupDatabase({ read, save, idOf }) {
     root.hidden = false;
     document.documentElement.classList.add("running");
     fit();
-    cm.setValue(scripts.text);
-    cm.clearHistory();
+    startTabs();
     closeHistory();
     renderTree();
     setRunning(false);
@@ -617,6 +874,7 @@ export function setupDatabase({ read, save, idOf }) {
     worker?.close();
     setRunning(false);
     root.hidden = true;
+    hideToast();
     clear(output);
     clear(tree);
     document.documentElement.classList.remove("running");

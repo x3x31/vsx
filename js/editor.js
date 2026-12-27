@@ -115,6 +115,8 @@ export class EditorPanel {
     this.previewIcon = this.previewToggle?.querySelector(".markdown-toggle-icon use") || null;
     this.previewLabel = this.previewToggle?.querySelector(".markdown-toggle-label") || null;
     this.tabbar = tabbar;
+    // o painel do Editor aparece (ou muda de largura): a aba aberta continua à vista
+    if (typeof ResizeObserver === "function" && tabbar) new ResizeObserver(() => this.revealActiveTab()).observe(tabbar);
     this.tabbarEmpty = tabbarEmpty;
     this.onOpen = onOpen;
     this.onDatabase = onDatabase;
@@ -563,5 +565,19 @@ export class EditorPanel {
       node.addEventListener("click", () => this.activate(tab.path));
       this.tabbar.append(node);
     }
+    this.revealActiveTab();
+  }
+
+  /** Com muitas abas, rola a barra até o nome do arquivo aberto ficar visível. */
+  revealActiveTab() {
+    const bar = this.tabbar;
+    const node = bar.querySelector(".tab.active");
+    if (!node || !bar.clientWidth) return;
+    const box = bar.getBoundingClientRect();
+    const rect = node.getBoundingClientRect();
+    const left = rect.left - box.left + bar.scrollLeft;
+    const right = left + rect.width;
+    if (left < bar.scrollLeft) bar.scrollLeft = left;
+    else if (right > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = right - bar.clientWidth;
   }
 }

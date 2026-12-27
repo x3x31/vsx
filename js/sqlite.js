@@ -55,10 +55,10 @@ export function engine(scope, post) {
         return fallback; // tabela virtual de um módulo que não existe aqui
       }
     };
-    const items = all("SELECT type, name, tbl_name AS parent FROM sqlite_master WHERE name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY name COLLATE NOCASE");
+    const items = all("SELECT type, name, tbl_name AS parent, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY name COLLATE NOCASE");
     return items
       .filter((item) => item.type === "table" || item.type === "view")
-      .map(({ type, name }) => {
+      .map(({ type, name, sql }) => {
         const links = attempt(() => all(`PRAGMA foreign_key_list(${quote(name)})`), []);
         // UNIQUE de uma coluna só; a chave primária já tem o ícone dela
         const unique = attempt(
@@ -75,8 +75,12 @@ export function engine(scope, post) {
           name,
           // contar uma view é executar a consulta dela
           count: type === "table" ? attempt(() => one(`SELECT count(*) FROM ${quote(name)}`), null) : null,
-          columns: attempt(() => all(`PRAGMA table_xinfo(${quote(name)})`), []).map((column) => {
+          columns: attempt(() => all(`PRAGMA table_xinfo(${quote(name)})`), []).map((column, _, list) => {
             const link = links.find((item) => item.from === column.name);
+            // INTEGER PRIMARY KEY (uma coluna só, tabela com rowid): o banco numera sozinho;
+            // com AUTOINCREMENT, além disso, nunca reusa o número de um registro apagado
+            const numbered =
+              type === "table" && column.pk > 0 && list.filter((item) => item.pk > 0).length === 1 && /^integer$/i.test(column.type) && !/\bwithout\s+rowid\b/i.test(sql || "");
             return {
               name: column.name,
               type: column.type,
@@ -85,6 +89,7 @@ export function engine(scope, post) {
               unique: unique.includes(column.name),
               initial: column.dflt_value,
               generated: column.hidden === 2 || column.hidden === 3,
+              auto: numbered ? (/\bautoincrement\b/i.test(sql || "") ? "autoincrement" : "rowid") : null,
               link: link ? { table: link.table, column: link.to || "", remove: link.on_delete, update: link.on_update } : null,
             };
           }),

@@ -30,9 +30,11 @@ async function start(browser, site, phone) {
     await write(sql);
     await page.evaluate(() => (document.getElementById("db-output").textContent = ""));
     await page.click("#btn-db-run");
-    await page.waitForSelector("#db-output .db-summary");
+    // com tabela, as mensagens vão para o pop-up de baixo; sem tabela, ficam no Resultado
+    await page.waitForSelector("#db-output .db-summary, #db-output .db-records");
     await ready();
-    return page.innerText("#db-output");
+    const toast = (await page.isVisible("#db-toast")) ? await page.innerText("#db-toast") : "";
+    return `${toast}\n${await page.innerText("#db-output")}`;
   };
   const saved = () => page.evaluate((path) => JSON.parse(localStorage.getItem("vsx.draft")).files[path], DB);
   return { page, errors, open, ready, write, run, saved };
@@ -45,6 +47,11 @@ test("banco no celular: cria, consulta, erros, últimos 10 scripts e voltar", as
     const { page, errors, open, ready, write, run, saved } = await start(browser, site, true);
     await open(DB);
     await ready(); // a linguagem SQL é baixada sozinha
+    // o Executar do SQL é redondo, só com o ícone
+    const runBox = await page.locator("#btn-db-run").boundingBox();
+    assert.equal(Math.round(runBox.width), Math.round(runBox.height));
+    assert.equal((await page.innerText("#btn-db-run")).trim(), "");
+    assert.equal(await page.getAttribute("#btn-db-run", "aria-label"), "Executar o script");
     assert.match(await page.innerText("#db-output"), /Banco vazio/);
 
     const out = await run(`CREATE TABLE turmas (id INTEGER PRIMARY KEY, nome TEXT NOT NULL);
@@ -55,6 +62,43 @@ SELECT nome, nota FROM alunos;`);
     assert.match(out, /Executado com sucesso/);
     assert.match(out, /5 comandos executados · 3 linhas afetadas/);
     assert.match(out, /Ana\s+9\.0\s+Bia\s+NULL/);
+    // em Resultado, só a tabela; as mensagens estão no pop-up
+    assert.equal(await page.locator("#db-output .db-summary, #db-output .db-result-head").count(), 0);
+    assert.match(await page.innerText("#db-toast"), /Executado com sucesso[\s\S]*SELECT\s+2 linhas\s+linha 5 do script/);
+    // muitas linhas: o cabeçalho fica preso embaixo da barra Resultado enquanto as linhas rolam
+    await run("WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 60) SELECT x FROM c;");
+    await page.locator("#db-output .db-records").evaluate((node) => (node.scrollTop = 400));
+    const pinned = await page.evaluate(() => [document.querySelector("#db-output th").getBoundingClientRect().top, document.querySelector("#db-result .panel-head").getBoundingClientRect().bottom]);
+    assert.ok(Math.abs(pinned[0] - pinned[1]) < 2, `cabeçalho preso: ${pinned}`);
+    await page.click("#db-toast .db-toast-close");
+    assert.ok(await page.isHidden("#db-toast"));
+    // sem tabela, a mensagem fica no Resultado e não há pop-up
+    assert.match(await run("UPDATE alunos SET nota = 9 WHERE nome = 'Ana';"), /Executado com sucesso/);
+    assert.ok(await page.isHidden("#db-toast"));
+    assert.equal(await page.locator("#db-output .db-summary").count(), 1);
+
+    // zoom no SQL: Ctrl+roda aumenta a letra, Ctrl 0 volta ao normal
+    const font = () => page.locator("#db-editor .CodeMirror").evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+    assert.equal(await font(), 13);
+    const box = await page.locator("#db-editor .CodeMirror").boundingBox();
+    await page.mouse.move(box.x + 40, box.y + 20);
+    await page.keyboard.down("Control");
+    await page.mouse.wheel(0, -100);
+    await page.keyboard.up("Control");
+    assert.ok((await font()) > 13);
+    await page.click("#db-editor .CodeMirror");
+    await page.keyboard.press("Control+0");
+    assert.equal(await font(), 13);
+    // e a pinça, no celular
+    const cdp = await page.context().newCDPSession(page);
+    const points = (d) => [{ x: box.x + 150 - d, y: box.y + 40, id: 0 }, { x: box.x + 150 + d, y: box.y + 40, id: 1 }];
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points(30) });
+    for (let i = 1; i <= 8; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: points(30 + i * 10) });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    assert.ok((await font()) > 13, "pinça");
+    assert.equal(await page.evaluate(() => window.visualViewport.scale), 1); // a página não deu zoom
+    await page.click("#db-editor .CodeMirror");
+    await page.keyboard.press("Control+0");
     assert.ok((await saved()).startsWith("\u0000vsx-base64,")); // já está no projeto
 
     // a árvore se dobrou para dar lugar; o nome amplia, e tabelas e campos se expandem
@@ -70,11 +114,21 @@ SELECT nome, nota FROM alunos;`);
     assert.deepEqual([await color("key"), await color("key-foreign")], ["rgb(255, 197, 61)", "rgb(189, 147, 249)"]); // dourada e roxa
     await page.click('[data-column="alunos.turma"]');
     assert.match(await page.innerText("#db-tree"), /Chave estrangeira\s+→ turmas\.id/);
+    // INTEGER PRIMARY KEY: numeração automática; com AUTOINCREMENT, autoincremento
+    assert.equal(await page.locator('[data-column="alunos.id"] .db-marks [title="Numeração automática"]').count(), 1);
+    assert.equal(await page.locator('[data-column="alunos.nome"] .db-marks .db-i-list-ordered').count(), 0);
+    await page.click("#db-tables .panel-name"); // volta ao normal: o Executar aparece
+    await run("CREATE TABLE senha (id INTEGER PRIMARY KEY AUTOINCREMENT, valor TEXT);");
+    await page.click("#db-tables .panel-name");
+    await page.click('[data-table="senha"]');
+    assert.equal(await page.locator('[data-column="senha.id"] .db-marks [title="Autoincremento"]').count(), 1);
+    await page.click('[data-column="senha.id"]');
+    assert.match(await page.innerText("#db-tree"), /Autoincremento\s+AUTOINCREMENT: o banco numera sozinho e nunca reusa um número/);
 
     // ver os registros não mexe no editor nem na lista de scripts
     await page.click('[data-table="turmas"] .tree-add');
-    await page.waitForFunction(() => /Registros de turmas/.test(document.getElementById("db-output").textContent));
-    assert.match(await page.evaluate(() => document.querySelector("#db-editor .CodeMirror").CodeMirror.getValue()), /^CREATE TABLE turmas/);
+    await page.waitForFunction(() => /Registros de turmas/.test(document.getElementById("db-toast").textContent));
+    assert.match(await page.evaluate(() => document.querySelector("#db-editor .CodeMirror").CodeMirror.getValue()), /^CREATE TABLE senha/);
 
     const wrong = await run("SELECT 1;\nSELECT * FROM nada;");
     assert.match(wrong, /Erro na linha 2: A tabela nada não existe neste banco/);
@@ -122,7 +176,7 @@ SELECT nome, nota FROM alunos;`);
     await skipSteps(page).catch(() => {});
     await open(DB);
     await ready();
-    assert.equal(await page.textContent("#db-count"), "2 tabelas");
+    assert.equal(await page.textContent("#db-count"), "3 tabelas");
     assert.equal(await page.evaluate(() => document.querySelector("#db-editor .CodeMirror").CodeMirror.getValue()), "SELECT 11;");
     await page.click("#btn-db-history");
     assert.equal((await list()).length, 11);
@@ -160,6 +214,45 @@ test("banco no computador: painéis, consulta sem fim e transação aberta", asy
     await ready();
     assert.equal(await saved(), before);
     assert.match(await run("SELECT count(*) FROM a;"), /\n0/);
+
+    // abas de SQL: cada uma com o seu texto e o seu Resultado
+    const value = () => page.evaluate(() => document.querySelector("#db-editor .CodeMirror").CodeMirror.getValue());
+    const resultTitle = () => page.innerText("#db-result .panel-name");
+    await page.click("#btn-db-new-tab");
+    assert.equal(await page.getAttribute("#db-sql .db-tab.active", "data-tab"), "SQL1");
+    assert.equal(await value(), "");
+    assert.equal((await resultTitle()).toLowerCase(), "resultado sql1");
+    assert.match(await page.innerText("#db-output"), /O Resultado de SQL1 aparece aqui/);
+    assert.match(await run("SELECT 7 AS sete;"), /sete\s+7/);
+    await page.click("#db-tab-0");
+    assert.equal(await value(), "SELECT count(*) FROM a;");
+    assert.equal((await resultTitle()).toLowerCase(), "resultado");
+    assert.match(await page.innerText("#db-output"), /count\(\*\)/);
+    assert.doesNotMatch(await page.innerText("#db-output"), /sete/);
+    await page.click('[data-tab="SQL1"]');
+    assert.match(await page.innerText("#db-output"), /sete\s+7/);
+    assert.equal(await value(), "SELECT 7 AS sete;");
+    // a próxima é SQL2; vazia, fecha sem perguntar e volta para a anterior
+    await page.click("#btn-db-new-tab");
+    assert.equal(await page.getAttribute("#db-sql .db-tab.active", "data-tab"), "SQL2");
+    await page.click('[data-tab="SQL2"] .db-tab-close');
+    assert.equal(await page.locator('[data-tab="SQL2"]').count(), 0);
+    assert.equal(await page.getAttribute("#db-sql .db-tab.active", "data-tab"), "SQL1");
+    // as abas ficam guardadas com o banco
+    await page.waitForTimeout(500);
+    const kept = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem("vsx.sql-scripts"))).pop().tabs);
+    assert.deepEqual(kept, [{ name: "SQL1", text: "SELECT 7 AS sete;" }]);
+    // limpar a aba: pergunta, apaga o SQL e o Desfazer traz de volta
+    await page.click("#btn-db-clear");
+    await page.waitForSelector("#modal-dialog:not([hidden])");
+    await page.click("#btn-dialog-ok");
+    assert.equal(await value(), "");
+    assert.ok(await page.isDisabled("#btn-db-clear"));
+    assert.match(await page.innerText("#db-output"), /sete\s+7/); // o Resultado fica
+    await page.click("#db-editor .CodeMirror");
+    await page.keyboard.press("Control+z");
+    assert.equal(await value(), "SELECT 7 AS sete;");
+    await page.click("#db-tab-0");
 
     // transação aberta: avisa, não guarda e confirma antes de fechar
     assert.match(await run("BEGIN; INSERT INTO a VALUES (2);"), /Há uma transação aberta/);

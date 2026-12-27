@@ -70,17 +70,18 @@ textarea {
   color: inherit;
 }
 
+/* 7px: 30% mais finas que os 10px de antes */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: #44475a;
-  border-radius: 6px;
-  border: 2px solid transparent;
+  border-radius: 4px;
+  border: 1.5px solid transparent;
   background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -692,6 +693,11 @@ html[data-identity="escola"] .toggle-logo-escola {
   color: var(--yellow);
 }
 
+/* a pasta do primeiro nível onde está o arquivo aberto ou o item tocado */
+.tree-row.current > .tree-icon {
+  color: var(--yellow);
+}
+
 .tree-caret {
   width: 16px;
   height: 16px;
@@ -763,6 +769,11 @@ html[data-identity="escola"] .toggle-logo-escola {
 .tree-add {
   margin-left: auto;
   flex: 0 0 auto;
+}
+
+/* dentro de uma pasta, subpasta e arquivo têm a mesma altura: o + não aumenta a linha */
+.tree-row.nested .tree-add {
+  height: 22px;
 }
 
 /* ============================================================== git panel */
@@ -882,10 +893,11 @@ html[data-identity="escola"] .toggle-logo-escola {
   color: var(--text);
 }
 
+/* a linha da aba ativa fica embaixo do nome */
 .tab.active::before {
   content: "";
   position: absolute;
-  top: 0;
+  bottom: 0;
   left: 0;
   right: 0;
   height: 1.5px;
@@ -4742,6 +4754,11 @@ html.running body {
   color: #bd93f9;
 }
 
+/* numeração automática e autoincremento */
+.db-i-list-ordered {
+  color: var(--cyan);
+}
+
 .db-i-verified,
 .db-i-pass {
   color: var(--green);
@@ -4890,6 +4907,158 @@ html.running body {
   color: #ff8a90;
 }
 
+/* as abas de SQL: SQL, SQL1, SQL2..., cada uma com o seu Resultado */
+#db-sql .panel-head {
+  justify-content: flex-start;
+}
+
+.db-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.db-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* só a aba SQL: o nome ocupa o título, alvo grande para o dedo */
+.db-tabs:empty {
+  display: none;
+}
+
+#db-sql:has(.db-tabs .db-tab) #db-tab-0 {
+  flex: 0 0 auto;
+}
+
+#db-sql .panel-head-actions {
+  margin-left: auto;
+}
+
+.db-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: stretch;
+  flex: 0 0 auto;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+#db-tab-0 {
+  padding: 0 10px 0 0;
+}
+
+.db-tab:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.db-tab.active {
+  color: var(--text);
+}
+
+/* com mais de uma aba, a ativa ganha a linha embaixo, como as abas do Editor */
+#db-sql:has(.db-tabs .db-tab) .db-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+}
+
+#db-sql:has(.db-tabs .db-tab) #db-tab-0.active::after {
+  right: 10px;
+}
+
+.db-tab-close {
+  padding: 0 2px;
+  border-radius: 3px;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--text-faint);
+}
+
+.db-tab-close:hover {
+  background: var(--bg-active);
+  color: var(--text);
+}
+
+/* o zoom do SQL (pinça, Ctrl+roda, Ctrl + e Ctrl -): js/database-screen.js */
+#db-editor .CodeMirror {
+  font-size: var(--db-code-size, 13px);
+}
+
+/* com tabela no Resultado, as mensagens ficam num pop-up embaixo */
+.db-toast {
+  position: absolute;
+  left: calc(12px + env(safe-area-inset-left));
+  right: calc(84px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 5;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 560px;
+  max-height: 40%;
+  padding: 10px 6px 4px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  animation: db-toast-in 0.18s ease-out;
+}
+
+.db-toast[hidden] {
+  display: none;
+}
+
+.db-toast-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.db-toast .db-summary {
+  margin-bottom: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.db-toast .db-result-head {
+  margin-bottom: 6px;
+}
+
+.db-toast-close {
+  flex: 0 0 auto;
+  font-size: 18px;
+  line-height: 1;
+}
+
+@keyframes db-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .db-toast {
+    animation: none;
+  }
+}
+
 .db-result {
   margin-bottom: 14px;
 }
@@ -4943,6 +5112,46 @@ html.running body {
 
 .db-records td.number {
   text-align: right;
+}
+
+/* só tabelas no Resultado: cada uma rola dentro do painel, com o cabeçalho preso no alto,
+   colado na barra Resultado; as linhas passam por trás dele */
+#db-output.db-grids {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+#db-output.db-grids .db-result {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+#db-output.db-grids .db-result + .db-result {
+  border-top: 2px solid var(--border-strong);
+}
+
+#db-output.db-grids .db-records {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* a última tabela deixa espaço no fim para o aviso e a logo não taparem a última linha */
+#db-output.db-grids .db-result:last-child .db-records {
+  padding-bottom: 84px;
+}
+
+#db-output.db-grids .db-records th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-top: 0;
+  box-shadow: inset 0 -1px var(--border-strong);
 }
 
 .db-records td.null {

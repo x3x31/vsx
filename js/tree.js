@@ -75,6 +75,8 @@ export class FileTree {
     this.files = [];
     this.folders = [];
     this.selected = null;
+    /** O último item tocado ou aberto: a pasta do primeiro nível que o contém fica amarela. */
+    this.focus = null;
     this.dirty = new Set();
     // Pastas começam recolhidas: só aparece expandida a que estiver aqui.
     this.expanded = new Set();
@@ -102,6 +104,7 @@ export class FileTree {
 
   setSelected(path) {
     this.selected = path;
+    if (path) this.focus = path;
     if (path) this.reveal(path);
     this.render();
   }
@@ -113,6 +116,7 @@ export class FileTree {
 
   /** Mostra a pasta aberta, com as que estão em volta dela. */
   openFolder(path) {
+    this.focus = `${path}/`;
     this.reveal(`${path}/`);
     this.render();
   }
@@ -127,8 +131,15 @@ export class FileTree {
     }
   }
 
+  /** A pasta do primeiro nível onde está o item em foco (ou ele mesmo, se for uma delas). */
+  currentTop() {
+    const focus = this.focus || "";
+    return focus.includes("/") ? focus.split("/")[0] : null;
+  }
+
   render() {
     clear(this.container);
+    this.top = this.currentTop();
 
     if (this.root) this.container.append(this.rootNode());
 
@@ -186,6 +197,8 @@ export class FileTree {
             "tree-row",
             entry.dir ? "tree-folder" : "tree-file",
             isSelected ? "selected" : "",
+            entry.dir && entry.path === this.top ? "current" : "",
+            entry.path.includes("/") ? "nested" : "",
             this.dirty.has(entry.path) ? "dirty" : "",
           ]
             .filter(Boolean)
@@ -213,6 +226,7 @@ export class FileTree {
       row.addEventListener("click", (event) => {
         event.stopPropagation();
         if (entry.dir) {
+          this.focus = `${entry.path}/`;
           if (this.expanded.has(entry.path)) this.expanded.delete(entry.path);
           else this.expanded.add(entry.path);
           this.render();
