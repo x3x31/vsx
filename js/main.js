@@ -2209,6 +2209,8 @@ function oneScreenUnderBar() {
     (event) => {
       if (event.key !== "Escape" || !$("user-menu").hidden) return; // o menu aberto fecha primeiro
       if (!stacked.hidden) return; // a aula se fecha sozinha
+      // a janela por cima da tela (Ver a aula ou Baixar o código) fecha só ela
+      if (event.target.closest?.(".modal-dialog")) return;
       const open = screens.find((node) => !node.hidden);
       if (open && !open.contains(event.target)) open.hidden = true;
     },

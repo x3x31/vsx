@@ -43,6 +43,25 @@ test("voltar: janela, menu, banco, execução, sair e página anterior", async (
     await back();
     await gone("#modal-examples");
 
+    // aula: a aula, a escolha, a lista de aulas, as linguagens e então fecha
+    await page.click("#btn-user");
+    await page.click("#btn-examples");
+    await page.click('#examples-list [data-lang="javascript"]');
+    await page.locator("#examples-list .btn-primary").first().click();
+    await page.click('#menu-options [data-id="aula"]');
+    await page.waitForSelector("#modal-aula:not([hidden])");
+    await back();
+    await gone("#modal-aula");
+    assert.ok(await page.isVisible("#modal-menu"));
+    await back();
+    await gone("#modal-menu");
+    assert.ok(await page.isVisible("#modal-examples"));
+    assert.equal(await page.locator("#examples-list .lang-choice").count(), 0);
+    await back();
+    assert.equal(await page.locator("#examples-list .lang-choice").count(), 11);
+    await back();
+    await gone("#modal-examples");
+
     // a execução
     await open("P/a.js");
     await openFloat(page);
