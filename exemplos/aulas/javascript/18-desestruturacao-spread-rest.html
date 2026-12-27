@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 18 · Desestruturação, Spread e Rest · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 18 · Desestruturação, Spread e Rest</span>
+  <div class="bar-actions">
+    <a href="18-desestruturacao-spread-rest.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 18</p>
+    <h1>Desestruturação, Spread e Rest</h1>
+    <div class="rule"></div>
+    <p class="sub">Tirar partes de objetos e arrays em uma linha, espalhar listas e juntar o que sobra.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>viagem.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 18</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li><b>Desestruturar</b> objetos e arrays: criar variáveis a partir das partes.</li><li>Usar o <b>spread</b> (<code>...</code>) para copiar e juntar arrays e objetos.</li><li>Usar o <b>rest</b> (<code>...</code>) para juntar o que sobra num array.</li><li>Diferenciar spread de rest, que usam os mesmos três pontos.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">2 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Desestruturar um objeto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Desestruturar</b> é tirar partes de um objeto e guardar cada uma numa variável, numa linha só.</p>
+<p>Entre <code>{ }</code>, do lado esquerdo do <code>=</code>, vão os <b>nomes das chaves</b>. Cada variável recebe o valor da chave com o mesmo nome.</p>
+<p>É o mesmo que escrever uma linha para cada chave.</p></div><div class="col"><pre class=""><span class="k">const</span> aluno = {
+  nome: <span class="s">"Bia"</span>, idade: <span class="n">15</span>,
+};
+
+<span class="c">// do jeito longo</span>
+<span class="k">const</span> n = aluno.nome;
+<span class="k">const</span> i = aluno.idade;
+
+<span class="c">// desestruturando</span>
+<span class="k">const</span> { nome, idade } = aluno;
+console.log(nome, idade);   <span class="c">// Bia 15</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">3 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Renomear e valor padrão</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com <b>dois pontos</b>, a variável ganha outro nome: <code>{ nome: quem }</code> cria <code>quem</code>.</p>
+<p>Com <b><code>=</code></b>, a variável ganha um <b>valor padrão</b>, usado quando a chave não existe (daria <code>undefined</code>).</p></div><div class="col"><pre class=""><span class="k">const</span> aluno = { nome: <span class="s">"Bia"</span> };
+
+<span class="k">const</span> { nome: quem } = aluno;
+console.log(quem);         <span class="c">// Bia</span>
+
+<span class="k">const</span> { turma = <span class="s">"sem turma"</span> } = aluno;
+console.log(turma);   <span class="c">// sem turma</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">4 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Desestruturar um array</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com <b>colchetes</b>, a desestruturação segue a <b>posição</b>: a primeira variável recebe o elemento 0, a segunda o 1, e assim por diante.</p>
+<p>Uma <b>vírgula sem nome</b> pula uma posição.</p></div><div class="col"><pre class=""><span class="k">const</span> podio = [<span class="s">"Caio"</span>, <span class="s">"Ana"</span>, <span class="s">"Bia"</span>];
+
+<span class="k">const</span> [ouro, prata] = podio;
+console.log(ouro);    <span class="c">// Caio</span>
+console.log(prata);   <span class="c">// Ana</span>
+
+<span class="k">const</span> [, , bronze] = podio;
+console.log(bronze);  <span class="c">// Bia</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">5 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Trocar duas variáveis</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A desestruturação troca os valores de duas variáveis em uma linha, sem uma terceira variável.</p>
+<p>Do lado direito, monta-se um array <code>[b, a]</code>; do esquerdo, ele é desmontado de volta em <code>a</code> e <code>b</code>.</p>
+<p>Você já viu isso nos pares do <code>Object.entries</code>, na Aula 17.</p></div><div class="col"><pre class=""><span class="k">let</span> a = <span class="n">1</span>;
+<span class="k">let</span> b = <span class="n">2</span>;
+
+[a, b] = [b, a];
+console.log(a, b);   <span class="c">// 2 1</span>
+
+<span class="c">// nos pares da Aula 17</span>
+<span class="k">const</span> [chave, valor] = [<span class="s">"pizza"</span>, <span class="n">12</span>];</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">6 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Desestruturar nos parâmetros</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A desestruturação também vale nos <b>parâmetros</b> de uma função. Ela recebe o objeto inteiro e já separa as partes.</p>
+<p>Assim, quem chama manda o objeto, e a função usa só o que precisa.</p></div><div class="col"><pre class=""><span class="k">function</span> ficha({ nome, nota }) {
+  <span class="k">return</span> <span class="s">`${nome}: ${nota}`</span>;
+}
+
+<span class="k">const</span> a = { nome: <span class="s">"Ana"</span>, nota: <span class="n">9</span> };
+console.log(ficha(a));   <span class="c">// Ana: 9</span>
+
+<span class="k">const</span> lista = [
+  { nome: <span class="s">"Bia"</span>, nota: <span class="n">7</span> },
+];
+lista.map(ficha);  <span class="c">// ["Bia: 7"]</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">7 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Spread em arrays</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Spread</b> (espalhar) são os três pontos <code>...</code> antes de um array: ele <b>espalha</b> os elementos, um a um.</p>
+<p>Serve para <b>juntar</b> arrays, <b>copiar</b> um array e passar os elementos para uma função, como em <code>Math.max(...v)</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> a = [<span class="n">1</span>, <span class="n">2</span>];
+<span class="k">const</span> b = [<span class="n">3</span>, <span class="n">4</span>];
+
+<span class="k">const</span> juntos = [...a, ...b, <span class="n">5</span>];
+console.log(juntos.join(<span class="s">" "</span>));
+<span class="c">// 1 2 3 4 5</span>
+
+<span class="k">const</span> copia = [...a];
+console.log(Math.max(...b));   <span class="c">// 4</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">8 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Por que copiar?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Atribuir um array a outra variável <b>não copia</b>: as duas variáveis apontam para o <b>mesmo</b> array. Mudar uma muda a outra.</p>
+<p>O spread cria um array <b>novo</b>, com os mesmos elementos. A cópia pode mudar sem mexer no original.</p></div><div class="col"><pre class=""><span class="k">const</span> a = [<span class="n">1</span>, <span class="n">2</span>];
+
+<span class="k">const</span> b = a;      <span class="c">// o mesmo array</span>
+b.push(<span class="n">3</span>);
+console.log(a.length);   <span class="c">// 3</span>
+
+<span class="k">const</span> c = [...a];  <span class="c">// um array novo</span>
+c.push(<span class="n">4</span>);
+console.log(a.length);   <span class="c">// 3</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">9 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Spread em objetos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com objetos, o spread copia as <b>propriedades</b> para um objeto novo.</p>
+<p>Uma propriedade escrita <b>depois</b> do spread substitui a que veio da cópia. É o jeito de criar uma versão com uma mudança, sem mexer no original.</p></div><div class="col"><pre class=""><span class="k">const</span> p = { nome: <span class="s">"Suco"</span>, preco: <span class="n">5</span> };
+
+<span class="k">const</span> caro = { ...p, preco: <span class="n">6</span> };
+console.log(caro.preco);   <span class="c">// 6</span>
+console.log(p.preco);      <span class="c">// 5</span>
+
+<span class="k">const</span> extra = { ...p, gelo: <span class="n">true</span> };
+<span class="c">// { nome, preco, gelo }</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">10 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Rest: juntar o que sobra</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Rest</b> (o resto) também é <code>...</code>, mas faz o contrário do spread: <b>junta</b> vários valores num array.</p>
+<p>Num <b>parâmetro</b>, recebe todos os argumentos que sobraram. Assim a função aceita quantos valores vierem.</p>
+<p>O rest vem sempre <b>por último</b>.</p></div><div class="col"><pre class=""><span class="k">function</span> somar(...nums) {
+  <span class="k">return</span> nums
+    .reduce((t, n) =&gt; t + n, <span class="n">0</span>);
+}
+
+console.log(somar(<span class="n">1</span>, <span class="n">2</span>));        <span class="c">// 3</span>
+console.log(somar(<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>));  <span class="c">// 10</span>
+
+<span class="k">function</span> sala(prof, ...alunos) {
+  <span class="k">return</span> alunos.length;
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">11 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Rest na desestruturação</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na desestruturação, o rest fica com o que <b>não</b> foi pego.</p>
+<p>Num array, recebe os elementos restantes. Num objeto, recebe as propriedades restantes, num objeto novo.</p></div><div class="col"><pre class=""><span class="k">const</span> fila = [<span class="s">"Ana"</span>, <span class="s">"Bia"</span>, <span class="s">"Caio"</span>];
+<span class="k">const</span> [vez, ...espera] = fila;
+console.log(vez);             <span class="c">// Ana</span>
+console.log(espera.length);   <span class="c">// 2</span>
+
+<span class="k">const</span> p = { id: <span class="n">7</span>, nome: <span class="s">"Bia"</span> };
+<span class="k">const</span> { id, ...dados } = p;
+console.log(dados.nome);      <span class="c">// Bia</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">12 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Spread ou rest?</h2>
+  <div class="body"><table><tr><th>Onde está o <code>...</code></th><th>É</th><th>Faz</th></tr><tr><td>numa chamada: <code>f(...v)</code></td><td>spread</td><td>espalha o array em valores</td></tr><tr><td>dentro de <code>[ ]</code> ou <code>{ }</code> à direita do <code>=</code></td><td>spread</td><td>copia e junta</td></tr><tr><td>num parâmetro: <code>function f(...v)</code></td><td>rest</td><td>junta os argumentos num array</td></tr><tr><td>à esquerda do <code>=</code></td><td>rest</td><td>junta o que sobrou</td></tr></table>
+<div class="box tip"><b>Um jeito de lembrar</b><p><b>Spread</b> abre a caixa e espalha. <b>Rest</b> pega o que sobrou e põe numa caixa.</p></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">13 / 24</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 18</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Desestruturação</b></td><td>criar variáveis a partir das partes de um objeto ou array</td></tr><tr><td><b>Valor padrão</b></td><td>valor usado quando a parte não existe: <code>{ x = 0 }</code></td></tr><tr><td>**Spread (<code>...</code>)**</td><td>espalha os elementos de um array ou as propriedades de um objeto</td></tr><tr><td>**Rest (<code>...</code>)**</td><td>junta o que sobrou num array (ou objeto)</td></tr><tr><td><b>Cópia</b></td><td>array ou objeto novo, com os mesmos valores</td></tr><tr><td><b>Referência</b></td><td>duas variáveis apontando para o mesmo array</td></tr><tr><td><b>Argumento</b></td><td>valor passado na chamada da função</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">14 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 18</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Desestruturar</h4> <p>· partes viram variáveis</p></div></div><div class="srow"><div class="node"><h4>Objeto</h4><p>pelo nome da chave</p><p><code>const { nome } = aluno</code></p></div><div class="node"><h4>Array</h4><p>pela posição</p><p><code>const [a, b] = lista</code></p></div><div class="node"><h4>Parâmetro</h4><p>separa na entrada</p><p><code>function f({ nome })</code></p></div></div><div class="srow"><div class="node root"><h4>Os três pontos</h4> <p>· o mesmo sinal, dois sentidos</p></div></div><div class="srow"><div class="node"><h4>Spread</h4><p>espalha</p><p><code>[...a, ...b]</code> · <code>{ ...p, preco: 6 }</code></p></div><div class="node"><h4>Rest</h4><p>junta o resto</p><p><code>function f(...nums)</code></p></div><div class="node"><h4>Rest na desestruturação</h4><p>o que sobrou</p><p><code>const [vez, ...espera] = fila</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">15 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 18</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4><code>b = a</code> não copia</h4><p>as duas são o mesmo array</p><p>use <code>[...a]</code></p></div><div class="node"><h4>Rest por último</h4><p><code>(a, ...b)</code></p><p><code>(...b, a)</code> dá erro</p></div><div class="node"><h4>Ordem no spread de objeto</h4><p>o que vem depois vence</p><p><code>{ ...p, preco: 6 }</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">16 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 18</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula18</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Motorista: Seu Zé
+Vagas: 40
+Primeiro: Pipa
+Segundo: Natal
+Lista: Ana, Bia, Caio
+40 44
+Prof + 2</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">17 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Do objeto <code>onibus</code>, a desestruturação tira só <code>vagas</code> e <code>motorista</code>, cada um numa variável com o nome da chave.</p></div><div class="col"><pre><span class="c">// desestruturar um objeto</span>
+<span class="k">const</span> onibus = {
+  placa: <span class="s">"ABC1D23"</span>,
+  vagas: <span class="n">40</span>,
+  motorista: <span class="s">"Seu Zé"</span>,
+};
+<span class="k">const</span> { vagas, motorista } = onibus;
+console.log(<span class="s">"Motorista:"</span>, motorista);
+console.log(<span class="s">"Vagas:"</span>, vagas);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">18 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No array, vale a posição: <code>primeiro</code> recebe "Pipa" e <code>segundo</code> recebe "Natal". O "Touros" fica de fora.</p></div><div class="col"><pre><span class="c">// desestruturar um array</span>
+<span class="k">const</span> destinos = [
+  <span class="s">"Pipa"</span>, <span class="s">"Natal"</span>, <span class="s">"Touros"</span>,
+];
+<span class="k">const</span> [primeiro, segundo] = destinos;
+console.log(<span class="s">"Primeiro:"</span>, primeiro);
+console.log(<span class="s">"Segundo:"</span>, segundo);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">19 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O spread junta as duas listas num array novo.</p>
+<p>No objeto, copia o ônibus e troca as vagas: o original continua com 40.</p></div><div class="col"><pre><span class="c">// spread: copiar e juntar arrays</span>
+<span class="k">const</span> manha = [<span class="s">"Ana"</span>, <span class="s">"Bia"</span>];
+<span class="k">const</span> tarde = [<span class="s">"Caio"</span>];
+<span class="k">const</span> todos = [...manha, ...tarde];
+console.log(<span class="s">"Lista:"</span>, todos.join(<span class="s">", "</span>));
+
+<span class="c">// spread em objeto: cópia com mudança</span>
+<span class="k">const</span> novo = { ...onibus, vagas: <span class="n">44</span> };
+console.log(onibus.vagas, novo.vagas);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">20 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O rest junta os alunos que sobram depois do guia: "Ana" e "Bia", 2 alunos.</p></div><div class="col"><pre><span class="c">// rest: junta o resto num array</span>
+<span class="k">function</span> total(guia, ...alunos) {
+  <span class="k">return</span> <span class="s">`${guia} + ${alunos.length}`</span>;
+}
+<span class="k">const</span> r = total(<span class="s">"Prof"</span>, <span class="s">"Ana"</span>, <span class="s">"Bia"</span>);
+console.log(r);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">21 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 18</span></div>
+  <h2>Parte 1 · O que vale cada variável?</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Escreva o valor de cada variável depois do código ao lado.</p>
+<div class="fill"><div>a) <code>x</code></div><div class="blank"></div><div>b) <code>z</code></div><div class="blank"></div><div>c) <code>resto</code></div><div class="blank"></div><div>d) <code>cor</code></div><div class="blank"></div><div>e) <code>tam</code></div><div class="blank"></div><div>f) <code>novo.length</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">const</span> v = [<span class="n">10</span>, <span class="n">20</span>, <span class="n">30</span>, <span class="n">40</span>];
+<span class="k">const</span> [x, , z, ...resto] = v;
+
+<span class="k">const</span> roupa = { cor: <span class="s">"azul"</span> };
+<span class="k">const</span> { cor, tam = <span class="s">"M"</span> } = roupa;
+
+<span class="k">const</span> novo = [...v, ...resto];</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">22 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 18</span></div>
+  <h2>Parte 2 · Cardápio da cantina</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>cardapio.js</code> com um objeto <code>lanche</code> de nome, preço e categoria.</p>
+<ol><li>Desestruture nome e preço e mostre os dois.</li><li>Crie, com spread, uma promoção com o preço 1 real menor, sem mudar o original.</li><li>Junte, com spread, um array de salgados e um de doces.</li></ol></div><div class="col"><pre class="term">Coxinha custa 6
+Promoção: 5 · Original: 6
+Cardápio: Coxinha, Pastel, Bolo, Pudim</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">23 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 18</span></div>
+  <h2>Média de quantas notas vierem</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>media.js</code> com uma função <code>media(nome, ...notas)</code> que aceita <b>qualquer quantidade</b> de notas.</p>
+<p>Ela devolve um objeto <code>{ nome, media }</code>. Chame com três alunos de quantidades diferentes de notas e mostre cada resultado <b>desestruturando</b> o objeto.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O rest é o último parâmetro?</li><li>Usei desestruturação para ler o resultado?</li></ul></div><div class="col"><pre class="term">Ana: 8.00
+Bia: 6.50
+Caio: 7.25</pre>
+<p class="muted">Ana com 3 notas, Bia com 2, Caio com 4.</p>
+<div class="box goal"><b>Próxima aula</b><p>Aula 19 · Sets e Maps</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 18</span><span class="pg">24 / 24</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

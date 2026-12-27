@@ -1,0 +1,10 @@
+body {
+  font-family: sans-serif;
+  margin: 16px;
+}
+h1 { color: #2e3477; }
+.aviso { margin: 4px 0; }
+#resumo {
+  background: #fff3b0;
+  padding: 8px;
+}

@@ -1,0 +1,10 @@
+body {
+  font-family: sans-serif;
+  margin: 16px;
+}
+#secao, #card {
+  border: 2px solid #2e3477;
+  padding: 8px;
+}
+#card { background: #eef0ff; }
+#log { margin: 8px 0; }

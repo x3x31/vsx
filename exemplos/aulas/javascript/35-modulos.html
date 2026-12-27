@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 35 · "Módulos JavaScript: import e export" · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 35 · "Módulos JavaScript: import e export"</span>
+  <div class="bar-actions">
+    <a href="35-modulos.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 35</p>
+    <h1>"Módulos JavaScript: import e export"</h1>
+    <div class="rule"></div>
+    <p class="sub">Dividir o programa em arquivos, cada um com uma parte, e juntar as partes com import e export.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>main.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 35</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é um <b>módulo</b> e por que dividir o programa em arquivos.</li><li><b>Exportar</b> com <code>export</code> e <code>export default</code>.</li><li><b>Importar</b> com <code>import</code>, com chaves, sem chaves e com <code>* as</code>.</li><li>Trocar o nome do que foi importado com <code>as</code>.</li><li>Ligar um módulo numa página com <code>type="module"</code>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">2 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 35</span></div>
+  <h2>Por que dividir em arquivos?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um programa grande num arquivo só fica difícil de ler e de consertar.</p>
+<p>Um <b>módulo</b> é um arquivo <code>.js</code> que guarda uma parte do programa: os preços num, a moeda noutro.</p>
+<p>Cada módulo escolhe o que <b>mostra</b> para os outros, com <b><code>export</code></b>, e o que <b>usa</b> dos outros, com <b><code>import</code></b>.</p></div><div class="col"><pre class="term">caixa/
+├── main.js     usa as partes
+├── precos.js   as contas
+└── moeda.js    o R$</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">3 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 35</span></div>
+  <h2>export: o que o módulo mostra</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b><code>export</code></b> na frente de uma <code>const</code>, <code>function</code> ou <code>class</code> deixa outros arquivos usarem. É a <b>exportação nomeada</b>: vai com o próprio nome.</p>
+<p>O que <b>não</b> tem <code>export</code> fica <b>privado</b> do arquivo: ninguém de fora enxerga.</p></div><div class="col"><pre class=""><span class="c">// precos.js</span>
+<span class="k">export</span> <span class="k">const</span> TAXA = <span class="n">0.1</span>;
+
+<span class="k">export</span> <span class="k">function</span> comTaxa(v) {
+  <span class="k">return</span> v + v * TAXA;
+}
+
+<span class="c">// sem export: só deste arquivo</span>
+<span class="k">function</span> arredondar(v) {
+  <span class="k">return</span> Math.round(v);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">4 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 35</span></div>
+  <h2>import: usar o que outro mostra</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b><code>import</code></b> traz o que outro arquivo exportou. Os nomes vão entre <b>chaves</b> e precisam ser <b>iguais</b> aos do <code>export</code>.</p>
+<p>O caminho começa com <b><code>./</code></b> (a mesma pasta) ou <b><code>../</code></b> (a pasta de cima) e termina com <b><code>.js</code></b>.</p>
+<p>O <code>import</code> fica no <b>topo</b> do arquivo.</p></div><div class="col"><pre class=""><span class="c">// main.js</span>
+<span class="k">import</span> { TAXA, comTaxa }
+  <span class="k">from</span> <span class="s">"./precos.js"</span>;
+
+console.log(TAXA);   <span class="c">// 0.1</span>
+console.log(comTaxa(<span class="n">10</span>));   <span class="c">// 11</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">5 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 35</span></div>
+  <h2>export default: o principal</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Cada módulo pode ter <b>um</b> <b><code>export default</code></b>: a exportação <b>padrão</b>, o principal do arquivo.</p>
+<p>No <code>import</code>, ele vem <b>sem chaves</b>, e quem importa escolhe o nome.</p>
+<p>Um arquivo pode ter o <code>default</code> e também exportações nomeadas.</p></div><div class="col"><pre class=""><span class="c">// moeda.js</span>
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> real(v) {
+  <span class="k">return</span> <span class="s">"R$ "</span> + v.toFixed(<span class="n">2</span>);
+}
+
+<span class="c">// main.js</span>
+<span class="k">import</span> real <span class="k">from</span> <span class="s">"./moeda.js"</span>;
+<span class="k">import</span> dinheiro <span class="k">from</span> <span class="s">"./moeda.js"</span>;
+
+console.log(real(<span class="n">5</span>));   <span class="c">// R$ 5.00</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">6 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 35</span></div>
+  <h2>Trocar o nome e trazer tudo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com <b><code>as</code></b>, o nome muda na importação: útil quando dois módulos usam o mesmo nome.</p>
+<p>Com <b><code>* as nome</code></b>, vem <b>tudo</b> o que o módulo exportou, dentro de um objeto: <code>precos.TAXA</code>, <code>precos.comTaxa()</code>.</p></div><div class="col"><pre class=""><span class="k">import</span> { comTaxa as taxar }
+  <span class="k">from</span> <span class="s">"./precos.js"</span>;
+console.log(taxar(<span class="n">10</span>));   <span class="c">// 11</span>
+
+<span class="k">import</span> * as precos
+  <span class="k">from</span> <span class="s">"./precos.js"</span>;
+console.log(precos.TAXA);   <span class="c">// 0.1</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">7 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 35</span></div>
+  <h2>Módulos numa página</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Numa página, o arquivo principal entra com <b><code>type="module"</code></b>. Ele importa os outros sozinho: só ele vai no HTML.</p>
+<p>Um módulo roda depois que a página carrega, como o <code>defer</code>, e roda <b>uma vez só</b>, mesmo que vários arquivos o importem.</p>
+<p>No vsx, rode o arquivo principal: os imports dele são lidos do projeto.</p></div><div class="col"><pre class=""><span class="tg">&lt;body</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;p</span> <span class="attr">id</span>=<span class="s">"total"</span><span class="tg">&gt;</span><span class="tg">&lt;/p</span><span class="tg">&gt;</span>
+
+  <span class="tg">&lt;script</span> <span class="attr">type</span>=<span class="s">"module"</span>
+    <span class="attr">src</span>=<span class="s">"main.js"</span><span class="tg">&gt;</span><span class="tg">&lt;/script</span><span class="tg">&gt;</span>
+<span class="tg">&lt;/body</span><span class="tg">&gt;</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">8 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 35</span></div>
+  <h2>Regras dos módulos</h2>
+  <div class="body"><table><tr><th>Regra</th><th>O que acontece se esquecer</th></tr><tr><td>o caminho começa com <code>./</code> ou <code>../</code></td><td>erro: o navegador não acha o arquivo</td></tr><tr><td>o caminho termina com <code>.js</code></td><td>erro: o arquivo não é encontrado</td></tr><tr><td>o nome entre chaves é igual ao do <code>export</code></td><td>erro: o nome não existe</td></tr><tr><td>o que foi importado não muda</td><td>erro ao tentar <code>TAXA = 0.2</code></td></tr><tr><td>cada arquivo tem as próprias variáveis</td><td>uma <code>const</code> de um não aparece no outro</td></tr></table>
+<div class="box tip"><b>Um assunto por arquivo</b><p>Dê ao módulo o nome do que ele faz: <code>precos.js</code>, <code>moeda.js</code>, <code>notas.js</code>.</p></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">9 / 21</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 35</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Módulo</b></td><td>arquivo <code>.js</code> com uma parte do programa</td></tr><tr><td><b><code>export</code></b></td><td>deixa outros arquivos usarem um nome</td></tr><tr><td><b><code>import</code></b></td><td>traz o que outro arquivo exportou</td></tr><tr><td><b>Exportação nomeada</b></td><td><code>export</code> com o próprio nome; importada entre chaves</td></tr><tr><td><b><code>export default</code></b></td><td>a exportação padrão; importada sem chaves, com qualquer nome</td></tr><tr><td><b><code>as</code></b></td><td>troca o nome na importação</td></tr><tr><td><b><code>* as</code></b></td><td>traz tudo o que foi exportado, num objeto</td></tr><tr><td><b><code>type="module"</code></b></td><td>diz à página que o script é um módulo</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">10 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 35</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Exportar</h4> <p>· o que o módulo mostra</p></div></div><div class="srow"><div class="node"><h4>Nomeada</h4><p><code>export function comTaxa</code></p><p>com o próprio nome</p></div><div class="node"><h4>Padrão</h4><p><code>export default</code></p><p>um por arquivo</p></div><div class="node"><h4>Sem export</h4><p>fica privado</p><p>só daquele arquivo</p></div></div><div class="srow"><div class="node root"><h4>Importar</h4> <p>· usar o que outro mostra</p></div></div><div class="srow"><div class="node"><h4>Nomeada</h4><p><code>import { comTaxa }</code></p><p>entre chaves</p></div><div class="node"><h4>Padrão</h4><p><code>import real</code></p><p>sem chaves, qualquer nome</p></div><div class="node"><h4>Tudo</h4><p><code>import * as precos</code></p><p><code>precos.TAXA</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">11 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 35</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Na página</h4> <p>· o arquivo principal</p></div></div><div class="srow"><div class="node"><h4>HTML</h4><p><code>type="module"</code></p><p>só o principal</p></div><div class="node"><h4>Roda</h4><p>depois da página</p><p>uma vez só</p></div></div><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Sem <code>./</code></h4><p><code>from "precos.js"</code></p><p>erro</p></div><div class="node"><h4>Nome diferente</h4><p><code>import { taxa }</code></p><p>erro: não existe</p></div><div class="node"><h4>Mudar o importado</h4><p><code>TAXA = 0.2</code></p><p>erro</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">12 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 35</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 35</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula35</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Lanche: R$ 20.00
+Promoção: R$ 15.00
+Com taxa: R$ 16.50
+Taxa: 10%</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">13 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 35</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>precos.js</code> <b>exporta</b> a taxa e duas funções. A <code>comTaxa</code> usa a <code>TAXA</code> do próprio arquivo.</p></div><div class="col"><pre><span class="k">export</span> <span class="k">const</span> TAXA = <span class="n">0.1</span>;
+
+<span class="k">export</span> <span class="k">function</span> comDesconto(v, pct) {
+  <span class="k">return</span> v - (v * pct) / <span class="n">100</span>;
+}
+
+<span class="k">export</span> <span class="k">function</span> comTaxa(v) {
+  <span class="k">return</span> v + v * TAXA;
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">14 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 35</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>moeda.js</code> tem uma função só, e ela é o <b><code>export default</code></b>: o principal do arquivo.</p></div><div class="col"><pre><span class="k">export</span> <span class="k">default</span> <span class="k">function</span> real(valor) {
+  <span class="k">return</span> <span class="s">"R$ "</span> + valor.toFixed(<span class="n">2</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">15 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 35</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>main.js</code> importa o padrão <b>sem chaves</b>, as funções <b>entre chaves</b> e, de novo, tudo com <b><code>* as precos</code></b>.</p></div><div class="col"><pre><span class="k">import</span> real <span class="k">from</span> <span class="s">"./moeda.js"</span>;
+<span class="k">import</span> {
+  comDesconto,
+  comTaxa,
+} <span class="k">from</span> <span class="s">"./precos.js"</span>;
+<span class="k">import</span> * as precos <span class="k">from</span> <span class="s">"./precos.js"</span>;</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">16 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 35</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Daqui em diante, o que veio de fora é usado como se estivesse no arquivo: 25% de desconto em 20 dá 15, e com a taxa, 16.50.</p></div><div class="col"><pre><span class="k">const</span> lanche = <span class="n">20</span>;
+<span class="k">const</span> promo = comDesconto(lanche, <span class="n">25</span>);
+<span class="k">const</span> final = comTaxa(promo);
+
+console.log(<span class="s">"Lanche:"</span>, real(lanche));
+console.log(<span class="s">"Promoção:"</span>, real(promo));
+console.log(<span class="s">"Com taxa:"</span>, real(final));
+<span class="k">const</span> pct = precos.TAXA * <span class="n">100</span>;
+console.log(<span class="s">"Taxa:"</span>, pct + <span class="s">"%"</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">17 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 35</span></div>
+  <h2>Parte 1 · O que acontece? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com o <code>utils.js</code> ao lado, escreva o resultado. Todos os imports terminam com <code>from "./utils.js"</code>.</p>
+<div class="fill"><div>a) <code>import { dobro }</code> e <code>dobro(4)</code></div><div class="blank"></div><div>b) <code>import oi</code> e <code>oi("Ana")</code></div><div class="blank"></div><div>c) <code>import { segredo }</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="c">// utils.js</span>
+<span class="k">export</span> <span class="k">const</span> PI = <span class="n">3.14</span>;
+
+<span class="k">export</span> <span class="k">function</span> dobro(n) {
+  <span class="k">return</span> n * <span class="n">2</span>;
+}
+
+<span class="k">const</span> segredo = <span class="n">42</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> ola(n) {
+  <span class="k">return</span> <span class="s">"Olá, "</span> + n;
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">18 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 35</span></div>
+  <h2>Parte 1 · O que acontece? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue com o mesmo <code>utils.js</code>.</p>
+<div class="fill"><div>d) <code>import { PI as pi }</code> e <code>pi</code></div><div class="blank"></div><div>e) <code>import * as u</code> e <code>u.dobro(5)</code></div><div class="blank"></div><div>f) o import do item a, mas com <code>from "utils.js"</code>, sem o <code>./</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="c">// utils.js</span>
+<span class="k">export</span> <span class="k">const</span> PI = <span class="n">3.14</span>;
+
+<span class="k">export</span> <span class="k">function</span> dobro(n) {
+  <span class="k">return</span> n * <span class="n">2</span>;
+}
+
+<span class="k">const</span> segredo = <span class="n">42</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> ola(n) {
+  <span class="k">return</span> <span class="s">"Olá, "</span> + n;
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">19 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 35</span></div>
+  <h2>Parte 2 · O boletim em módulos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx dois arquivos na mesma pasta:</p>
+<ol><li><code>notas.js</code> exporta a <code>MINIMA</code> (6), a função <code>media(lista)</code> e a função <code>situacao(m)</code>, que devolve <code>"aprovado"</code> ou <code>"recuperação"</code>.</li><li><code>boletim.js</code> importa o que precisa de <code>notas.js</code> e mostra a média e a situação de dois alunos: Ana (8, 7) e Caio (4, 6).</li></ol>
+<p>Rode o <code>boletim.js</code>.</p></div><div class="col"><pre class="term">Ana: 7.50 (aprovado)
+Caio: 5.00 (recuperação)
+Mínima: 6</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">20 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 35</span></div>
+  <h2>Kit de conversões</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><p>Crie a pasta <code>conversor</code> com três módulos:</p>
+<ul><li><code>temperatura.js</code>: <code>cParaF(c)</code> e <code>fParaC(f)</code>.</li><li><code>distancia.js</code>: <code>kmParaMilhas(km)</code> (1 km = 0,621371 milha).</li><li><code>index.js</code>: <b>reexporta</b> tudo dos dois com <code>export * from "./temperatura.js";</code>.</li></ul>
+<p>Fora da pasta, o <code>app.js</code> importa só o <code>./conversor/index.js</code>, com <code>* as conv</code>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O <code>app.js</code> não importa os arquivos de dentro da pasta?</li></ul></div><div class="col"><pre class="term">25 °C = 77.0 °F
+98.6 °F = 37.0 °C
+10 km = 6.2 milhas</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 36 · "Promises: then, catch e finally"</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 35</span><span class="pg">21 / 21</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

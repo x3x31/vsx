@@ -1,0 +1,9 @@
+body {
+  font-family: sans-serif;
+  margin: 16px;
+}
+li { cursor: pointer; margin: 4px 0; }
+.pego {
+  color: gray;
+  text-decoration: line-through;
+}

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 13 · Métodos push, pop, shift, unshift, slice e splice · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 13 · Métodos push, pop, shift, unshift, slice e splice</span>
+  <div class="bar-actions">
+    <a href="13-metodos-array.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 13</p>
+    <h1>Métodos push, pop, shift, unshift, slice e splice</h1>
+    <div class="rule"></div>
+    <p class="sub">Colocar e tirar elementos no começo, no fim e no meio da lista, e copiar um pedaço sem mexer no original.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>fila.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 13</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Colocar elementos no fim e no começo com <b><code>push</code></b> e <b><code>unshift</code></b>.</li><li>Tirar elementos do fim e do começo com <b><code>pop</code></b> e <b><code>shift</code></b>.</li><li>Copiar um pedaço do array com <b><code>slice</code></b>.</li><li>Tirar e colocar elementos no meio com <b><code>splice</code></b>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">2 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Métodos de array</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>método</b> é uma função que pertence a um valor e se chama com <b>ponto</b>, como o <code>toFixed</code> dos números e o <code>join</code> dos arrays.</p>
+<p>Os arrays têm métodos para <b>mudar</b> a lista sem precisar mexer nos índices na mão.</p>
+<p>Alguns métodos <b>mudam</b> o array original; outros só <b>devolvem</b> um novo valor. Saber a diferença evita muitos erros.</p></div><div class="col"><pre class=""><span class="k">const</span> lista = [<span class="s">"a"</span>, <span class="s">"b"</span>];
+
+lista.push(<span class="s">"c"</span>);   <span class="c">// muda a lista</span>
+console.log(lista.length);  <span class="c">// 3</span>
+
+<span class="k">const</span> parte = lista.slice(<span class="n">0</span>, <span class="n">1</span>);
+<span class="c">// não muda: devolve uma cópia</span>
+console.log(lista.length);  <span class="c">// 3</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">3 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>push e unshift: entrar</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>push</code></b> ("empurrar") coloca elementos no <b>fim</b> do array.</p>
+<p><b><code>unshift</code></b> coloca no <b>começo</b>: os outros andam uma posição para a direita.</p>
+<p>Os dois aceitam <b>vários</b> elementos de uma vez e devolvem o <b>novo tamanho</b>.</p></div><div class="col"><pre class=""><span class="k">const</span> fila = [<span class="s">"Ana"</span>];
+
+fila.push(<span class="s">"Bia"</span>);
+fila.push(<span class="s">"Caio"</span>, <span class="s">"Davi"</span>);
+fila.unshift(<span class="s">"Lia"</span>);
+
+console.log(fila.join(<span class="s">" "</span>));
+<span class="c">// Lia Ana Bia Caio Davi</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">4 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>pop e shift: sair</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>pop</code></b> tira o <b>último</b> elemento; <b><code>shift</code></b> tira o <b>primeiro</b>.</p>
+<p>Os dois <b>devolvem</b> o elemento que saiu: dá para guardá-lo numa variável.</p>
+<p>Num array vazio, devolvem <code>undefined</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> fila = [<span class="s">"Ana"</span>, <span class="s">"Bia"</span>, <span class="s">"Caio"</span>];
+
+<span class="k">const</span> primeiro = fila.shift();
+<span class="k">const</span> ultimo = fila.pop();
+
+console.log(primeiro);  <span class="c">// Ana</span>
+console.log(ultimo);    <span class="c">// Caio</span>
+console.log(fila.length);  <span class="c">// 1</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">5 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Fila e pilha</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com esses métodos, o array vira duas estruturas clássicas da programação:</p>
+<ul><li><b>fila</b>: o primeiro a entrar é o primeiro a sair, como a fila da cantina. Entra com <code>push</code>, sai com <code>shift</code>;</li><li><b>pilha</b>: o último a entrar é o primeiro a sair, como uma pilha de pratos. Entra com <code>push</code>, sai com <code>pop</code>.</li></ul></div><div class="col"><pre class=""><span class="c">// pilha: o botão "desfazer"</span>
+<span class="k">const</span> acoes = [];
+acoes.push(<span class="s">"escreveu"</span>);
+acoes.push(<span class="s">"apagou"</span>);
+acoes.push(<span class="s">"colou"</span>);
+
+console.log(acoes.pop());
+<span class="c">// colou: a última ação</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">6 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>slice: copiar um pedaço</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>slice(inicio, fim)</code></b> ("fatia") devolve um <b>novo</b> array com os elementos do índice <code>inicio</code> até <b>antes</b> do <code>fim</code>.</p>
+<p>O original <b>não muda</b>.</p>
+<p>Sem o <code>fim</code>, vai até o último. Números negativos contam do fim: <code>slice(-2)</code> são os dois últimos.</p></div><div class="col"><pre class=""><span class="k">const</span> t = [<span class="s">"a"</span>, <span class="s">"b"</span>, <span class="s">"c"</span>, <span class="s">"d"</span>];
+
+t.slice(<span class="n">1</span>, <span class="n">3</span>);   <span class="c">// ["b", "c"]</span>
+t.slice(<span class="n">2</span>);      <span class="c">// ["c", "d"]</span>
+t.slice(-<span class="n">1</span>);     <span class="c">// ["d"]</span>
+console.log(t.length);   <span class="c">// 4</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">7 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>splice: mexer no meio</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>splice(inicio, quantos, ...novos)</code></b> ("emendar") vai até o índice <code>inicio</code>, <b>tira</b> <code>quantos</code> elementos e <b>coloca</b> os novos no lugar.</p>
+<p>Ele <b>muda</b> o original e devolve um array com os que saíram.</p></div><div class="col"><pre class=""><span class="k">const</span> t = [<span class="s">"a"</span>, <span class="s">"b"</span>, <span class="s">"c"</span>, <span class="s">"d"</span>];
+
+t.splice(<span class="n">1</span>, <span class="n">2</span>);       <span class="c">// tira b e c</span>
+<span class="c">// t: a d</span>
+t.splice(<span class="n">1</span>, <span class="n">0</span>, <span class="s">"x"</span>);  <span class="c">// só coloca</span>
+<span class="c">// t: a x d</span>
+t.splice(<span class="n">0</span>, <span class="n">1</span>, <span class="s">"y"</span>);  <span class="c">// troca a</span>
+<span class="c">// t: y x d</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">8 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Muda ou não muda?</h2>
+  <div class="body"><div class="cols"><div class="col"><table><tr><th>Método</th><th>Muda o original?</th><th>Devolve</th></tr><tr><td><code>push</code> / <code>unshift</code></td><td>sim</td><td>o novo tamanho</td></tr><tr><td><code>pop</code> / <code>shift</code></td><td>sim</td><td>o elemento que saiu</td></tr><tr><td><code>splice</code></td><td>sim</td><td>os elementos que saíram</td></tr><tr><td><code>slice</code></td><td><b>não</b></td><td>um array novo</td></tr><tr><td><code>join</code></td><td><b>não</b></td><td>um texto</td></tr></table></div><div class="col"><div class="box goal"><b>slice ou splice?</b><p>Os nomes se parecem. <b>slice</b> (fatia) só <b>copia</b>; <b>splice</b> (emenda) <b>corta</b> a lista original.</p></div>
+<div class="box tip"><b>Copiar um array inteiro</b><p><code>lista.slice()</code> sem números devolve uma cópia: mexer na cópia não muda a lista.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">9 / 20</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 13</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Método</b></td><td>função de um valor, chamada com ponto: <code>lista.push(x)</code></td></tr><tr><td><b>push / unshift</b></td><td>colocam elementos no fim / no começo</td></tr><tr><td><b>pop / shift</b></td><td>tiram e devolvem o último / o primeiro</td></tr><tr><td><b>slice</b></td><td>devolve uma cópia de um pedaço, sem mudar o original</td></tr><tr><td><b>splice</b></td><td>tira e coloca elementos no meio, mudando o original</td></tr><tr><td><b>Fila</b></td><td>o primeiro a entrar é o primeiro a sair</td></tr><tr><td><b>Pilha</b></td><td>o último a entrar é o primeiro a sair</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">10 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 13</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Métodos de array</h4> <p>· mudar a lista sem mexer nos índices</p></div></div><div class="srow"><div class="node"><h4>push</h4><p>coloca no fim</p><p><code>fila.push("Ana")</code></p></div><div class="node"><h4>unshift</h4><p>coloca no começo</p><p><code>fila.unshift("Lia")</code></p></div><div class="node"><h4>pop · shift</h4><p>tiram do fim · do começo</p><p>e devolvem quem saiu</p></div></div><div class="srow"><div class="node"><h4>slice</h4><p>copia um pedaço</p><p><code>t.slice(1, 3)</code>: até antes do 3</p></div><div class="node"><h4>splice</h4><p>tira e coloca no meio</p><p><code>t.splice(1, 1)</code></p></div><div class="node"><h4>Fila e pilha</h4><p><code>push</code> + <code>shift</code> · <code>push</code> + <code>pop</code></p><p>cantina · desfazer</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">11 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 13</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>slice × splice</h4><p>slice copia, splice corta</p><p>o original muda?</p></div><div class="node"><h4>O fim do slice</h4><p>não entra</p><p><code>slice(0, 2)</code> dá 2 elementos</p></div><div class="node"><h4>O que devolvem</h4><p>push dá o tamanho</p><p>não a lista</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">12 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 13</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula13</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Fila: Ana Bia
+push: Ana Bia Caio Davi Eva
+unshift: Lia Ana Bia Caio Davi Eva
+Atendido: Lia
+Desistiu: Eva
+Fila: Ana Bia Caio Davi
+A vez: Ana Bia
+Tamanho: 4
+splice: Ana Gabi Caio Davi</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">13 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>push</code> coloca no <b>fim</b>: aceita um ou vários elementos.</p>
+<p><code>unshift</code> coloca no <b>começo</b> e empurra os outros uma posição.</p></div><div class="col"><pre><span class="k">const</span> fila = [<span class="s">"Ana"</span>, <span class="s">"Bia"</span>];
+console.log(<span class="s">"Fila:"</span>, fila.join(<span class="s">" "</span>));
+
+<span class="c">// push: entra no FIM</span>
+fila.push(<span class="s">"Caio"</span>);
+fila.push(<span class="s">"Davi"</span>, <span class="s">"Eva"</span>);
+console.log(<span class="s">"push:"</span>, fila.join(<span class="s">" "</span>));
+
+<span class="c">// unshift: entra no COMEÇO</span>
+fila.unshift(<span class="s">"Lia"</span>);
+console.log(<span class="s">"unshift:"</span>, fila.join(<span class="s">" "</span>));</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">14 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>shift</code> tira o <b>primeiro</b> e o devolve: quem foi atendido. <code>pop</code> tira o <b>último</b>.</p>
+<p>Os dois mudam o array e devolvem quem saiu.</p></div><div class="col"><pre><span class="c">// shift: sai do COMEÇO e é devolvido</span>
+<span class="k">const</span> atendido = fila.shift();
+console.log(<span class="s">"Atendido:"</span>, atendido);
+
+<span class="c">// pop: sai do FIM e é devolvido</span>
+<span class="k">const</span> desistiu = fila.pop();
+console.log(<span class="s">"Desistiu:"</span>, desistiu);
+console.log(<span class="s">"Fila:"</span>, fila.join(<span class="s">" "</span>));</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">15 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>slice(0, 2)</code> copia do índice 0 até <b>antes</b> do 2: Ana e Bia.</p>
+<p>A fila continua com 4: o <code>slice</code> não mexe no original.</p></div><div class="col"><pre><span class="c">// slice: copia um pedaço, sem</span>
+<span class="c">// mexer no original</span>
+<span class="k">const</span> vez = fila.slice(<span class="n">0</span>, <span class="n">2</span>);
+console.log(<span class="s">"A vez:"</span>, vez.join(<span class="s">" "</span>));
+console.log(<span class="s">"Tamanho:"</span>, fila.length);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">16 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>splice(1, 1)</code> vai ao índice 1 e tira 1 elemento: a Bia.</p>
+<p><code>splice(1, 0, "Gabi")</code> vai ao índice 1, não tira nada e coloca a Gabi ali.</p></div><div class="col"><pre><span class="c">// splice: tira ou coloca no meio,</span>
+<span class="c">// mudando o original</span>
+fila.splice(<span class="n">1</span>, <span class="n">1</span>);   <span class="c">// tira a Bia</span>
+fila.splice(<span class="n">1</span>, <span class="n">0</span>, <span class="s">"Gabi"</span>);
+console.log(<span class="s">"splice:"</span>, fila.join(<span class="s">" "</span>));</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">17 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 13</span></div>
+  <h2>Parte 1 · Siga a lista</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Escreva como fica o array <code>p</code> depois de <b>cada</b> linha, e o valor de <code>x</code>.</p>
+<div class="box tip"><b>Faça uma tabela</b><p>Uma linha para cada instrução, com o array inteiro escrito.</p></div></div><div class="col"><pre class=""><span class="k">const</span> p = [<span class="n">10</span>, <span class="n">20</span>, <span class="n">30</span>];
+p.push(<span class="n">40</span>);
+p.unshift(<span class="n">5</span>);
+<span class="k">let</span> x = p.pop();
+x = p.shift();
+p.splice(<span class="n">1</span>, <span class="n">1</span>, <span class="n">99</span>, <span class="n">98</span>);
+<span class="k">const</span> q = p.slice(<span class="n">1</span>, <span class="n">3</span>);</pre>
+<p class="muted">E o array <code>q</code>, como fica?</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">18 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 13</span></div>
+  <h2>Parte 2 · Lista de compras</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>compras.js</code>. Comece com a lista <code>["arroz", "feijão", "leite"]</code> e, usando os métodos da aula:</p>
+<ol><li>acrescente <b>café</b> no fim e <b>pão</b> no começo;</li><li>tire o último item e mostre qual foi;</li><li>troque <b>feijão</b> por <b>macarrão</b> com <code>splice</code>;</li><li>mostre os dois primeiros itens com <code>slice</code> e a lista inteira com <code>join</code>.</li></ol></div><div class="col"><pre class="term">Saiu: café
+Primeiros: pão, arroz
+Lista: pão, arroz, macarrão, leite</pre>
+<p class="muted">Um jeito possível de a tela ficar.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">19 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 13</span></div>
+  <h2>Botão desfazer</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>desfazer.js</code>. Um texto vai sendo escrito palavra por palavra: cada palavra entra numa <b>pilha</b> com <code>push</code>.</p>
+<p>Depois de escrever "Eu gosto de programar muito", desfaça <b>duas</b> vezes com <code>pop</code>, guardando as palavras tiradas numa segunda pilha. Então <b>refaça</b> uma vez, voltando a última palavra desfeita.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Usei <code>pop</code> para desfazer e <code>push</code> para refazer?</li></ul></div><div class="col"><pre class="term">Eu gosto de programar muito
+Desfazer: Eu gosto de
+Refazer: Eu gosto de programar</pre>
+<div class="box tip"><b>Dica</b><p>Refazer é tirar da pilha de desfeitas (<code>pop</code>) e devolver para o texto (<code>push</code>).</p></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 14 · Métodos forEach, map, filter e reduce</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 13</span><span class="pg">20 / 20</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

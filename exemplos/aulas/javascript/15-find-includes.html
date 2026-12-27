@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 15 · Métodos find, findIndex e includes · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 15 · Métodos find, findIndex e includes</span>
+  <div class="bar-actions">
+    <a href="15-find-includes.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 15</p>
+    <h1>Métodos find, findIndex e includes</h1>
+    <div class="rule"></div>
+    <p class="sub">Procurar na lista: saber se um valor está lá, achar o primeiro que passa num teste e descobrir a posição dele.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>biblioteca.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 15</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Saber se um valor está no array com <b><code>includes</code></b>.</li><li>Achar o primeiro elemento que passa num teste com <b><code>find</code></b>.</li><li>Achar a <b>posição</b> desse elemento com <b><code>findIndex</code></b> e <b><code>indexOf</code></b>.</li><li>Tratar o caso de <b>não achar</b>: <code>undefined</code> e <code>-1</code>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">2 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Procurar sem escrever o laço</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Procurar numa lista é uma das tarefas mais comuns: o aluno está matriculado? Qual o primeiro produto sem estoque? Em que posição está o livro?</p>
+<p>Com um <code>for</code>, seria preciso comparar elemento por elemento e parar ao achar.</p>
+<p>Os métodos desta aula fazem esse laço por você.</p></div><div class="col"><pre class=""><span class="c">// com for: procurar o "Bia"</span>
+<span class="k">const</span> nomes = [<span class="s">"Ana"</span>, <span class="s">"Bia"</span>, <span class="s">"Caio"</span>];
+<span class="k">let</span> achou = <span class="n">false</span>;
+<span class="k">for</span> (<span class="k">const</span> n <span class="k">of</span> nomes) {
+  <span class="k">if</span> (n === <span class="s">"Bia"</span>) {
+    achou = <span class="n">true</span>;
+  }
+}
+
+<span class="c">// com includes</span>
+nomes.includes(<span class="s">"Bia"</span>);   <span class="c">// true</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">3 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>includes: está na lista?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>includes</code></b> ("inclui") responde <b><code>true</code></b> ou <b><code>false</code></b>: o valor está no array?</p>
+<p>A comparação é <b>exata</b>, como o <code>===</code>: maiúsculas, acentos e espaços contam.</p>
+<p>Também funciona em textos: <code>"vsx".includes("s")</code> é <code>true</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> cores = [<span class="s">"azul"</span>, <span class="s">"verde"</span>];
+
+cores.includes(<span class="s">"azul"</span>);    <span class="c">// true</span>
+cores.includes(<span class="s">"Azul"</span>);    <span class="c">// false</span>
+cores.includes(<span class="s">"roxo"</span>);    <span class="c">// false</span></pre>
+<div class="box tip"><b>Bom para condições</b><p><code>if (lista.includes(x)) { ... }</code> se lê como uma frase.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">4 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>find: o primeiro que passa</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>find</code></b> ("achar") recebe um <b>teste</b>, como o <code>filter</code> da Aula 14.</p>
+<p>Ele devolve o <b>primeiro</b> elemento em que o teste dá <code>true</code>, e <b>para</b> de procurar ali.</p>
+<p>Se nenhum passa, devolve <b><code>undefined</code></b>.</p></div><div class="col"><pre class=""><span class="k">const</span> idades = [<span class="n">12</span>, <span class="n">15</span>, <span class="n">19</span>, <span class="n">22</span>];
+
+<span class="k">const</span> adulto =
+  idades.find((i) =&gt; i &gt;= <span class="n">18</span>);
+console.log(adulto);   <span class="c">// 19</span>
+
+<span class="k">const</span> idoso =
+  idades.find((i) =&gt; i &gt;= <span class="n">60</span>);
+console.log(idoso);    <span class="c">// undefined</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">5 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>find ou filter?</h2>
+  <div class="body"><div class="cols"><div class="col"><table><tr><th>Método</th><th>Devolve</th><th>Para no primeiro?</th></tr><tr><td><code>filter</code></td><td>um <b>array</b> com todos que passam</td><td>não</td></tr><tr><td><code>find</code></td><td><b>um elemento</b>, o primeiro</td><td>sim</td></tr></table></div><div class="col"><p>Use <code>find</code> quando só interessa <b>um</b> resultado: o primeiro aluno com nota 10, o produto com aquele código.</p>
+<p>Use <code>filter</code> quando interessam <b>todos</b>.</p>
+<pre class=""><span class="k">const</span> n = [<span class="n">3</span>, <span class="n">8</span>, <span class="n">5</span>, <span class="n">9</span>];
+n.filter((x) =&gt; x &gt; <span class="n">4</span>);
+<span class="c">// [8, 5, 9]</span>
+n.find((x) =&gt; x &gt; <span class="n">4</span>);
+<span class="c">// 8</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">6 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>findIndex: a posição do primeiro</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>findIndex</code></b> funciona como o <code>find</code>, mas devolve o <b>índice</b> do primeiro que passa, e não o elemento.</p>
+<p>Se nenhum passa, devolve <b><code>-1</code></b>: um índice que não existe.</p>
+<p>A posição serve para mexer no elemento depois, ou para pegar o valor correspondente em outro array.</p></div><div class="col"><pre class=""><span class="k">const</span> notas = [<span class="n">7</span>, <span class="n">4</span>, <span class="n">9</span>];
+
+<span class="k">const</span> i =
+  notas.findIndex((n) =&gt; n &lt; <span class="n">6</span>);
+console.log(i);         <span class="c">// 1</span>
+
+notas[i] = <span class="n">6</span>;   <span class="c">// recuperação</span>
+console.log(notas.join(<span class="s">" "</span>));
+<span class="c">// 7 6 9</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">7 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>indexOf: a posição de um valor</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>indexOf</code></b> ("índice de") procura um <b>valor exato</b>, sem callback, e devolve a posição dele, ou <code>-1</code>.</p>
+<p>Se o valor aparece mais de uma vez, devolve a <b>primeira</b> posição.</p>
+<div class="box goal"><b>Confira o -1</b><p>Antes de usar a posição, confira se achou: <code>if (i !== -1)</code>. Senão, <code>lista[-1]</code> dá <code>undefined</code>.</p></div></div><div class="col"><pre class=""><span class="k">const</span> dias = [<span class="s">"seg"</span>, <span class="s">"ter"</span>, <span class="s">"qua"</span>];
+
+dias.indexOf(<span class="s">"ter"</span>);   <span class="c">// 1</span>
+dias.indexOf(<span class="s">"dom"</span>);   <span class="c">// -1</span>
+
+<span class="k">const</span> i = dias.indexOf(<span class="s">"qua"</span>);
+<span class="k">if</span> (i !== -<span class="n">1</span>) {
+  console.log(<span class="s">"Achou na"</span>, i);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">8 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Qual método de busca usar?</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><table><tr><th>Pergunta</th><th>Método</th><th>Se não achar</th></tr><tr><td>está na lista?</td><td><code>includes(valor)</code></td><td><code>false</code></td></tr><tr><td>qual o primeiro que passa no teste?</td><td><code>find(teste)</code></td><td><code>undefined</code></td></tr><tr><td>em que posição está o que passa?</td><td><code>findIndex(teste)</code></td><td><code>-1</code></td></tr><tr><td>em que posição está este valor?</td><td><code>indexOf(valor)</code></td><td><code>-1</code></td></tr></table></div><div class="col"><div class="box tip"><b>Valor ou teste?</b><p><code>includes</code> e <code>indexOf</code> recebem um <b>valor</b>. <code>find</code> e <code>findIndex</code> recebem uma <b>função</b> de teste: servem para condições como "maior que 200".</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">9 / 20</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 15</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>includes</b></td><td>responde se o valor está no array: <code>true</code> ou <code>false</code></td></tr><tr><td><b>find</b></td><td>devolve o primeiro elemento que passa no teste</td></tr><tr><td><b>findIndex</b></td><td>devolve o índice do primeiro que passa no teste</td></tr><tr><td><b>indexOf</b></td><td>devolve o índice de um valor exato</td></tr><tr><td><b>-1</b></td><td>o índice que indica "não achei"</td></tr><tr><td><b>Teste</b></td><td>callback que devolve <code>true</code> ou <code>false</code></td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">10 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 15</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Busca em arrays</h4> <p>· achar sem escrever o laço</p></div></div><div class="srow"><div class="node"><h4>includes</h4><p>está na lista?</p><p><code>true</code> · <code>false</code></p></div><div class="node"><h4>find</h4><p>o primeiro que passa</p><p>o elemento ou <code>undefined</code></p></div><div class="node"><h4>findIndex</h4><p>a posição do primeiro</p><p>o índice ou <code>-1</code></p></div></div><div class="srow"><div class="node"><h4>indexOf</h4><p>a posição de um valor</p><p><code>dias.indexOf("ter")</code></p></div><div class="node"><h4>Valor</h4><p><code>includes</code> · <code>indexOf</code></p><p>comparação exata</p></div><div class="node"><h4>Teste</h4><p><code>find</code> · <code>findIndex</code></p><p>qualquer condição</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">11 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 15</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Não achou</h4><p>confira antes de usar</p><p><code>if (i !== -1)</code></p></div><div class="node"><h4>Exato</h4><p><code>"Azul"</code> ≠ <code>"azul"</code></p><p>maiúsculas contam</p></div><div class="node"><h4>find × filter</h4><p>um elemento · um array</p><p>qual você precisa?</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">12 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 15</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula15</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Tem Iracema? true
+Tem Macunaíma? false
+Primeiro longo: 256
+Mais de 500: undefined
+Curto: Iracema
+Não achou: -1
+O Cortiço: 312 páginas</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">13 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>includes</code> responde <code>true</code> ou <code>false</code>: o valor está na lista?</p>
+<p>A comparação é <b>exata</b>: maiúsculas, acentos e espaços contam.</p></div><div class="col"><pre><span class="k">const</span> livros = [
+  <span class="s">"Dom Casmurro"</span>, <span class="s">"Iracema"</span>,
+  <span class="s">"O Cortiço"</span>, <span class="s">"Vidas Secas"</span>,
+];
+<span class="k">const</span> paginas = [<span class="n">256</span>, <span class="n">180</span>, <span class="n">312</span>, <span class="n">176</span>];
+
+<span class="c">// includes: o elemento está na lista?</span>
+console.log(<span class="s">"Tem Iracema?"</span>,
+  livros.includes(<span class="s">"Iracema"</span>));
+console.log(<span class="s">"Tem Macunaíma?"</span>,
+  livros.includes(<span class="s">"Macunaíma"</span>));</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">14 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>find</code> devolve o <b>primeiro</b> elemento em que o teste dá <code>true</code>: 256, e para de procurar.</p>
+<p>Nenhum livro passa de 500 páginas: devolve <code>undefined</code>.</p></div><div class="col"><pre><span class="c">// find: o PRIMEIRO que passa no teste</span>
+<span class="k">const</span> longo =
+  paginas.find((p) =&gt; p &gt; <span class="n">200</span>);
+console.log(<span class="s">"Primeiro longo:"</span>, longo);
+<span class="k">const</span> enorme =
+  paginas.find((p) =&gt; p &gt; <span class="n">500</span>);
+console.log(<span class="s">"Mais de 500:"</span>, enorme);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">15 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>findIndex</code> devolve a <b>posição</b> do primeiro que passa: 1. Com ela, pegamos o livro no outro array.</p>
+<p>Se nenhum passa, devolve <b>-1</b>.</p></div><div class="col"><pre><span class="c">// findIndex: a POSIÇÃO do primeiro</span>
+<span class="k">const</span> i =
+  paginas.findIndex((p) =&gt; p &lt; <span class="n">200</span>);
+console.log(<span class="s">"Curto:"</span>, livros[i]);
+<span class="k">const</span> nada =
+  paginas.findIndex((p) =&gt; p &gt; <span class="n">999</span>);
+console.log(<span class="s">"Não achou:"</span>, nada);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">16 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>indexOf</code> procura um valor <b>exato</b>, sem callback, e devolve a posição: 2.</p>
+<p>Com o mesmo índice, <code>paginas[pos]</code> dá as páginas desse livro.</p></div><div class="col"><pre><span class="c">// indexOf: a posição de um valor exato</span>
+<span class="k">const</span> pos = livros.indexOf(<span class="s">"O Cortiço"</span>);
+console.log(<span class="s">"O Cortiço:"</span>, paginas[pos],
+  <span class="s">"páginas"</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">17 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 15</span></div>
+  <h2>Parte 1 · O que devolve?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com o array ao lado, escreva o resultado de cada linha.</p>
+<div class="fill"><div>a) <code>p.includes(7)</code></div><div class="blank"></div><div>b) <code>p.includes("7")</code></div><div class="blank"></div><div>c) `p.find((x)</div><div class="answer">x &gt; 6)` ___</div><div>d) `p.findIndex((x)</div><div class="answer">x &gt; 6)` ___</div><div>e) <code>p.indexOf(2)</code></div><div class="blank"></div><div>f) `p.find((x)</div><div class="answer">x &gt; 20)` ___</div></div></div><div class="col"><pre class=""><span class="k">const</span> p = [<span class="n">4</span>, <span class="n">2</span>, <span class="n">7</span>, <span class="n">9</span>, <span class="n">2</span>];</pre>
+<div class="box tip"><b>Na letra b</b><p>O <code>includes</code> compara como o <code>===</code>: o tipo conta.</p></div>
+<div class="box note"><b>Na letra e</b><p>O 2 aparece duas vezes.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">18 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 15</span></div>
+  <h2>Parte 2 · Lista de chamada</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>chamada.js</code> com a turma <code>["Ana", "Bia", "Caio", "Davi"]</code> e as notas <code>[8, 5, 9, 4]</code>, na mesma ordem.</p>
+<ol><li>pergunte um nome com <code>prompt</code> e diga se ele está na turma;</li><li>se estiver, mostre a nota dele, usando <code>indexOf</code>;</li><li>mostre o <b>primeiro</b> aluno com nota abaixo de 6, usando <code>findIndex</code>.</li></ol></div><div class="col"><pre class="term">Nome? Caio
+Caio está na turma
+Nota: 9
+Primeiro abaixo de 6: Bia</pre>
+<p class="muted">Um jeito possível de a tela ficar.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">19 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 15</span></div>
+  <h2>Estoque da cantina</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Os produtos e as quantidades estão em dois arrays: <code>["coxinha", "pastel", "suco", "bolo"]</code> e <code>[12, 0, 8, 0]</code>.</p>
+<p>Crie <code>estoque.js</code> e mostre o <b>primeiro</b> produto esgotado, se <b>todos</b> os produtos têm estoque e a posição do <b>último</b> esgotado.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Conferi o <code>-1</code> antes de usar o índice?</li></ul></div><div class="col"><pre class="term">Primeiro esgotado: pastel
+Todos com estoque? false
+Último esgotado: bolo</pre>
+<div class="box tip"><b>Dica</b><p>Pesquise o método <code>findLastIndex</code>: ele procura do fim para o começo.</p></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 16 · Objetos literais, propriedades e métodos</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 15</span><span class="pg">20 / 20</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

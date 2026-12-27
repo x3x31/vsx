@@ -1,0 +1,10 @@
+body {
+  font-family: sans-serif;
+  margin: 16px;
+}
+#total { font-size: 28px; }
+.meta { color: #0a7a3d; }
+.escuro {
+  background: #14183a;
+  color: white;
+}

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 09 · Arrow Functions · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 09 · Arrow Functions</span>
+  <div class="bar-actions">
+    <a href="09-arrow-functions.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 09</p>
+    <h1>Arrow Functions</h1>
+    <div class="rule"></div>
+    <p class="sub">O jeito curto de escrever funções: a seta =&gt;, o return implícito e quando preferir cada forma.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>academia.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 09</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Guardar uma função numa variável.</li><li>Escrever <b>arrow functions</b> com a seta <code>=&gt;</code>.</li><li>Usar o <b>return implícito</b> em funções de uma expressão.</li><li>Escolher entre <code>function</code> e arrow function.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">2 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
+  <h2>Função guardada numa variável</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Em JavaScript, uma função também é um <b>valor</b>: dá para guardá-la numa variável, como um número ou um texto.</p>
+<p>Uma função escrita assim, sem nome próprio, se chama <b>função anônima</b>. Ela é chamada pelo nome da variável.</p></div><div class="col"><pre class=""><span class="c">// a função vai para a const</span>
+<span class="k">const</span> dobro = <span class="k">function</span> (n) {
+  <span class="k">return</span> n * <span class="n">2</span>;
+};
+
+console.log(dobro(<span class="n">5</span>));
+<span class="c">// mostra: 10</span></pre>
+<div class="box tip"><b>Repare no ponto e vírgula</b><p>A linha toda é uma atribuição: termina com <code>;</code> depois do <code>}</code>.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">3 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
+  <h2>A seta =&gt;</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A <b>arrow function</b> ("função seta") é um jeito mais curto de escrever uma função anônima.</p>
+<p>Sai a palavra <code>function</code>; entre os parâmetros e o corpo entra a <b>seta</b> <code>=&gt;</code>, um sinal de igual seguido de maior.</p></div><div class="col"><pre class=""><span class="c">// tradicional</span>
+<span class="k">const</span> somaA = <span class="k">function</span> (a, b) {
+  <span class="k">return</span> a + b;
+};
+
+<span class="c">// arrow</span>
+<span class="k">const</span> somaB = (a, b) =&gt; {
+  <span class="k">return</span> a + b;
+};</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">4 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
+  <h2>Return implícito</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Quando o corpo é <b>uma expressão só</b>, dá para tirar as chaves <b>e</b> o <code>return</code>: o valor da expressão é devolvido sozinho.</p>
+<p>Isso se chama <b>return implícito</b>: o <code>return</code> existe, mas não aparece escrito.</p></div><div class="col"><pre class=""><span class="c">// com chaves: precisa de return</span>
+<span class="k">const</span> area = (b, h) =&gt; {
+  <span class="k">return</span> b * h;
+};
+
+<span class="c">// sem chaves: return implícito</span>
+<span class="k">const</span> area2 = (b, h) =&gt; b * h;
+
+console.log(area2(<span class="n">3</span>, <span class="n">4</span>));
+<span class="c">// mostra: 12</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">5 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
+  <h2>Quantos parênteses?</h2>
+  <div class="body"><div class="cols"><div class="col"><table><tr><th>Parâmetros</th><th>Como escrever</th></tr><tr><td>nenhum</td><td><code>() =&gt; "oi"</code></td></tr><tr><td>um</td><td><code>n =&gt; n * 2</code> ou <code>(n) =&gt; n * 2</code></td></tr><tr><td>dois ou mais</td><td><code>(a, b) =&gt; a + b</code></td></tr></table></div><div class="col"><p>Com <b>um</b> parâmetro, os parênteses são opcionais. Muita gente põe sempre, para ficar igual aos outros casos.</p>
+<pre class=""><span class="k">const</span> hoje = () =&gt; <span class="s">"Segunda"</span>;
+<span class="k">const</span> triplo = n =&gt; n * <span class="n">3</span>;
+<span class="k">const</span> media = (a, b) =&gt;
+  (a + b) / <span class="n">2</span>;</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">6 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
+  <h2>O erro das chaves sem return</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com chaves, o corpo vira um <b>bloco</b>: o <code>return</code> precisa ser escrito.</p>
+<p>Esquecer o <code>return</code> é o erro mais comum com arrows: a função roda, mas devolve <code>undefined</code>.</p></div><div class="col"><pre class=""><span class="c">// ERRADO: chaves sem return</span>
+<span class="k">const</span> soma = (a, b) =&gt; { a + b };
+console.log(soma(<span class="n">2</span>, <span class="n">3</span>));
+<span class="c">// mostra: undefined</span>
+
+<span class="c">// CERTO</span>
+<span class="k">const</span> soma2 = (a, b) =&gt; a + b;</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">7 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
+  <h2>Arrow como argumento</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A arrow brilha quando a função é <b>passada para outra função</b>, que vai chamá-la depois.</p>
+<p><code>setTimeout</code> é uma função pronta do navegador: ela espera alguns <b>milissegundos</b> (mil milissegundos são 1 segundo) e então chama a função recebida.</p>
+<p>Você vai ver isso a fundo na Aula 10, de callbacks.</p></div><div class="col"><pre class="">console.log(<span class="s">"Preparar..."</span>);
+
+setTimeout(() =&gt; {
+  console.log(<span class="s">"Já!"</span>);
+}, <span class="n">1000</span>);</pre>
+<pre class="term">Preparar...
+Já!</pre>
+<p class="muted">O "Já!" aparece depois de 1 segundo.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">8 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 09</span></div>
+  <h2>function ou arrow?</h2>
+  <div class="body"><div class="cols"><div class="col"><table><tr><th>Situação</th><th>Prefira</th></tr><tr><td>função curta, de uma expressão</td><td>arrow</td></tr><tr><td>função passada como argumento</td><td>arrow</td></tr><tr><td>função grande, com várias linhas</td><td>as duas servem</td></tr><tr><td>método de objeto que usa <code>this</code></td><td><code>function</code> (Aula 32)</td></tr></table></div><div class="col"><div class="box note"><b>Uma diferença de ordem</b><p>Uma <code>function</code> declarada pode ser chamada <b>antes</b> da linha onde foi escrita. A arrow guardada em <code>const</code>, não: o nome só existe depois da linha. Você vai ver o porquê na Aula 11 (hoisting).</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">9 / 20</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 09</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Função anônima</b></td><td>função sem nome próprio, guardada numa variável ou passada como argumento</td></tr><tr><td><b>Arrow function</b></td><td>função escrita com a seta: <code>(a, b) =&gt; a + b</code></td></tr><tr><td><b>Seta</b> (<code>=&gt;</code>)</td><td>separa os parâmetros do corpo da arrow</td></tr><tr><td><b>Return implícito</b></td><td>sem chaves, o valor da expressão é devolvido sem escrever <code>return</code></td></tr><tr><td><b>setTimeout</b></td><td>chama uma função depois de um tempo</td></tr><tr><td><b>Milissegundo</b></td><td>a milésima parte de um segundo: 1000 ms = 1 s</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">10 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 09</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Arrow functions</h4> <p>· funções mais curtas</p></div></div><div class="srow"><div class="node"><h4>Seta</h4><p>parâmetros <code>=&gt;</code> corpo</p><p><code>(a, b) =&gt; { }</code></p></div><div class="node"><h4>Return implícito</h4><p>uma expressão, sem chaves</p><p><code>(a, b) =&gt; a + b</code></p></div><div class="node"><h4>Parênteses</h4><p>um parâmetro: opcionais</p><p><code>n =&gt; n * 2</code></p></div></div><div class="srow"><div class="node"><h4>Guardar</h4><p>a função é um valor</p><p><code>const dobro = n =&gt; n * 2;</code></p></div><div class="node"><h4>Passar</h4><p>arrow como argumento</p><p><code>setTimeout(() =&gt; { }, 1000)</code></p></div><div class="node"><h4>Escolher</h4><p>curta: arrow</p><p>com <code>this</code>: <code>function</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">11 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 09</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Chaves sem return</h4><p>devolve <code>undefined</code></p><p><code>(a, b) =&gt; { a + b }</code></p></div><div class="node"><h4>Antes da linha</h4><p>a arrow em <code>const</code> não existe ainda</p><p>Aula 11</p></div><div class="node"><h4>Ponto e vírgula</h4><p>é uma atribuição</p><p><code>};</code> no fim</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">12 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 09</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula09</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">IMC: 22.9
+Faixa: peso normal
+16 42
+Treino às 18h
+Mesmo valor? true</pre>
+<div class="box tip"><b>Mude e rode de novo</b><p>Troque o peso para <b>90</b> e veja a faixa mudar.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">13 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// tradicional, para comparar</span>
+<span class="k">function</span> imcAntigo(peso, altura) {
+  <span class="k">return</span> peso / (altura * altura);
+}
+
+<span class="c">// arrow: (parâmetros) =&gt; { corpo }</span>
+<span class="k">const</span> imc = (peso, altura) =&gt; {
+  <span class="k">return</span> peso / (altura * altura);
+};</pre></div><div class="col"><p>As duas funções fazem a mesma conta.</p>
+<p>A arrow fica guardada numa <code>const</code>; a seta <code>=&gt;</code> fica entre os parâmetros e o corpo.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">14 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// uma expressão só: sem chaves e</span>
+<span class="c">// com o return implícito</span>
+<span class="k">const</span> quadrado = (n) =&gt; n * n;
+
+<span class="c">// um parâmetro: os parênteses</span>
+<span class="c">// são opcionais</span>
+<span class="k">const</span> dobro = n =&gt; n * <span class="n">2</span>;
+
+<span class="c">// sem parâmetros: parênteses vazios</span>
+<span class="k">const</span> treino = () =&gt; <span class="s">"Treino às 18h"</span>;</pre></div><div class="col"><p>Com <b>uma expressão só</b>, as chaves e o <code>return</code> saem: o valor é devolvido sozinho.</p>
+<p>Com um parâmetro, os parênteses podem sair; sem nenhum, ficam vazios.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">15 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// arrow com ternário em várias linhas</span>
+<span class="k">const</span> faixa = (valor) =&gt;
+  valor &lt; <span class="n">18.5</span> ? <span class="s">"abaixo do peso"</span>
+  : valor &lt; <span class="n">25</span> ? <span class="s">"peso normal"</span>
+  : <span class="s">"acima do peso"</span>;</pre></div><div class="col"><p>O corpo pode continuar nas linhas de baixo.</p>
+<p>O ternário encadeado devolve uma das três faixas.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">16 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 09</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="k">const</span> r = imc(<span class="n">70</span>, <span class="n">1.75</span>);
+console.log(<span class="s">`IMC: ${r.toFixed(1)}`</span>);
+console.log(<span class="s">`Faixa: ${faixa(r)}`</span>);
+console.log(quadrado(<span class="n">4</span>), dobro(<span class="n">21</span>));
+console.log(treino());
+
+<span class="k">const</span> antigo = imcAntigo(<span class="n">70</span>, <span class="n">1.75</span>);
+console.log(<span class="s">"Mesmo valor?"</span>, antigo === r);</pre></div><div class="col"><p>As arrows são chamadas como qualquer função: nome e argumentos.</p>
+<p>O IMC da função tradicional e o da arrow são iguais: <code>true</code>.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">17 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 09</span></div>
+  <h2>Parte 1 · Reescreva como arrow</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Reescreva cada função como arrow function, com return implícito quando der.</p>
+<pre class=""><span class="k">function</span> triplo(n) {
+  <span class="k">return</span> n * <span class="n">3</span>;
+}
+<span class="k">function</span> ola() {
+  <span class="k">return</span> <span class="s">"Olá!"</span>;
+}
+<span class="k">function</span> maior(a, b) {
+  <span class="k">return</span> a &gt; b ? a : b;
+}</pre></div><div class="col"><p>Depois, responda: o que mostra cada linha?</p>
+<pre class=""><span class="k">const</span> f = x =&gt; x + <span class="n">1</span>;
+<span class="k">const</span> g = (x) =&gt; { x * <span class="n">2</span> };
+console.log(f(<span class="n">4</span>));
+console.log(g(<span class="n">4</span>));</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">18 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 09</span></div>
+  <h2>Parte 2 · Mensalidade da academia</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>mensalidade.js</code> só com arrow functions:</p>
+<ol><li><code>desconto(meses)</code>: devolve 15 para 12 meses ou mais, 10 para 6 ou mais e 0 para os outros;</li><li><code>total(preco, meses)</code>: devolve o preço vezes os meses, já com o desconto;</li><li>mostre o total de um plano de <b>12 meses</b> a R$ 90.</li></ol></div><div class="col"><pre class="term">Plano de 12 meses
+Desconto: 15%
+Total: R$ 918.00</pre>
+<p class="muted">Um jeito possível de a tela ficar.</p>
+<div class="box tip"><b>Dica</b><p>Uma arrow pode chamar outra: <code>total</code> usa <code>desconto</code>.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">19 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 09</span></div>
+  <h2>Quatro arrows com defeito</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Cada linha tem um erro. Descubra o que acontece ao chamar cada função e corrija.</p>
+<pre class=""><span class="k">const</span> a = (n) =&gt; { n * n };
+<span class="k">const</span> b = n, m =&gt; n + m;
+<span class="k">const</span> c = () =&gt; <span class="k">return</span> <span class="n">5</span>;
+<span class="k">const</span> d = (x) =&gt;
+  { valor: x };</pre></div><div class="col"><h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Com chaves, escrevi o <code>return</code>?</li><li>Dois parâmetros ou mais estão entre parênteses?</li></ul>
+<div class="box tip"><b>Na letra d</b><p>As chaves foram entendidas como bloco, não como objeto. Pesquise como uma arrow devolve um objeto (Aula 16).</p></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 10 · Callbacks</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 09</span><span class="pg">20 / 20</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

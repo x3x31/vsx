@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 38 · Fetch API e requisições HTTP · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 38 · Fetch API e requisições HTTP</span>
+  <div class="bar-actions">
+    <a href="38-fetch.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 38</p>
+    <h1>Fetch API e requisições HTTP</h1>
+    <div class="rule"></div>
+    <p class="sub">Pedir dados a um servidor pela internet com fetch e ler a resposta em JSON.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>endereco.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 38</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar <b>cliente</b>, <b>servidor</b>, <b>requisição</b> e <b>resposta</b>.</li><li>Ler as partes de uma <b>URL</b> de uma <b>API</b>.</li><li>Fazer uma requisição com <code>fetch</code>.</li><li>Ler o <b>status</b> e o <b>corpo</b> da resposta com <code>json()</code>.</li><li>Reconhecer os principais <b>códigos de status</b> do HTTP.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">2 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 38</span></div>
+  <h2>Cliente e servidor</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>cliente</b> é o programa que <b>pede</b>: o seu navegador, o seu app. O <b>servidor</b> é o computador que <b>responde</b>, lá na internet.</p>
+<p>O pedido é a <b>requisição</b> (request). O que volta é a <b>resposta</b> (response).</p>
+<p>As regras dessa conversa são o <b>HTTP</b> (Protocolo de Transferência de Hipertexto): a "língua" da web.</p></div><div class="col"><pre class="term">cliente (navegador)
+   │  requisição: "o CEP 01001000"
+   ▼
+servidor (viacep.com.br)
+   │  resposta: 200 + os dados
+   ▼
+cliente mostra o endereço</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">3 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 38</span></div>
+  <h2>API: o cardápio do servidor</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>API</b> (Interface de Programação de Aplicações) é o conjunto de <b>pedidos</b> que um servidor aceita, como o cardápio de um restaurante.</p>
+<p>Cada pedido tem um endereço, o <b>endpoint</b>. A resposta costuma vir em <b>JSON</b> (Aula 30).</p>
+<p>A ViaCEP é uma API pública e gratuita: recebe um CEP e devolve o endereço.</p></div><div class="col"><pre class="">{
+  "cep": "01001-000",
+  "logradouro": "Praça da Sé",
+  "bairro": "Sé",
+  "localidade": "São Paulo",
+  "uf": "SP",
+  "ddd": "11"
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">4 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 38</span></div>
+  <h2>As partes de uma URL</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A <b>URL</b> é o endereço completo do pedido:</p>
+<ul><li>o <b>protocolo</b>: <code>https://</code> (o HTTP com segurança);</li><li>o <b>domínio</b>: o nome do servidor;</li><li>o <b>caminho</b>: o endpoint, o que se pede;</li><li>a <b>consulta</b> (query string), depois do <code>?</code>: opções no formato <code>nome=valor</code>, separadas por <code>&amp;</code>.</li></ul></div><div class="col"><pre class="term">https://viacep.com.br/ws/01001000/json/
+└─┬───┘ └────┬──────┘└──────┬───────┘
+protocolo  domínio       caminho
+
+https://site.com/busca?q=gato&amp;pag=2
+                       └────┬──────┘
+                         consulta</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">5 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 38</span></div>
+  <h2>fetch: fazer a requisição</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A função <b><code>fetch(url)</code></b> manda a requisição e devolve uma <b>Promise</b> (Aula 36) da resposta.</p>
+<p>Com <code>await</code> (Aula 37), a <code>const</code> recebe a resposta quando ela chega. O programa não trava enquanto isso.</p>
+<p>A resposta é um objeto <b><code>Response</code></b>, que traz o status e os cabeçalhos, mas ainda <b>não</b> os dados.</p></div><div class="col"><pre class=""><span class="k">const</span> api = <span class="s">"https://viacep.com.br/ws/"</span>;
+
+<span class="k">async</span> <span class="k">function</span> buscar() {
+  <span class="k">const</span> url = api + <span class="s">"01001000/json/"</span>;
+  <span class="k">const</span> resp = <span class="k">await</span> fetch(url);
+
+  console.log(resp.status);   <span class="c">// 200</span>
+  console.log(resp.ok);   <span class="c">// true</span>
+}
+buscar();</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">6 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 38</span></div>
+  <h2>Ler o corpo da resposta</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Os dados vêm no <b>corpo</b> (body) da resposta. Para ler:</p>
+<ul><li><b><code>resp.json()</code></b>: lê o JSON e devolve o objeto;</li><li><b><code>resp.text()</code></b>: devolve o texto puro.</li></ul>
+<p>Os dois também devolvem uma <b>Promise</b>: precisam de outro <code>await</code>.</p>
+<p>Os <b>cabeçalhos</b> (headers) são informações sobre a resposta, como o tipo: <code>resp.headers.get("content-type")</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> resp = <span class="k">await</span> fetch(url);
+<span class="k">const</span> dados = <span class="k">await</span> resp.json();
+
+console.log(dados.localidade);
+<span class="c">// São Paulo</span>
+console.log(dados.uf);
+<span class="c">// SP</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">7 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 38</span></div>
+  <h2>O mesmo com then</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Sem <code>async</code>, o <code>fetch</code> também funciona com o <code>then</code> da Aula 36: um <code>then</code> para a resposta, outro para os dados.</p>
+<p>O <code>catch</code> pega o erro de <b>rede</b>: sem internet ou com o servidor fora do ar.</p></div><div class="col"><pre class="">fetch(url)
+  .then((resp) =&gt; resp.json())
+  .then((dados) =&gt; {
+    console.log(dados.localidade);
+  })
+  .<span class="k">catch</span>((e) =&gt; {
+    console.log(<span class="s">"Sem rede:"</span>, e.message);
+  });</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">8 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 38</span></div>
+  <h2>Os códigos de status</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>status</b> é um número que diz como foi o pedido. O primeiro algarismo diz o tipo.</p>
+<p>O <b><code>resp.ok</code></b> é <code>true</code> quando o status vai de 200 a 299.</p></div><div class="col"><table><tr><th>Status</th><th>Quer dizer</th></tr><tr><td><b>200</b> OK</td><td>deu certo</td></tr><tr><td><b>201</b> Created</td><td>criado</td></tr><tr><td><b>400</b> Bad Request</td><td>pedido mal feito</td></tr><tr><td><b>401</b> Unauthorized</td><td>falta login</td></tr><tr><td><b>404</b> Not Found</td><td>não existe</td></tr><tr><td><b>500</b> Server Error</td><td>erro no servidor</td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">9 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 38</span></div>
+  <h2>Cuidados com o fetch</h2>
+  <div class="body"><table><tr><th>Cuidado</th><th>Por quê</th></tr><tr><td>esquecer o <code>await</code> no <code>json()</code></td><td>vem a Promise, e não os dados</td></tr><tr><td>precisa de internet</td><td>sem rede, o <code>fetch</code> é rejeitado</td></tr><tr><td>o servidor precisa permitir</td><td>é o <b>CORS</b> (Compartilhamento entre Origens): o servidor diz quais sites podem pedir</td></tr><tr><td>usar <code>https://</code></td><td>páginas seguras não pedem a endereços <code>http://</code></td></tr></table>
+<div class="box note"><b>No vsx</b><p>Os exemplos com <code>fetch</code> precisam de internet. As APIs desta aula são gratuitas e não pedem cadastro.</p></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">10 / 20</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 38</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Cliente / servidor</b></td><td>quem pede / quem responde</td></tr><tr><td><b>Requisição / resposta</b></td><td>o pedido / o que volta</td></tr><tr><td><b>HTTP</b></td><td>as regras da conversa na web</td></tr><tr><td><b>API</b></td><td>os pedidos que um servidor aceita</td></tr><tr><td><b>Endpoint</b></td><td>o endereço de um pedido na API</td></tr><tr><td><b>URL</b></td><td>protocolo + domínio + caminho + consulta</td></tr><tr><td><b><code>fetch</code></b></td><td>faz a requisição e devolve a Promise da resposta</td></tr><tr><td><b>Status</b></td><td>número que diz como foi o pedido (200, 404…)</td></tr><tr><td><b>Corpo / cabeçalhos</b></td><td>os dados / as informações sobre a resposta</td></tr><tr><td><b>CORS</b></td><td>a permissão do servidor para outros sites pedirem</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">11 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 38</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>HTTP</h4> <p>· a conversa na web</p></div></div><div class="srow"><div class="node"><h4>Cliente</h4><p>pede</p><p>a requisição</p></div><div class="node"><h4>Servidor</h4><p>responde</p><p>a resposta</p></div><div class="node"><h4>API</h4><p>o cardápio</p><p>cada pedido é um endpoint</p></div></div><div class="srow"><div class="node root"><h4>URL</h4> <p>· o endereço do pedido</p></div></div><div class="srow"><div class="node"><h4>Protocolo</h4><p><code>https://</code></p><p>com segurança</p></div><div class="node"><h4>Domínio e caminho</h4><p><code>viacep.com.br/ws/...</code></p><p>o servidor e o pedido</p></div><div class="node"><h4>Consulta</h4><p><code>?q=gato&amp;pag=2</code></p><p>as opções</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">12 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 38</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>fetch</h4> <p>· pedir e ler</p></div></div><div class="srow"><div class="node"><h4>Pedir</h4><p><code>await fetch(url)</code></p><p>a resposta</p></div><div class="node"><h4>Ler</h4><p><code>await resp.json()</code></p><p>os dados</p></div><div class="node"><h4>Status</h4><p><code>resp.status</code>, <code>resp.ok</code></p><p>como foi</p></div></div><div class="srow"><div class="node root"><h4>Códigos</h4> <p>· o primeiro algarismo</p></div></div><div class="srow"><div class="node"><h4>2xx</h4><p>deu certo</p><p>200, 201</p></div><div class="node"><h4>4xx</h4><p>erro no pedido</p><p>400, 401, 404</p></div><div class="node"><h4>5xx</h4><p>erro no servidor</p><p>500</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">13 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 38</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 38</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula38</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol>
+<p>É preciso estar com <b>internet</b>.</p></div><div class="col"><pre class="term">Buscando o CEP...
+Status: 200
+Rua: Praça da Sé
+Bairro: Sé
+Cidade: São Paulo
+Estado: SP</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">14 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 38</span></div>
+  <h2>O coração do exemplo (1/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O endereço da API e o CEP formam a URL. O <code>fetch</code> manda o pedido, e o <code>await</code> espera a resposta: o status 200 diz que deu certo.</p></div><div class="col"><pre><span class="k">const</span> API = <span class="s">"https://viacep.com.br/ws/"</span>;
+
+<span class="k">async</span> <span class="k">function</span> buscarEndereco(cep) {
+  <span class="k">const</span> url = API + cep + <span class="s">"/json/"</span>;
+
+  <span class="c">// 1. a requisição: pede ao servidor</span>
+  <span class="k">const</span> resp = <span class="k">await</span> fetch(url);
+  console.log(<span class="s">"Status:"</span>, resp.status);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">15 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 38</span></div>
+  <h2>O coração do exemplo (2/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>json()</code> lê o corpo e devolve um objeto comum. Cada campo é lido pelo nome que a API usa: <code>logradouro</code> é a rua.</p></div><div class="col"><pre>  <span class="c">// 2. o corpo da resposta, de JSON</span>
+  <span class="k">const</span> dados = <span class="k">await</span> resp.json();
+  console.log(<span class="s">"Rua:"</span>, dados.logradouro);
+  console.log(<span class="s">"Bairro:"</span>, dados.bairro);
+  <span class="k">const</span> cidade = dados.localidade;
+  console.log(<span class="s">"Cidade:"</span>, cidade);
+  console.log(<span class="s">"Estado:"</span>, dados.uf);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">16 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 38</span></div>
+  <h2>O coração do exemplo (3/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>"Buscando o CEP..." aparece <b>primeiro</b>: enquanto a resposta não chega, o programa segue.</p></div><div class="col"><pre>buscarEndereco(<span class="s">"01001000"</span>);
+console.log(<span class="s">"Buscando o CEP..."</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">17 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 38</span></div>
+  <h2>Parte 1 · O que acontece?</h2>
+  <div class="body"><p>Responda, pensando no exemplo da aula:</p>
+<div class="fill"><div>a) Na URL <code>https://viacep.com.br/ws/01001000/json/</code>, qual é o domínio?</div><div class="blank"></div><div>b) O que a <code>const resp</code> guarda depois do <code>await fetch(url)</code>?</div><div class="blank"></div><div>c) E se faltar o <code>await</code> no <code>resp.json()</code>?</div><div class="blank"></div><div>d) Um pedido de uma página que não existe volta com qual status?</div><div class="blank"></div><div>e) O <code>resp.ok</code> de um status 500 é <code>true</code> ou <code>false</code>?</div><div class="blank"></div><div>f) Sem internet, o que acontece com o <code>fetch</code>?</div><div class="blank"></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">18 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 38</span></div>
+  <h2>Parte 2 · Um usuário de teste</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><p>A <b>JSONPlaceholder</b> é uma API de <b>testes</b>: os dados são inventados e sempre os mesmos.</p>
+<p>Crie no vsx o arquivo <code>usuario.js</code>:</p>
+<ol><li>Peça o endpoint <code>/users/1</code> do servidor <code>jsonplaceholder.typicode.com</code>, com <code>https://</code>.</li><li>Mostre o status, o nome, o e-mail e a cidade. A cidade fica dentro de <code>address</code>.</li></ol></div><div class="col"><pre class="term">Status: 200
+Nome: Leanne Graham
+E-mail: Sincere@april.biz
+Cidade: Gwenborough</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">19 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 38</span></div>
+  <h2>Três capitais</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><p>Com a ViaCEP, busque <b>ao mesmo tempo</b>, com <code>Promise.all</code> (Aula 37), estes CEPs:</p>
+<ul><li><code>59010000</code> (Natal)</li><li><code>40010000</code> (Salvador)</li><li><code>20040020</code> (Rio de Janeiro)</li></ul>
+<p>Mostre a cidade, o estado e o <b>DDD</b> (o campo <code>ddd</code>) de cada um, na ordem da lista.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Os três pedidos saem juntos, e não um depois do outro?</li></ul></div><div class="col"><pre class="term">Natal/RN, DDD 84
+Salvador/BA, DDD 71
+Rio de Janeiro/RJ, DDD 21</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 39 · "Métodos HTTP: GET, POST, PUT, PATCH e DELETE"</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 38</span><span class="pg">20 / 20</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

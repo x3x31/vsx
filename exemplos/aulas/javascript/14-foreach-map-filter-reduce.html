@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 14 · Métodos forEach, map, filter e reduce · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 14 · Métodos forEach, map, filter e reduce</span>
+  <div class="bar-actions">
+    <a href="14-foreach-map-filter-reduce.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 14</p>
+    <h1>Métodos forEach, map, filter e reduce</h1>
+    <div class="rule"></div>
+    <p class="sub">Percorrer, transformar, filtrar e resumir uma lista entregando um callback para cada elemento.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>notas.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 14</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Fazer algo com cada elemento usando <b><code>forEach</code></b>.</li><li>Criar um array transformado com <b><code>map</code></b>.</li><li>Separar os elementos que passam num teste com <b><code>filter</code></b>.</li><li>Resumir a lista num valor só com <b><code>reduce</code></b>, e encadear os métodos.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">2 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Callbacks para cada elemento</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Na Aula 10 você viu que um callback é uma função entregue para outra chamar.</p>
+<p>Os métodos desta aula recebem um callback e o chamam <b>uma vez para cada elemento</b> do array, mandando o elemento como argumento.</p>
+<p>Assim não é preciso escrever o <code>for</code> com índice: o método percorre a lista.</p></div><div class="col"><pre class=""><span class="k">const</span> nomes = [<span class="s">"Ana"</span>, <span class="s">"Bia"</span>];
+
+<span class="c">// com for</span>
+<span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; nomes.length; i++) {
+  console.log(nomes[i]);
+}
+
+<span class="c">// com forEach</span>
+nomes.forEach((nome) =&gt; {
+  console.log(nome);
+});</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">3 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>forEach: fazer algo com cada um</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>forEach</code></b> ("para cada") chama o callback para cada elemento.</p>
+<p>O callback recebe o <b>elemento</b> e, se quiser, o <b>índice</b> como segundo parâmetro.</p>
+<p>O <code>forEach</code> <b>não devolve</b> nada: serve para <b>fazer</b> algo, como mostrar.</p></div><div class="col"><pre class=""><span class="k">const</span> frutas = [<span class="s">"uva"</span>, <span class="s">"kiwi"</span>];
+
+frutas.forEach((f, i) =&gt; {
+  console.log(<span class="s">`${i}: ${f}`</span>);
+});</pre>
+<pre class="term">0: uva
+1: kiwi</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">4 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>map: transformar cada um</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>map</code></b> ("mapear") devolve um array <b>novo</b>, do mesmo tamanho, com o que o callback <b>devolveu</b> para cada elemento.</p>
+<p>O array original <b>não muda</b>.</p>
+<p>Use para converter: preços com desconto, nomes em maiúsculas, textos em números.</p></div><div class="col"><pre class=""><span class="k">const</span> precos = [<span class="n">10</span>, <span class="n">20</span>, <span class="n">30</span>];
+
+<span class="k">const</span> comDesconto =
+  precos.map((p) =&gt; p * <span class="n">0.9</span>);
+
+console.log(comDesconto.join(<span class="s">" "</span>));
+<span class="c">// 9 18 27</span>
+console.log(precos.join(<span class="s">" "</span>));
+<span class="c">// 10 20 30: não mudou</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">5 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>filter: só os que passam</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>filter</code></b> ("filtrar") devolve um array novo só com os elementos em que o callback devolveu <b><code>true</code></b>.</p>
+<p>O callback é um <b>teste</b>: uma condição que dá <code>true</code> ou <code>false</code>.</p>
+<p>O novo array pode ser menor, ou até vazio.</p></div><div class="col"><pre class=""><span class="k">const</span> idades = [<span class="n">12</span>, <span class="n">17</span>, <span class="n">18</span>, <span class="n">25</span>, <span class="n">15</span>];
+
+<span class="k">const</span> adultos =
+  idades.filter((i) =&gt; i &gt;= <span class="n">18</span>);
+
+console.log(adultos.join(<span class="s">" "</span>));
+<span class="c">// 18 25</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">6 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>reduce: resumir num valor só</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>reduce</code></b> ("reduzir") passa por todos os elementos juntando tudo num <b>acumulador</b>.</p>
+<p>O callback recebe o acumulado até agora e o elemento, e <b>devolve o novo acumulado</b>. O segundo argumento do <code>reduce</code> é o valor <b>inicial</b>.</p></div><div class="col"><pre class=""><span class="k">const</span> gastos = [<span class="n">12</span>, <span class="n">30</span>, <span class="n">8</span>];
+
+<span class="k">const</span> total = gastos.reduce(
+  (acc, g) =&gt; acc + g,
+  <span class="n">0</span>   <span class="c">// o acumulador começa em 0</span>
+);
+console.log(total);   <span class="c">// 50</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">7 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Como o reduce soma</h2>
+  <div class="body"><div class="cols"><div class="col"><table><tr><th>Volta</th><th><code>acc</code></th><th>elemento</th><th>devolve</th></tr><tr><td>1</td><td><code>0</code> (inicial)</td><td><code>12</code></td><td><code>12</code></td></tr><tr><td>2</td><td><code>12</code></td><td><code>30</code></td><td><code>42</code></td></tr><tr><td>3</td><td><code>42</code></td><td><code>8</code></td><td><code>50</code></td></tr></table></div><div class="col"><p>A cada volta, o que o callback devolve vira o <code>acc</code> da próxima.</p>
+<p>Depois da última volta, o <code>reduce</code> devolve o acumulado: <b>50</b>.</p>
+<div class="box tip"><b>Não esqueça o inicial</b><p>Sem o <code>0</code>, o <code>reduce</code> começa pelo primeiro elemento. Numa lista vazia, isso dá erro.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">8 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Encadear os métodos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>map</code> e <code>filter</code> devolvem <b>arrays</b>: dá para chamar o próximo método direto no resultado. Isso se chama <b>encadear</b>.</p>
+<p>Escreva um método por linha, começando com o ponto: fica fácil ler a sequência.</p></div><div class="col"><pre class=""><span class="k">const</span> precos = [<span class="n">5</span>, <span class="n">40</span>, <span class="n">12</span>, <span class="n">60</span>];
+
+<span class="k">const</span> total = precos
+  .filter((p) =&gt; p &gt; <span class="n">10</span>)
+  .map((p) =&gt; p * <span class="n">2</span>)
+  .reduce((acc, p) =&gt; acc + p, <span class="n">0</span>);
+
+console.log(total);   <span class="c">// 224</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">9 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Qual método usar?</h2>
+  <div class="body"><div class="cols"><div class="col"><table><tr><th>Quero</th><th>Método</th><th>Devolve</th></tr><tr><td>fazer algo com cada um</td><td><code>forEach</code></td><td>nada</td></tr><tr><td>transformar cada um</td><td><code>map</code></td><td>array do mesmo tamanho</td></tr><tr><td>ficar só com alguns</td><td><code>filter</code></td><td>array igual ou menor</td></tr><tr><td>um resultado só</td><td><code>reduce</code></td><td>um valor</td></tr></table></div><div class="col"><div class="box goal"><b>Nenhum muda o original</b><p>Os quatro métodos <b>não mudam</b> o array: <code>map</code>, <code>filter</code> e <code>reduce</code> devolvem valores novos.</p></div>
+<div class="box note"><b>Callback com return</b><p>Com chaves, o callback do <code>map</code> e do <code>filter</code> precisa do <code>return</code> (Aula 09).</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">10 / 22</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 14</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>forEach</b></td><td>chama o callback para cada elemento; não devolve nada</td></tr><tr><td><b>map</b></td><td>devolve um array novo com cada elemento transformado</td></tr><tr><td><b>filter</b></td><td>devolve um array novo com os elementos que passam no teste</td></tr><tr><td><b>reduce</b></td><td>junta todos os elementos num valor só</td></tr><tr><td><b>Acumulador</b></td><td>o valor que o <code>reduce</code> vai juntando, volta a volta</td></tr><tr><td><b>Valor inicial</b></td><td>o valor do acumulador antes da primeira volta</td></tr><tr><td><b>Encadear</b></td><td>chamar um método direto no resultado do outro</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">11 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 14</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Métodos com callback</h4> <p>· um callback para cada elemento</p></div></div><div class="srow"><div class="node"><h4>forEach</h4><p>faz algo</p><p>não devolve nada</p></div><div class="node"><h4>map</h4><p>transforma</p><p>array do mesmo tamanho</p></div><div class="node"><h4>filter</h4><p>testa</p><p>só os <code>true</code></p></div></div><div class="srow"><div class="node"><h4>reduce</h4><p>resume</p><p><code>(acc, x) =&gt; acc + x, 0</code></p></div><div class="node"><h4>Encadear</h4><p>um método por linha</p><p><code>.filter().map()</code></p></div><div class="node"><h4>Original</h4><p>nenhum muda</p><p>todos devolvem valores novos</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">12 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 14</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Chaves sem return</h4><p>o <code>map</code> dá <code>undefined</code></p><p>use <code>return</code> ou tire as chaves</p></div><div class="node"><h4>Inicial do reduce</h4><p>sempre informe</p><p><code>, 0</code> no fim</p></div><div class="node"><h4>forEach</h4><p>não devolve</p><p>use <code>map</code> para um array novo</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">13 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 14</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula14</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Aluno 1: 7.5
+Aluno 2: 4
+Aluno 3: 9
+Aluno 4: 6
+Aluno 5: 3.5
+Aluno 6: 8
+Bônus: 8.5 5 10 7 4.5 9
+Aprovados: 7.5 9 6 8
+Média: 6.33
+Faltam: 4.5</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">14 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>forEach</code> chama a arrow uma vez para <b>cada</b> nota.</p>
+<p>O primeiro parâmetro é o elemento; o segundo, o índice. Ele não devolve nada: só mostra.</p></div><div class="col"><pre><span class="k">const</span> notas = [<span class="n">7.5</span>, <span class="n">4</span>, <span class="n">9</span>, <span class="n">6</span>, <span class="n">3.5</span>, <span class="n">8</span>];
+
+<span class="c">// forEach: faz algo com cada um</span>
+notas.forEach((n, i) =&gt; {
+  console.log(<span class="s">`Aluno ${i + 1}: ${n}`</span>);
+});</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">15 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>map</code> devolve um array <b>novo</b>, do mesmo tamanho, com o que a arrow devolveu para cada nota.</p>
+<p><code>notas</code> continua igual.</p></div><div class="col"><pre><span class="c">// map: um array NOVO, transformado</span>
+<span class="k">const</span> bonus =
+  notas.map((n) =&gt; n + <span class="n">1</span>);
+console.log(<span class="s">"Bônus:"</span>, bonus.join(<span class="s">" "</span>));</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">16 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>filter</code> devolve um array novo só com os elementos em que a arrow devolveu <code>true</code>: as notas de 6 para cima.</p></div><div class="col"><pre><span class="c">// filter: só os que passam no teste</span>
+<span class="k">const</span> aprovados =
+  notas.filter((n) =&gt; n &gt;= <span class="n">6</span>);
+console.log(<span class="s">"Aprovados:"</span>,
+  aprovados.join(<span class="s">" "</span>));</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">17 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>reduce</code> vai juntando as notas no <b>acumulador</b> <code>acc</code>, que começa em 0.</p>
+<p>Cada volta devolve o novo acumulado: no fim, a soma, 38. A média é a soma dividida pela quantidade.</p></div><div class="col"><pre><span class="c">// reduce: junta tudo num valor só</span>
+<span class="k">const</span> soma =
+  notas.reduce((acc, n) =&gt; acc + n, <span class="n">0</span>);
+<span class="k">const</span> media = soma / notas.length;
+console.log(<span class="s">"Média:"</span>, media.toFixed(<span class="n">2</span>));</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">18 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Cada método devolve um array, então dá para chamar o próximo direto.</p>
+<p>Filtra as notas abaixo de 6, calcula quanto falta para cada uma e soma: 2 + 2.5 = 4.5.</p></div><div class="col"><pre><span class="c">// encadear: um método depois do outro</span>
+<span class="k">const</span> faltam = notas
+  .filter((n) =&gt; n &lt; <span class="n">6</span>)
+  .map((n) =&gt; <span class="n">6</span> - n)
+  .reduce((acc, f) =&gt; acc + f, <span class="n">0</span>);
+console.log(<span class="s">"Faltam:"</span>, faltam);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">19 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 14</span></div>
+  <h2>Parte 1 · Qual é o resultado?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com o array ao lado, escreva o resultado de cada linha.</p>
+<div class="fill"><div>a) `v.map((x)</div><div class="answer">x * 10)` ___</div><div>b) `v.filter((x)</div><div class="answer">x % 2 === 0)` ___</div><div>c) `v.reduce((a, x)</div><div class="answer">a + x, 0)` ___</div><div>d) `v.filter((x)</div><div class="answer">x &gt; 3).length` ___</div><div>e) `v.map((x)</div><div class="answer">{ x * 2 })` ___</div></div></div><div class="col"><pre class=""><span class="k">const</span> v = [<span class="n">3</span>, <span class="n">6</span>, <span class="n">1</span>, <span class="n">8</span>, <span class="n">4</span>];</pre>
+<div class="box tip"><b>Na letra e</b><p>Tem chaves. Tem <code>return</code>?</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">20 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 14</span></div>
+  <h2>Parte 2 · Carrinho da papelaria</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>papelaria.js</code> com os preços <code>[2.5, 12, 7.9, 1.2, 25]</code>. Sem usar <code>for</code>, mostre:</p>
+<ol><li>cada preço com <code>forEach</code>, no formato <code>R$ 2.50</code>;</li><li>os preços com <b>10% de aumento</b>, com <code>map</code>;</li><li>só os itens de <b>até R$ 10</b>, com <code>filter</code>;</li><li>o <b>total</b> da compra, com <code>reduce</code>.</li></ol></div><div class="col"><pre class="term">R$ 2.50
+...
+Com aumento: 2.75 13.20 ...
+Até R$ 10: 2.5 7.9 1.2
+Total: R$ 48.60</pre>
+<p class="muted">Um jeito possível de a tela ficar.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">21 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 14</span></div>
+  <h2>O maior e o menor com reduce</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com <code>reduce</code>, descubra o <b>maior</b> e o <b>menor</b> número de <code>[17, 4, 29, 11, 8]</code>, sem usar <code>for</code> nem <code>Math.max</code>.</p>
+<p>Depois, com uma única cadeia <code>filter</code> → <code>map</code> → <code>reduce</code>, calcule a soma dos <b>quadrados</b> dos números ímpares.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Todo <code>reduce</code> tem o valor inicial?</li><li>Os callbacks com chaves têm <code>return</code>?</li></ul></div><div class="col"><pre class="term">Maior: 29
+Menor: 4
+Quadrados: 1251</pre>
+<div class="box tip"><b>Dica</b><p>Para o maior, o acumulador guarda o maior <b>até agora</b>: <code>(m, x) =&gt; x &gt; m ? x : m</code>.</p></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 15 · Métodos find, findIndex e includes</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 14</span><span class="pg">22 / 22</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

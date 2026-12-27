@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Portal do aluno</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <h1>Portal do aluno</h1>
+  <form id="form">
+    <input id="usuario"
+      placeholder="Usuário">
+    <input id="senha" type="password"
+      placeholder="Senha">
+    <button>Entrar</button>
+  </form>
+  <p id="aviso"></p>
+  <section id="painel" hidden>
+    <p id="ola"></p>
+    <ul id="lista-notas"></ul>
+    <button id="sair">Sair</button>
+  </section>
+  <h2>Conversa com o servidor</h2>
+  <ol id="conversa"></ol>
+  <!-- antes, o servidor de mentira -->
+  <script src="servidor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

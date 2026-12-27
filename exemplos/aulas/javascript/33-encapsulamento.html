@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 33 · Encapsulamento, getters e setters · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 33 · Encapsulamento, getters e setters</span>
+  <div class="bar-actions">
+    <a href="33-encapsulamento.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 33</p>
+    <h1>Encapsulamento, getters e setters</h1>
+    <div class="rule"></div>
+    <p class="sub">Proteger os dados de um objeto para que só mudem pelos caminhos que conferem as regras.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>cantina.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 33</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é <b>encapsulamento</b>.</li><li>Criar propriedades <b>privadas</b> com <code>#</code>.</li><li>Escrever <b>getters</b> (<code>get</code>) para ler e <b>setters</b> (<code>set</code>) para mudar com regras.</li><li>Decidir o que fica público e o que fica privado.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">2 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 33</span></div>
+  <h2>O problema: qualquer um muda tudo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na Aula 32, qualquer linha do programa podia escrever <code>conta.saldo = -1000</code>, e o objeto aceitava.</p>
+<p><b>Encapsulamento</b> é <b>esconder</b> os dados de dentro do objeto e deixar mudar só pelos <b>métodos</b> da classe, que conferem as regras.</p>
+<p>É como o caixa eletrônico: você não mexe no cofre, só usa os botões, e eles conferem tudo.</p></div><div class="col"><pre class=""><span class="k">class</span> Conta {
+  constructor() {
+    <span class="k">this</span>.saldo = <span class="n">0</span>;
+  }
+}
+
+<span class="k">const</span> c = <span class="k">new</span> Conta();
+c.saldo = -<span class="n">1000</span>;   <span class="c">// aceita!</span>
+console.log(c.saldo);   <span class="c">// -1000</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">3 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 33</span></div>
+  <h2>Propriedades privadas com #</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma propriedade que começa com <b><code>#</code></b> é <b>privada</b>: só o código <b>dentro</b> da classe enxerga.</p>
+<p>Ela é declarada no corpo da classe, fora do construtor: <code>#saldo = 0;</code>.</p>
+<p>De fora, <code>c.#saldo</code> é um <b>erro</b> de sintaxe: o programa nem roda.</p></div><div class="col"><pre class=""><span class="k">class</span> Conta {
+  #saldo = <span class="n">0</span>;   <span class="c">// privado</span>
+
+  depositar(v) {
+    <span class="k">if</span> (v &gt; <span class="n">0</span>) <span class="k">this</span>.#saldo += v;
+  }
+  ver() {
+    <span class="k">return</span> <span class="k">this</span>.#saldo;
+  }
+}
+<span class="c">// fora: c.#saldo dá erro</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">4 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 33</span></div>
+  <h2>Getter: ler como propriedade</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>getter</b> é um método com <b><code>get</code></b> na frente. Ele é usado <b>sem parênteses</b>, como se fosse uma propriedade: <code>c.saldo</code>, e não <code>c.saldo()</code>.</p>
+<p>Serve para <b>ler</b> um dado privado, ou para calcular um valor na hora, como a média de um aluno.</p></div><div class="col"><pre class=""><span class="k">class</span> Aluno {
+  #notas = [<span class="n">8</span>, <span class="n">6</span>];
+
+  get media() {
+    <span class="k">const</span> s = <span class="k">this</span>.#notas
+      .reduce((t, n) =&gt; t + n, <span class="n">0</span>);
+    <span class="k">return</span> s / <span class="k">this</span>.#notas.length;
+  }
+}
+
+<span class="k">const</span> a = <span class="k">new</span> Aluno();
+console.log(a.media);   <span class="c">// 7</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">5 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 33</span></div>
+  <h2>Setter: mudar com regras</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>setter</b> é um método com <b><code>set</code></b> na frente, que recebe <b>um</b> valor. Ele roda quando alguém <b>atribui</b>: <code>c.saldo = 30</code>.</p>
+<p>Dentro dele, a regra é conferida antes de guardar. Um valor errado é <b>recusado</b> e o dado privado não muda.</p>
+<p>O getter e o setter podem ter o <b>mesmo nome</b>, mas não o mesmo nome da propriedade privada, que tem o <code>#</code>.</p></div><div class="col"><pre class=""><span class="k">class</span> Aluno {
+  #idade = <span class="n">0</span>;
+
+  get idade() {
+    <span class="k">return</span> <span class="k">this</span>.#idade;
+  }
+  set idade(v) {
+    <span class="k">if</span> (v &lt; <span class="n">0</span> || v &gt; <span class="n">120</span>) <span class="k">return</span>;
+    <span class="k">this</span>.#idade = v;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">6 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 33</span></div>
+  <h2>Getter sem setter: só leitura</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com <b>só o getter</b>, a propriedade vira <b>somente leitura</b> (read-only): dá para ler, mas atribuir não faz nada.</p>
+<p>É útil para dados que não devem mudar de fora, como a quantidade de itens ou um código.</p></div><div class="col"><pre class=""><span class="k">class</span> Fila {
+  #itens = [];
+
+  entrar(nome) {
+    <span class="k">this</span>.#itens.push(nome);
+  }
+  get tamanho() {
+    <span class="k">return</span> <span class="k">this</span>.#itens.length;
+  }
+}
+<span class="c">// f.tamanho = 99 não muda nada</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">7 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 33</span></div>
+  <h2>Público ou privado?</h2>
+  <div class="body"><table><tr><th>Público</th><th>Privado (<code>#</code>)</th></tr><tr><td>o que quem usa a classe precisa: <code>dono</code>, <code>comprar()</code></td><td>os dados que têm regras: <code>#saldo</code></td></tr><tr><td>a "fachada" do objeto</td><td>os detalhes de dentro</td></tr><tr><td>pode mudar de fora</td><td>muda só pelos métodos</td></tr></table>
+<div class="box tip"><b>Regra prática</b><p>Comece com tudo privado e abra só o necessário, por métodos, getters e setters.</p></div>
+<div class="box note"><b>O jeito antigo</b><p>Em códigos antigos, um <code>_</code> na frente (<code>_saldo</code>) era só um aviso: "não mexa". O <code>#</code> é proteção de verdade.</p></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">8 / 20</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 33</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Encapsulamento</b></td><td>esconder os dados e deixar mudar só pelos métodos</td></tr><tr><td>**Privado (<code>#</code>)**</td><td>propriedade que só o código da classe enxerga</td></tr><tr><td><b>Público</b></td><td>o que pode ser usado de fora do objeto</td></tr><tr><td>**Getter (<code>get</code>)**</td><td>método lido como propriedade, sem parênteses</td></tr><tr><td>**Setter (<code>set</code>)**</td><td>método que roda numa atribuição e confere o valor</td></tr><tr><td><b>Somente leitura</b></td><td>dá para ler, mas não para mudar de fora</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">9 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 33</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Encapsulamento</h4> <p>· os dados protegidos</p></div></div><div class="srow"><div class="node"><h4>Privado</h4><p><code>#saldo = 0</code></p><p>só a classe enxerga</p></div><div class="node"><h4>De fora</h4><p><code>c.#saldo</code></p><p>erro</p></div><div class="node"><h4>Mudar</h4><p>pelos métodos</p><p>que conferem as regras</p></div></div><div class="srow"><div class="node root"><h4>get e set</h4> <p>· parecem propriedades</p></div></div><div class="srow"><div class="node"><h4>Getter</h4><p><code>get saldo() { }</code></p><p>lido como <code>c.saldo</code></p></div><div class="node"><h4>Setter</h4><p><code>set saldo(v) { }</code></p><p>roda em <code>c.saldo = 30</code></p></div><div class="node"><h4>Só leitura</h4><p>só o getter</p><p>atribuir não muda</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">10 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 33</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Mesmo nome sem <code>#</code></h4><p>o setter chama ele mesmo sem parar</p><p>guarde em <code>#saldo</code></p></div><div class="node"><h4>Parênteses no getter</h4><p><code>c.saldo()</code> dá erro</p><p>use <code>c.saldo</code></p></div><div class="node"><h4><code>#</code> declarado fora da classe</h4><p>erro</p><p>declare no corpo da classe</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">11 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 33</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 33</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula33</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">13.5
+Ficaria negativo!
+Ficaria negativo!
+13.5</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">12 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 33</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>#saldo</code> é privado e começa em 0. O <code>dono</code> é público.</p></div><div class="col"><pre><span class="k">class</span> Cartao {
+  <span class="c">// privado: só a classe enxerga</span>
+  #saldo = <span class="n">0</span>;
+
+  constructor(dono) {
+    <span class="k">this</span>.dono = dono;
+  }</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">13 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 33</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O getter <code>saldo</code> deixa ler. O setter confere: um valor negativo é recusado, com o aviso, e o <code>#saldo</code> não muda.</p></div><div class="col"><pre><span class="c">// getter: lê como propriedade</span>
+get saldo() {
+  <span class="k">return</span> <span class="k">this</span>.#saldo;
+}
+
+<span class="c">// setter: confere antes de guardar</span>
+set saldo(valor) {
+  <span class="k">if</span> (valor &lt; <span class="n">0</span>) {
+    console.log(<span class="s">"Ficaria negativo!"</span>);
+    <span class="k">return</span>;
+  }
+  <span class="k">this</span>.#saldo = valor;
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">14 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 33</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>recarregar</code> e <code>comprar</code> também passam pelo setter, ao atribuir <code>this.saldo</code>. Assim, a regra vale para todo mundo.</p></div><div class="col"><pre>  recarregar(valor) {
+    <span class="k">this</span>.saldo = <span class="k">this</span>.#saldo + valor;
+  }
+
+  comprar(preco) {
+    <span class="k">this</span>.saldo = <span class="k">this</span>.#saldo - preco;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">15 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 33</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Recarrega 20 e compra 6.50: sobram 13.5. A compra de 50 e o <code>c.saldo = -5</code> são recusados, e o saldo continua 13.5.</p></div><div class="col"><pre><span class="k">const</span> c = <span class="k">new</span> Cartao(<span class="s">"Rafa"</span>);
+c.recarregar(<span class="n">20</span>);
+c.comprar(<span class="n">6.5</span>);
+console.log(c.saldo);
+c.comprar(<span class="n">50</span>);
+c.saldo = -<span class="n">5</span>;
+console.log(c.saldo);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">16 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 33</span></div>
+  <h2>Parte 1 · O que acontece? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com a classe ao lado, escreva o resultado, em ordem. Comece com <code>const t = new Termometro();</code></p>
+<div class="fill"><div>a) <code>t.celsius</code></div><div class="blank"></div><div>b) <code>t.celsius = 30;</code> e <code>t.celsius</code></div><div class="blank"></div><div>c) <code>t.celsius = -500;</code> e <code>t.celsius</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Termometro {
+  #c = <span class="n">20</span>;
+
+  get celsius() { <span class="k">return</span> <span class="k">this</span>.#c; }
+  set celsius(v) {
+    <span class="k">if</span> (v &lt; -<span class="n">273</span>) <span class="k">return</span>;
+    <span class="k">this</span>.#c = v;
+  }
+  get fahrenheit() {
+    <span class="k">return</span> <span class="k">this</span>.#c * <span class="n">1.8</span> + <span class="n">32</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">17 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 33</span></div>
+  <h2>Parte 1 · O que acontece? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue com o mesmo <code>t</code>.</p>
+<div class="fill"><div>d) <code>t.fahrenheit</code></div><div class="blank"></div><div>e) <code>t.fahrenheit = 0;</code> e <code>t.fahrenheit</code></div><div class="blank"></div><div>f) <code>t.#c</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Termometro {
+  #c = <span class="n">20</span>;
+
+  get celsius() { <span class="k">return</span> <span class="k">this</span>.#c; }
+  set celsius(v) {
+    <span class="k">if</span> (v &lt; -<span class="n">273</span>) <span class="k">return</span>;
+    <span class="k">this</span>.#c = v;
+  }
+  get fahrenheit() {
+    <span class="k">return</span> <span class="k">this</span>.#c * <span class="n">1.8</span> + <span class="n">32</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">18 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 33</span></div>
+  <h2>Parte 2 · Senha protegida</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>usuario.js</code> com a classe <code>Usuario</code>: o nome é público e a senha é <b>privada</b>.</p>
+<ol><li>Um setter <code>senha</code> aceita só senhas com 8 letras ou mais.</li><li>Um método <code>entrar(tentativa)</code> devolve <code>true</code> se a tentativa for igual à senha.</li><li>Um getter <code>forte</code> diz se a senha tem número.</li></ol>
+<p>A senha nunca é mostrada.</p></div><div class="col"><pre class="term">Senha recusada: curta
+Entrou com 1234? false
+Entrou com robo2026? true
+Senha forte? true</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">19 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 33</span></div>
+  <h2>Termostato da estufa</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><p>Crie a classe <code>Estufa</code> com a temperatura e o histórico das mudanças, os dois privados.</p>
+<ul><li>O setter <code>temperatura</code> aceita de 10 a 35 graus; fora disso, mostra um aviso e não muda.</li><li>Cada mudança aceita entra no histórico.</li><li>Getters: <code>temperatura</code>, <code>quantidade</code> (somente leitura) e <code>media</code>.</li></ul>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O histórico não pode ser mudado de fora?</li><li>Os valores recusados não entram no histórico?</li></ul></div><div class="col"><pre class="term">Fora da faixa: 40
+Temperatura: 28
+Mudanças: 3
+Média: 25.00</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 34 · Herança, polimorfismo e métodos estáticos</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 33</span><span class="pg">20 / 20</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 20 · Manipulação de strings e datas · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 20 · Manipulação de strings e datas</span>
+  <div class="bar-actions">
+    <a href="20-strings-datas.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 20</p>
+    <h1>Manipulação de strings e datas</h1>
+    <div class="rule"></div>
+    <p class="sub">Limpar, cortar, procurar e trocar partes de um texto, e montar datas no formato brasileiro.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>cracha.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 20</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Limpar e padronizar textos com <code>trim</code>, <code>toUpperCase</code> e <code>toLowerCase</code>.</li><li>Pegar partes de um texto com índice, <code>slice</code> e <code>split</code>.</li><li>Procurar e trocar com <code>includes</code>, <code>indexOf</code> e <code>replaceAll</code>.</li><li>Criar uma <b>data</b> e mostrar no formato dd/mm/aaaa.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">2 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Texto também tem posições</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>string</b> (texto) funciona parecido com um array de letras: cada <b>caractere</b> (letra, número, espaço ou símbolo) tem uma posição, começando em <b>0</b>.</p>
+<p><code>length</code> dá o tamanho, e <code>texto[0]</code> pega o primeiro caractere.</p>
+<p>Mas a string <b>não muda</b>: os métodos devolvem um texto <b>novo</b>, e o original fica igual.</p></div><div class="col"><pre class=""><span class="k">const</span> t = <span class="s">"vsx"</span>;
+
+console.log(t.length);   <span class="c">// 3</span>
+console.log(t[<span class="n">0</span>]);       <span class="c">// v</span>
+console.log(t[t.length - <span class="n">1</span>]);  <span class="c">// x</span>
+
+<span class="k">const</span> g = t.toUpperCase();
+console.log(g);   <span class="c">// VSX</span>
+console.log(t);   <span class="c">// vsx: não mudou</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">3 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Limpar e padronizar</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>trim()</code></b> tira os espaços do começo e do fim. Muito útil com o que o usuário digita.</p>
+<p><b><code>toUpperCase()</code></b> passa tudo para maiúsculas; <b><code>toLowerCase()</code></b>, para minúsculas.</p>
+<p>Para comparar sem ligar para maiúsculas, padronize os dois lados antes.</p></div><div class="col"><pre class=""><span class="k">const</span> digitado = <span class="s">"  Natal "</span>;
+<span class="k">const</span> limpo = digitado.trim();
+console.log(<span class="s">`[${limpo}]`</span>);   <span class="c">// [Natal]</span>
+
+<span class="k">const</span> a = <span class="s">"SIM"</span>;
+<span class="k">const</span> ok = a.toLowerCase() === <span class="s">"sim"</span>;
+console.log(ok);   <span class="c">// true</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">4 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Pegar um pedaço: slice</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>slice(início, fim)</code></b> devolve o pedaço do texto do <b>início</b> até <b>antes</b> do fim.</p>
+<p>Sem o fim, vai até o final. Com número negativo, conta a partir do fim: <code>slice(-3)</code> são os 3 últimos.</p></div><div class="col"><pre class=""><span class="k">const</span> p = <span class="s">"programar"</span>;
+
+console.log(p.slice(<span class="n">0</span>, <span class="n">3</span>));   <span class="c">// pro</span>
+console.log(p.slice(<span class="n">3</span>));   <span class="c">// gramar</span>
+console.log(p.slice(-<span class="n">3</span>));   <span class="c">// mar</span>
+
+<span class="c">// primeira letra maiúscula</span>
+<span class="k">const</span> n = <span class="s">"bia"</span>;
+<span class="k">const</span> cap = n[<span class="n">0</span>].toUpperCase()
+  + n.slice(<span class="n">1</span>);   <span class="c">// Bia</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">5 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Quebrar e juntar: split e join</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>split(separador)</code></b> quebra o texto num <b>array</b>, cortando onde aparece o separador.</p>
+<p>O <b><code>join</code></b> da Aula 13 faz o caminho de volta: junta o array num texto.</p>
+<p>Com <code>split("")</code>, cada caractere vira um elemento.</p></div><div class="col"><pre class=""><span class="k">const</span> frase = <span class="s">"ana,bia,caio"</span>;
+<span class="k">const</span> nomes = frase.split(<span class="s">","</span>);
+console.log(nomes.length);   <span class="c">// 3</span>
+console.log(nomes[<span class="n">1</span>]);       <span class="c">// bia</span>
+
+<span class="k">const</span> letras = <span class="s">"ovo"</span>.split(<span class="s">""</span>);
+console.log(letras.join(<span class="s">"-"</span>));
+<span class="c">// o-v-o</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">6 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Procurar no texto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>includes(trecho)</code></b> responde se o trecho aparece. <b><code>startsWith</code></b> e <b><code>endsWith</code></b> olham só o começo ou o fim.</p>
+<p><b><code>indexOf(trecho)</code></b> dá a posição onde o trecho começa, ou <b>-1</b> se não achar.</p>
+<p>Todos diferenciam maiúsculas de minúsculas.</p></div><div class="col"><pre class=""><span class="k">const</span> s = <span class="s">"aula de JS"</span>;
+
+console.log(s.includes(<span class="s">"JS"</span>));  <span class="c">// true</span>
+console.log(s.includes(<span class="s">"js"</span>));  <span class="c">// false</span>
+console.log(s.startsWith(<span class="s">"aula"</span>));
+<span class="c">// true</span>
+console.log(s.indexOf(<span class="s">"de"</span>));   <span class="c">// 5</span>
+console.log(s.indexOf(<span class="s">"css"</span>));  <span class="c">// -1</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">7 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Trocar e repetir</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>replace(velho, novo)</code></b> troca a <b>primeira</b> ocorrência; <b><code>replaceAll</code></b> troca <b>todas</b>.</p>
+<p><b><code>padStart(tamanho, "0")</code></b> completa o texto pela esquerda até o tamanho pedido: bom para datas e códigos. <b><code>repeat(n)</code></b> repete o texto.</p></div><div class="col"><pre class=""><span class="k">const</span> t = <span class="s">"a-b-c"</span>;
+console.log(t.replace(<span class="s">"-"</span>, <span class="s">"+"</span>));
+<span class="c">// a+b-c</span>
+console.log(t.replaceAll(<span class="s">"-"</span>, <span class="s">"+"</span>));
+<span class="c">// a+b+c</span>
+
+console.log(<span class="s">"7"</span>.padStart(<span class="n">2</span>, <span class="s">"0"</span>));  <span class="c">// 07</span>
+console.log(<span class="s">"="</span>.repeat(<span class="n">5</span>));  <span class="c">// =====</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">8 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Criar uma data</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>new Date()</code></b> cria um objeto com a data e a hora <b>de agora</b>.</p>
+<p><b><code>new Date(ano, mês, dia)</code></b> cria uma data escolhida. <b>Atenção:</b> o mês vai de <b>0</b> (janeiro) a <b>11</b> (dezembro).</p>
+<p>A data é um objeto, com métodos para ler cada parte.</p></div><div class="col"><pre class=""><span class="k">const</span> agora = <span class="k">new</span> Date();
+
+<span class="c">// 25 de dezembro: mês 11</span>
+<span class="k">const</span> d = <span class="k">new</span> Date(<span class="n">2026</span>, <span class="n">11</span>, <span class="n">25</span>);
+
+console.log(d.getFullYear()); <span class="c">// 2026</span>
+console.log(d.getMonth());    <span class="c">// 11</span>
+console.log(d.getDate());     <span class="c">// 25</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">9 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Ler as partes da data</h2>
+  <div class="body"><table><tr><th>Método</th><th>Devolve</th></tr><tr><td><code>getFullYear()</code></td><td>o ano, com 4 dígitos</td></tr><tr><td><code>getMonth()</code></td><td>o mês, de <b>0 a 11</b>: some 1 para mostrar</td></tr><tr><td><code>getDate()</code></td><td>o dia do mês, de 1 a 31</td></tr><tr><td><code>getDay()</code></td><td>o dia da semana, de <b>0</b> (domingo) a 6</td></tr><tr><td><code>getHours()</code> / <code>getMinutes()</code></td><td>a hora e os minutos</td></tr></table>
+<div class="box tip"><b>getDate ou getDay?</b><p><code>getDate</code> é o dia do <b>mês</b>; <code>getDay</code> é o dia da <b>semana</b>. Os nomes confundem.</p></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">10 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Formato brasileiro e diferença</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para mostrar dd/mm/aaaa, pegue as partes, some 1 no mês e complete com <code>padStart</code>.</p>
+<p><code>toLocaleDateString("pt-BR")</code> faz isso pronto.</p>
+<p>Subtrair duas datas dá a diferença em <b>milissegundos</b> (milésimos de segundo). Um dia tem 1000 × 60 × 60 × 24 deles.</p></div><div class="col"><pre class=""><span class="k">const</span> d = <span class="k">new</span> Date(<span class="n">2026</span>, <span class="n">2</span>, <span class="n">5</span>);
+<span class="k">const</span> dd = String(d.getDate())
+  .padStart(<span class="n">2</span>, <span class="s">"0"</span>);
+<span class="k">const</span> mm = String(d.getMonth() + <span class="n">1</span>)
+  .padStart(<span class="n">2</span>, <span class="s">"0"</span>);
+console.log(<span class="s">`${dd}/${mm}`</span>);   <span class="c">// 05/03</span>
+
+<span class="k">const</span> fim = <span class="k">new</span> Date(<span class="n">2026</span>, <span class="n">2</span>, <span class="n">15</span>);
+<span class="k">const</span> dias = (fim - d) / <span class="n">86400000</span>;
+console.log(dias);   <span class="c">// 10</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">11 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 20</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>String</b></td><td>valor de texto</td></tr><tr><td><b>Caractere</b></td><td>cada letra, número, espaço ou símbolo do texto</td></tr><tr><td><b>trim</b></td><td>tira os espaços do começo e do fim</td></tr><tr><td><b>slice</b></td><td>pega um pedaço do texto, do início até antes do fim</td></tr><tr><td><b>split</b></td><td>quebra o texto num array, cortando no separador</td></tr><tr><td><b>replace / replaceAll</b></td><td>troca a primeira / todas as ocorrências</td></tr><tr><td><b>padStart</b></td><td>completa pela esquerda até um tamanho</td></tr><tr><td><b>Date</b></td><td>objeto com data e hora; mês de 0 a 11</td></tr><tr><td><b>Milissegundo</b></td><td>milésimo de segundo: a unidade das contas com datas</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">12 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 20</span></div>
+  <h2>A aula em um slide (1/3)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Strings</h4> <p>· o texto não muda: os métodos devolvem um novo</p></div></div><div class="srow"><div class="node"><h4>Limpar</h4><p><code>trim</code> · <code>toUpperCase</code> · <code>toLowerCase</code></p><p>padronize antes de comparar</p></div><div class="node"><h4>Cortar</h4><p><code>slice</code> · <code>split</code></p><p><code>texto[0]</code> é o 1º caractere</p></div><div class="node"><h4>Procurar e trocar</h4><p><code>includes</code> · <code>indexOf</code> · <code>replaceAll</code></p><p>-1 = não achou</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">13 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 20</span></div>
+  <h2>A aula em um slide (2/3)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Datas</h4> <p>· o objeto Date</p></div></div><div class="srow"><div class="node"><h4>Criar</h4><p><code>new Date(ano, mês, dia)</code></p><p>mês de 0 a 11</p></div><div class="node"><h4>Ler</h4><p><code>getDate</code> · <code>getMonth</code> · <code>getFullYear</code></p><p>some 1 no mês</p></div><div class="node"><h4>Mostrar</h4><p><code>padStart(2, "0")</code></p><p>dd/mm/aaaa</p></div></div><div class="srow"><div class="node"><h4>Pronto</h4><p><code>toLocaleDateString</code></p><p>com <code>"pt-BR"</code></p></div><div class="node"><h4>Diferença</h4><p><code>fim - inicio</code></p><p>em milissegundos</p></div><div class="node"><h4>Em dias</h4><p>divida por 86400000</p><p>1000 × 60 × 60 × 24</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">14 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 20</span></div>
+  <h2>A aula em um slide (3/3)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Texto não muda</h4><p><code>t.toUpperCase()</code> sozinho não altera <code>t</code></p><p>guarde o resultado</p></div><div class="node"><h4>Mês começa em 0</h4><p>outubro é 9</p><p>some 1 para mostrar</p></div><div class="node"><h4>getDate x getDay</h4><p>dia do mês x dia da semana</p><p>nomes parecidos</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">15 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 20</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula20</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Nome: RAFAELA SOUZA
+Letras: 13
+Crachá: Rafaela
+true
+E-mail: rafaela.souza@vsx.br
+Evento: 15/10/2026</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">16 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>trim</code> tira os espaços que vieram na entrada. Depois, o nome aparece em maiúsculas e o <code>length</code> conta 13 caracteres, com o espaço do meio.</p></div><div class="col"><pre><span class="k">const</span> entrada = <span class="s">"  rafaela souza  "</span>;
+
+<span class="c">// limpar e padronizar</span>
+<span class="k">const</span> nome = entrada.trim();
+<span class="k">const</span> grande = nome.toUpperCase();
+console.log(<span class="s">"Nome:"</span>, grande);
+console.log(<span class="s">"Letras:"</span>, nome.length);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">17 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>split</code> separa nome e sobrenome. Do primeiro nome, a letra 0 vira maiúscula e o <code>slice(1)</code> traz o resto.</p></div><div class="col"><pre><span class="c">// partes do texto</span>
+<span class="k">const</span> partes = nome.split(<span class="s">" "</span>);
+<span class="k">const</span> primeiro = partes[<span class="n">0</span>];
+<span class="k">const</span> ini = primeiro[<span class="n">0</span>].toUpperCase();
+<span class="k">const</span> resto = primeiro.slice(<span class="n">1</span>);
+console.log(<span class="s">"Crachá:"</span>, ini + resto);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">18 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>includes</code> acha o sobrenome. O <code>replaceAll</code> troca o espaço por ponto para montar o e-mail.</p></div><div class="col"><pre><span class="c">// procurar e trocar</span>
+console.log(nome.includes(<span class="s">"souza"</span>));
+<span class="k">const</span> email = nome.replaceAll(<span class="s">" "</span>, <span class="s">"."</span>);
+console.log(<span class="s">`E-mail: ${email}@vsx.br`</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Outubro é o mês <b>9</b>. Para mostrar, soma 1 no mês e completa dia e mês com zero à esquerda.</p></div><div class="col"><pre><span class="c">// datas: ano, mês (0 a 11), dia</span>
+<span class="k">const</span> evento = <span class="k">new</span> Date(<span class="n">2026</span>, <span class="n">9</span>, <span class="n">15</span>);
+<span class="k">const</span> dia = evento.getDate();
+<span class="k">const</span> mes = evento.getMonth() + <span class="n">1</span>;
+<span class="k">const</span> ano = evento.getFullYear();
+<span class="k">const</span> d = String(dia).padStart(<span class="n">2</span>, <span class="s">"0"</span>);
+<span class="k">const</span> m = String(mes).padStart(<span class="n">2</span>, <span class="s">"0"</span>);
+console.log(<span class="s">`Evento: ${d}/${m}/${ano}`</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">20 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 20</span></div>
+  <h2>Parte 1 · O que aparece?</h2>
+  <div class="body"><p>Com <code>t = "  Feira de Ciências "</code>, escreva o resultado de cada linha.</p>
+<div class="fill"><div>a) <code>t.trim().length</code></div><div class="blank"></div><div>b) <code>t.trim().slice(0, 5)</code></div><div class="blank"></div><div>c) <code>t.trim().split(" ").length</code></div><div class="blank"></div><div>d) <code>t.includes("feira")</code></div><div class="blank"></div><div>e) <code>new Date(2026, 0, 31).getMonth()</code></div><div class="blank"></div><div>f) <code>"5".padStart(3, "0")</code></div><div class="blank"></div></div>
+<div class="box tip"><b>Dica</b><p>Primeiro, escreva o texto depois do <code>trim</code>: os espaços das pontas somem e o do meio fica.</p></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">21 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 20</span></div>
+  <h2>Parte 2 · Senha forte?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>senha.js</code> que <b>pergunta</b> uma senha com <code>prompt</code> e confere:</p>
+<ol><li>tem 8 caracteres ou mais;</li><li>não tem espaço;</li><li>não contém a palavra "senha", em maiúsculas ou minúsculas.</li></ol>
+<p>Mostre cada resultado e, no fim, se a senha é forte.</p></div><div class="col"><pre class="term">Senha? Robo2026!
+8 ou mais: true
+Sem espaço: true
+Sem "senha": true
+Senha forte!</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">22 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 20</span></div>
+  <h2>Quantos dias faltam?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>faltam.js</code> que pergunta o <b>dia</b> e o <b>mês</b> de um evento (do ano de 2026) e mostra a data no formato dd/mm/aaaa e quantos dias faltam a partir de 1º de março de 2026.</p>
+<p>Use <code>padStart</code> no dia e no mês e a diferença em milissegundos.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Tirei 1 do mês digitado para criar a data?</li><li>Dividi a diferença por 86400000?</li></ul></div><div class="col"><pre class="term">Dia? 7
+Mês? 4
+Evento: 07/04/2026
+Faltam 37 dias</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 21 · Introdução ao DOM e seleção de elementos</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 20</span><span class="pg">23 / 23</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

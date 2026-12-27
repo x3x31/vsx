@@ -1,0 +1,6 @@
+body {
+  font-family: sans-serif;
+  margin: 16px;
+}
+.novo { color: #0a7a3d; }
+.urgente { font-weight: bold; }

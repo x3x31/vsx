@@ -115,9 +115,11 @@ export function highlight(code, lang) {
 
 export function inline(text) {
   // ``assim`` deixa usar a crase dentro do código: `` `Oi, ${nome}` ``
-  const parts = text.split(/(``.+?``|`[^`]+`)/);
+  // **`assim`** deixa o código em negrito
+  const parts = text.split(/(\*\*`[^`]+`\*\*|``.+?``|`[^`]+`)/);
   return parts
     .map((part) => {
+      if (/^\*\*`[^`]+`\*\*$/.test(part)) return `<b><code>${esc(part.slice(3, -3))}</code></b>`;
       if (/^``.+``$/.test(part)) return `<code>${esc(part.slice(2, -2).trim())}</code>`;
       if (/^`[^`]+`$/.test(part)) return `<code>${esc(part.slice(1, -1))}</code>`;
       return esc(part)

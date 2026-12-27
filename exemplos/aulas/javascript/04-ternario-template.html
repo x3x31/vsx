@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 04 · Operador ternário e template strings · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 04 · Operador ternário e template strings</span>
+  <div class="bar-actions">
+    <a href="04-ternario-template.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 04</p>
+    <h1>Operador ternário e template strings</h1>
+    <div class="rule"></div>
+    <p class="sub">Escolher entre dois valores numa linha só e montar textos com variáveis no meio, sem somar pedaços.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>ingresso.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 04</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Montar textos com <b>template strings</b>: crases e <code>${ }</code>.</li><li>Escrever textos de <b>várias linhas</b> sem <code>\n</code>.</li><li>Escolher entre dois valores com o <b>operador ternário</b> <code>? :</code>.</li><li>Mostrar dinheiro com duas casas usando <b><code>toFixed</code></b>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">2 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>O jeito antigo: somar pedaços de texto</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Até agora, para juntar texto e variável, usamos o <code>+</code> (concatenação) ou vírgulas no <code>console.log</code>.</p>
+<p>Com muitas variáveis, fica fácil <b>esquecer um espaço</b> ou uma aspa, e o código fica difícil de ler.</p></div><div class="col"><pre class=""><span class="k">const</span> nome = <span class="s">"Ana"</span>;
+<span class="k">const</span> idade = <span class="n">15</span>;
+
+console.log(<span class="s">"Oi, "</span> + nome +
+  <span class="s">"! Você tem "</span> + idade +
+  <span class="s">" anos."</span>);
+<span class="c">// faltou o espaço:</span>
+console.log(<span class="s">"Oi,"</span> + nome + <span class="s">"!"</span>);</pre>
+<pre class="term">Oi, Ana! Você tem 15 anos.
+Oi,Ana!</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">3 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Template string: texto com lacunas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Template string</b> ("texto modelo") é uma string escrita entre <b>crases</b> <code>`</code> em vez de aspas.</p>
+<p>Dentro dela, <code>${ }</code> abre uma <b>lacuna</b>: o que estiver ali dentro é calculado e o resultado entra no texto. Isso se chama <b>interpolação</b>.</p>
+<div class="box tip"><b>Onde fica a crase no teclado</b><p>Na tecla do acento grave, ao lado do <code>P</code> ou do <code>1</code>: toque e depois <b>espaço</b>. No celular, fica nos símbolos.</p></div></div><div class="col"><pre class=""><span class="k">const</span> nome = <span class="s">"Ana"</span>;
+<span class="k">const</span> idade = <span class="n">15</span>;
+
+<span class="k">const</span> frase =
+  <span class="s">`Oi, ${nome}! Tem ${idade} anos.`</span>;
+console.log(frase);</pre>
+<pre class="term">Oi, Ana! Tem 15 anos.</pre>
+<p class="muted small">O texto fica como vai aparecer: os espaços estão onde você vê.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">4 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Expressões dentro da lacuna</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Dentro de <code>${ }</code> cabe qualquer <b>expressão</b>: uma conta, uma comparação, uma chamada de função.</p></div><div class="col"><pre class=""><span class="k">const</span> preco = <span class="n">80</span>;
+<span class="k">const</span> qtd = <span class="n">3</span>;
+
+console.log(
+  <span class="s">`Total: R$ ${preco * qtd}`</span>);
+console.log(
+  <span class="s">`Caro? ${preco * qtd &gt; 200}`</span>);</pre>
+<pre class="term">Total: R$ 240
+Caro? true</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">5 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>toFixed: dinheiro com duas casas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>toFixed(2)</code> é um <b>método</b> dos números: uma função que vem junto com o valor e se chama com um <b>ponto</b>.</p>
+<p>Ele devolve o número como texto com <b>2 casas decimais</b>, ótimo para dinheiro.</p></div><div class="col"><pre class=""><span class="k">const</span> preco = <span class="n">80</span>;
+<span class="k">const</span> txt = preco.toFixed(<span class="n">2</span>);
+console.log(<span class="s">`Preço: R$ ${txt}`</span>);</pre>
+<pre class="term">Preço: R$ 80.00</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">6 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Várias linhas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com aspas, a string precisa caber <b>numa linha</b>: para quebrar, é preciso escrever <code>\n</code> (uma <b>sequência de escape</b> que vale "nova linha").</p>
+<p>Com crases, basta <b>quebrar a linha</b> no código: a quebra entra no texto.</p></div><div class="col"><pre class=""><span class="c">// com aspas: \n para quebrar</span>
+<span class="k">const</span> a = <span class="s">"Linha 1\nLinha 2"</span>;
+
+<span class="c">// com crases: a quebra é de verdade</span>
+<span class="k">const</span> b = <span class="s">`Linha 1
+Linha 2`</span>;
+
+console.log(a === b);   <span class="c">// true</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">7 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Operador ternário: escolher entre dois valores</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>operador ternário</b> escolhe entre <b>dois valores</b> de acordo com uma condição. Ele tem <b>três</b> partes, por isso o nome:</p>
+<p><b>condição</b> <code>?</code> valor <b>se for true</b> <code>:</code> valor <b>se for false</b></p></div><div class="col"><pre class=""><span class="k">const</span> idade = <span class="n">15</span>;
+<span class="k">const</span> faixa = idade &gt;= <span class="n">18</span>
+  ? <span class="s">"adulto"</span>
+  : <span class="s">"menor"</span>;
+console.log(faixa);
+<span class="c">// mostra: menor</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">8 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>O ternário dá um valor</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O resultado é um <b>valor</b>: pode ir para uma variável ou para dentro de <code>${ }</code>.</p>
+<div class="box goal"><b>Use para escolher valores</b><p>O ternário serve para <b>um valor ou outro</b>. Para fazer <b>coisas diferentes</b>, com várias linhas, use o <code>if</code> da Aula 06.</p></div></div><div class="col"><pre class=""><span class="k">const</span> estudante = <span class="n">true</span>;
+<span class="k">const</span> valor = estudante ? <span class="n">40</span> : <span class="n">80</span>;
+console.log(<span class="s">`Paga R$ ${valor}`</span>);
+<span class="c">// mostra: Paga R$ 40</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">9 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Lendo um ternário em voz alta</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A condição vira uma <b>pergunta</b>. Leia o <code>?</code> como "<b>então</b>" e o <code>:</code> como "<b>senão</b>".</p>
+<p>Embaixo de cada ternário, o comentário mostra como ler em voz alta.</p></div><div class="col"><pre class="">nota &gt;= <span class="n">6</span> ? <span class="s">"passou"</span> : <span class="s">"não"</span>
+<span class="c">// a nota é pelo menos 6? então</span>
+<span class="c">// "passou", senão "não"</span>
+qtd === <span class="n">1</span> ? <span class="s">"item"</span> : <span class="s">"itens"</span>
+<span class="c">// é só 1? então "item",</span>
+<span class="c">// senão "itens"</span>
+saldo &lt; <span class="n">0</span> ? <span class="s">"negativo"</span> : <span class="s">"ok"</span>
+<span class="c">// é menor que 0? então</span>
+<span class="c">// "negativo", senão "ok"</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">10 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Plural certo sem if</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com o ternário, o plural sai certo sem <code>if</code>.</p>
+<p>Com <code>qtd</code> valendo 1, a palavra é "item"; com qualquer outro número, "itens".</p></div><div class="col"><pre class=""><span class="k">const</span> qtd = <span class="n">3</span>;
+<span class="k">const</span> txt =
+  qtd === <span class="n">1</span> ? <span class="s">"item"</span> : <span class="s">"itens"</span>;
+console.log(<span class="s">`${qtd} ${txt}`</span>);
+<span class="c">// mostra: 3 itens</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">11 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 04</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Template string</b></td><td>string entre crases <code>`</code> que aceita lacunas <code>${ }</code> e várias linhas</td></tr><tr><td><b>Crase</b></td><td>o acento grave <code>`</code>, usado para abrir e fechar a template string</td></tr><tr><td><b>Interpolação</b></td><td>colocar o valor de uma expressão dentro do texto com <code>${ }</code></td></tr><tr><td><b>Concatenação</b></td><td>juntar textos com <code>+</code></td></tr><tr><td><b>Sequência de escape</b></td><td>barra invertida com uma letra que vale um caractere especial: <code>\n</code> é nova linha</td></tr><tr><td><b>Operador ternário</b></td><td><code>condição ? se true : se false</code>: escolhe entre dois valores</td></tr><tr><td><b>Método</b></td><td>função que vem junto com um valor e se chama com ponto: <code>valor.toFixed(2)</code></td></tr><tr><td><b>toFixed</b></td><td>método dos números que devolve um texto com as casas decimais pedidas</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">12 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 04</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Ternário e template strings</h4> <p>· escolher valores e montar textos</p></div></div><div class="srow"><div class="node"><h4>Template string</h4><p>texto entre <b>crases</b></p><p><code>`Oi, ${nome}`</code></p></div><div class="node"><h4>Interpolação</h4><p><code>${ }</code> calcula e coloca no texto</p><p><code>${preco * qtd}</code></p></div><div class="node"><h4>Várias linhas</h4><p>a quebra no código entra no texto</p><p>sem <code>\n</code></p></div></div><div class="srow"><div class="node"><h4>Ternário</h4><p>condição <code>?</code> se sim <code>:</code> se não</p><p><code>idade &gt;= 18 ? "adulto" : "menor"</code></p></div><div class="node"><h4>Ternário no texto</h4><p>resolve plural e escolhas curtas</p><p><code>${qtd === 1 ? "item" : "itens"}</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">13 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 04</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Crase, não aspas</h4><p>com aspas, <code>${ }</code> sai escrito</p><p><code>"${nome}"</code></p></div><div class="node"><h4>toFixed</h4><p>dinheiro com 2 casas</p><p><code>valor.toFixed(2)</code></p></div><div class="node"><h4>Ternário é valor</h4><p>para várias ações, use <code>if</code></p><p>Aula 06</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">14 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 04</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula04</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Show: Banda Maré Alta
+Preço cheio: R$ 80
+Faixa: menor
+Você paga: R$ 40
+Com a taxa: R$ 45
+Meia? sim
+
+------ INGRESSO ------
+Banda Maré Alta
+Valor: R$ 40.00
+Portão B (com adulto)
+----------------------
+Show: Banda Maré Alta R$ 40</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">15 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="k">const</span> artista = <span class="s">"Banda Maré Alta"</span>;
+<span class="k">const</span> preco = <span class="n">80</span>;
+<span class="k">const</span> idade = <span class="n">15</span>;
+<span class="k">const</span> estudante = <span class="n">true</span>;
+
+<span class="c">// template string: crases e</span>
+<span class="c">// ${ } no meio do texto</span>
+console.log(<span class="s">`Show: ${artista}`</span>);
+console.log(<span class="s">`Preço cheio: R$ ${preco}`</span>);</pre></div><div class="col"><p>Os dados do show ficam em constantes.</p>
+<p>A template string usa <b>crases</b>; <code>${artista}</code> é a lacuna que recebe o nome da banda.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">16 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// ternário: condição ? se sim : se não</span>
+<span class="k">const</span> faixa =
+  idade &gt;= <span class="n">18</span> ? <span class="s">"adulto"</span> : <span class="s">"menor"</span>;
+console.log(<span class="s">`Faixa: ${faixa}`</span>);
+
+<span class="k">const</span> valor =
+  estudante ? preco / <span class="n">2</span> : preco;
+console.log(<span class="s">`Você paga: R$ ${valor}`</span>);</pre></div><div class="col"><p>O ternário escolhe a faixa: com 15 anos, <code>idade &gt;= 18</code> é <code>false</code>, então vale <code>"menor"</code>.</p>
+<p>Para estudante, o valor é a metade do preço: 40.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">17 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// dentro do ${ } cabe</span>
+<span class="c">// qualquer expressão</span>
+console.log(
+  <span class="s">`Com a taxa: R$ ${valor + 5}`</span>);
+console.log(
+  <span class="s">`Meia? ${estudante ? "sim" : "não"}`</span>);</pre></div><div class="col"><p>Dentro do <code>${ }</code> cabe uma conta (<code>valor + 5</code>) e até um ternário inteiro: com <code>estudante</code> verdadeiro, sai <code>"sim"</code>.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">18 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// template string com várias linhas</span>
+<span class="k">const</span> portao =
+  idade &lt; <span class="n">16</span> ? <span class="s">"B (com adulto)"</span> : <span class="s">"A"</span>;
+<span class="k">const</span> ingresso = <span class="s">`
+------ INGRESSO ------
+${artista}
+Valor: R$ ${valor.toFixed(2)}
+Portão ${portao}
+----------------------`</span>;
+console.log(ingresso);</pre></div><div class="col"><p>O portão é escolhido antes, com outro ternário.</p>
+<p>As crases deixam o ingresso em <b>várias linhas</b>. <code>toFixed(2)</code> mostra o valor com duas casas: <code>40.00</code>.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// o jeito antigo, com +, para comparar</span>
+console.log(<span class="s">"Show: "</span> + artista +
+  <span class="s">" R$ "</span> + valor);</pre></div><div class="col"><div class="box tip"><b>Mude e rode de novo</b><p>Troque <code>idade</code> para <b>20</b> e <code>estudante</code> para <code>false</code>: a faixa, o valor e o portão mudam sozinhos.</p></div>
+<div class="box goal"><b>Compare a última linha</b><p>O jeito antigo, com <code>+</code>, precisa abrir e fechar aspas várias vezes. A template string faz o mesmo e se lê de uma vez.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">20 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 04</span></div>
+  <h2>Parte 1 · Leia o ternário</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><p>Com <code>nota = 5.5</code>, <code>faltas = 3</code> e <code>qtd = 1</code>, escreva o valor de cada expressão.</p>
+<div class="fill"><div>a) <code>nota &gt;= 6 ? "aprovado" : "recuperação"</code></div><div class="blank"></div><div>b) <code>faltas &gt; 5 ? "reprovado" : "ok"</code></div><div class="blank"></div><div>c) <code>`${qtd} ${qtd === 1 ? "livro" : "livros"}`</code></div><div class="blank"></div><div>d) <code>`Média: ${(nota + 7.5) / 2}`</code></div><div class="blank"></div><div>e) <code>`${nota.toFixed(2)}`</code></div><div class="blank"></div><div>f) <code>"Nota: ${nota}"</code></div><div class="blank"></div></div></div><div class="col"><div class="box note"><b>Atenção na letra f</b><p>Olhe bem: são <b>aspas</b> ou <b>crases</b>?</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">21 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 04</span></div>
+  <h2>Parte 2 · Comprovante da lanchonete</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>lanche.js</code>. O programa deve:</p>
+<ol><li>guardar o <b>cliente</b>, o <b>preço</b> (18.5) e a <b>quantidade</b> (2);</li><li>guardar se o cliente <b>tem cupom</b> (<code>true</code> ou <code>false</code>);</li><li>calcular o total com um <b>ternário</b>: com cupom, 10% de desconto;</li><li>mostrar o comprovante numa <b>única</b> template string de várias linhas, com o total em <code>toFixed(2)</code>;</li><li>escrever "lanche" ou "lanches" conforme a quantidade.</li></ol></div><div class="col"><pre class="term">==== LANCHONETE ====
+Cliente: Rafa
+2 lanches
+Cupom: sim
+Total: R$ 33.30
+====================</pre>
+<p class="muted small">Um jeito possível de a tela ficar.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">22 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 04</span></div>
+  <h2>Ternário dentro de ternário</h2>
+  <div class="body"><div class="cols"><div class="col"><p>O ternário pode ter outro ternário dentro dele. Sem rodar, descubra o que aparece para <code>temp</code> valendo <b>10</b>, <b>25</b> e <b>35</b>.</p>
+<pre class=""><span class="k">const</span> temp = <span class="n">25</span>;
+<span class="k">const</span> clima = temp &lt; <span class="n">15</span> ? <span class="s">"frio"</span>
+  : temp &lt; <span class="n">30</span> ? <span class="s">"agradável"</span>
+  : <span class="s">"quente"</span>;
+console.log(
+  <span class="s">`${temp} graus: ${clima}`</span>);</pre>
+<p>Depois reescreva o desafio para ter <b>quatro</b> faixas: abaixo de 15, até 24, até 29 e 30 ou mais.</p></div><div class="col"><h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Usei crases, e não aspas, nas template strings?</li><li>O ternário escolhe <b>valores</b>, não faz ações?</li><li>O dinheiro aparece com duas casas?</li></ul>
+<div class="box goal"><b>Próxima aula</b><p>Aula 05 · Entrada e saída de dados</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 04</span><span class="pg">23 / 23</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

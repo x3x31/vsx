@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 39 · "Métodos HTTP: GET, POST, PUT, PATCH e DELETE" · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 39 · "Métodos HTTP: GET, POST, PUT, PATCH e DELETE"</span>
+  <div class="bar-actions">
+    <a href="39-metodos-http.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 39</p>
+    <h1>"Métodos HTTP: GET, POST, PUT, PATCH e DELETE"</h1>
+    <div class="rule"></div>
+    <p class="sub">Ler, criar, trocar, mudar e apagar dados num servidor, cada pedido com o seu método.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>tarefas.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 39</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é um <b>método HTTP</b> e o <b>CRUD</b>.</li><li>Passar as <b>opções</b> do <code>fetch</code>: <code>method</code>, <code>headers</code> e <code>body</code>.</li><li><b>Mandar</b> dados em JSON para o servidor.</li><li>Diferenciar <b>PUT</b> de <b>PATCH</b>.</li><li>Testar os pedidos numa <b>API de testes</b>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">2 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 39</span></div>
+  <h2>O método: o verbo do pedido</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Todo pedido HTTP tem um <b>método</b>: o <b>verbo</b> que diz o que o cliente quer fazer com os dados.</p>
+<p>Quase todo sistema faz quatro coisas com os dados, o <b>CRUD</b>: criar (Create), ler (Read), atualizar (Update) e apagar (Delete).</p>
+<p>Cada uma tem o seu método.</p></div><div class="col"><table><tr><th>CRUD</th><th>Método</th><th>Faz</th></tr><tr><td>criar</td><td><b>POST</b></td><td>um dado novo</td></tr><tr><td>ler</td><td><b>GET</b></td><td>traz os dados</td></tr><tr><td>atualizar</td><td><b>PUT</b></td><td>troca tudo</td></tr><tr><td>atualizar</td><td><b>PATCH</b></td><td>muda uma parte</td></tr><tr><td>apagar</td><td><b>DELETE</b></td><td>apaga</td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">3 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 39</span></div>
+  <h2>GET: ler</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>GET</b> é o método <b>padrão</b>: o <code>fetch(url)</code> sozinho já é um GET (Aula 38).</p>
+<p>Ele só <b>lê</b>: não muda nada no servidor. Por isso não tem corpo. As opções da busca vão na <b>consulta</b> da URL.</p></div><div class="col"><pre class=""><span class="c">// a tarefa 1</span>
+<span class="k">await</span> fetch(API + <span class="s">"/1"</span>);
+
+<span class="c">// as tarefas do usuário 1</span>
+<span class="k">await</span> fetch(API + <span class="s">"?userId=1"</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">4 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 39</span></div>
+  <h2>As opções do fetch</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Para os outros métodos, o <code>fetch</code> recebe um <b>segundo</b> parâmetro: um objeto de <b>opções</b>.</p>
+<ul><li><b><code>method</code></b>: o método, em maiúsculas;</li><li><b><code>headers</code></b>: os <b>cabeçalhos</b> do pedido;</li><li><b><code>body</code></b>: o <b>corpo</b>, os dados que vão.</li></ul></div><div class="col"><pre class=""><span class="k">await</span> fetch(API, {
+  method: <span class="s">"POST"</span>,
+  headers: {
+    <span class="s">"Content-Type"</span>:
+      <span class="s">"application/json"</span>,
+  },
+  body: JSON.stringify(nova),
+});</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">5 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 39</span></div>
+  <h2>Mandar JSON</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O corpo vai como <b>texto</b>. Para mandar um objeto, transforme em JSON com <b><code>JSON.stringify</code></b> (Aula 30).</p>
+<p>O cabeçalho <b><code>Content-Type</code></b> (tipo do conteúdo) avisa o servidor que o texto é JSON: <code>application/json</code>.</p>
+<p>Sem ele, muitos servidores <b>ignoram</b> o corpo.</p></div><div class="col"><pre class=""><span class="k">const</span> nova = {
+  title: <span class="s">"Estudar HTTP"</span>,
+  completed: <span class="n">false</span>,
+};
+
+JSON.stringify(nova);
+<span class="c">// '{"title":"Estudar HTTP",</span>
+<span class="c">//   "completed":false}'</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">6 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 39</span></div>
+  <h2>POST: criar</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>POST</b> manda um dado <b>novo</b>. O servidor guarda e devolve o dado criado, quase sempre com o <b>id</b> que ele deu.</p>
+<p>O status de quem criou é o <b>201</b> (Created).</p></div><div class="col"><pre class=""><span class="k">const</span> r = <span class="k">await</span> fetch(API, {
+  method: <span class="s">"POST"</span>,
+  headers: CABECALHOS,
+  body: JSON.stringify(nova),
+});
+<span class="k">const</span> t = <span class="k">await</span> r.json();
+console.log(r.status);   <span class="c">// 201</span>
+console.log(t.id);   <span class="c">// 201</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">7 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 39</span></div>
+  <h2>PUT ou PATCH?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Os dois <b>atualizam</b> um dado que já existe, indicado na URL: <code>API + "/1"</code>.</p>
+<ul><li>O <b>PUT</b> <b>troca tudo</b>: manda o dado inteiro. O que faltar, se perde.</li><li>O <b>PATCH</b> muda <b>só uma parte</b>: manda só o que mudou.</li></ul></div><div class="col"><pre class=""><span class="c">// PUT: o dado inteiro</span>
+body: JSON.stringify({
+  title: <span class="s">"Revisar fetch"</span>,
+  completed: <span class="n">false</span>,
+  userId: <span class="n">1</span>,
+}),
+
+<span class="c">// PATCH: só o que mudou</span>
+body: JSON.stringify({
+  completed: <span class="n">true</span>,
+}),</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">8 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 39</span></div>
+  <h2>DELETE: apagar</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>DELETE</b> apaga o dado indicado na URL. Não precisa de corpo.</p>
+<p>O servidor responde com <b>200</b> (OK) ou <b>204</b> (No Content: deu certo, sem corpo).</p></div><div class="col"><pre class=""><span class="k">const</span> r = <span class="k">await</span> fetch(API + <span class="s">"/1"</span>, {
+  method: <span class="s">"DELETE"</span>,
+});
+console.log(r.status);   <span class="c">// 200</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">9 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 39</span></div>
+  <h2>A API de testes</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A <b>JSONPlaceholder</b> é uma API <b>de mentira</b>, para treinar. Ela <b>responde</b> como uma de verdade, mas <b>não grava</b> nada.</p>
+<p>Por isso, depois de um DELETE, um GET da mesma tarefa ainda a encontra. E os textos são em <b>latim inventado</b>, o "lorem ipsum".</p></div><div class="col"><table><tr><th>Endpoint</th><th>Tem</th></tr><tr><td><code>/todos</code></td><td>200 tarefas</td></tr><tr><td><code>/posts</code></td><td>100 posts</td></tr><tr><td><code>/comments</code></td><td>500 comentários</td></tr><tr><td><code>/users</code></td><td>10 usuários</td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">10 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 39</span></div>
+  <h2>Os enganos mais comuns</h2>
+  <div class="body"><table><tr><th>Engano</th><th>O que acontece</th><th>Como fica certo</th></tr><tr><td>mandar o objeto sem <code>JSON.stringify</code></td><td>vai o texto <code>[object Object]</code></td><td><code>body: JSON.stringify(obj)</code></td></tr><tr><td>esquecer o <code>Content-Type</code></td><td>o servidor ignora o corpo</td><td><code>"Content-Type": "application/json"</code></td></tr><tr><td>corpo num GET</td><td>erro: o GET não tem corpo</td><td>use a consulta da URL</td></tr><tr><td>PUT com só uma parte</td><td>o resto do dado se perde</td><td>use o PATCH</td></tr><tr><td>esquecer o id na URL</td><td>o pedido vai para a lista toda</td><td><code>API + "/" + id</code></td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">11 / 25</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 39</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Método HTTP</b></td><td>o verbo do pedido: o que fazer com os dados</td></tr><tr><td><b>CRUD</b></td><td>criar, ler, atualizar e apagar</td></tr><tr><td><b>GET / POST</b></td><td>ler / criar</td></tr><tr><td><b>PUT / PATCH</b></td><td>trocar o dado inteiro / mudar só uma parte</td></tr><tr><td><b>DELETE</b></td><td>apagar</td></tr><tr><td>**Opções do <code>fetch</code>**</td><td>o objeto com <code>method</code>, <code>headers</code> e <code>body</code></td></tr><tr><td><b><code>Content-Type</code></b></td><td>o cabeçalho que diz o tipo do corpo</td></tr><tr><td><b>201 / 204</b></td><td>criado / deu certo, sem corpo</td></tr><tr><td><b>API de testes</b></td><td>responde como de verdade, mas não grava</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">12 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 39</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>CRUD</h4> <p>· os métodos</p></div></div><div class="srow"><div class="node"><h4>Criar</h4><p>POST</p><p>201 e o id novo</p></div><div class="node"><h4>Ler</h4><p>GET</p><p>o padrão, sem corpo</p></div><div class="node"><h4>Atualizar</h4><p>PUT troca tudo</p><p>PATCH muda uma parte</p></div><div class="node"><h4>Apagar</h4><p>DELETE</p><p>200 ou 204</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">13 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 39</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>As opções</h4> <p>· o 2º parâmetro do fetch</p></div></div><div class="srow"><div class="node"><h4><code>method</code></h4><p><code>"POST"</code>, <code>"PUT"</code>...</p><p>em maiúsculas</p></div><div class="node"><h4><code>headers</code></h4><p><code>"Content-Type": "application/json"</code></p><p>o tipo do corpo</p></div><div class="node"><h4><code>body</code></h4><p><code>JSON.stringify(obj)</code></p><p>os dados, em texto</p></div></div><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Sem <code>stringify</code></h4><p><code>[object Object]</code></p><p>o objeto não vai</p></div><div class="node"><h4>Sem o id</h4><p>vai para a lista</p><p><code>API + "/" + id</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">14 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 39</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 39</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula39</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol>
+<p>É preciso estar com <b>internet</b>.</p></div><div class="col"><pre class="term">GET 200 delectus aut autem
+POST 201
+Novo id: 201
+PUT 200 Revisar fetch
+PATCH 200
+Feita: true
+DELETE 200</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">15 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 39</span></div>
+  <h2>O coração do exemplo (1/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O endereço do servidor e o endpoint das tarefas. Os cabeçalhos ficam numa <code>const</code>, para os pedidos que mandam JSON.</p></div><div class="col"><pre><span class="k">const</span> SERVIDOR =
+  <span class="s">"https://jsonplaceholder.typicode.com"</span>;
+<span class="k">const</span> API = SERVIDOR + <span class="s">"/todos"</span>;
+<span class="k">const</span> CABECALHOS = {
+  <span class="s">"Content-Type"</span>: <span class="s">"application/json"</span>,
+};</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">16 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 39</span></div>
+  <h2>O coração do exemplo (2/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>GET</b>: o <code>fetch</code> sem opções. O título da tarefa 1 vem em latim inventado.</p></div><div class="col"><pre><span class="c">// GET: ler</span>
+<span class="k">async</span> <span class="k">function</span> ler(id) {
+  <span class="k">const</span> r = <span class="k">await</span> fetch(API + <span class="s">"/"</span> + id);
+  <span class="k">const</span> t = <span class="k">await</span> r.json();
+  console.log(<span class="s">"GET"</span>, r.status, t.title);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">17 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 39</span></div>
+  <h2>O coração do exemplo (3/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>POST</b>: manda a tarefa nova em JSON. O servidor responde 201 e o id que ele deu.</p></div><div class="col"><pre><span class="c">// POST: criar</span>
+<span class="k">async</span> <span class="k">function</span> criar(titulo) {
+  <span class="k">const</span> corpo = { title: titulo };
+  <span class="k">const</span> r = <span class="k">await</span> fetch(API, {
+    method: <span class="s">"POST"</span>,
+    headers: CABECALHOS,
+    body: JSON.stringify(corpo),
+  });
+  <span class="k">const</span> t = <span class="k">await</span> r.json();
+  console.log(<span class="s">"POST"</span>, r.status);
+  console.log(<span class="s">"Novo id:"</span>, t.id);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">18 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 39</span></div>
+  <h2>O coração do exemplo (4/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>PUT</b>: manda a tarefa <b>inteira</b> para o endereço da tarefa 1.</p></div><div class="col"><pre><span class="c">// PUT: trocar tudo</span>
+<span class="k">async</span> <span class="k">function</span> trocar(id, tarefa) {
+  <span class="k">const</span> r = <span class="k">await</span> fetch(API + <span class="s">"/"</span> + id, {
+    method: <span class="s">"PUT"</span>,
+    headers: CABECALHOS,
+    body: JSON.stringify(tarefa),
+  });
+  <span class="k">const</span> t = <span class="k">await</span> r.json();
+  console.log(<span class="s">"PUT"</span>, r.status, t.title);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">19 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 39</span></div>
+  <h2>O coração do exemplo (5/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>PATCH</b>: manda <b>só</b> o <code>completed</code>. O resto da tarefa continua igual.</p></div><div class="col"><pre><span class="c">// PATCH: mudar só uma parte</span>
+<span class="k">async</span> <span class="k">function</span> ajustar(id, parte) {
+  <span class="k">const</span> r = <span class="k">await</span> fetch(API + <span class="s">"/"</span> + id, {
+    method: <span class="s">"PATCH"</span>,
+    headers: CABECALHOS,
+    body: JSON.stringify(parte),
+  });
+  <span class="k">const</span> t = <span class="k">await</span> r.json();
+  console.log(<span class="s">"PATCH"</span>, r.status);
+  console.log(<span class="s">"Feita:"</span>, t.completed);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">20 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 39</span></div>
+  <h2>O coração do exemplo (6/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>DELETE</b>: só o método e o endereço, sem corpo.</p></div><div class="col"><pre><span class="c">// DELETE: apagar</span>
+<span class="k">async</span> <span class="k">function</span> apagar(id) {
+  <span class="k">const</span> r = <span class="k">await</span> fetch(API + <span class="s">"/"</span> + id, {
+    method: <span class="s">"DELETE"</span>,
+  });
+  console.log(<span class="s">"DELETE"</span>, r.status);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">21 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 39</span></div>
+  <h2>O coração do exemplo (7/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um pedido de cada vez, com <code>await</code>, na ordem do CRUD.</p></div><div class="col"><pre><span class="k">async</span> <span class="k">function</span> principal() {
+  <span class="k">await</span> ler(<span class="n">1</span>);
+  <span class="k">await</span> criar(<span class="s">"Estudar HTTP"</span>);
+  <span class="k">await</span> trocar(<span class="n">1</span>, {
+    title: <span class="s">"Revisar fetch"</span>,
+    completed: <span class="n">false</span>,
+  });
+  <span class="k">await</span> ajustar(<span class="n">1</span>, { completed: <span class="n">true</span> });
+  <span class="k">await</span> apagar(<span class="n">1</span>);
+}
+
+principal();</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">22 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 39</span></div>
+  <h2>Parte 1 · Qual método?</h2>
+  <div class="body"><p>Escreva o método HTTP de cada pedido:</p>
+<div class="fill"><div>a) Mostrar a lista de produtos de uma loja</div><div class="blank"></div><div>b) Cadastrar um aluno novo</div><div class="blank"></div><div>c) Marcar só a tarefa 3 como feita</div><div class="blank"></div><div>d) Trocar todos os dados do contato 7</div><div class="blank"></div><div>e) Tirar o produto 12 do carrinho</div><div class="blank"></div><div>f) Um POST sem o <code>Content-Type</code> manda os dados?</div><div class="blank"></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">23 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 39</span></div>
+  <h2>Parte 2 · O mural de recados</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>recados.js</code>, com a JSONPlaceholder:</p>
+<ol><li>Com <b>GET</b> em <code>/posts/1/comments</code>, mostre quantos comentários o post 1 tem.</li><li>Com <b>POST</b> em <code>/comments</code>, mande um recado novo: <code>postId</code> 1, <code>name</code> "Bia" e <code>body</code> "Gostei!".</li><li>Mostre o status, o id novo e o texto que voltou.</li></ol></div><div class="col"><pre class="term">Comentários do post 1: 5
+Status: 201
+Novo comentário: 501
+Texto: Gostei!</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">24 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 39</span></div>
+  <h2>Uma função para todos os pedidos</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><p>Crie <code>pedir(metodo, caminho, dados)</code>, que faz o pedido com o método, põe o corpo em JSON só <b>se houver dados</b> e devolve <code>{ status, dados }</code>.</p>
+<p>Com ela, na JSONPlaceholder:</p>
+<ol><li><b>PATCH</b> em <code>/users/1</code>: o e-mail novo <code>leanne@escola.br</code>.</li><li><b>DELETE</b> em <code>/users/1</code>.</li><li><b>GET</b> em <code>/users/99</code>: o status 404 mostra "usuário não existe".</li></ol></div><div class="col"><pre class="term">PATCH 200: Leanne Graham
+E-mail: leanne@escola.br
+DELETE 200
+GET 404: usuário não existe</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 40 · Consumo de APIs REST e manipulação de JSON</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 39</span><span class="pg">25 / 25</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

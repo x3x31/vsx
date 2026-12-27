@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 34 · Herança, polimorfismo e métodos estáticos · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 34 · Herança, polimorfismo e métodos estáticos</span>
+  <div class="bar-actions">
+    <a href="34-heranca.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 34</p>
+    <h1>Herança, polimorfismo e métodos estáticos</h1>
+    <div class="rule"></div>
+    <p class="sub">Criar classes a partir de outras, trocar o comportamento herdado e guardar dados na própria classe.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>herois.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 34</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Criar uma classe <b>filha</b> com <code>extends</code>, que <b>herda</b> da classe <b>pai</b>.</li><li>Chamar o construtor e os métodos do pai com <code>super</code>.</li><li><b>Sobrescrever</b> um método e usar o <b>polimorfismo</b>.</li><li>Conferir o tipo de um objeto com <code>instanceof</code>.</li><li>Criar propriedades e métodos <b>estáticos</b> (<code>static</code>).</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">2 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 34</span></div>
+  <h2>Herança: aproveitar uma classe</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Herança</b> é criar uma classe nova a partir de outra que já existe. A nova recebe <b>tudo</b> o que a outra tem.</p>
+<p>A classe de origem é a <b>pai</b> (ou superclasse). A nova é a <b>filha</b> (ou subclasse), criada com <b><code>extends</code></b>.</p>
+<p>Assim, o código comum fica num lugar só.</p></div><div class="col"><pre class=""><span class="k">class</span> Animal {
+  constructor(nome) {
+    <span class="k">this</span>.nome = nome;
+  }
+  comer() {
+    <span class="k">return</span> <span class="k">this</span>.nome + <span class="s">" come"</span>;
+  }
+}
+
+<span class="k">class</span> Cao <span class="k">extends</span> Animal { }
+
+<span class="k">const</span> c = <span class="k">new</span> Cao(<span class="s">"Rex"</span>);
+console.log(c.comer());   <span class="c">// Rex come</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">3 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 34</span></div>
+  <h2>super: chamar o construtor do pai</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Se a filha tem o <b>próprio construtor</b>, ele precisa chamar <b><code>super(...)</code></b> antes de usar o <code>this</code>.</p>
+<p>O <code>super(nome)</code> roda o construtor do pai, que guarda o nome. Depois a filha guarda o que é só dela.</p>
+<p>Sem o <code>super</code>, o JavaScript dá <b>erro</b> ao usar o <code>this</code>.</p></div><div class="col"><pre class=""><span class="k">class</span> Cao <span class="k">extends</span> Animal {
+  constructor(nome, raca) {
+    <span class="k">super</span>(nome);   <span class="c">// pai: nome</span>
+    <span class="k">this</span>.raca = raca;
+  }
+}
+
+<span class="k">const</span> c = <span class="k">new</span> Cao(<span class="s">"Rex"</span>, <span class="s">"vira-lata"</span>);
+console.log(c.nome);   <span class="c">// Rex</span>
+console.log(c.raca);   <span class="c">// vira-lata</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">4 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 34</span></div>
+  <h2>Sobrescrever um método</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Sobrescrever</b> (override) é a filha escrever um método com o <b>mesmo nome</b> de um método do pai. Vale o da filha.</p>
+<p>Para <b>aproveitar</b> o método do pai dentro do novo, use <b><code>super.metodo()</code></b>: ele roda a versão do pai.</p></div><div class="col"><pre class=""><span class="k">class</span> Animal {
+  falar() { <span class="k">return</span> <span class="s">"..."</span>; }
+}
+<span class="k">class</span> Gato <span class="k">extends</span> Animal {
+  falar() { <span class="k">return</span> <span class="s">"Miau"</span>; }
+}
+<span class="k">class</span> Leao <span class="k">extends</span> Gato {
+  falar() {
+    <span class="k">return</span> <span class="k">super</span>.falar() + <span class="s">"! Rrr"</span>;
+  }
+}
+<span class="c">// Leao: "Miau! Rrr"</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">5 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 34</span></div>
+  <h2>Polimorfismo: o mesmo chamado</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Polimorfismo</b> ("muitas formas") é chamar o <b>mesmo método</b> em objetos de classes diferentes e cada um responder do <b>seu jeito</b>.</p>
+<p>O laço ao lado não pergunta qual é o bicho: só chama <code>falar()</code>. Cada classe decide a resposta.</p>
+<p>Para incluir um bicho novo, basta criar a classe: o laço não muda.</p></div><div class="col"><pre class=""><span class="k">const</span> bichos = [
+  <span class="k">new</span> Gato(),
+  <span class="k">new</span> Leao(),
+  <span class="k">new</span> Animal(),
+];
+
+<span class="k">for</span> (<span class="k">const</span> b <span class="k">of</span> bichos) {
+  console.log(b.falar());
+}
+<span class="c">// Miau</span>
+<span class="c">// Miau! Rrr</span>
+<span class="c">// ...</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">6 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 34</span></div>
+  <h2>instanceof: de que classe é?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O operador <b><code>instanceof</code></b> responde <code>true</code> ou <code>false</code>: o objeto foi criado por essa classe, <b>ou por uma filha</b> dela?</p>
+<p>Um leão é um <code>Leao</code>, também é um <code>Gato</code> e também é um <code>Animal</code>. Mas um gato <b>não</b> é um <code>Leao</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> l = <span class="k">new</span> Leao();
+<span class="k">const</span> g = <span class="k">new</span> Gato();
+
+console.log(l <span class="k">instanceof</span> Leao);
+<span class="c">// true</span>
+console.log(l <span class="k">instanceof</span> Animal);
+<span class="c">// true</span>
+console.log(g <span class="k">instanceof</span> Leao);
+<span class="c">// false</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">7 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 34</span></div>
+  <h2>Estáticos: da classe, não do objeto (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma propriedade com <b><code>static</code></b> pertence à <b>classe</b>, e não a cada objeto. Ela é usada pelo nome da classe: <code>Aluno.total</code>.</p>
+<p>Serve para o que é <b>de todos</b>, como um contador de objetos criados.</p>
+<p>Um objeto <b>não</b> enxerga o estático: <code>a.total</code> dá <code>undefined</code>.</p></div><div class="col"><pre class=""><span class="k">class</span> Aluno {
+  static total = <span class="n">0</span>;
+
+  constructor(nome) {
+    <span class="k">this</span>.nome = nome;
+    Aluno.total++;
+  }
+}
+
+<span class="k">const</span> a = <span class="k">new</span> Aluno(<span class="s">"Ana"</span>);
+<span class="k">new</span> Aluno(<span class="s">"Caio"</span>);
+console.log(Aluno.total);   <span class="c">// 2</span>
+console.log(a.total);   <span class="c">// undefined</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">8 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 34</span></div>
+  <h2>Estáticos: da classe, não do objeto (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>método estático</b> também é chamado pelo nome da classe, sem criar objeto: <code>Nota.media(6, 8)</code>.</p>
+<p>Serve para uma conta ou uma regra geral, que não depende de um objeto só. O <code>Math.max()</code> que você já usa é um método estático.</p></div><div class="col"><pre class=""><span class="k">class</span> Nota {
+  static media(a, b) {
+    <span class="k">return</span> (a + b) / <span class="n">2</span>;
+  }
+  static aprovado(m) {
+    <span class="k">return</span> m &gt;= <span class="n">6</span>;
+  }
+}
+
+<span class="k">const</span> m = Nota.media(<span class="n">6</span>, <span class="n">8</span>);
+console.log(m);   <span class="c">// 7</span>
+console.log(Nota.aprovado(m));
+<span class="c">// true</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">9 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 34</span></div>
+  <h2>Quando usar herança?</h2>
+  <div class="body"><table><tr><th>Use herança</th><th>Não use herança</th></tr><tr><td>a filha <b>é um</b> tipo do pai: o gato <b>é um</b> animal</td><td>uma coisa só <b>tem</b> a outra: o carro <b>tem um</b> motor</td></tr><tr><td>as classes repetem o mesmo código</td><td>as classes só se parecem no nome</td></tr><tr><td>o laço trata todas do mesmo jeito</td><td>a filha precisaria apagar o que herdou</td></tr></table>
+<div class="box tip"><b>Regra prática</b><p>Pergunte: "X <b>é um</b> Y?". Se a resposta for sim, a herança cabe.</p></div>
+<div class="box note"><b>Estáticos também são herdados</b><p>Uma filha usa os estáticos do pai pelo próprio nome: <code>Gato.reino()</code> funciona se <code>Animal</code> tiver <code>static reino()</code>.</p></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">10 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 34</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Herança</b></td><td>criar uma classe a partir de outra, recebendo tudo dela</td></tr><tr><td><b>Pai / filha</b></td><td>a classe de origem (superclasse) e a nova (subclasse)</td></tr><tr><td><b><code>extends</code></b></td><td>palavra que diz de qual classe a nova herda</td></tr><tr><td><b><code>super</code></b></td><td>chama o construtor ou um método do pai</td></tr><tr><td><b>Sobrescrever</b></td><td>escrever na filha um método com o mesmo nome do pai</td></tr><tr><td><b>Polimorfismo</b></td><td>o mesmo chamado, uma resposta para cada classe</td></tr><tr><td><b><code>instanceof</code></b></td><td>confere se o objeto é daquela classe ou de uma filha</td></tr><tr><td>**Estático (<code>static</code>)**</td><td>da classe, e não de cada objeto</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">11 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 34</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Herança</h4> <p>· uma classe a partir de outra</p></div></div><div class="srow"><div class="node"><h4>Criar</h4><p><code>class Gato extends Animal</code></p><p>herda tudo</p></div><div class="node"><h4>Construtor</h4><p><code>super(nome)</code></p><p>antes do <code>this</code></p></div><div class="node"><h4>Sobrescrever</h4><p>mesmo nome na filha</p><p>vale o da filha</p></div></div><div class="srow"><div class="node root"><h4>Polimorfismo</h4> <p>· o mesmo chamado</p></div></div><div class="srow"><div class="node"><h4>Laço</h4><p><code>b.falar()</code></p><p>cada classe responde</p></div><div class="node"><h4>Pai</h4><p><code>super.falar()</code></p><p>aproveita o do pai</p></div><div class="node"><h4>Tipo</h4><p><code>l instanceof Animal</code></p><p><code>true</code> ou <code>false</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">12 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 34</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Estáticos</h4> <p>· da classe</p></div></div><div class="srow"><div class="node"><h4>Propriedade</h4><p><code>static total = 0</code></p><p>um valor para todos</p></div><div class="node"><h4>Método</h4><p><code>static media(a, b)</code></p><p>usado como <code>Nota.media()</code></p></div><div class="node"><h4>Objeto</h4><p><code>a.total</code></p><p><code>undefined</code></p></div></div><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Esquecer o <code>super</code></h4><p>erro ao usar o <code>this</code></p><p>chame antes</p></div><div class="node"><h4>Herança sem "é um"</h4><p>classe confusa</p><p>prefira "tem um"</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">13 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 34</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 34</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula34</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Lia usa a espada
+Tom dá um soco e solta fogo
+Bia dá um soco
+Heróis: 3
+true</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">14 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 34</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>total</code> é <b>estático</b>: um contador só, da classe <code>Heroi</code>. Cada <code>new</code> soma 1 nele, pelo nome da classe.</p></div><div class="col"><pre><span class="k">class</span> Heroi {
+  <span class="c">// estático: pertence à classe</span>
+  static total = <span class="n">0</span>;
+
+  constructor(nome) {
+    <span class="k">this</span>.nome = nome;
+    Heroi.total++;
+  }</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">15 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 34</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Todo herói sabe <code>atacar</code>. O <code>resumo</code> é um <b>método estático</b>: é chamado como <code>Heroi.resumo()</code>.</p></div><div class="col"><pre>  atacar() {
+    <span class="k">return</span> <span class="s">`${this.nome} dá um soco`</span>;
+  }
+
+  static resumo() {
+    <span class="k">return</span> <span class="s">"Heróis: "</span> + Heroi.total;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">16 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 34</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>Guerreira</code> herda de <code>Heroi</code>. O construtor chama <code>super(nome)</code> e guarda a arma. O <code>atacar</code> dela <b>sobrescreve</b> o do pai.</p></div><div class="col"><pre><span class="c">// Guerreira herda tudo de Heroi</span>
+<span class="k">class</span> Guerreira <span class="k">extends</span> Heroi {
+  constructor(nome, arma) {
+    <span class="k">super</span>(nome);
+    <span class="k">this</span>.arma = arma;
+  }
+
+  <span class="c">// sobrescreve o atacar do pai</span>
+  atacar() {
+    <span class="k">const</span> n = <span class="k">this</span>.nome;
+    <span class="k">return</span> <span class="s">`${n} usa a ${this.arma}`</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">17 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 34</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>Mago</code> não tem construtor: usa o do pai. O <code>atacar</code> dele aproveita o do pai com <code>super.atacar()</code> e completa a frase.</p></div><div class="col"><pre><span class="k">class</span> Mago <span class="k">extends</span> Heroi {
+  atacar() {
+    <span class="k">const</span> base = <span class="k">super</span>.atacar();
+    <span class="k">return</span> base + <span class="s">" e solta fogo"</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">18 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 34</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Polimorfismo:</b> o laço chama <code>atacar()</code> em todos, e cada um responde do seu jeito. O mago também é um <code>Heroi</code>: <code>true</code>.</p></div><div class="col"><pre><span class="k">const</span> time = [
+  <span class="k">new</span> Guerreira(<span class="s">"Lia"</span>, <span class="s">"espada"</span>),
+  <span class="k">new</span> Mago(<span class="s">"Tom"</span>),
+  <span class="k">new</span> Heroi(<span class="s">"Bia"</span>),
+];
+
+<span class="c">// polimorfismo: o mesmo chamado</span>
+<span class="k">for</span> (<span class="k">const</span> h <span class="k">of</span> time) {
+  console.log(h.atacar());
+}
+console.log(Heroi.resumo());
+console.log(time[<span class="n">1</span>] <span class="k">instanceof</span> Heroi);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 34</span></div>
+  <h2>Parte 1 · O que acontece? (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com as classes ao lado, considere <code>g</code> um <code>new Gato("Mimi")</code> e <code>l</code> um <code>new Leao("Rei")</code>. Escreva o resultado:</p>
+<div class="fill"><div>a) <code>g.falar()</code></div><div class="blank"></div><div>b) <code>l.falar()</code></div><div class="blank"></div><div>c) <code>l.nome</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Animal {
+  constructor(n) { <span class="k">this</span>.nome = n; }
+  falar() { <span class="k">return</span> <span class="s">"..."</span>; }
+  static reino() { <span class="k">return</span> <span class="s">"Animalia"</span>; }
+}
+<span class="k">class</span> Gato <span class="k">extends</span> Animal {
+  falar() { <span class="k">return</span> <span class="s">"Miau"</span>; }
+}
+<span class="k">class</span> Leao <span class="k">extends</span> Gato {
+  falar() {
+    <span class="k">return</span> <span class="k">super</span>.falar() + <span class="s">"! Rrr"</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">20 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 34</span></div>
+  <h2>Parte 1 · O que acontece? (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Continue com os mesmos <code>g</code> e <code>l</code>.</p>
+<div class="fill"><div>d) <code>Gato.reino()</code></div><div class="blank"></div><div>e) <code>g.reino()</code></div><div class="blank"></div><div>f) <code>l instanceof Animal</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Animal {
+  constructor(n) { <span class="k">this</span>.nome = n; }
+  falar() { <span class="k">return</span> <span class="s">"..."</span>; }
+  static reino() { <span class="k">return</span> <span class="s">"Animalia"</span>; }
+}
+<span class="k">class</span> Gato <span class="k">extends</span> Animal {
+  falar() { <span class="k">return</span> <span class="s">"Miau"</span>; }
+}
+<span class="k">class</span> Leao <span class="k">extends</span> Gato {
+  falar() {
+    <span class="k">return</span> <span class="k">super</span>.falar() + <span class="s">"! Rrr"</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">21 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 34</span></div>
+  <h2>Parte 2 · Formas geométricas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>formas.js</code>:</p>
+<ol><li>A classe <code>Forma</code> guarda o <code>nome</code>, tem <code>area()</code>, que devolve 0, e <code>descrever()</code>, que mostra o nome e a área com 2 casas.</li><li><code>Retangulo</code> e <code>Circulo</code> herdam de <code>Forma</code> e <b>sobrescrevem</b> <code>area()</code>.</li><li>O método estático <code>Forma.maior(lista)</code> devolve a forma de maior área.</li></ol>
+<p>Teste com um retângulo 4 × 3, um círculo de raio 2 e um retângulo 5 × 1.</p></div><div class="col"><pre class="term">Retângulo: 12.00
+Círculo: 12.57
+Retângulo: 5.00
+Maior: Círculo</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">22 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 34</span></div>
+  <h2>Folha de pagamento</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><p>Crie a classe <code>Funcionario</code> (nome e salário) e as filhas <code>Gerente</code> e <code>Estagiario</code>. O método <code>pagamento()</code> muda em cada uma:</p>
+<ul><li>Funcionário: salário menos 10% de desconto.</li><li>Gerente: o pagamento do pai <b>mais</b> um bônus.</li><li>Estagiário: o salário inteiro, sem desconto.</li></ul>
+<p>Use um estático para contar os funcionários e outro, <code>Funcionario.folha(lista)</code>, para somar os pagamentos.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O <code>Gerente</code> usa <code>super.pagamento()</code>?</li><li>O <code>folha</code> funciona com qualquer filha?</li></ul></div><div class="col"><pre class="term">Ana: R$ 2700.00
+Caio: R$ 5500.00
+Duda: R$ 1200.00
+Funcionários: 3
+Folha: R$ 9400.00</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 35 · "Módulos JavaScript: import e export"</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 34</span><span class="pg">23 / 23</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

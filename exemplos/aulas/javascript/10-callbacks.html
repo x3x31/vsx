@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 10 · Callbacks · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 10 · Callbacks</span>
+  <div class="bar-actions">
+    <a href="10-callbacks.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 10</p>
+    <h1>Callbacks</h1>
+    <div class="rule"></div>
+    <p class="sub">Passar uma função para outra função chamar depois: a base dos eventos, dos métodos de array e do código assíncrono.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>cozinha.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 10</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é um <b>callback</b>.</li><li>Passar uma função como argumento, com nome ou escrita na chamada.</li><li>Escrever funções que <b>recebem</b> e chamam um callback.</li><li>Diferenciar código <b>síncrono</b> de <b>assíncrono</b> com <code>setTimeout</code> e <code>setInterval</code>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">2 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Uma função dentro da outra</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na Aula 09 você viu que uma função é um <b>valor</b>: pode ir para uma variável.</p>
+<p>Então ela também pode ir como <b>argumento</b> para outra função, como um número ou um texto.</p>
+<p>A função que recebe pode <b>chamar</b> a função recebida quando quiser.</p></div><div class="col"><pre class=""><span class="k">function</span> executar(tarefa) {
+  tarefa();   <span class="c">// chama a recebida</span>
+}
+
+<span class="k">const</span> ola = () =&gt; {
+  console.log(<span class="s">"Olá!"</span>);
+};
+
+executar(ola);
+<span class="c">// mostra: Olá!</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">3 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>O que é um callback</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Callback</b> ("chamar de volta") é a função passada como argumento para outra função chamar <b>depois</b>.</p>
+<p>Pense num pedido na lanchonete: você deixa o telefone e a lanchonete <b>liga de volta</b> quando o lanche fica pronto. O telefone é o callback.</p></div><div class="col"><pre class=""><span class="k">function</span> fazerLanche(avisar) {
+  console.log(<span class="s">"Montando o lanche"</span>);
+  avisar();
+}
+
+fazerLanche(() =&gt; {
+  console.log(<span class="s">"Seu lanche saiu!"</span>);
+});</pre>
+<pre class="term">Montando o lanche
+Seu lanche saiu!</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">4 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Sem parênteses na hora de passar</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Para <b>entregar</b> a função, escreva só o nome, <b>sem</b> parênteses: <code>executar(ola)</code>.</p>
+<p>Com parênteses, <code>executar(ola())</code>, a função roda <b>na hora</b>, e o que vai como argumento é o <b>resultado</b> dela.</p>
+<div class="box goal"><b>Entregar ≠ chamar</b><p><code>ola</code> é a função. <code>ola()</code> é o que ela devolve.</p></div></div><div class="col"><pre class=""><span class="k">const</span> ola = () =&gt; <span class="s">"oi"</span>;
+
+<span class="c">// entrega a função</span>
+executar(ola);
+
+<span class="c">// ERRADO: roda ola na hora e</span>
+<span class="c">// entrega "oi", que não é função</span>
+executar(ola());</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">5 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>O callback recebe argumentos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Quem chama o callback pode mandar <b>valores</b> para ele, como em qualquer chamada.</p>
+<p>O callback recebe esses valores nos <b>parâmetros</b> dele.</p></div><div class="col"><pre class=""><span class="k">function</span> sortearDado(mostrar) {
+  <span class="k">const</span> n = <span class="n">4</span>;   <span class="c">// um sorteio fixo</span>
+  mostrar(n);
+}
+
+sortearDado((valor) =&gt; {
+  console.log(<span class="s">`Saiu ${valor}`</span>);
+});
+<span class="c">// mostra: Saiu 4</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">6 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Quem decide o quê</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A função que recebe decide <b>quando</b> e <b>quantas vezes</b> chamar.</p>
+<p>O callback decide <b>o que fazer</b> a cada chamada.</p>
+<p>Assim, uma mesma função serve para tarefas diferentes: só muda o callback.</p></div><div class="col"><pre class=""><span class="k">function</span> cadaNumero(n, fazer) {
+  <span class="k">for</span> (<span class="k">let</span> i = <span class="n">1</span>; i &lt;= n; i++) {
+    fazer(i);
+  }
+}
+
+cadaNumero(<span class="n">3</span>, (i) =&gt; console.log(i));
+cadaNumero(<span class="n">3</span>, (i) =&gt; {
+  console.log(i * <span class="n">10</span>);
+});</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">7 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Síncrono e assíncrono</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Síncrono</b> é o código que roda em ordem, linha por linha: a próxima só começa quando a anterior termina.</p>
+<p><b>Assíncrono</b> é o que fica para <b>depois</b>. O <code>setTimeout</code> <b>agenda</b> o callback e o programa segue na hora, sem esperar.</p></div><div class="col"><pre class="">console.log(<span class="s">"1. Pedido feito"</span>);
+
+setTimeout(() =&gt; {
+  console.log(<span class="s">"3. Entregue"</span>);
+}, <span class="n">2000</span>);
+
+console.log(<span class="s">"2. Esperando..."</span>);</pre>
+<pre class="term">1. Pedido feito
+2. Esperando...
+3. Entregue</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">8 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>setInterval: repetir no tempo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>setInterval</code></b> chama o callback <b>de novo e de novo</b>, a cada intervalo de tempo.</p>
+<p>Ele devolve um número que identifica o intervalo. <b><code>clearInterval</code></b> com esse número para a repetição.</p></div><div class="col"><pre class=""><span class="k">let</span> n = <span class="n">3</span>;
+<span class="k">const</span> id = setInterval(() =&gt; {
+  console.log(n);
+  n--;
+  <span class="k">if</span> (n === <span class="n">0</span>) {
+    clearInterval(id);
+  }
+}, <span class="n">1000</span>);
+<span class="c">// mostra 3, 2 e 1: um por segundo</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">9 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Callbacks que você vai encontrar</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><table><tr><th>Onde</th><th>Para quê</th><th>Aula</th></tr><tr><td><code>setTimeout</code> / <code>setInterval</code></td><td>esperar ou repetir no tempo</td><td>esta</td></tr><tr><td><code>forEach</code>, <code>map</code>, <code>filter</code></td><td>fazer algo com cada item de uma lista</td><td>14</td></tr><tr><td><code>addEventListener</code></td><td>reagir a um clique ou tecla</td><td>25</td></tr><tr><td><code>then</code></td><td>esperar uma resposta da internet</td><td>36</td></tr></table></div><div class="col"><div class="box tip"><b>Saber callbacks é meio caminho</b><p>Os métodos de array, os eventos e as Promises usam a mesma ideia desta aula: entregar uma função para ser chamada depois.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">10 / 22</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 10</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Callback</b></td><td>função passada como argumento para ser chamada depois</td></tr><tr><td><b>Síncrono</b></td><td>roda em ordem: a próxima linha espera a anterior</td></tr><tr><td><b>Assíncrono</b></td><td>fica para depois; o programa segue sem esperar</td></tr><tr><td><b>Agendar</b></td><td>marcar uma função para rodar mais tarde</td></tr><tr><td><b>setInterval</b></td><td>chama o callback a cada intervalo de tempo</td></tr><tr><td><b>clearInterval</b></td><td>para um <code>setInterval</code> pelo número que ele devolveu</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">11 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 10</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Callbacks</h4> <p>· uma função entregue para outra chamar</p></div></div><div class="srow"><div class="node"><h4>Entregar</h4><p>o nome, sem parênteses</p><p><code>executar(ola)</code></p></div><div class="node"><h4>Na chamada</h4><p>arrow escrita ali mesmo</p><p><code>fazer(() =&gt; { })</code></p></div><div class="node"><h4>Argumentos</h4><p>quem chama manda valores</p><p><code>mostrar(n)</code></p></div></div><div class="srow"><div class="node"><h4>setTimeout</h4><p>uma vez, depois de um tempo</p><p>assíncrono</p></div><div class="node"><h4>setInterval</h4><p>repete no tempo</p><p><code>clearInterval(id)</code> para</p></div><div class="node"><h4>Divisão</h4><p>quem recebe: quando</p><p>callback: o quê</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">12 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 10</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Parênteses</h4><p><code>ola()</code> roda na hora</p><p>entregue <code>ola</code></p></div><div class="node"><h4>Ordem</h4><p>o agendado vem depois</p><p>mesmo com tempo 0</p></div><div class="node"><h4>Intervalo sem fim</h4><p>sempre guarde o id</p><p><code>clearInterval(id)</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">13 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 10</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula10</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Preparando Pastel...
+Pastel pronto!
+Preparando Suco...
+Suco vai para o balcão
+10
+16
+Chamando a senha 1
+Chamando a senha 2
+Chamando a senha 3
+Forno ligado
+Enquanto isso, a mesa...
+Pizza assada!</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">14 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>preparar</code> recebe o prato e uma <b>função</b> no parâmetro <code>depois</code>. Quando termina, ela <b>chama</b> essa função.</p>
+<p>Na chamada, <code>avisarMesa</code> vai <b>sem parênteses</b>: a função é entregue, não chamada.</p></div><div class="col"><pre><span class="c">// callback: uma função passada como</span>
+<span class="c">// argumento para outra função</span>
+<span class="k">function</span> preparar(prato, depois) {
+  console.log(<span class="s">`Preparando ${prato}...`</span>);
+  depois(prato);
+}
+
+<span class="k">const</span> avisarMesa = (prato) =&gt; {
+  console.log(<span class="s">`${prato} pronto!`</span>);
+};
+preparar(<span class="s">"Pastel"</span>, avisarMesa);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">15 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Aqui o callback é uma arrow escrita <b>direto na chamada</b>, sem nome.</p>
+<p><code>preparar</code> faz o mesmo de antes: chama a função recebida com o prato.</p></div><div class="col"><pre><span class="c">// o callback pode nascer na chamada</span>
+preparar(<span class="s">"Suco"</span>, (p) =&gt; {
+  console.log(<span class="s">`${p} vai para o balcão`</span>);
+});</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">16 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>calcular</code> não sabe qual conta fazer: quem decide é o callback.</p>
+<p>Com <code>soma</code>, dá 10; com <code>vezes</code>, 16.</p></div><div class="col"><pre><span class="c">// quem recebe decide QUANDO chamar;</span>
+<span class="c">// o callback decide O QUE fazer</span>
+<span class="k">function</span> calcular(a, b, operacao) {
+  <span class="k">return</span> operacao(a, b);
+}
+<span class="k">const</span> soma = (x, y) =&gt; x + y;
+<span class="k">const</span> vezes = (x, y) =&gt; x * y;
+console.log(calcular(<span class="n">8</span>, <span class="n">2</span>, soma));
+console.log(calcular(<span class="n">8</span>, <span class="n">2</span>, vezes));</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">17 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>repetir</code> chama o callback a cada volta do laço e manda o número da volta.</p>
+<p>O callback só diz o que fazer com esse número.</p></div><div class="col"><pre><span class="c">// o callback é chamado várias vezes</span>
+<span class="k">function</span> repetir(n, acao) {
+  <span class="k">for</span> (<span class="k">let</span> i = <span class="n">1</span>; i &lt;= n; i++) {
+    acao(i);
+  }
+}
+repetir(<span class="n">3</span>, (i) =&gt; {
+  console.log(<span class="s">`Chamando a senha ${i}`</span>);
+});</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">18 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>setTimeout</code> <b>não espera</b>: agenda o callback e o programa segue.</p>
+<p>Por isso "Enquanto isso" aparece antes de "Pizza assada!". Isso é código <b>assíncrono</b>.</p></div><div class="col"><pre><span class="c">// assíncrono: setTimeout chama o</span>
+<span class="c">// callback depois de um tempo</span>
+console.log(<span class="s">"Forno ligado"</span>);
+setTimeout(() =&gt; {
+  console.log(<span class="s">"Pizza assada!"</span>);
+}, <span class="n">1000</span>);
+console.log(<span class="s">"Enquanto isso, a mesa..."</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">19 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 10</span></div>
+  <h2>Parte 1 · Em que ordem?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Sem rodar, escreva a ordem em que as letras aparecem.</p>
+<div class="box tip"><b>Lembre</b><p>O que é agendado só roda <b>depois</b> de todo o código síncrono, mesmo com tempo 0.</p></div></div><div class="col"><pre class="">console.log(<span class="s">"A"</span>);
+setTimeout(() =&gt; {
+  console.log(<span class="s">"B"</span>);
+}, <span class="n">0</span>);
+console.log(<span class="s">"C"</span>);
+setTimeout(() =&gt; {
+  console.log(<span class="s">"D"</span>);
+}, <span class="n">500</span>);
+setTimeout(() =&gt; {
+  console.log(<span class="s">"E"</span>);
+}, <span class="n">100</span>);
+console.log(<span class="s">"F"</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">20 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 10</span></div>
+  <h2>Parte 2 · Contar com uma regra</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>contar.js</code> com a função <code>contarSe(inicio, fim, teste)</code>:</p>
+<ol><li>ela passa pelos números de <code>inicio</code> até <code>fim</code>;</li><li>chama o callback <code>teste</code> com cada número;</li><li>conta quantos deram <code>true</code> e devolve a contagem.</li></ol>
+<p>Use a função para contar os <b>pares</b> e os <b>múltiplos de 3</b> de 1 a 20.</p></div><div class="col"><pre class="term">Pares de 1 a 20: 10
+Múltiplos de 3: 6</pre>
+<p class="muted">Um jeito possível de a tela ficar.</p>
+<div class="box tip"><b>Dica</b><p>O callback dos pares pode ser <code>(n) =&gt; n % 2 === 0</code>.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">21 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 10</span></div>
+  <h2>Contagem regressiva</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie <code>largada.js</code>. Com <code>setInterval</code>, mostre <b>3</b>, <b>2</b> e <b>1</b>, um por segundo. Depois do 1, mostre <b>Já!</b> e pare o intervalo com <code>clearInterval</code>.</p>
+<p>Desafio extra: guarde a contagem numa função <code>contagem(n, aoTerminar)</code>, que recebe de onde começar e um callback para quando chegar ao fim.</p></div><div class="col"><pre class="term">3
+2
+1
+Já!</pre>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Passei as funções sem parênteses?</li><li>O intervalo para no fim?</li></ul>
+<div class="box goal"><b>Próxima aula</b><p>Aula 11 · Escopo, hoisting e closures</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 10</span><span class="pg">22 / 22</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

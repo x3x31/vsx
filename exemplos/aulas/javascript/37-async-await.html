@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 37 · Async e Await · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 37 · Async e Await</span>
+  <div class="bar-actions">
+    <a href="37-async-await.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 37</p>
+    <h1>Async e Await</h1>
+    <div class="rule"></div>
+    <p class="sub">Escrever código assíncrono como se fosse uma receita, linha por linha, esperando cada passo com await.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>delivery.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 37</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Criar uma <b>função assíncrona</b> com <code>async</code>.</li><li><b>Esperar</b> uma Promise com <code>await</code>.</li><li>Tratar os erros com <code>try</code>, <code>catch</code> e <code>finally</code>.</li><li>Escolher entre esperar <b>um de cada vez</b> ou <b>todos juntos</b>, com <code>Promise.all</code>.</li><li>Evitar os enganos mais comuns com o <code>await</code>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">2 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 37</span></div>
+  <h2>async: uma função que devolve Promise</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma função com <b><code>async</code></b> na frente é uma <b>função assíncrona</b>: ela <b>sempre</b> devolve uma Promise.</p>
+<ul><li>O <b><code>return</code></b> dela <b>cumpre</b> a Promise, com o valor.</li><li>Um <b><code>throw</code></b> dentro dela <b>rejeita</b> a Promise, com o erro.</li></ul>
+<p>Por isso, quem chama pode usar o <code>then</code> e o <code>catch</code> da Aula 36.</p></div><div class="col"><pre class=""><span class="k">async</span> <span class="k">function</span> nota() {
+  <span class="k">return</span> <span class="n">8</span>;
+}
+
+nota().then((n) =&gt; {
+  console.log(<span class="s">"Nota:"</span>, n);
+});
+<span class="c">// Nota: 8</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">3 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 37</span></div>
+  <h2>await: esperar o resultado</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b><code>await</code></b> na frente de uma Promise <b>espera</b> ela terminar e entrega o <b>valor</b>, como se fosse uma conta comum.</p>
+<p>Ele pausa só a <b>função async</b>, e não o programa todo: o resto do programa segue.</p>
+<p>O <code>await</code> só pode ser usado <b>dentro</b> de uma função <code>async</code> (ou no topo de um <b>módulo</b>, da Aula 35).</p></div><div class="col"><pre class=""><span class="k">async</span> <span class="k">function</span> pedir() {
+  console.log(<span class="s">"Pagando..."</span>);
+  <span class="k">const</span> msg = <span class="k">await</span> pagar(<span class="n">80</span>);
+  console.log(msg);
+  <span class="k">const</span> n = <span class="k">await</span> separar(<span class="n">1</span>);
+  console.log(n);
+}
+
+pedir();</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">4 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 37</span></div>
+  <h2>Then ou await?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Os dois fazem a <b>mesma coisa</b>. Com <code>await</code>, o código fica <b>de cima para baixo</b>, como uma receita.</p>
+<p>Cada <code>await</code> substitui um <code>then</code>, e o valor vai direto para uma <code>const</code>.</p>
+<p>Por baixo, continuam sendo <b>Promises</b>: o <code>async</code> e o <code>await</code> são só outro jeito de <b>escrever</b> o mesmo código.</p></div><div class="col"><pre class=""><span class="c">// com then</span>
+pagar(<span class="n">80</span>)
+  .then(() =&gt; separar(<span class="n">1</span>))
+  .then((n) =&gt; console.log(n));
+
+<span class="c">// com await</span>
+<span class="k">async</span> <span class="k">function</span> pedir() {
+  <span class="k">await</span> pagar(<span class="n">80</span>);
+  <span class="k">const</span> n = <span class="k">await</span> separar(<span class="n">1</span>);
+  console.log(n);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">5 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 37</span></div>
+  <h2>try, catch e finally</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com <code>await</code>, uma Promise <b>rejeitada</b> vira um <b>erro</b> na linha do <code>await</code>. Para tratar, use o <b><code>try</code></b> e o <b><code>catch</code></b> (Aula 29):</p>
+<ul><li>o <b><code>try</code></b> tem os passos que podem falhar;</li><li>o <b><code>catch</code></b> recebe o erro, e os passos que faltavam no <code>try</code> são pulados;</li><li>o <b><code>finally</code></b> roda sempre, no fim.</li></ul></div><div class="col"><pre class=""><span class="k">async</span> <span class="k">function</span> pedir(valor) {
+  <span class="k">try</span> {
+    <span class="k">const</span> msg = <span class="k">await</span> pagar(valor);
+    console.log(msg);
+  } <span class="k">catch</span> (e) {
+    console.log(<span class="s">"Erro:"</span>, e.message);
+  } <span class="k">finally</span> {
+    console.log(<span class="s">"Fim"</span>);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">6 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 37</span></div>
+  <h2>Um de cada vez ou todos juntos?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <code>await</code> depois do outro: o segundo só <b>começa</b> quando o primeiro termina. Use quando um precisa do outro.</p>
+<p>Tarefas que <b>não dependem</b> uma da outra podem ir juntas, com <b><code>await Promise.all([...])</code></b>: o tempo total é o da mais demorada.</p>
+<p>Os valores vêm na ordem da lista e podem ser <b>desestruturados</b> (Aula 18).</p></div><div class="col"><pre class=""><span class="c">// um de cada vez: 1 s + 1 s</span>
+<span class="k">const</span> a = <span class="k">await</span> buscar(<span class="s">"arroz"</span>);
+<span class="k">const</span> b = <span class="k">await</span> buscar(<span class="s">"feijão"</span>);
+
+<span class="c">// juntos: só 1 s</span>
+<span class="k">const</span> [x, y] = <span class="k">await</span> Promise.all([
+  buscar(<span class="s">"arroz"</span>),
+  buscar(<span class="s">"feijão"</span>),
+]);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">7 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 37</span></div>
+  <h2>Arrow async e await no laço</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>arrow function</b> também pode ser async: <code>const frete = async () =&gt; 7;</code>.</p>
+<p>Num <b><code>for...of</code></b>, o <code>await</code> espera cada volta antes da próxima.</p>
+<p>O <b><code>forEach</code></b> <b>não</b> espera: ele chama todos de uma vez. Para esperar em ordem, use o <code>for...of</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> ids = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>];
+
+<span class="k">async</span> <span class="k">function</span> listar() {
+  <span class="k">for</span> (<span class="k">const</span> id <span class="k">of</span> ids) {
+    <span class="k">const</span> nome = <span class="k">await</span> buscar(id);
+    console.log(id, nome);
+  }
+  console.log(<span class="s">"Pronto"</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">8 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 37</span></div>
+  <h2>Os enganos mais comuns</h2>
+  <div class="body"><table><tr><th>Engano</th><th>O que acontece</th><th>Como fica certo</th></tr><tr><td>esquecer o <code>await</code></td><td>vem a Promise, e não o valor</td><td><code>const n = await nota()</code></td></tr><tr><td><code>await</code> fora de <code>async</code></td><td>erro de sintaxe</td><td>ponha dentro de uma função <code>async</code></td></tr><tr><td><code>await</code> sem <code>try</code></td><td>o erro fica sem tratamento</td><td><code>try { } catch (e) { }</code></td></tr><tr><td><code>await</code> no <code>forEach</code></td><td>ele não espera</td><td>use o <code>for...of</code></td></tr><tr><td>um <code>await</code> por vez sem precisar</td><td>fica mais lento</td><td><code>await Promise.all([...])</code></td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">9 / 24</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 37</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b><code>async</code></b></td><td>marca uma função assíncrona, que sempre devolve uma Promise</td></tr><tr><td><b>Função assíncrona</b></td><td>função que pode esperar com <code>await</code> sem parar o programa</td></tr><tr><td><b><code>await</code></b></td><td>espera a Promise e entrega o valor</td></tr><tr><td>**<code>try</code> / <code>catch</code>**</td><td>os passos que podem falhar / o que fazer com o erro</td></tr><tr><td><b><code>finally</code></b></td><td>roda sempre, deu certo ou não</td></tr><tr><td><b>Sequencial</b></td><td>um depois do outro, cada um esperando o anterior</td></tr><tr><td><b>Paralelo</b></td><td>ao mesmo tempo, com <code>Promise.all</code></td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">10 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 37</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>async</h4> <p>· a função assíncrona</p></div></div><div class="srow"><div class="node"><h4>Criar</h4><p><code>async function f() {}</code></p><p>ou <code>async () =&gt; {}</code></p></div><div class="node"><h4><code>return</code></h4><p>cumpre a Promise</p><p>com o valor</p></div><div class="node"><h4><code>throw</code></h4><p>rejeita a Promise</p><p>com o erro</p></div></div><div class="srow"><div class="node root"><h4>await</h4> <p>· esperar o valor</p></div></div><div class="srow"><div class="node"><h4>Usar</h4><p><code>const v = await p</code></p><p>o valor da Promise</p></div><div class="node"><h4>Onde</h4><p>dentro de <code>async</code></p><p>ou no topo de um módulo</p></div><div class="node"><h4>Erros</h4><p><code>try</code>, <code>catch</code>, <code>finally</code></p><p>como na Aula 29</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">11 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 37</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Um de cada vez</h4> <p>· sequencial</p></div></div><div class="srow"><div class="node"><h4><code>await</code> depois de <code>await</code></h4><p>o segundo espera o primeiro</p><p>quando um precisa do outro</p></div><div class="node"><h4>Laço</h4><p><code>for...of</code></p><p>o <code>forEach</code> não espera</p></div></div><div class="srow"><div class="node root"><h4>Todos juntos</h4> <p>· paralelo</p></div></div><div class="srow"><div class="node"><h4><code>await Promise.all([...])</code></h4><p>o tempo da mais demorada</p><p>valores na ordem da lista</p></div><div class="node"><h4>Desestruturar</h4><p><code>const [a, b] = await ...</code></p><p>um nome para cada valor</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">12 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 37</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 37</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula37</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Pedido 1: R$ 80
+A loja segue atendendo
+Pago!
+Pedido 1 separado
+Fim do pedido 1
+Pedido 2: R$ 150
+Erro: Recusado
+Fim do pedido 2
+Frete: R$ 7
+Prazo: 30 min</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">13 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 37</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>esperar</code> devolve uma Promise que só é cumprida depois de <code>ms</code> milissegundos. É ela que faz o programa "esperar".</p></div><div class="col"><pre><span class="k">function</span> esperar(ms) {
+  <span class="k">return</span> <span class="k">new</span> Promise((resolve) =&gt; {
+    setTimeout(resolve, ms);
+  });
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">14 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 37</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>pagar</code> é <b>async</b>: espera 300 ms com <code>await</code>. Acima de R$ 100, o <code>throw</code> <b>rejeita</b> a Promise. Senão, o <code>return</code> a <b>cumpre</b>.</p></div><div class="col"><pre><span class="c">// async: devolve sempre uma Promise</span>
+<span class="k">async</span> <span class="k">function</span> pagar(valor) {
+  <span class="k">await</span> esperar(<span class="n">300</span>);
+  <span class="k">if</span> (valor &gt; <span class="n">100</span>) {
+    <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"Recusado"</span>);
+  }
+  <span class="k">return</span> <span class="s">"Pago!"</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">15 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 37</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No <code>try</code>, cada <code>await</code> espera um passo: o pagamento e, depois, a separação. É a mesma sequência dos <code>then</code> da Aula 36.</p></div><div class="col"><pre><span class="k">async</span> <span class="k">function</span> pedido(n, v) {
+  console.log(<span class="s">`Pedido ${n}: R$ ${v}`</span>);
+  <span class="k">try</span> {
+    <span class="k">const</span> msg = <span class="k">await</span> pagar(v);
+    console.log(msg);
+    <span class="k">await</span> esperar(<span class="n">300</span>);
+    console.log(<span class="s">`Pedido ${n} separado`</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">16 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 37</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Se o pagamento for recusado, o <code>catch</code> recebe o erro e a separação é pulada. O <code>finally</code> roda nos dois casos.</p></div><div class="col"><pre>  } <span class="k">catch</span> (e) {
+    console.log(<span class="s">"Erro:"</span>, e.message);
+  } <span class="k">finally</span> {
+    console.log(<span class="s">"Fim do pedido"</span>, n);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">17 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 37</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>frete</code> e <code>prazo</code> são <b>arrow functions async</b>. Na <code>principal</code>, o pedido 2 só começa quando o pedido 1 termina.</p></div><div class="col"><pre><span class="k">const</span> frete = <span class="k">async</span> () =&gt; <span class="n">7</span>;
+<span class="k">const</span> prazo = <span class="k">async</span> () =&gt; <span class="s">"30 min"</span>;
+
+<span class="k">async</span> <span class="k">function</span> principal() {
+  <span class="k">await</span> pedido(<span class="n">1</span>, <span class="n">80</span>);
+  <span class="k">await</span> pedido(<span class="n">2</span>, <span class="n">150</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">18 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 37</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O frete e o prazo vêm <b>juntos</b>, com <code>Promise.all</code>, e são desestruturados. A última linha não espera: aparece logo no começo.</p></div><div class="col"><pre>  <span class="c">// os dois ao mesmo tempo</span>
+  <span class="k">const</span> [f, p] = <span class="k">await</span> Promise.all([
+    frete(),
+    prazo(),
+  ]);
+  console.log(<span class="s">`Frete: R$ ${f}`</span>);
+  console.log(<span class="s">`Prazo: ${p}`</span>);
+}
+
+principal();
+console.log(<span class="s">"A loja segue atendendo"</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">19 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 37</span></div>
+  <h2>Parte 1 · Em que ordem? (1/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Escreva o que aparece, na ordem.</p>
+<div class="fill"><div>a) A saída do código ao lado</div><div class="blank"></div><div>b) Por que o <code>C</code> aparece antes do <code>D</code>?</div><div class="blank"></div></div>
+<p>O <b><code>await null</code></b> espera "nada": só deixa o resto da função para depois.</p></div><div class="col"><pre class=""><span class="k">async</span> <span class="k">function</span> f() {
+  console.log(<span class="s">"B"</span>);
+  <span class="k">await</span> <span class="n">null</span>;
+  console.log(<span class="s">"D"</span>);
+  <span class="k">return</span> <span class="n">5</span>;
+}
+
+console.log(<span class="s">"A"</span>);
+f().then((v) =&gt; console.log(<span class="s">"E"</span>, v));
+console.log(<span class="s">"C"</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">20 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 37</span></div>
+  <h2>Parte 1 · Em que ordem? (2/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Agora com um erro no caminho.</p>
+<div class="fill"><div>c) A saída do código ao lado</div><div class="blank"></div><div>d) Por que o 9 não aparece?</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">async</span> <span class="k">function</span> nota(n) {
+  <span class="k">if</span> (n &lt; <span class="n">0</span>) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"negativa"</span>);
+  <span class="k">return</span> n;
+}
+<span class="k">async</span> <span class="k">function</span> main() {
+  <span class="k">try</span> {
+    console.log(<span class="k">await</span> nota(<span class="n">8</span>));
+    console.log(<span class="k">await</span> nota(-<span class="n">1</span>));
+    console.log(<span class="k">await</span> nota(<span class="n">9</span>));
+  } <span class="k">catch</span> (e) { console.log(e.message); }
+}
+main();</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">21 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 37</span></div>
+  <h2>Parte 1 · Em que ordem? (3/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Continue com o mesmo código.</p>
+<div class="fill"><div>e) O que muda sem o <code>try</code> e o <code>catch</code>?</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">async</span> <span class="k">function</span> nota(n) {
+  <span class="k">if</span> (n &lt; <span class="n">0</span>) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"negativa"</span>);
+  <span class="k">return</span> n;
+}
+<span class="k">async</span> <span class="k">function</span> main() {
+  <span class="k">try</span> {
+    console.log(<span class="k">await</span> nota(<span class="n">8</span>));
+    console.log(<span class="k">await</span> nota(-<span class="n">1</span>));
+    console.log(<span class="k">await</span> nota(<span class="n">9</span>));
+  } <span class="k">catch</span> (e) { console.log(e.message); }
+}
+main();</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">22 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 37</span></div>
+  <h2>Parte 2 · A busca de CEP com await</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Reescreva o <code>cep.js</code> da Aula 36 com <code>async</code> e <code>await</code>:</p>
+<ol><li><code>buscarCep(cep)</code> continua igual: devolve uma Promise.</li><li><code>consultar(cep)</code> vira uma função <b>async</b>, com <code>try</code>, <code>catch</code> e <code>finally</code>, e sem nenhum <code>then</code>.</li><li>Uma função <code>principal</code> busca <code>59000-000</code> e, <b>depois</b>, <code>00000-000</code>.</li></ol>
+<p>A saída é a mesma da Aula 36.</p></div><div class="col"><pre class="term">Buscando 59000-000...
+Cidade: Natal/RN
+Busca encerrada
+Buscando 00000-000...
+Erro: CEP não encontrado
+Busca encerrada</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">23 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 37</span></div>
+  <h2>O boletim online</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><p>Crie, com Promises que esperam um pouco, <code>buscarAluno(id)</code> (o nome, ou o erro "aluno N não existe") e <code>buscarNotas(id)</code> (a lista de notas).</p>
+<ol><li>Para os ids 1, 2 e 3, busque o aluno e as notas <b>juntos</b>, com <code>Promise.all</code>, e mostre a média.</li><li>Um erro não pode parar o laço: o <code>try</code> vai <b>dentro</b> do <code>for...of</code>.</li><li>No fim, "Boletim pronto".</li></ol></div><div class="col"><pre class="term">Ana: 7.50
+Caio: 6.00
+Erro: aluno 3 não existe
+Boletim pronto</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 38 · Fetch API e requisições HTTP</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 37</span><span class="pg">24 / 24</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

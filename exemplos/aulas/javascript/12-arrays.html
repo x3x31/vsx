@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 12 · Arrays e manipulação de elementos · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 12 · Arrays e manipulação de elementos</span>
+  <div class="bar-actions">
+    <a href="12-arrays.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 12</p>
+    <h1>Arrays e manipulação de elementos</h1>
+    <div class="rule"></div>
+    <p class="sub">Guardar uma lista de valores com um só nome, pegar cada um pela posição e percorrer a lista inteira.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>playlist.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 12</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Criar um <b>array</b> e pegar cada elemento pelo <b>índice</b>.</li><li>Descobrir o tamanho com <b><code>length</code></b> e achar o último elemento.</li><li>Trocar um elemento pelo índice.</li><li>Percorrer o array com <b><code>for</code></b> e com <b><code>for...of</code></b>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">2 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Muitos valores, um nome só</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Para guardar as notas de 40 alunos, seriam 40 variáveis: <code>nota1</code>, <code>nota2</code>… Difícil de usar num laço.</p>
+<p>Um <b>array</b> (lista, vetor) guarda <b>vários valores</b> com <b>um só nome</b>. Os valores ficam entre <b>colchetes</b> <code>[ ]</code>, separados por vírgula.</p>
+<p>Cada valor da lista se chama <b>elemento</b>.</p></div><div class="col"><pre class=""><span class="k">const</span> notas = [<span class="n">7</span>, <span class="n">8.5</span>, <span class="n">6</span>, <span class="n">9</span>];
+<span class="k">const</span> nomes = [<span class="s">"Ana"</span>, <span class="s">"Bia"</span>, <span class="s">"Caio"</span>];
+<span class="k">const</span> vazio = [];
+
+console.log(notas);
+<span class="c">// mostra: [7, 8.5, 6, 9]</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">3 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Índice: a posição começa em 0</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Cada elemento tem uma <b>posição</b>, o <b>índice</b>. O primeiro é o <b>0</b>, o segundo é o 1, e assim por diante.</p>
+<p>Para pegar um elemento, escreva o nome do array e o índice entre colchetes: <code>nomes[0]</code>.</p>
+<p>Um índice que não existe dá <code>undefined</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> nomes = [<span class="s">"Ana"</span>, <span class="s">"Bia"</span>, <span class="s">"Caio"</span>];
+console.log(nomes[<span class="n">0</span>]);   <span class="c">// Ana</span>
+console.log(nomes[<span class="n">2</span>]);   <span class="c">// Caio</span>
+console.log(nomes[<span class="n">5</span>]);   <span class="c">// undefined</span></pre>
+<table><tr><th>Índice</th><th>0</th><th>1</th><th>2</th></tr><tr><td>Elemento</td><td><code>"Ana"</code></td><td><code>"Bia"</code></td><td><code>"Caio"</code></td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">4 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>length e o último elemento</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>length</code></b> ("comprimento") diz quantos elementos o array tem.</p>
+<p>Como o índice começa em 0, o <b>último</b> índice é sempre <code>length - 1</code>.</p>
+<p>O método <b><code>at(-1)</code></b> também pega o último: números negativos contam do fim.</p></div><div class="col"><pre class=""><span class="k">const</span> dias = [<span class="s">"seg"</span>, <span class="s">"ter"</span>, <span class="s">"qua"</span>];
+
+console.log(dias.length);   <span class="c">// 3</span>
+<span class="k">const</span> ultimo = dias[dias.length - <span class="n">1</span>];
+console.log(ultimo);        <span class="c">// qua</span>
+console.log(dias.at(-<span class="n">1</span>));   <span class="c">// qua</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">5 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Trocar um elemento</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Atribuir num índice <b>troca</b> o elemento daquela posição.</p>
+<p>Um array em <code>const</code> <b>pode</b> ter os elementos trocados: o <code>const</code> só impede trocar o array <b>inteiro</b> por outro.</p></div><div class="col"><pre class=""><span class="k">const</span> cores = [<span class="s">"azul"</span>, <span class="s">"verde"</span>];
+
+cores[<span class="n">1</span>] = <span class="s">"amarelo"</span>;
+console.log(cores);
+<span class="c">// mostra: ["azul", "amarelo"]</span>
+
+<span class="c">// ERRO: trocar o array inteiro</span>
+cores = [<span class="s">"roxo"</span>];</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">6 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Percorrer com for</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Percorrer</b> é passar por todos os elementos, um de cada vez.</p>
+<p>O <code>for</code> da Aula 07 vai do índice <code>0</code> até <code>length - 1</code>. Com <code>i &lt; length</code>, o laço para no lugar certo mesmo que a lista mude de tamanho.</p></div><div class="col"><pre class=""><span class="k">const</span> notas = [<span class="n">7</span>, <span class="n">8</span>, <span class="n">6</span>];
+<span class="k">let</span> soma = <span class="n">0</span>;
+
+<span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; notas.length; i++) {
+  soma += notas[i];
+}
+console.log(soma / notas.length);
+<span class="c">// mostra: 7</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">7 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Percorrer com for...of</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b><code>for...of</code></b> ("para cada... de") entrega cada <b>valor</b> direto, sem índice.</p>
+<p>Use quando o índice não importa: só os valores.</p></div><div class="col"><pre class=""><span class="k">const</span> nomes = [<span class="s">"Ana"</span>, <span class="s">"Bia"</span>];
+
+<span class="k">for</span> (<span class="k">const</span> nome <span class="k">of</span> nomes) {
+  console.log(<span class="s">`Oi, ${nome}!`</span>);
+}</pre>
+<pre class="term">Oi, Ana!
+Oi, Bia!</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">8 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>join: a lista num texto só</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O método <b><code>join</code></b> ("juntar") devolve um texto com todos os elementos, com um <b>separador</b> entre eles.</p>
+<p>Sem separador, ele usa a vírgula.</p></div><div class="col"><pre class=""><span class="k">const</span> sabores = [<span class="s">"uva"</span>, <span class="s">"maçã"</span>, <span class="s">"limão"</span>];
+
+console.log(sabores.join(<span class="s">", "</span>));
+<span class="c">// uva, maçã, limão</span>
+console.log(sabores.join(<span class="s">" - "</span>));
+<span class="c">// uva - maçã - limão</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">9 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Array de arrays</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um elemento pode ser <b>outro array</b>. Assim dá para montar uma <b>tabela</b>, com linhas e colunas.</p>
+<p>O primeiro índice escolhe a <b>linha</b>; o segundo, a <b>coluna</b>.</p></div><div class="col"><pre class=""><span class="k">const</span> boletim = [
+  [<span class="n">7</span>, <span class="n">8</span>],    <span class="c">// linha 0: Ana</span>
+  [<span class="n">6</span>, <span class="n">9</span>],    <span class="c">// linha 1: Bia</span>
+];
+
+console.log(boletim[<span class="n">1</span>][<span class="n">0</span>]);  <span class="c">// 6</span>
+console.log(boletim[<span class="n">0</span>].length);
+<span class="c">// mostra: 2</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">10 / 21</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 12</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Array</b></td><td>lista de valores com um só nome, entre <code>[ ]</code></td></tr><tr><td><b>Elemento</b></td><td>cada valor do array</td></tr><tr><td><b>Índice</b></td><td>a posição do elemento; começa em 0</td></tr><tr><td><b>length</b></td><td>quantos elementos o array tem</td></tr><tr><td><b>Percorrer</b></td><td>passar por todos os elementos, um de cada vez</td></tr><tr><td><b>for...of</b></td><td>laço que entrega cada valor do array</td></tr><tr><td><b>join</b></td><td>junta os elementos num texto, com um separador</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">11 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 12</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Arrays</h4> <p>· muitos valores, um nome só</p></div></div><div class="srow"><div class="node"><h4>Criar</h4><p>valores entre colchetes</p><p><code>[7, 8, 6]</code></p></div><div class="node"><h4>Índice</h4><p>começa em 0</p><p><code>nomes[0]</code></p></div><div class="node"><h4>length</h4><p>quantos são</p><p>último: <code>length - 1</code></p></div></div><div class="srow"><div class="node"><h4>Trocar</h4><p>atribui no índice</p><p><code>cores[1] = "azul"</code></p></div><div class="node"><h4>for</h4><p>percorre pelos índices</p><p><code>i &lt; lista.length</code></p></div><div class="node"><h4>for...of</h4><p>pega cada valor</p><p><code>for (const n of notas)</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">12 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 12</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Índice 1</h4><p>é o segundo, não o primeiro</p><p>conte do 0</p></div><div class="node"><h4>Fora da lista</h4><p>dá <code>undefined</code></p><p><code>nomes[10]</code></p></div><div class="node"><h4>&lt;= length</h4><p>passa do fim</p><p>use <code>i &lt; length</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">13 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 12</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula12</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Primeira: Forró do Sertão
+Terceira: Rock do Recreio
+Total: 4
+Última: Funk da Formatura
+1. Forró do Sertão
+2. Pagode do Pátio
+3. Rock do Recreio
+4. Funk da Formatura
+Duração: 13.75 min
+Mais de 200 s: 2
+Forró do Sertão + Rock do Recreio</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">14 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>array</b> guarda uma lista com um só nome.</p>
+<p><code>faixas</code> tem textos; <code>tempos</code> tem números, na mesma ordem: o tempo de cada faixa.</p></div><div class="col"><pre><span class="c">// array: valores entre [ ],</span>
+<span class="c">// separados por vírgula</span>
+<span class="k">const</span> faixas = [
+  <span class="s">"Forró do Sertão"</span>,
+  <span class="s">"Samba da Escola"</span>,
+  <span class="s">"Rock do Recreio"</span>,
+  <span class="s">"Funk da Formatura"</span>,
+];
+<span class="k">const</span> tempos = [<span class="n">180</span>, <span class="n">210</span>, <span class="n">195</span>, <span class="n">240</span>];</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">15 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>índice</b> começa em 0: <code>faixas[2]</code> é a terceira.</p>
+<p><code>length</code> dá o tamanho, 4. O último índice é sempre <code>length - 1</code>.</p></div><div class="col"><pre><span class="c">// índice: a posição começa em 0</span>
+console.log(<span class="s">"Primeira:"</span>, faixas[<span class="n">0</span>]);
+console.log(<span class="s">"Terceira:"</span>, faixas[<span class="n">2</span>]);
+
+<span class="c">// length: quantos elementos há</span>
+console.log(<span class="s">"Total:"</span>, faixas.length);
+<span class="k">const</span> ultima =
+  faixas[faixas.length - <span class="n">1</span>];
+console.log(<span class="s">"Última:"</span>, ultima);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">16 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Atribuir num índice <b>troca</b> o elemento: o samba vira pagode.</p>
+<p>O <code>for</code> vai de 0 até <code>length - 1</code> e usa o mesmo <code>i</code> nos dois arrays. O <code>i + 1</code> numera a partir de 1.</p></div><div class="col"><pre><span class="c">// trocar um elemento pelo índice</span>
+faixas[<span class="n">1</span>] = <span class="s">"Pagode do Pátio"</span>;
+
+<span class="c">// for: percorre pelos índices</span>
+<span class="k">let</span> soma = <span class="n">0</span>;
+<span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; faixas.length; i++) {
+  console.log(<span class="s">`${i + 1}. ${faixas[i]}`</span>);
+  soma += tempos[i];
+}
+console.log(<span class="s">`Duração: ${soma / 60} min`</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">17 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <code>for...of</code> entrega cada <b>valor</b> direto, sem índice: bom para contar as faixas longas.</p>
+<p><code>join</code> junta os elementos num texto, com o separador escolhido.</p></div><div class="col"><pre><span class="c">// for...of: pega cada valor direto</span>
+<span class="k">let</span> longas = <span class="n">0</span>;
+<span class="k">for</span> (<span class="k">const</span> t <span class="k">of</span> tempos) {
+  <span class="k">if</span> (t &gt; <span class="n">200</span>) {
+    longas++;
+  }
+}
+console.log(<span class="s">"Mais de 200 s:"</span>, longas);
+<span class="c">// join junta tudo num texto</span>
+<span class="k">const</span> duas = [faixas[<span class="n">0</span>], faixas[<span class="n">2</span>]];
+console.log(duas.join(<span class="s">" + "</span>));</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">18 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 12</span></div>
+  <h2>Parte 1 · Índices</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com o array ao lado, escreva o valor de cada expressão.</p>
+<div class="fill"><div>a) <code>t[1]</code></div><div class="blank"></div><div>b) <code>t.length</code></div><div class="blank"></div><div>c) <code>t[t.length - 1]</code></div><div class="blank"></div><div>d) <code>t[4]</code></div><div class="blank"></div><div>e) <code>t[0] + t[2]</code></div><div class="blank"></div><div>f) <code>t.join("")</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">const</span> t = [<span class="n">3</span>, <span class="n">9</span>, <span class="n">4</span>, <span class="n">1</span>];</pre>
+<div class="box tip"><b>Na letra e</b><p><code>t[0]</code> e <code>t[2]</code> são números: a conta é uma soma.</p></div>
+<div class="box note"><b>Na letra f</b><p>Separador vazio: nada entre os elementos.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">19 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 12</span></div>
+  <h2>Parte 2 · Temperaturas da semana</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>semana.js</code> com um array das temperaturas de 7 dias: 28, 31, 27, 33, 30, 29 e 26.</p>
+<p>Com laços, mostre:</p>
+<ol><li>a <b>média</b> da semana;</li><li>a <b>maior</b> temperatura;</li><li>quantos dias passaram de <b>30</b> graus.</li></ol></div><div class="col"><pre class="term">Média: 29.14
+Maior: 33
+Dias acima de 30: 2</pre>
+<p class="muted">Um jeito possível de a tela ficar.</p>
+<div class="box tip"><b>Dica</b><p>Para a maior, comece com <code>maior = t[0]</code> e troque quando achar uma maior.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">20 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 12</span></div>
+  <h2>Invertendo a lista</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>inverter.js</code>. Sem usar métodos prontos, monte um <b>novo</b> array com os elementos de <code>["a", "b", "c", "d"]</code> na ordem <b>inversa</b> e mostre os dois com <code>join</code>.</p>
+<p>Depois, mostre só os elementos de índice <b>par</b> (0, 2…).</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Meu laço usa <code>i &lt; length</code>?</li><li>Contei os índices a partir do 0?</li></ul></div><div class="col"><pre class="term">Original: a b c d
+Invertido: d c b a
+Índices pares: a c</pre>
+<div class="box tip"><b>Dica</b><p>Um laço que começa em <code>length - 1</code> e vai <b>diminuindo</b> passa pela lista de trás para frente.</p></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 13 · Métodos push, pop, shift, unshift, slice e splice</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 12</span><span class="pg">21 / 21</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

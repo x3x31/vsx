@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 17 · Object.keys, Object.values e Object.entries · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 17 · Object.keys, Object.values e Object.entries</span>
+  <div class="bar-actions">
+    <a href="17-object-keys-values-entries.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 17</p>
+    <h1>Object.keys, Object.values e Object.entries</h1>
+    <div class="rule"></div>
+    <p class="sub">Transformar um objeto em array para usar nele tudo o que você já sabe fazer com listas.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>votacao.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 17</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Pegar as <b>chaves</b> de um objeto com <code>Object.keys</code>.</li><li>Pegar os <b>valores</b> com <code>Object.values</code>.</li><li>Pegar os <b>pares</b> chave e valor com <code>Object.entries</code>.</li><li>Montar um objeto a partir de pares com <code>Object.fromEntries</code>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">2 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Por que transformar em array?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um objeto não tem <code>map</code>, <code>filter</code>, <code>reduce</code> nem <code>length</code>: esses métodos são dos <b>arrays</b>.</p>
+<p><code>Object</code> é um objeto que já vem no JavaScript, com funções para trabalhar com qualquer objeto. Três delas <b>devolvem um array</b> feito a partir do objeto.</p>
+<p>Com o array na mão, todos os métodos das Aulas 13 a 15 voltam a valer.</p></div><div class="col"><pre class=""><span class="k">const</span> estoque = {
+  caneta: <span class="n">30</span>,
+  lapis: <span class="n">12</span>,
+};
+
+console.log(estoque.length);
+<span class="c">// undefined: objeto não tem length</span>
+
+<span class="k">const</span> chaves = Object.keys(estoque);
+console.log(chaves.length);   <span class="c">// 2</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">3 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Object.keys: as chaves</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>Object.keys(obj)</code></b> devolve um array com as <b>chaves</b> do objeto, em texto.</p>
+<p>A ordem é a mesma em que as propriedades foram criadas.</p>
+<p>Serve para saber <b>quantas</b> propriedades o objeto tem e <b>quais</b> são.</p></div><div class="col"><pre class=""><span class="k">const</span> aluno = {
+  nome: <span class="s">"Bia"</span>,
+  idade: <span class="n">15</span>,
+  turma: <span class="s">"1º B"</span>,
+};
+
+<span class="k">const</span> k = Object.keys(aluno);
+console.log(k.join(<span class="s">", "</span>));
+<span class="c">// nome, idade, turma</span>
+console.log(k.length);   <span class="c">// 3</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">4 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Object.values: os valores</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>Object.values(obj)</code></b> devolve um array só com os <b>valores</b>, sem as chaves.</p>
+<p>É o caminho para somar, achar o maior ou filtrar os valores de um objeto.</p></div><div class="col"><pre class=""><span class="k">const</span> gastos = {
+  lanche: <span class="n">15</span>,
+  onibus: <span class="n">9</span>,
+  livro: <span class="n">40</span>,
+};
+
+<span class="k">const</span> v = Object.values(gastos);
+<span class="k">const</span> soma = v
+  .reduce((t, x) =&gt; t + x, <span class="n">0</span>);
+console.log(soma);              <span class="c">// 64</span>
+console.log(Math.max(...v));    <span class="c">// 40</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">5 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Os três pontos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No <code>Math.max(...v)</code>, os <b>três pontos</b> (<code>...</code>) espalham o array: é como escrever <code>Math.max(15, 9, 40)</code>.</p>
+<p>Esse operador se chama <b>spread</b> (espalhar), e a Aula 18 conta tudo sobre ele.</p></div><div class="col"><pre class=""><span class="k">const</span> v = [<span class="n">15</span>, <span class="n">9</span>, <span class="n">40</span>];
+
+<span class="c">// sem spread: dá NaN</span>
+console.log(Math.max(v));
+
+<span class="c">// com spread: os números um a um</span>
+console.log(Math.max(...v));   <span class="c">// 40</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">6 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Object.entries: os pares</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>Object.entries(obj)</code></b> devolve um array de <b>pares</b>. Cada par é um array pequeno com dois elementos: <code>[chave, valor]</code>.</p>
+<p>No par, a posição <code>0</code> é a chave e a posição <code>1</code> é o valor.</p></div><div class="col"><pre class=""><span class="k">const</span> placar = { azul: <span class="n">3</span>, verde: <span class="n">5</span> };
+
+<span class="k">const</span> pares = Object.entries(placar);
+<span class="c">// [ ["azul", 3], ["verde", 5] ]</span>
+
+console.log(pares[<span class="n">0</span>][<span class="n">0</span>]);   <span class="c">// azul</span>
+console.log(pares[<span class="n">0</span>][<span class="n">1</span>]);   <span class="c">// 3</span>
+console.log(pares.length);  <span class="c">// 2</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">7 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Percorrer os pares com for...of</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b><code>for...of</code></b> passa por cada par. Escrever <code>[time, gols]</code> no lugar de um nome só dá um nome a cada posição do par.</p>
+<p>Isso se chama <b>desestruturação</b>, assunto da Aula 18. Aqui basta ler: <code>time</code> é a chave e <code>gols</code> é o valor.</p></div><div class="col"><pre class=""><span class="k">const</span> placar = { azul: <span class="n">3</span>, verde: <span class="n">5</span> };
+
+<span class="k">for</span> (<span class="k">const</span> [time, gols] <span class="k">of</span>
+  Object.entries(placar)) {
+  console.log(<span class="s">`${time}: ${gols}`</span>);
+}</pre>
+<pre class="term">azul: 3
+verde: 5</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">8 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Ordenar um objeto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um objeto não se ordena, mas o array de pares sim.</p>
+<p>O <code>sort</code> recebe dois pares, <code>a</code> e <code>b</code>, e compara os <b>valores</b>, na posição <code>1</code>. Com <code>b[1] - a[1]</code>, o maior vem primeiro.</p>
+<p>O primeiro par do resultado é o vencedor, e <code>[0][0]</code> pega o nome dele.</p></div><div class="col"><pre class=""><span class="k">const</span> pontos = {
+  Ana: <span class="n">7</span>, Bia: <span class="n">9</span>, Caio: <span class="n">4</span>,
+};
+
+<span class="k">const</span> r = Object.entries(pontos)
+  .sort((a, b) =&gt; b[<span class="n">1</span>] - a[<span class="n">1</span>]);
+<span class="c">// ordem: Bia 9, Ana 7, Caio 4</span>
+
+console.log(r[<span class="n">0</span>][<span class="n">0</span>]);   <span class="c">// Bia</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">9 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Object.fromEntries: o caminho de volta</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>Object.fromEntries</code></b> faz o contrário do <code>entries</code>: recebe um array de <b>pares</b> e monta um <b>objeto</b>.</p>
+<p>O caminho completo é: objeto → <code>entries</code> → <code>map</code> ou <code>filter</code> → <code>fromEntries</code> → objeto novo.</p></div><div class="col"><pre class=""><span class="k">const</span> precos = { suco: <span class="n">5</span>, bolo: <span class="n">8</span> };
+
+<span class="c">// tudo com 1 real de aumento</span>
+<span class="k">const</span> novos = Object.fromEntries(
+  Object.entries(precos)
+    .map(([k, v]) =&gt; [k, v + <span class="n">1</span>])
+);
+console.log(novos.bolo);   <span class="c">// 9</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">10 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Qual escolher?</h2>
+  <div class="body"><table><tr><th>Preciso de</th><th>Use</th><th>Devolve</th></tr><tr><td>só os nomes</td><td><code>Object.keys</code></td><td><code>["a", "b"]</code></td></tr><tr><td>só os valores</td><td><code>Object.values</code></td><td><code>[1, 2]</code></td></tr><tr><td>nome e valor juntos</td><td><code>Object.entries</code></td><td><code>[["a", 1], ["b", 2]]</code></td></tr><tr><td>voltar a ser objeto</td><td><code>Object.fromEntries</code></td><td><code>{ a: 1, b: 2 }</code></td></tr></table>
+<div class="box tip"><b>Escreva Object com O maiúsculo</b><p><code>object.keys</code>, com o minúsculo, dá erro.</p></div>
+<div class="box note"><b>E o for...in da Aula 16?</b><p>O <code>for...in</code> passa pelas chaves; aqui você ganha um <b>array</b>, com <code>map</code> e <code>filter</code>.</p></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">11 / 22</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 17</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Object</b></td><td>objeto do JavaScript com funções para trabalhar com objetos</td></tr><tr><td><b>Object.keys</b></td><td>devolve o array das chaves</td></tr><tr><td><b>Object.values</b></td><td>devolve o array dos valores</td></tr><tr><td><b>Object.entries</b></td><td>devolve o array dos pares <code>[chave, valor]</code></td></tr><tr><td><b>Par</b></td><td>array de dois elementos: chave na posição 0, valor na 1</td></tr><tr><td><b>Object.fromEntries</b></td><td>monta um objeto a partir de pares</td></tr><tr><td>**Spread (<code>...</code>)**</td><td>espalha os elementos de um array (Aula 18)</td></tr><tr><td><b>for...of</b></td><td>laço que passa por cada elemento de um array</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">12 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 17</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Objeto vira array</h4> <p>· e ganha map, filter e reduce</p></div></div><div class="srow"><div class="node"><h4>Object.keys</h4><p>as chaves</p><p><code>["pizza", "pastel"]</code></p></div><div class="node"><h4>Object.values</h4><p>os valores</p><p><code>[12, 7]</code></p></div><div class="node"><h4>Object.entries</h4><p>os pares</p><p><code>[["pizza", 12], ...]</code></p></div></div><div class="srow"><div class="node"><h4>Ordenar</h4><p><code>sort</code> nos pares</p><p>compare <code>a[1]</code> e <code>b[1]</code></p></div><div class="node"><h4>Somar</h4><p><code>values</code> + <code>reduce</code></p><p>total de votos</p></div><div class="node"><h4>Voltar</h4><p>Object.fromEntries</p><p>pares viram objeto</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">13 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 17</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>O maiúsculo</h4><p><code>Object.keys</code></p><p><code>object.keys</code> dá erro</p></div><div class="node"><h4>Chaves são texto</h4><p><code>Object.keys</code></p><p>dá <code>"1"</code>, não <code>1</code></p></div><div class="node"><h4>Posições do par</h4><p>0 = chave · 1 = valor</p><p>troca de posição troca o sentido</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">14 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 17</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula17</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Opções: pizza, pastel, coxinha
+Total de votos: 28
+pizza: 12
+pastel: 7
+coxinha: 9
+Venceu: pizza
+Pizza em dobro: 24</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">15 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O objeto guarda os votos de cada lanche.</p>
+<p><code>Object.keys</code> dá o array das chaves, e o <code>join</code> junta os nomes num texto.</p></div><div class="col"><pre><span class="k">const</span> votos = {
+  pizza: <span class="n">12</span>,
+  pastel: <span class="n">7</span>,
+  coxinha: <span class="n">9</span>,
+};
+
+<span class="c">// as chaves, num array</span>
+<span class="k">const</span> opcoes = Object.keys(votos);
+<span class="k">const</span> lista = opcoes.join(<span class="s">", "</span>);
+console.log(<span class="s">"Opções:"</span>, lista);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">16 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>Object.values</code> dá só os números, e o <code>reduce</code> soma: 28 votos.</p>
+<p><code>Object.entries</code> dá os pares, e o <code>for...of</code> mostra cada um.</p></div><div class="col"><pre><span class="c">// os valores, num array</span>
+<span class="k">const</span> total = Object.values(votos)
+  .reduce((t, v) =&gt; t + v, <span class="n">0</span>);
+console.log(<span class="s">"Total de votos:"</span>, total);
+
+<span class="c">// os pares [chave, valor]</span>
+<span class="k">for</span> (<span class="k">const</span> [lanche, n] <span class="k">of</span>
+  Object.entries(votos)) {
+  console.log(<span class="s">`${lanche}: ${n}`</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">17 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>sort</code> põe os pares em ordem do mais votado para o menos votado.</p>
+<p><code>ranking[0]</code> é o primeiro par, e <code>ranking[0][0]</code> é o nome dele: pizza.</p></div><div class="col"><pre><span class="c">// ordenar os pares pelo valor</span>
+<span class="k">const</span> ranking = Object.entries(votos)
+  .sort((a, b) =&gt; b[<span class="n">1</span>] - a[<span class="n">1</span>]);
+console.log(<span class="s">"Venceu:"</span>, ranking[<span class="n">0</span>][<span class="n">0</span>]);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">18 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>map</code> dobra cada valor e o <code>Object.fromEntries</code> monta um objeto novo com os pares.</p>
+<p>O objeto <code>votos</code> não muda.</p></div><div class="col"><pre><span class="c">// de volta: pares viram objeto</span>
+<span class="k">const</span> dobro = Object.fromEntries(
+  Object.entries(votos)
+    .map(([k, v]) =&gt; [k, v * <span class="n">2</span>])
+);
+console.log(<span class="s">"Pizza em dobro:"</span>,
+  dobro.pizza);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">19 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 17</span></div>
+  <h2>Parte 1 · O que aparece?</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><p>Com o objeto ao lado, escreva o resultado de cada linha.</p>
+<div class="fill"><div>a) <code>Object.keys(n).join(" ")</code></div><div class="blank"></div><div>b) <code>Object.values(n).length</code></div><div class="blank"></div><div>c) <code>Object.entries(n)[1][0]</code></div><div class="blank"></div><div>d) <code>Object.entries(n)[2][1]</code></div><div class="blank"></div><div>e) <code>Object.keys(n).includes("bia")</code></div><div class="blank"></div><div>f) a soma de <code>Object.values(n)</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">const</span> n = {
+  ana: <span class="n">6</span>,
+  bia: <span class="n">9</span>,
+  caio: <span class="n">7</span>,
+};</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">20 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 17</span></div>
+  <h2>Parte 2 · Contagem de faltas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>faltas.js</code> com um objeto de faltas por aluno, por exemplo <code>{ Ana: 2, Bia: 0, Caio: 5, Davi: 1 }</code>.</p>
+<ol><li>Mostre quantos alunos há e o total de faltas.</li><li>Mostre os nomes de quem tem mais de 1 falta.</li><li>Mostre cada aluno com as faltas, um por linha.</li></ol></div><div class="col"><pre class="term">Alunos: 4
+Total de faltas: 8
+Mais de 1 falta: Ana, Caio
+Ana: 2
+Bia: 0
+Caio: 5
+Davi: 1</pre>
+<p class="muted">Dica: filtre os pares e depois pegue a posição 0.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">21 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 17</span></div>
+  <h2>Contar as letras de uma palavra</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>letras.js</code> que <b>pergunta</b> uma palavra com <code>prompt</code> e conta quantas vezes cada letra aparece, guardando num objeto: a letra é a chave e a contagem é o valor.</p>
+<p>Depois, mostre cada letra com a contagem e a letra que <b>mais</b> aparece.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Comecei com um objeto vazio, <code>{}</code>?</li><li>Usei <code>Object.entries</code> para ordenar?</li></ul></div><div class="col"><pre class="term">Palavra? banana
+b: 1
+a: 3
+n: 2
+Mais repetida: a</pre>
+<p class="muted">Dica: `cont[letra] = (cont[letra] || 0) + 1`. Na primeira vez a letra dá `undefined`, e o `|| 0` troca por 0.</p>
+<div class="box goal"><b>Próxima aula</b><p>Aula 18 · Desestruturação, Spread e Rest</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 17</span><span class="pg">22 / 22</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

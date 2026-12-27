@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 08 · Funções tradicionais, parâmetros e retorno · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 08 · Funções tradicionais, parâmetros e retorno</span>
+  <div class="bar-actions">
+    <a href="08-funcoes.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 08</p>
+    <h1>Funções tradicionais, parâmetros e retorno</h1>
+    <div class="rule"></div>
+    <p class="sub">Dar nome a um pedaço de código, chamar quantas vezes quiser e receber um resultado de volta.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>pizzaria.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 08</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Declarar uma função com <b><code>function</code></b> e chamá-la pelo nome.</li><li>Diferenciar <b>parâmetros</b> de <b>argumentos</b>.</li><li>Devolver um resultado com <b><code>return</code></b> e usar o valor devolvido.</li><li>Dar um <b>valor padrão</b> a um parâmetro.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">2 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Por que usar funções</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Uma <b>função</b> é um pedaço de código com <b>nome</b>. Ela é escrita uma vez e pode ser usada quantas vezes for preciso.</p>
+<p>Com funções, o programa fica <b>dividido em partes</b> com nomes que explicam o que fazem. Para mudar uma regra, muda-se num lugar só.</p>
+<p>Você já usou funções prontas: <code>console.log</code>, <code>prompt</code> e <code>Number</code>.</p></div><div class="col"><pre class=""><span class="c">// sem função: o mesmo código</span>
+<span class="c">// repetido em cada lugar</span>
+console.log(<span class="s">"-----------"</span>);
+console.log(<span class="s">"Placar"</span>);
+console.log(<span class="s">"-----------"</span>);
+
+<span class="c">// com função: escreve uma vez</span>
+<span class="k">function</span> titulo() {
+  console.log(<span class="s">"-----------"</span>);
+  console.log(<span class="s">"Placar"</span>);
+  console.log(<span class="s">"-----------"</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">3 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Declarar e chamar</h2>
+  <div class="body"><div class="cols"><div class="col"><p><b>Declarar</b> é criar a função: a palavra <code>function</code>, o nome, os parênteses e o <b>corpo</b> entre <code>{ }</code>.</p>
+<p><b>Chamar</b> é mandar a função rodar: o nome seguido de <code>( )</code>. Sem os parênteses, ela não roda.</p>
+<p>Declarar sozinho <b>não roda</b> nada: a função espera ser chamada.</p></div><div class="col"><pre class=""><span class="k">function</span> apito() {
+  console.log(<span class="s">"Priiii!"</span>);
+}
+
+apito();   <span class="c">// roda o corpo</span>
+apito();   <span class="c">// chama de novo</span></pre>
+<pre class="term">Priiii!
+Priiii!</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">4 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Parâmetros e argumentos</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Parâmetro</b> é a variável que a função recebe, escrita entre os parênteses da <b>declaração</b>.</p>
+<p><b>Argumento</b> é o valor mandado na <b>chamada</b>. Na chamada, cada argumento vai para o parâmetro da mesma posição.</p></div><div class="col"><pre class=""><span class="k">function</span> boasVindas(nome, turma) {
+  console.log(<span class="s">`Oi, ${nome} (${turma})`</span>);
+}
+
+boasVindas(<span class="s">"Rafa"</span>, <span class="s">"2º A"</span>);
+boasVindas(<span class="s">"Bia"</span>, <span class="s">"3º B"</span>);</pre>
+<pre class="term">Oi, Rafa (2º A)
+Oi, Bia (3º B)</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">5 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>return: devolver um valor</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>return</code></b> devolve um valor para <b>quem chamou</b>. A chamada "vira" esse valor: dá para guardar numa variável ou usar numa conta.</p>
+<p>Uma função que devolve não precisa mostrar nada: quem chamou decide o que fazer com o resultado.</p></div><div class="col"><pre class=""><span class="k">function</span> dobro(n) {
+  <span class="k">return</span> n * <span class="n">2</span>;
+}
+
+<span class="k">const</span> x = dobro(<span class="n">4</span>);      <span class="c">// 8</span>
+console.log(dobro(x));   <span class="c">// 16</span>
+console.log(dobro(<span class="n">3</span>) + <span class="n">1</span>);
+<span class="c">// mostra: 7</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">6 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>O return encerra a função</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Quando o <code>return</code> roda, a função <b>termina na hora</b>: as linhas depois dele não rodam.</p>
+<p>Por isso, dá para ter vários <code>return</code>, um em cada caminho de um <code>if</code>.</p></div><div class="col"><pre class=""><span class="k">function</span> situacao(nota) {
+  <span class="k">if</span> (nota &gt;= <span class="n">6</span>) {
+    <span class="k">return</span> <span class="s">"aprovado"</span>;
+  }
+  <span class="k">return</span> <span class="s">"recuperação"</span>;
+}
+
+console.log(situacao(<span class="n">8</span>));
+<span class="c">// mostra: aprovado</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">7 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Mostrar ou devolver?</h2>
+  <div class="body"><div class="cols"><div class="col"><table><tr><th>A função</th><th>Exemplo</th><th>Resultado da chamada</th></tr><tr><td>só <b>mostra</b></td><td><code>console.log</code> dentro</td><td><code>undefined</code></td></tr><tr><td><b>devolve</b></td><td><code>return valor</code></td><td>o valor</td></tr></table></div><div class="col"><p>Sem <code>return</code>, a função devolve <b><code>undefined</code></b>.</p>
+<p>Prefira funções que <b>devolvem</b>: o resultado pode ser mostrado, guardado ou usado em outra conta.</p>
+<pre class=""><span class="k">function</span> mostra(n) {
+  console.log(n * <span class="n">2</span>);
+}
+<span class="k">const</span> r = mostra(<span class="n">5</span>); <span class="c">// 10</span>
+console.log(r); <span class="c">// undefined</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">8 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Valor padrão</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Se a chamada não mandar um argumento, o parâmetro fica <code>undefined</code>.</p>
+<p>Com um <b>valor padrão</b> (<code>= valor</code> no parâmetro), ele vale esse valor quando falta o argumento.</p></div><div class="col"><pre class=""><span class="k">function</span> gorjeta(conta, pct = <span class="n">10</span>) {
+  <span class="k">return</span> conta * pct / <span class="n">100</span>;
+}
+
+gorjeta(<span class="n">50</span>);       <span class="c">// 5: usou 10</span>
+gorjeta(<span class="n">50</span>, <span class="n">20</span>);   <span class="c">// 10: usou 20</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">9 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Nomes e tamanho das funções</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Dê nomes com <b>verbo</b> que digam o que a função faz: <code>calcularMedia</code>, <code>mostrarPlacar</code>, <code>ehPar</code>.</p>
+<p>Uma função boa faz <b>uma tarefa só</b>. Se o nome precisa de "e" (<code>lerEMostrar</code>), talvez sejam duas funções.</p></div><div class="col"><pre class=""><span class="k">function</span> ehPar(n) {
+  <span class="k">return</span> n % <span class="n">2</span> === <span class="n">0</span>;
+}
+
+<span class="k">function</span> calcularMedia(a, b) {
+  <span class="k">return</span> (a + b) / <span class="n">2</span>;
+}</pre>
+<div class="box tip"><b>Nome em camelCase</b><p>Como as variáveis da Aula 01.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">10 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 08</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Função</b></td><td>pedaço de código com nome que pode ser chamado várias vezes</td></tr><tr><td><b>Declarar</b></td><td>criar a função com <code>function</code>, nome, parâmetros e corpo</td></tr><tr><td><b>Corpo</b></td><td>as linhas da função, entre <code>{ }</code></td></tr><tr><td><b>Chamar</b></td><td>mandar a função rodar: <code>nome()</code></td></tr><tr><td><b>Parâmetro</b></td><td>variável da declaração que recebe um valor</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">11 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 08</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Argumento</b></td><td>valor mandado na chamada</td></tr><tr><td><b>return</b></td><td>devolve um valor para quem chamou e encerra a função</td></tr><tr><td><b>Valor devolvido</b></td><td>o resultado da chamada: o que veio do <code>return</code></td></tr><tr><td><b>undefined</b></td><td>o que a função devolve quando não tem <code>return</code></td></tr><tr><td><b>Valor padrão</b></td><td>valor que o parâmetro usa quando falta o argumento</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">12 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 08</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Funções</h4> <p>· código com nome, escrito uma vez</p></div></div><div class="srow"><div class="node"><h4>Declarar</h4><p><code>function nome(param) { }</code></p><p>não roda sozinha</p></div><div class="node"><h4>Chamar</h4><p><code>nome(argumento)</code></p><p>roda o corpo</p></div><div class="node"><h4>return</h4><p>devolve um valor</p><p>e encerra a função</p></div></div><div class="srow"><div class="node"><h4>Parâmetro</h4><p>na declaração</p><p><code>function dobro(n)</code></p></div><div class="node"><h4>Argumento</h4><p>na chamada</p><p><code>dobro(4)</code></p></div><div class="node"><h4>Valor padrão</h4><p>quando falta o argumento</p><p><code>pct = 10</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">13 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 08</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Sem parênteses</h4><p><code>apito</code> não chama</p><p>use <code>apito()</code></p></div><div class="node"><h4>Sem return</h4><p>devolve <code>undefined</code></p><p>mostrar não é devolver</p></div><div class="node"><h4>Depois do return</h4><p>nada roda</p><p>o return encerra</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">14 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 08</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula08</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Bem-vindo, Rafa!
+Pizza M: R$ 40
+Com desconto: R$ 36
+Bem-vindo, Bia!
+Pizza G: R$ 50
+Com desconto: R$ 45
+Caixa: R$ 81
+Bem-vindo, Teste!
+undefined</pre>
+<div class="box tip"><b>Mude e rode de novo</b><p>Chame <code>comDesconto(100, 25)</code> num <code>console.log</code> e veja o padrão ser trocado.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">15 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// declarar: function, nome e parâmetros</span>
+<span class="k">function</span> saudar(cliente) {
+  console.log(<span class="s">`Bem-vindo, ${cliente}!`</span>);
+}</pre></div><div class="col"><p><code>saudar</code> só <b>mostra</b>: recebe o nome no parâmetro <code>cliente</code> e escreve a saudação.</p>
+<p>Ela não tem <code>return</code>: não devolve nada.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">16 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// return devolve um valor para</span>
+<span class="c">// quem chamou</span>
+<span class="k">function</span> precoPizza(tamanho) {
+  <span class="k">if</span> (tamanho === <span class="s">"P"</span>) {
+    <span class="k">return</span> <span class="n">30</span>;
+  } <span class="k">else</span> <span class="k">if</span> (tamanho === <span class="s">"M"</span>) {
+    <span class="k">return</span> <span class="n">40</span>;
+  }
+  <span class="k">return</span> <span class="n">50</span>;
+}</pre></div><div class="col"><p><code>precoPizza</code> <b>devolve</b> um número com <code>return</code>.</p>
+<p>O primeiro <code>return</code> que acontecer encerra a função: com <code>"M"</code>, devolve 40 e nem chega ao <code>return 50</code>.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">17 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// dois parâmetros; o segundo tem</span>
+<span class="c">// um valor padrão</span>
+<span class="k">function</span> comDesconto(valor, pct = <span class="n">10</span>) {
+  <span class="k">return</span> valor - valor * pct / <span class="n">100</span>;
+}</pre></div><div class="col"><p><code>pct = 10</code> é um <b>valor padrão</b>: se a chamada não mandar o segundo argumento, <code>pct</code> vale 10.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">18 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// uma função pode chamar outras</span>
+<span class="k">function</span> fecharPedido(cliente, tam) {
+  saudar(cliente);
+  <span class="k">const</span> preco = precoPizza(tam);
+  <span class="k">const</span> total = comDesconto(preco);
+  console.log(
+    <span class="s">`Pizza ${tam}: R$ ${preco}`</span>);
+  console.log(
+    <span class="s">`Com desconto: R$ ${total}`</span>);
+  <span class="k">return</span> total;
+}</pre></div><div class="col"><p><code>fecharPedido</code> junta as outras funções: saúda, busca o preço, aplica o desconto, mostra e devolve o total.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// chamar: nome e argumentos</span>
+<span class="k">const</span> t1 = fecharPedido(<span class="s">"Rafa"</span>, <span class="s">"M"</span>);
+<span class="k">const</span> t2 = fecharPedido(<span class="s">"Bia"</span>, <span class="s">"G"</span>);
+console.log(<span class="s">`Caixa: R$ ${t1 + t2}`</span>);
+
+<span class="c">// sem return, a função devolve undefined</span>
+console.log(saudar(<span class="s">"Teste"</span>));</pre></div><div class="col"><p>Cada chamada manda <b>argumentos</b> diferentes e guarda o que voltou. A soma dos totais dá o caixa.</p>
+<p>A última linha mostra <code>undefined</code>: é o que <code>saudar</code> devolve, porque não tem <code>return</code>.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">20 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 08</span></div>
+  <h2>Parte 1 · O que aparece?</h2>
+  <div class="body"><div class="cols"><div class="col"><pre class=""><span class="k">function</span> f(a, b = <span class="n">2</span>) {
+  <span class="k">return</span> a * b;
+}
+<span class="k">function</span> g(x) {
+  console.log(x + <span class="n">1</span>);
+}</pre></div><div class="col"><p>Escreva o que cada linha mostra.</p>
+<div class="fill"><div>a) <code>console.log(f(3))</code></div><div class="blank"></div><div>b) <code>console.log(f(3, 5))</code></div><div class="blank"></div><div>c) <code>console.log(f(f(2)))</code></div><div class="blank"></div><div>d) <code>g(4)</code></div><div class="blank"></div><div>e) <code>console.log(g(4))</code></div><div class="blank"></div><div>f) <code>console.log(f)</code> sem parênteses: roda a conta?</div><div class="blank"></div></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">21 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 08</span></div>
+  <h2>Parte 2 · Conversor de medidas</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>conversor.js</code> com duas funções que <b>devolvem</b> o valor:</p>
+<ol><li><code>paraFahrenheit(c)</code>: graus Celsius em Fahrenheit, com a fórmula <code>c * 9 / 5 + 32</code>;</li><li><code>paraKm(milhas)</code>: milhas em quilômetros (1 milha = 1.609 km).</li></ol>
+<p>Depois, chame as duas e mostre os resultados.</p></div><div class="col"><pre class="term">25 °C = 77 °F
+10 milhas = 16.09 km</pre>
+<p class="muted">Um jeito possível de a tela ficar.</p>
+<div class="box tip"><b>Dica</b><p>As funções <b>devolvem</b>; quem mostra é o <code>console.log</code>, do lado de fora.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">22 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 08</span></div>
+  <h2>Números primos</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Um número <b>primo</b> só é divisível por 1 e por ele mesmo: 2, 3, 5, 7…</p>
+<p>Crie <code>primos.js</code> com a função <code>ehPrimo(n)</code>, que devolve <code>true</code> ou <code>false</code>. Depois, use um laço para mostrar os primos de 1 a 30 numa linha só.</p>
+<div class="box tip"><b>Dica</b><p>Dentro de <code>ehPrimo</code>, um laço procura um divisor de 2 até <code>n - 1</code>. Achou? <code>return false</code> na hora.</p></div></div><div class="col"><pre class="term">2 3 5 7 11 13 17 19 23 29</pre>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Minhas funções têm nome com verbo?</li><li>As funções de cálculo devolvem com <code>return</code>?</li></ul>
+<div class="box goal"><b>Próxima aula</b><p>Aula 09 · Arrow Functions</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 08</span><span class="pg">23 / 23</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

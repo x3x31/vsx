@@ -113,10 +113,15 @@ async function runPage({ files, open, size = "520x325", styles = "", net = false
     });
     if (script) {
       await visit(tab, SITE + "__vsx/");
-      page = await tab.evaluate(async ([path, code]) => {
+      // os outros arquivos da aula também, para o import e o export
+      page = await tab.evaluate(async ([path, all]) => {
         const { Runner } = await import("/__vsx/js/run.js");
-        return Runner.prototype.buildScript.call({ readText: async () => code }, path);
-      }, [open, files[open]]);
+        const readText = async (name) => {
+          if (!(name in all)) throw new Error(`${name} não existe`);
+          return all[name];
+        };
+        return Runner.prototype.buildScript.call({ readText }, path);
+      }, [open, files]);
       await visit(tab, SITE + "__run.html");
     } else await visit(tab, SITE + open);
     // cliques e teclas da aula: "#botao; #botao; input#nome=Ana; #nome Enter"

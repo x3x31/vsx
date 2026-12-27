@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 02 · Tipos de dados e conversão de tipos · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 02 · Tipos de dados e conversão de tipos</span>
+  <div class="bar-actions">
+    <a href="02-tipos.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 02</p>
+    <h1>Tipos de dados e conversão de tipos</h1>
+    <div class="rule"></div>
+    <p class="sub">Texto, número, verdadeiro ou falso: o tipo decide o que dá para fazer com o valor, e às vezes é preciso trocar.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>tipos.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 02</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Reconhecer os <b>tipos primitivos</b>: <code>string</code>, <code>number</code>, <code>boolean</code>, <code>undefined</code> e <code>null</code>.</li><li>Descobrir o tipo de um valor com <b><code>typeof</code></b>.</li><li>Converter valores com <code>Number</code>, <code>parseInt</code>, <code>parseFloat</code>, <code>String</code> e <code>Boolean</code>.</li><li>Prever o que a <b>conversão implícita</b> faz com <code>+</code> e <code>*</code>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">2 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Todo valor tem um tipo</h2>
+  <div class="body"><div class="cols"><div class="col"><p>O <b>tipo</b> diz que espécie de valor é: texto, número, sim ou não. Ele decide <b>o que dá para fazer</b> com o valor.</p>
+<p>Em JavaScript, o tipo é do <b>valor</b>, não da variável: isso se chama <b>tipagem dinâmica</b>.</p>
+<p>Os tipos ao lado são <b>primitivos</b>: valores simples, que não se dividem em partes.</p></div><div class="col"><table><tr><th>Tipo</th><th>Guarda</th><th>Exemplo</th></tr><tr><td><code>string</code></td><td>texto entre aspas</td><td><code>"Joana"</code></td></tr><tr><td><code>number</code></td><td>número</td><td><code>16</code> <code>1.62</code></td></tr><tr><td><code>boolean</code></td><td>verdadeiro ou falso</td><td><code>true</code> <code>false</code></td></tr><tr><td><code>undefined</code></td><td><b>sem valor</b> ainda</td><td><code>let equipe;</code></td></tr><tr><td><code>null</code></td><td>vazio <b>de propósito</b></td><td><code>null</code></td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">3 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>string, number e boolean</h2>
+  <div class="body"><div class="cols"><div class="col"><p><b>string</b> é texto. Pode usar aspas duplas <code>"..."</code> ou simples <code>'...'</code>, mas abra e feche com a mesma.</p>
+<p><b>number</b> é qualquer número. A parte decimal usa <b>ponto</b>: <code>1.62</code>, nunca <code>1,62</code>.</p>
+<p><b>boolean</b> só tem dois valores: <code>true</code> (verdadeiro) e <code>false</code> (falso). O nome vem de George Boole, matemático da lógica.</p></div><div class="col"><pre class=""><span class="k">const</span> nome = <span class="s">"Joana"</span>;
+<span class="k">const</span> letra = <span class="s">'J'</span>;
+<span class="k">const</span> idade = <span class="n">16</span>;
+<span class="k">const</span> altura = <span class="n">1.62</span>;
+<span class="k">const</span> federada = <span class="n">false</span>;
+<span class="k">const</span> temVaga = <span class="n">true</span>;</pre>
+<div class="box goal"><b>"16" não é 16</b><p>Com aspas é <b>texto</b>: <code>"16"</code> é uma string com os caracteres 1 e 6. Sem aspas é <b>número</b>.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">4 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>undefined e null</h2>
+  <div class="body"><div class="cols"><div class="col"><p><b>undefined</b> quer dizer "<b>ainda não</b> recebeu valor". É o que a variável tem quando é declarada sem <code>=</code>.</p>
+<p><b>null</b> quer dizer "<b>sem valor, de propósito</b>". Quem escreve o programa coloca <code>null</code> para dizer: aqui não tem nada.</p>
+<div class="box note"><b>Um erro antigo do JavaScript</b><p><code>typeof null</code> responde <code>"object"</code>. É um erro da primeira versão da linguagem, de 1995, que nunca foi corrigido para não quebrar sites antigos.</p></div></div><div class="col"><pre class=""><span class="k">let</span> equipe;
+console.log(equipe);
+<span class="c">// mostra: undefined</span>
+
+<span class="k">const</span> patrocinio = <span class="n">null</span>;
+console.log(patrocinio);
+<span class="c">// mostra: null</span>
+console.log(<span class="k">typeof</span> <span class="n">null</span>);
+<span class="c">// mostra: object</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">5 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>typeof: perguntar o tipo</h2>
+  <div class="body"><div class="cols"><div class="col"><p><b><code>typeof</code></b> é um <b>operador</b>: ele recebe um valor e responde, numa string, o nome do tipo.</p>
+<p>É útil para <b>conferir</b> o que chegou antes de fazer uma conta.</p></div><div class="col"><table><tr><th>Expressão</th><th>Resposta</th></tr><tr><td><code>typeof "Joana"</code></td><td><code>"string"</code></td></tr><tr><td><code>typeof 16</code></td><td><code>"number"</code></td></tr><tr><td><code>typeof false</code></td><td><code>"boolean"</code></td></tr><tr><td><code>typeof equipe</code></td><td><code>"undefined"</code></td></tr><tr><td><code>typeof null</code></td><td><code>"object"</code> (o erro antigo)</td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">6 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Conversão explícita: você pede</h2>
+  <div class="body"><div class="cols"><div class="col"><p><b>Converter</b> é transformar um valor de um tipo em outro. Na conversão <b>explícita</b>, o código pede a troca com uma <b>função</b>: um comando com nome e parênteses.</p>
+<table><tr><th>Função</th><th>Faz</th></tr><tr><td><code>Number(x)</code></td><td>texto vira número</td></tr><tr><td><code>parseInt(x)</code></td><td>pega o inteiro do começo</td></tr><tr><td><code>parseFloat(x)</code></td><td>pega o número com vírgula do começo</td></tr></table></div><div class="col"><p><b>Exemplo e resultado</b></p>
+<pre class="">Number(<span class="s">"42"</span>)         <span class="c">// 42</span>
+parseInt(<span class="s">"42 min"</span>)   <span class="c">// 42</span>
+parseFloat(<span class="s">"1.62 m"</span>) <span class="c">// 1.62</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">7 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Conversão explícita: texto, boolean e NaN</h2>
+  <div class="body"><div class="cols"><div class="col"><table><tr><th>Função</th><th>Faz</th></tr><tr><td><code>String(x)</code></td><td>vira texto</td></tr><tr><td><code>Boolean(x)</code></td><td>vira <code>true</code> ou <code>false</code></td></tr></table>
+<p>Quando o texto não é um número, o resultado é <b><code>NaN</code></b> (<i>Not a Number</i>, "não é um número"): é do tipo <code>number</code>, mas indica uma conversão que deu errado.</p></div><div class="col"><p><b>Exemplo e resultado</b></p>
+<pre class="">String(<span class="n">42</span>)     <span class="c">// "42"</span>
+Boolean(<span class="n">0</span>)     <span class="c">// false</span>
+Number(<span class="s">"abc"</span>)  <span class="c">// NaN</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">8 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Conversão implícita: o JavaScript decide</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Na conversão <b>implícita</b> (também chamada <b>coerção</b>), o JavaScript troca o tipo <b>sozinho</b>, sem você pedir.</p>
+<p>O <code>+</code> com uma string <b>junta textos</b> (<b>concatenação</b>).</p></div><div class="col"><table><tr><th>Expressão</th><th>Resultado</th><th>Por quê</th></tr><tr><td><code>"42" + 8</code></td><td><code>"428"</code></td><td><code>+</code> com texto junta</td></tr><tr><td><code>Number("42") + 8</code></td><td><code>50</code></td><td>os dois são números</td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">9 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Os outros operadores convertem para número</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os outros operadores aritméticos, como <code>*</code>, <code>-</code> e <code>/</code>, tentam <b>converter para número</b>. Só o <code>+</code> junta textos.</p>
+<div class="box goal"><b>O erro mais comum</b><p>O que vem de um campo de formulário ou do <code>prompt</code> chega como <b>string</b>. Converta com <code>Number</code> antes de somar.</p></div></div><div class="col"><table><tr><th>Expressão</th><th>Resultado</th><th>Por quê</th></tr><tr><td><code>"5" * 2</code></td><td><code>10</code></td><td><code>*</code> converte para número</td></tr><tr><td><code>"5" + 2</code></td><td><code>"52"</code></td><td><code>+</code> com texto junta</td></tr><tr><td><code>"5" - 2</code></td><td><code>3</code></td><td><code>-</code> converte para número</td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">10 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Verdadeiro ou falso para qualquer valor</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Em condições (Aula 06), o JavaScript converte qualquer valor para boolean. Os valores que viram <code>false</code> se chamam <b>falsy</b> ("falsos"). Todos os outros são <b>truthy</b> ("verdadeiros").</p>
+<p>Só <b>seis</b> valores comuns são falsy. Decore a lista: todo o resto vira <code>true</code>, até <code>"0"</code> e <code>"false"</code> (são textos com conteúdo).</p></div><div class="col"><table><tr><th>Valor falsy</th><th>É</th></tr><tr><td><code>false</code></td><td>o próprio falso</td></tr><tr><td><code>0</code></td><td>o número zero</td></tr><tr><td><code>""</code></td><td>a string vazia</td></tr><tr><td><code>null</code></td><td>vazio de propósito</td></tr><tr><td><code>undefined</code></td><td>sem valor</td></tr><tr><td><code>NaN</code></td><td>conta que deu errado</td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">11 / 25</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 02</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Tipo</b></td><td>a espécie de valor: texto, número, verdadeiro ou falso…</td></tr><tr><td><b>Tipo primitivo</b></td><td>tipo de valor simples: <code>string</code>, <code>number</code>, <code>boolean</code>, <code>undefined</code>, <code>null</code></td></tr><tr><td><b>string</b></td><td>texto entre aspas</td></tr><tr><td><b>number</b></td><td>número; a parte decimal usa ponto</td></tr><tr><td><b>boolean</b></td><td><code>true</code> (verdadeiro) ou <code>false</code> (falso)</td></tr><tr><td><b>undefined / null</b></td><td>sem valor ainda / vazio de propósito</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">12 / 25</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 02</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Tipagem dinâmica</b></td><td>o tipo é do valor, não da variável: a mesma variável pode guardar tipos diferentes</td></tr><tr><td><b>typeof</b></td><td>operador que responde o nome do tipo de um valor</td></tr><tr><td><b>Conversão explícita</b></td><td>trocar o tipo pedindo com uma função: <code>Number("42")</code></td></tr><tr><td><b>Coerção</b></td><td>conversão implícita: o JavaScript troca o tipo sozinho</td></tr><tr><td><b>NaN</b></td><td><i>Not a Number</i>: o resultado de uma conversão para número que falhou</td></tr><tr><td><b>Falsy / truthy</b></td><td>valores que viram <code>false</code> / <code>true</code> numa condição</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">13 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 02</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Tipos de dados</h4> <p>· o tipo decide o que dá para fazer com o valor</p></div></div><div class="srow"><div class="node"><h4>string</h4><p>texto entre aspas</p><p><code>"Joana"</code></p></div><div class="node"><h4>number</h4><p>decimal com ponto</p><p><code>16</code> <code>1.62</code></p></div><div class="node"><h4>boolean</h4><p><code>true</code> <code>false</code></p></div><div class="node"><h4>undefined e null</h4><p>sem valor · vazio de propósito</p></div></div><div class="srow"><div class="node"><h4>typeof</h4><p>pergunta o tipo</p><p><code>typeof 16</code> → <code>"number"</code></p></div><div class="node"><h4>Conversão explícita</h4><p>você pede</p><p><code>Number</code> <code>parseInt</code> <code>String</code></p></div><div class="node"><h4>Coerção</h4><p>o JavaScript decide</p><p><code>"5" * 2</code> → <code>10</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">14 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 02</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns com tipos</p></div></div><div class="srow"><div class="node"><h4><code>+</code> com texto</h4><p>junta em vez de somar</p><p><code>"42" + 8</code> → <code>"428"</code></p></div><div class="node"><h4>NaN</h4><p>texto que não é número</p><p><code>Number("abc")</code></p></div><div class="node"><h4>Falsy</h4><p>só 6 valores viram <code>false</code></p><p><code>false 0 "" null undefined NaN</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">15 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 02</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula02</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Joana é string
+16 é number
+1.62 é number
+false é boolean
+undefined é undefined
+null é object
+Soma sem converter: 428
+Soma convertida: 50
+parseInt: 42</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">16 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O que aparece na tela</h2>
+  <div class="body"><div class="cols"><div class="col"><pre class="term">parseFloat: 1.62
+Texto de novo: 42!
+Não é número: NaN
+'5' * 2 = 10
+'5' + 2 = 52
+0 vira false
+'' vira false
+'oi' vira true</pre></div><div class="col"><div class="box tip"><b>Mude e rode de novo</b><p>Troque <code>"42"</code> por <code>"42.5"</code> e veja o que <code>Number</code> e <code>parseInt</code> fazem de diferente. Depois troque por <code>"quarenta"</code>.</p></div>
+<div class="box goal"><b>null é object?</b><p>Sim: é o erro antigo do <code>typeof</code>. Para saber se algo é <code>null</code>, compare: <code>patrocinio === null</code> (Aula 03).</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">17 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// os tipos primitivos</span>
+<span class="k">const</span> nome = <span class="s">"Joana"</span>;      <span class="c">// string</span>
+<span class="k">const</span> idade = <span class="n">16</span>;          <span class="c">// number</span>
+<span class="k">const</span> altura = <span class="n">1.62</span>;       <span class="c">// number</span>
+<span class="k">const</span> federada = <span class="n">false</span>;    <span class="c">// boolean</span>
+<span class="k">let</span> equipe;                <span class="c">// undefined</span>
+<span class="k">const</span> patrocinio = <span class="n">null</span>;   <span class="c">// null</span></pre></div><div class="col"><p>O comentário ao lado de cada valor diz o tipo: <code>string</code> é texto, <code>number</code> é número (com ou sem decimal), <code>boolean</code> é sim ou não.</p>
+<p><code>equipe</code> foi declarada sem <code>=</code>: fica <code>undefined</code>. <code>patrocinio</code> recebeu <code>null</code>: vazio de propósito.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">18 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre>console.log(nome, <span class="s">"é"</span>, <span class="k">typeof</span> nome);
+console.log(idade, <span class="s">"é"</span>, <span class="k">typeof</span> idade);
+console.log(altura, <span class="s">"é"</span>,
+  <span class="k">typeof</span> altura);
+console.log(federada, <span class="s">"é"</span>,
+  <span class="k">typeof</span> federada);
+console.log(equipe, <span class="s">"é"</span>,
+  <span class="k">typeof</span> equipe);
+console.log(patrocinio, <span class="s">"é"</span>,
+  <span class="k">typeof</span> patrocinio);</pre></div><div class="col"><p><code>typeof</code> responde o tipo de cada valor. Os valores separados por vírgula saem na mesma linha.</p>
+<p>Na última linha, <code>typeof patrocinio</code> responde <code>object</code>: o erro antigo do <code>null</code>.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">19 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// o que vem de um formulário</span>
+<span class="c">// chega como texto</span>
+<span class="k">const</span> tempoTexto = <span class="s">"42"</span>;
+console.log(<span class="s">"Soma sem converter:"</span>,
+  tempoTexto + <span class="n">8</span>);
+
+<span class="c">// conversão explícita: você pede</span>
+<span class="k">const</span> tempo = Number(tempoTexto);
+console.log(<span class="s">"Soma convertida:"</span>,
+  tempo + <span class="n">8</span>);</pre></div><div class="col"><p><code>tempoTexto</code> é a string <code>"42"</code>, como chega de um formulário.</p>
+<p>Somar 8 <b>junta</b> os textos: <code>428</code>. Depois de <code>Number</code>, a soma dá <b>50</b>.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">20 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre>console.log(<span class="s">"parseInt:"</span>,
+  parseInt(<span class="s">"42 min"</span>));
+console.log(<span class="s">"parseFloat:"</span>,
+  parseFloat(<span class="s">"1.62 m"</span>));
+console.log(<span class="s">"Texto de novo:"</span>,
+  String(tempo) + <span class="s">"!"</span>);
+console.log(<span class="s">"Não é número:"</span>,
+  Number(<span class="s">"abc"</span>));</pre></div><div class="col"><p><code>parseInt</code> e <code>parseFloat</code> pegam o número do <b>começo</b> do texto e ignoram o resto (<code>min</code>, <code>m</code>).</p>
+<p><code>String</code> faz o caminho de volta: número vira texto. <code>"abc"</code> não é número: <code>NaN</code>.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">21 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// implícita: o JavaScript decide</span>
+console.log(<span class="s">"'5' * 2 ="</span>, <span class="s">"5"</span> * <span class="n">2</span>);
+console.log(<span class="s">"'5' + 2 ="</span>, <span class="s">"5"</span> + <span class="n">2</span>);
+
+<span class="c">// Boolean: o que conta como falso</span>
+console.log(<span class="s">"0 vira"</span>, Boolean(<span class="n">0</span>));
+console.log(<span class="s">"'' vira"</span>, Boolean(<span class="s">""</span>));
+console.log(<span class="s">"'oi' vira"</span>, Boolean(<span class="s">"oi"</span>));</pre></div><div class="col"><p>O <code>*</code> converte o <code>"5"</code> em número: 10. O <code>+</code> com texto junta: <code>"52"</code>.</p>
+<p><code>Boolean</code> mostra o que conta como falso: <code>0</code> e <code>""</code> viram <code>false</code>; <code>"oi"</code> vira <code>true</code>.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">22 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 02</span></div>
+  <h2>Parte 1 · Qual é o tipo? Qual é o resultado?</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Escreva no caderno o resultado de cada expressão e o <b>tipo</b> dele.</p>
+<div class="fill"><div>a) <code>typeof "3.5"</code></div><div class="blank"></div><div>b) <code>"3" + 4</code></div><div class="blank"></div><div>c) <code>"3" * 4</code></div><div class="blank"></div><div>d) <code>Number("3") + 4</code></div><div class="blank"></div><div>e) <code>parseInt("12 anos")</code></div><div class="blank"></div><div>f) <code>Number("12 anos")</code></div><div class="blank"></div><div>g) <code>Boolean("")</code></div><div class="blank"></div><div>h) <code>Boolean("0")</code></div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Confira no vsx</b><p>Depois de responder no caderno, escreva <code>console.log(...)</code> com cada expressão e confira.</p></div>
+<div class="box note"><b>Atenção na letra h</b><p><code>"0"</code> é uma string <b>com um caractere</b>. Volte à lista dos seis falsy.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">23 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 02</span></div>
+  <h2>Parte 2 · Ficha da corrida</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>corrida.js</code>. O programa deve:</p>
+<ol><li>guardar a <b>idade</b> como texto, <code>"15"</code>, e o <b>peso</b> como texto, <code>"52.5 kg"</code>;</li><li>converter a idade com <code>Number</code> e o peso com <code>parseFloat</code>;</li><li>mostrar cada valor convertido <b>e o tipo dele</b>, com <code>typeof</code>;</li><li>mostrar a idade daqui a <b>3 anos</b> (tem de dar 18, não 153);</li><li>guardar a <b>equipe</b> com <code>null</code> ("não tem") e mostrar.</li></ol></div><div class="col"><pre class="term">Idade: 15 number
+Peso: 52.5 number
+Daqui a 3 anos: 18
+Equipe: null</pre>
+<p class="muted small">Um jeito possível de a tela ficar.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">24 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 02</span></div>
+  <h2>Coerção em cadeia</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Sem rodar, descubra o que cada linha mostra. Lembre que as contas vão <b>da esquerda para a direita</b>.</p>
+<pre class="">console.log(<span class="n">1</span> + <span class="n">2</span> + <span class="s">"3"</span>);
+console.log(<span class="s">"1"</span> + <span class="n">2</span> + <span class="n">3</span>);
+console.log(<span class="s">"10"</span> - <span class="n">4</span> + <span class="s">"2"</span>);
+console.log(<span class="s">"8"</span> / <span class="s">"2"</span> * <span class="s">"3"</span>);
+console.log(Number(<span class="s">""</span>) + <span class="n">5</span>);
+console.log(<span class="k">typeof</span> (<span class="n">5</span> + <span class="s">"5"</span>));</pre></div><div class="col"><h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Converti os textos com <code>Number</code> antes de somar?</li><li>Sei a diferença entre <code>undefined</code> e <code>null</code>?</li><li>Sei os seis valores falsy?</li></ul>
+<div class="box goal"><b>Próxima aula</b><p>Aula 03 · Operadores aritméticos, relacionais, lógicos e de atribuição</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 02</span><span class="pg">25 / 25</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

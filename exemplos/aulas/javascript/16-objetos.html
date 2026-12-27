@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 16 · Objetos literais, propriedades e métodos · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 16 · Objetos literais, propriedades e métodos</span>
+  <div class="bar-actions">
+    <a href="16-objetos.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 16</p>
+    <h1>Objetos literais, propriedades e métodos</h1>
+    <div class="rule"></div>
+    <p class="sub">Guardar as informações de uma coisa num valor só, com um nome para cada parte, e dar ações a esse valor.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>ficha.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 16</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Criar um <b>objeto literal</b> com propriedades.</li><li>Ler, mudar, acrescentar e remover propriedades.</li><li>Escrever <b>métodos</b> e usar o <b><code>this</code></b> dentro deles.</li><li>Trabalhar com um <b>array de objetos</b>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">2 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Uma coisa, várias informações</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um aluno tem nome, idade e turma. Com variáveis soltas, seriam três nomes sem ligação entre si.</p>
+<p>Um <b>objeto</b> junta todas as informações de uma coisa num valor só. Cada informação é uma <b>propriedade</b>, com uma <b>chave</b> (o nome) e um <b>valor</b>.</p>
+<p>O objeto escrito direto no código, entre <code>{ }</code>, se chama <b>objeto literal</b>.</p></div><div class="col"><pre class=""><span class="c">// variáveis soltas</span>
+<span class="k">const</span> nome = <span class="s">"Rafa"</span>;
+<span class="k">const</span> idade = <span class="n">16</span>;
+
+<span class="c">// um objeto</span>
+<span class="k">const</span> aluno = {
+  nome: <span class="s">"Rafa"</span>,
+  idade: <span class="n">16</span>,
+  turma: <span class="s">"2º A"</span>,
+};</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">3 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Como se escreve</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Cada propriedade é um par <b>chave: valor</b>, separado da próxima por <b>vírgula</b>.</p>
+<p>A chave é um nome, como o de uma variável. O valor pode ser de qualquer tipo: texto, número, boolean, array e até outro objeto.</p>
+<p>A vírgula depois da última propriedade é opcional, e ajuda a acrescentar outras depois.</p></div><div class="col"><pre class=""><span class="k">const</span> livro = {
+  titulo: <span class="s">"Iracema"</span>,
+  paginas: <span class="n">180</span>,
+  emprestado: <span class="n">false</span>,
+  autores: [<span class="s">"José de Alencar"</span>],
+  editora: { nome: <span class="s">"Clássicos"</span> },
+};</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">4 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Ler uma propriedade</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com <b>ponto</b>: <code>aluno.nome</code>. É o jeito mais comum.</p>
+<p>Com <b>colchetes</b> e a chave em texto: <code>aluno["nome"]</code>. Serve quando a chave está numa <b>variável</b>, ou tem espaço ou acento.</p>
+<p>Uma chave que não existe dá <code>undefined</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> aluno = {
+  nome: <span class="s">"Rafa"</span>,
+  idade: <span class="n">16</span>,
+};
+
+console.log(aluno.nome);      <span class="c">// Rafa</span>
+console.log(aluno[<span class="s">"idade"</span>]);  <span class="c">// 16</span>
+
+<span class="k">const</span> campo = <span class="s">"nome"</span>;
+console.log(aluno[campo]);    <span class="c">// Rafa</span>
+<span class="c">// chave que não existe</span>
+console.log(aluno.email); <span class="c">// undefined</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">5 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Mudar, acrescentar e remover</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Atribuir numa chave que existe <b>muda</b> o valor; numa que não existe, <b>acrescenta</b> a propriedade.</p>
+<p><b><code>delete</code></b> remove a propriedade. O operador <b><code>in</code></b> responde se a chave existe.</p>
+<p>Como no array, um objeto em <code>const</code> pode ter as propriedades mudadas.</p></div><div class="col"><pre class=""><span class="k">const</span> p = { nome: <span class="s">"Bia"</span>, idade: <span class="n">15</span> };
+
+p.idade = <span class="n">16</span>;        <span class="c">// muda</span>
+p.cidade = <span class="s">"Natal"</span>;  <span class="c">// acrescenta</span>
+delete p.nome;       <span class="c">// remove</span>
+
+console.log(<span class="s">"nome"</span> <span class="k">in</span> p);    <span class="c">// false</span>
+console.log(<span class="s">"cidade"</span> <span class="k">in</span> p);  <span class="c">// true</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">6 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Métodos: ações do objeto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma propriedade pode guardar uma <b>função</b>: ela se chama <b>método</b>. É uma ação que o objeto sabe fazer.</p>
+<p>Dentro do método, <b><code>this</code></b> é o <b>próprio objeto</b>: <code>this.saldo</code> é o saldo deste objeto.</p>
+<p>Você já usou métodos: <code>console.log</code> é o método <code>log</code> do objeto <code>console</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> conta = {
+  saldo: <span class="n">50</span>,
+  depositar(valor) {
+    <span class="k">this</span>.saldo += valor;
+  },
+};
+
+conta.depositar(<span class="n">20</span>);
+console.log(conta.saldo);   <span class="c">// 70</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">7 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Array de objetos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma lista de alunos, de produtos ou de jogos vira um <b>array de objetos</b>: cada elemento é um objeto com as mesmas chaves.</p>
+<p>Os métodos da Aula 14 funcionam igual: o callback recebe um objeto de cada vez.</p></div><div class="col"><pre class=""><span class="k">const</span> turma = [
+  { nome: <span class="s">"Ana"</span>, nota: <span class="n">8</span> },
+  { nome: <span class="s">"Bia"</span>, nota: <span class="n">5</span> },
+];
+
+turma.forEach((a) =&gt; {
+  console.log(<span class="s">`${a.nome}: ${a.nota}`</span>);
+});</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">8 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Percorrer as chaves com for...in</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O laço <b><code>for...in</code></b> passa por cada <b>chave</b> do objeto.</p>
+<p>Com a chave, os colchetes pegam o valor: <code>objeto[chave]</code>.</p>
+<p>Na Aula 17 você vai ver outros jeitos de percorrer um objeto.</p></div><div class="col"><pre class=""><span class="k">const</span> placar = { azul: <span class="n">3</span>, verde: <span class="n">5</span> };
+
+<span class="k">for</span> (<span class="k">const</span> time <span class="k">in</span> placar) {
+  console.log(time, placar[time]);
+}</pre>
+<pre class="term">azul 3
+verde 5</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">9 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Objeto ou array?</h2>
+  <div class="body"><div class="cols"><div class="col"><table><tr><th>Use</th><th>Quando</th><th>Exemplo</th></tr><tr><td>array</td><td>uma <b>lista</b> de coisas do mesmo tipo, em ordem</td><td>as notas da turma</td></tr><tr><td>objeto</td><td>as <b>partes</b> de uma coisa, cada uma com nome</td><td>a ficha de um aluno</td></tr><tr><td>array de objetos</td><td>uma lista de coisas com várias partes</td><td>a turma inteira</td></tr></table></div><div class="col"><div class="box tip"><b>Pergunte: tem ordem ou tem nome?</b><p>Se as informações se distinguem pela <b>posição</b>, é array. Se cada uma tem um <b>nome</b>, é objeto.</p></div>
+<div class="box note"><b>JSON</b><p>O formato JSON, da Aula 30, é escrito como objetos e arrays.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">10 / 21</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 16</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Objeto</b></td><td>valor que junta várias informações, cada uma com um nome</td></tr><tr><td><b>Objeto literal</b></td><td>objeto escrito no código, entre <code>{ }</code></td></tr><tr><td><b>Propriedade</b></td><td>cada par chave: valor do objeto</td></tr><tr><td><b>Chave</b></td><td>o nome da propriedade</td></tr><tr><td><b>Método</b></td><td>propriedade que guarda uma função: uma ação do objeto</td></tr><tr><td><b>this</b></td><td>dentro de um método, o próprio objeto</td></tr><tr><td><b>delete / in</b></td><td>remove uma propriedade / responde se a chave existe</td></tr><tr><td><b>for...in</b></td><td>laço que passa pelas chaves do objeto</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">11 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 16</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Objetos</h4> <p>· as informações de uma coisa num valor só</p></div></div><div class="srow"><div class="node"><h4>Criar</h4><p>chave: valor entre <code>{ }</code></p><p><code>{ nome: "Rafa" }</code></p></div><div class="node"><h4>Ler</h4><p>ponto ou colchetes</p><p><code>aluno.nome</code> · <code>aluno["nome"]</code></p></div><div class="node"><h4>Mudar</h4><p>atribui na chave</p><p>acrescenta se não existe</p></div></div><div class="srow"><div class="node"><h4>Método</h4><p>função dentro do objeto</p><p><code>conta.depositar(20)</code></p></div><div class="node"><h4>this</h4><p>o próprio objeto</p><p><code>this.saldo</code></p></div><div class="node"><h4>Array de objetos</h4><p>lista de fichas</p><p><code>turma.filter((a) =&gt; a.nota &gt;= 6)</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">12 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 16</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Vírgula</h4><p>entre as propriedades</p><p>não ponto e vírgula</p></div><div class="node"><h4>Chave numa variável</h4><p>use colchetes</p><p><code>aluno[campo]</code></p></div><div class="node"><h4>Chave que não existe</h4><p>dá <code>undefined</code></p><p>confira com <code>in</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">13 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 16</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula16</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Nome: Rafa
+Turma: 2º A
+Idade: 17
+false
+Saldo: 13.5
+Ana e Caio</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">14 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O objeto <code>aluno</code> junta quatro propriedades.</p>
+<p><code>aluno.nome</code> lê com ponto; <code>aluno["turma"]</code> lê com colchetes e a chave em texto.</p></div><div class="col"><pre><span class="c">// objeto: pares chave: valor</span>
+<span class="k">const</span> aluno = {
+  nome: <span class="s">"Rafa"</span>,
+  idade: <span class="n">16</span>,
+  turma: <span class="s">"2º A"</span>,
+  ativo: <span class="n">true</span>,
+};
+
+<span class="c">// ler: com ponto ou com colchetes</span>
+console.log(<span class="s">"Nome:"</span>, aluno.nome);
+console.log(<span class="s">"Turma:"</span>, aluno[<span class="s">"turma"</span>]);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">15 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Atribuir muda a idade e acrescenta a cidade. <code>delete</code> remove o <code>ativo</code>.</p>
+<p>Depois disso, <code>"ativo" in aluno</code> responde <code>false</code>.</p></div><div class="col"><pre><span class="c">// mudar, acrescentar e remover</span>
+aluno.idade = <span class="n">17</span>;
+aluno.cidade = <span class="s">"Natal"</span>;
+delete aluno.ativo;
+console.log(<span class="s">"Idade:"</span>, aluno.idade);
+console.log(<span class="s">"ativo"</span> <span class="k">in</span> aluno);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">16 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O comentário lembra: método é função dentro do objeto.</p>
+<p><code>comprar</code> e <code>resumo</code> são <b>métodos</b>. Dentro deles, <code>this</code> é a própria <code>conta</code>.</p>
+<p>Depois da compra de 6.50, o saldo cai de 20 para 13.5.</p></div><div class="col"><pre><span class="c">// método: função; this = o objeto</span>
+<span class="k">const</span> conta = {
+  dono: <span class="s">"Rafa"</span>,
+  saldo: <span class="n">20</span>,
+  comprar(preco) {
+    <span class="k">this</span>.saldo -= preco;
+  },
+  resumo() {
+    <span class="k">return</span> <span class="s">`Saldo: ${this.saldo}`</span>;
+  },
+};
+conta.comprar(<span class="n">6.5</span>);
+console.log(conta.resumo());</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">17 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Cada aluno da turma é um objeto. O <code>filter</code> fica com quem tem nota de 6 para cima; o <code>map</code> pega só o nome.</p></div><div class="col"><pre><span class="c">// array de objetos</span>
+<span class="k">const</span> turma = [
+  { nome: <span class="s">"Ana"</span>, nota: <span class="n">8</span> },
+  { nome: <span class="s">"Bia"</span>, nota: <span class="n">5</span> },
+  { nome: <span class="s">"Caio"</span>, nota: <span class="n">9</span> },
+];
+<span class="k">const</span> bons = turma
+  .filter((a) =&gt; a.nota &gt;= <span class="n">6</span>)
+  .map((a) =&gt; a.nome);
+console.log(bons.join(<span class="s">" e "</span>));</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">18 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 16</span></div>
+  <h2>Parte 1 · Leia o objeto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com o objeto ao lado, escreva o resultado de cada linha.</p>
+<div class="fill"><div>a) <code>jogo.nome</code></div><div class="blank"></div><div>b) <code>jogo["ano"]</code></div><div class="blank"></div><div>c) <code>jogo.notas[1]</code></div><div class="blank"></div><div>d) <code>jogo.dono.nome</code></div><div class="blank"></div><div>e) <code>jogo.preco</code></div><div class="blank"></div><div>f) <code>jogo.descricao()</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">const</span> jogo = {
+  nome: <span class="s">"Corrida"</span>,
+  ano: <span class="n">2024</span>,
+  notas: [<span class="n">9</span>, <span class="n">7</span>, <span class="n">10</span>],
+  dono: { nome: <span class="s">"Bia"</span> },
+  descricao() {
+    <span class="k">return</span> <span class="s">`${this.nome}, ${this.ano}`</span>;
+  },
+};</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">19 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 16</span></div>
+  <h2>Parte 2 · Ficha do produto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>produto.js</code> com um objeto <code>produto</code> que tenha <b>nome</b>, <b>preço</b> e <b>estoque</b>, e dois métodos:</p>
+<ol><li><code>vender(qtd)</code>: tira <code>qtd</code> do estoque, só se houver o suficiente, e devolve <code>true</code> ou <code>false</code>;</li><li><code>resumo()</code>: devolve um texto com nome, preço e estoque.</li></ol>
+<p>Venda 3 unidades, tente vender 50 e mostre o resumo.</p></div><div class="col"><pre class="term">Vendeu 3? true
+Vendeu 50? false
+Caderno: R$ 12.5 (7 no estoque)</pre>
+<p class="muted">Um jeito possível, começando com 10 no estoque.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">20 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 16</span></div>
+  <h2>Boletim da turma</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>boletim.js</code> com um array de <b>quatro</b> alunos, cada um com <code>nome</code> e um array <code>notas</code> de três notas.</p>
+<p>Para cada aluno, calcule a média com <code>reduce</code> e acrescente a propriedade <code>media</code> no objeto. Depois, mostre o aluno de <b>maior média</b> e a lista dos aprovados (média 6 ou mais).</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>As propriedades estão separadas por vírgula?</li><li>Usei <code>this</code> dentro dos métodos?</li></ul></div><div class="col"><pre class="term">Ana: 8.00
+Bia: 5.33
+Caio: 9.00
+Davi: 6.67
+Maior média: Caio
+Aprovados: Ana, Caio, Davi</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 17 · Object.keys, Object.values e Object.entries</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 16</span><span class="pg">21 / 21</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

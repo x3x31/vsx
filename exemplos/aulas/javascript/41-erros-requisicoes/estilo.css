@@ -1,0 +1,10 @@
+body {
+  font-family: sans-serif;
+  margin: 16px;
+}
+ul { padding-left: 20px; }
+li { margin: 6px 0; }
+/* enquanto espera a resposta */
+.carregando { color: #888; }
+.ok { color: #1b6e2e; }
+.erro { color: #b3261e; }

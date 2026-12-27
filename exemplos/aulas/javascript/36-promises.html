@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 36 · "Promises: then, catch e finally" · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 36 · "Promises: then, catch e finally"</span>
+  <div class="bar-actions">
+    <a href="36-promises.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 36</p>
+    <h1>"Promises: then, catch e finally"</h1>
+    <div class="rule"></div>
+    <p class="sub">Representar um resultado que ainda vai chegar e tratar o sucesso e o erro sem empilhar callbacks.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>pedidos.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 36</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é uma <b>Promise</b> e os seus três <b>estados</b>.</li><li>Criar uma Promise com <code>resolve</code> e <code>reject</code>.</li><li>Tratar o resultado com <code>then</code>, o erro com <code>catch</code> e o fim com <code>finally</code>.</li><li><b>Encadear</b> tarefas, uma depois da outra.</li><li>Esperar várias tarefas juntas com <code>Promise.all</code>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">2 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 36</span></div>
+  <h2>O problema: callbacks dentro de callbacks</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na Aula 10, o <code>setTimeout</code> agendava um <b>callback</b> para depois. Com várias tarefas em sequência, um callback fica <b>dentro</b> do outro.</p>
+<p>O código vai para a direita e forma uma <b>pirâmide</b>: o "inferno dos callbacks" (callback hell). Fica difícil de ler e de tratar os erros.</p>
+<p>A <b>Promise</b> resolve isso.</p></div><div class="col"><pre class="">pagar(<span class="n">80</span>, () =&gt; {
+  separar(<span class="n">1</span>, () =&gt; {
+    enviar(<span class="n">1</span>, () =&gt; {
+      avisar(<span class="n">1</span>, () =&gt; {
+        console.log(<span class="s">"Fim!"</span>);
+      });
+    });
+  });
+});</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">3 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 36</span></div>
+  <h2>O que é uma Promise?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>Promise</b> (promessa) é um objeto que representa um resultado que <b>ainda vai chegar</b>.</p>
+<p>É como a senha da lanchonete: você recebe a senha na hora, e o lanche vem depois. Ou dá certo, ou avisam que acabou.</p>
+<p>Toda Promise está num de três <b>estados</b>.</p></div><div class="col"><table><tr><th>Estado</th><th>Quer dizer</th></tr><tr><td><b>pendente</b> (pending)</td><td>ainda esperando</td></tr><tr><td><b>cumprida</b> (fulfilled)</td><td>deu certo, com um valor</td></tr><tr><td><b>rejeitada</b> (rejected)</td><td>deu errado, com um erro</td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">4 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 36</span></div>
+  <h2>Criar uma Promise</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>new Promise(tarefa)</code> recebe uma função, o <b>executor</b>, que roda <b>na hora</b>. Ela recebe duas funções:</p>
+<ul><li><b><code>resolve(valor)</code></b>: cumpre a promessa, com o valor;</li><li><b><code>reject(erro)</code></b>: rejeita, com o erro.</li></ul>
+<p>Depois de cumprida ou rejeitada, a Promise não muda mais.</p></div><div class="col"><pre class=""><span class="k">const</span> p = <span class="k">new</span> Promise(
+  (resolve, reject) =&gt; {
+    setTimeout(() =&gt; {
+      <span class="k">const</span> sorte = <span class="n">7</span>;
+      <span class="k">if</span> (sorte &gt; <span class="n">5</span>) resolve(sorte);
+      <span class="k">else</span> reject(<span class="k">new</span> Error(<span class="s">"Azar"</span>));
+    }, <span class="n">500</span>);
+  },
+);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">5 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 36</span></div>
+  <h2>then: quando der certo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b><code>then</code></b> recebe um callback que roda quando a Promise é <b>cumprida</b>, com o valor do <code>resolve</code>.</p>
+<p>O programa <b>não para</b> no <code>then</code>: ele segue, e o callback roda depois. Por isso o "Esperando..." aparece primeiro.</p></div><div class="col"><pre class="">p.then((n) =&gt; {
+  console.log(<span class="s">"Deu"</span>, n);
+});
+console.log(<span class="s">"Esperando..."</span>);
+
+<span class="c">// Esperando...</span>
+<span class="c">// Deu 7</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">6 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 36</span></div>
+  <h2>catch e finally</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b><code>catch</code></b> roda quando a Promise é <b>rejeitada</b>, com o erro do <code>reject</code>. Ele também pega um <b><code>throw</code></b> feito dentro de um <code>then</code>.</p>
+<p>O <b><code>finally</code></b> roda <b>sempre</b>, deu certo ou não. Serve para o que vale nos dois casos, como esconder um "carregando".</p></div><div class="col"><pre class="">p.then((n) =&gt; console.log(<span class="s">"Deu"</span>, n))
+  .<span class="k">catch</span>((e) =&gt; {
+    console.log(<span class="s">"Erro:"</span>, e.message);
+  })
+  .<span class="k">finally</span>(() =&gt; {
+    console.log(<span class="s">"Acabou"</span>);
+  });</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">7 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 36</span></div>
+  <h2>Encadear: uma tarefa depois da outra</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Cada <code>then</code> <b>devolve uma Promise nova</b>. Por isso dá para escrever um <code>then</code> depois do outro.</p>
+<p>O que um <code>then</code> <b>devolve</b> com <code>return</code> vai para o próximo. Se devolver uma Promise, o próximo <b>espera</b> por ela.</p>
+<p>Um <code>catch</code> no fim pega o erro de <b>qualquer</b> passo antes dele.</p></div><div class="col"><pre class="">pagar(<span class="n">80</span>)
+  .then(() =&gt; separar(<span class="n">1</span>))
+  .then(() =&gt; enviar(<span class="n">1</span>))
+  .then(() =&gt; avisar(<span class="n">1</span>))
+  .then(() =&gt; console.log(<span class="s">"Fim!"</span>))
+  .<span class="k">catch</span>((e) =&gt; {
+    console.log(<span class="s">"Erro:"</span>, e.message);
+  });</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">8 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 36</span></div>
+  <h2>Esperar várias: Promise.all</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>Promise.all(lista)</code></b> recebe uma lista de Promises e devolve <b>uma</b> Promise, que é cumprida quando <b>todas</b> forem.</p>
+<p>O valor é uma lista com os resultados, <b>na ordem da lista</b>, e não na ordem em que chegaram.</p>
+<p>Se <b>uma</b> for rejeitada, o <code>Promise.all</code> é rejeitado na hora.</p></div><div class="col"><pre class="">Promise.all([
+  buscar(<span class="s">"arroz"</span>),
+  buscar(<span class="s">"feijão"</span>),
+])
+  .then((itens) =&gt; {
+    console.log(itens.join(<span class="s">" e "</span>));
+  })
+  .<span class="k">catch</span>((e) =&gt; {
+    console.log(<span class="s">"Erro:"</span>, e.message);
+  });</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">9 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 36</span></div>
+  <h2>Os enganos mais comuns</h2>
+  <div class="body"><table><tr><th>Engano</th><th>O que acontece</th><th>Como fica certo</th></tr><tr><td>esquecer o <code>return</code> no <code>then</code></td><td>o próximo <code>then</code> não espera</td><td><code>return separar(1)</code></td></tr><tr><td>usar o valor fora do <code>then</code></td><td>ele ainda não chegou</td><td>use dentro do <code>then</code></td></tr><tr><td>não ter <code>catch</code></td><td>o erro aparece sem tratamento</td><td>um <code>catch</code> no fim</td></tr><tr><td>achar que o executor espera</td><td>ele roda na hora</td><td>só o <code>then</code> fica para depois</td></tr></table>
+<div class="box tip"><b>Leia como uma frase</b><p>"Pague, <b>então</b> separe, <b>então</b> envie; se der erro, <b>pegue</b> o erro; <b>no fim</b>, avise."</p></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">10 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 36</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Promise</b></td><td>objeto que representa um resultado que ainda vai chegar</td></tr><tr><td><b>Pendente / cumprida / rejeitada</b></td><td>os três estados de uma Promise</td></tr><tr><td><b>Executor</b></td><td>a função que a Promise recebe; roda na hora</td></tr><tr><td>**<code>resolve</code> / <code>reject</code>**</td><td>cumprem ou rejeitam a Promise</td></tr><tr><td><b><code>then</code></b></td><td>roda quando a Promise é cumprida</td></tr><tr><td><b><code>catch</code></b></td><td>roda quando ela é rejeitada</td></tr><tr><td><b><code>finally</code></b></td><td>roda sempre, no fim</td></tr><tr><td><b>Encadear</b></td><td>um <code>then</code> depois do outro, cada um esperando o anterior</td></tr><tr><td><b><code>Promise.all</code></b></td><td>espera todas as Promises de uma lista</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">11 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 36</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Promise</h4> <p>· um resultado que vai chegar</p></div></div><div class="srow"><div class="node"><h4>Criar</h4><p><code>new Promise((resolve, reject) =&gt; {})</code></p><p>o executor roda na hora</p></div><div class="node"><h4>Estados</h4><p>pendente, cumprida, rejeitada</p><p>depois não muda</p></div><div class="node"><h4>Cumprir</h4><p><code>resolve(valor)</code></p><p>rejeitar: <code>reject(erro)</code></p></div></div><div class="srow"><div class="node root"><h4>Tratar</h4> <p>· o sucesso, o erro e o fim</p></div></div><div class="srow"><div class="node"><h4>Deu certo</h4><p><code>.then((v) =&gt; {})</code></p><p>recebe o valor</p></div><div class="node"><h4>Deu errado</h4><p><code>.catch((e) =&gt; {})</code></p><p>também pega o <code>throw</code></p></div><div class="node"><h4>Sempre</h4><p><code>.finally(() =&gt; {})</code></p><p>sem valor</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">12 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 36</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Encadear</h4> <p>· uma depois da outra</p></div></div><div class="srow"><div class="node"><h4>Cada <code>then</code></h4><p>devolve uma Promise</p><p>o próximo espera</p></div><div class="node"><h4><code>return</code></h4><p>passa o valor adiante</p><p>ou uma Promise</p></div><div class="node"><h4>Um <code>catch</code> no fim</h4><p>pega o erro</p><p>de qualquer passo</p></div></div><div class="srow"><div class="node root"><h4>Várias</h4> <p>· ao mesmo tempo</p></div></div><div class="srow"><div class="node"><h4>Todas</h4><p><code>Promise.all([...])</code></p><p>resultados na ordem da lista</p></div><div class="node"><h4>Uma falha</h4><p>rejeita tudo</p><p>vai para o <code>catch</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">13 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 36</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 36</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula36</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Pedido 1: R$ 80
+A loja segue atendendo
+Pago!
+Pedido 1 separado
+Fim do pedido 1
+Pedido 2: R$ 150
+Erro: Recusado
+Fim do pedido 2</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">14 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 36</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>pagar</code> devolve uma Promise. O executor, <code>tarefa</code>, espera 300 ms: acima de R$ 100 <b>rejeita</b>, senão <b>cumpre</b>.</p></div><div class="col"><pre><span class="k">function</span> pagar(valor) {
+  <span class="k">const</span> tarefa = (resolve, reject) =&gt; {
+    setTimeout(() =&gt; {
+      <span class="k">if</span> (valor &gt; <span class="n">100</span>) {
+        reject(<span class="k">new</span> Error(<span class="s">"Recusado"</span>));
+      } <span class="k">else</span> {
+        resolve(<span class="s">"Pago!"</span>);
+      }
+    }, <span class="n">300</span>);
+  };
+  <span class="k">return</span> <span class="k">new</span> Promise(tarefa);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">15 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 36</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>separar</code> também devolve uma Promise, que só pode dar certo: ela usa só o <code>resolve</code>.</p></div><div class="col"><pre><span class="k">function</span> separar(n) {
+  <span class="k">return</span> <span class="k">new</span> Promise((resolve) =&gt; {
+    setTimeout(() =&gt; {
+      resolve(<span class="s">`Pedido ${n} separado`</span>);
+    }, <span class="n">300</span>);
+  });
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">16 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 36</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O pedido começa pelo pagamento. O primeiro <code>then</code> mostra o "Pago!" e <b>devolve</b> a Promise de <code>separar</code>: o próximo <code>then</code> espera por ela.</p></div><div class="col"><pre><span class="k">function</span> pedido(n, v) {
+  console.log(<span class="s">`Pedido ${n}: R$ ${v}`</span>);
+  <span class="k">return</span> pagar(v)
+    .then((msg) =&gt; {
+      console.log(msg);
+      <span class="k">return</span> separar(n);
+    })</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">17 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 36</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O último <code>then</code> mostra o "separado". Se o pagamento falhar, os <code>then</code> são pulados e o <code>catch</code> mostra o erro. O <code>finally</code> roda nos dois casos.</p></div><div class="col"><pre>    .then((msg) =&gt; console.log(msg))
+    .<span class="k">catch</span>((e) =&gt; {
+      console.log(<span class="s">"Erro:"</span>, e.message);
+    })
+    .<span class="k">finally</span>(() =&gt; {
+      console.log(<span class="s">"Fim do pedido"</span>, n);
+    });
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">18 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 36</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O pedido 2 só começa quando o 1 termina. A última linha <b>não espera</b>: por isso "A loja segue atendendo" aparece logo no começo.</p></div><div class="col"><pre>pedido(<span class="n">1</span>, <span class="n">80</span>)
+  .then(() =&gt; pedido(<span class="n">2</span>, <span class="n">150</span>));
+console.log(<span class="s">"A loja segue atendendo"</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 36</span></div>
+  <h2>Parte 1 · Em que ordem? (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Escreva o que aparece, na ordem.</p>
+<div class="fill"><div>a) A saída do código ao lado</div><div class="blank"></div><div>b) Por que o <code>B</code> aparece antes do <code>E</code>?</div><div class="blank"></div></div></div><div class="col"><pre class="">console.log(<span class="s">"A"</span>);
+<span class="k">const</span> p = <span class="k">new</span> Promise((resolve) =&gt; {
+  console.log(<span class="s">"B"</span>);
+  resolve(<span class="n">10</span>);
+});
+p.then((n) =&gt; {
+  console.log(<span class="s">"C"</span>, n);
+  <span class="k">return</span> n * <span class="n">2</span>;
+}).then((n) =&gt; console.log(<span class="s">"D"</span>, n));
+console.log(<span class="s">"E"</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">20 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 36</span></div>
+  <h2>Parte 1 · Em que ordem? (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Agora com um erro no caminho.</p>
+<div class="fill"><div>c) A saída do código ao lado</div><div class="blank"></div><div>d) E se fosse <code>Promise.resolve(20)</code>?</div><div class="blank"></div></div>
+<p>O <b><code>Promise.resolve(5)</code></b> cria uma Promise já cumprida, com o valor 5.</p></div><div class="col"><pre class="">Promise.resolve(<span class="n">5</span>)
+  .then((n) =&gt; {
+    <span class="k">if</span> (n &lt; <span class="n">10</span>) {
+      <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"pouco"</span>);
+    }
+    <span class="k">return</span> n;
+  })
+  .then((n) =&gt; console.log(<span class="s">"ok"</span>, n))
+  .<span class="k">catch</span>((e) =&gt; {
+    console.log(<span class="s">"erro"</span>, e.message);
+  })
+  .<span class="k">finally</span>(() =&gt; console.log(<span class="s">"fim"</span>));</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">21 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 36</span></div>
+  <h2>Parte 2 · Busca de CEP</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>cep.js</code> com a função <code>buscarCep(cep)</code>, que devolve uma Promise:</p>
+<ol><li>Depois de 200 ms, ela <b>cumpre</b> com a cidade, se o CEP estiver num objeto de CEPs conhecidos, ou <b>rejeita</b> com o erro "CEP não encontrado".</li><li>Busque <code>59000-000</code> e, <b>depois</b>, <code>00000-000</code>, cada uma com <code>then</code>, <code>catch</code> e <code>finally</code>.</li></ol></div><div class="col"><pre class="term">Buscando 59000-000...
+Cidade: Natal/RN
+Busca encerrada
+Buscando 00000-000...
+Erro: CEP não encontrado
+Busca encerrada</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">22 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 36</span></div>
+  <h2>A cozinha da lanchonete</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><p>Crie <code>preparar(item, ms, falta)</code>: uma Promise que, depois de <code>ms</code>, mostra "Pronto: item" e cumpre com o item, ou rejeita com "acabou o item", se <code>falta</code> for <code>true</code>.</p>
+<ol><li>Com <code>Promise.all</code>, prepare batata (300 ms), pão (500) e suco (200) e mostre o lanche.</li><li><b>Depois</b>, prepare sorvete (50) e gelo (100, em falta).</li><li>Um <code>catch</code> e um <code>finally</code> no fim.</li></ol></div><div class="col"><pre class="term">Pronto: suco
+Pronto: batata
+Pronto: pão
+Lanche: batata, pão, suco
+Pronto: sorvete
+Erro: acabou o gelo
+Cozinha fechada</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 37 · Async e Await</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 36</span><span class="pg">23 / 23</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

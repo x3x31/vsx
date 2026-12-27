@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 19 · Sets e Maps · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 19 · Sets e Maps</span>
+  <div class="bar-actions">
+    <a href="19-sets-maps.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 19</p>
+    <h1>Sets e Maps</h1>
+    <div class="rule"></div>
+    <p class="sub">Duas coleções novas: o Set guarda cada valor uma vez só; o Map guarda pares com qualquer tipo de chave.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>inscricoes.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 19</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Criar um <b>Set</b> e usá-lo para tirar repetidos.</li><li>Usar <code>add</code>, <code>has</code>, <code>delete</code> e <code>size</code> no Set.</li><li>Criar um <b>Map</b> e usar <code>set</code>, <code>get</code>, <code>has</code> e <code>delete</code>.</li><li>Escolher entre array, objeto, Set e Map.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">2 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>Coleções</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Coleção</b> é um valor que guarda vários valores. Você já conhece duas: o <b>array</b> (lista em ordem) e o <b>objeto</b> (partes com nome).</p>
+<p>O JavaScript tem mais duas, com papéis especiais:</p>
+<ul><li><b>Set</b>: um conjunto sem repetidos;</li><li><b>Map</b>: pares chave → valor, como um objeto, mas com métodos próprios.</li></ul></div><div class="col"><pre class=""><span class="c">// array: aceita repetidos</span>
+<span class="k">const</span> a = [<span class="s">"Ana"</span>, <span class="s">"Ana"</span>];
+
+<span class="c">// Set: guarda o "Ana" uma vez</span>
+<span class="k">const</span> s = <span class="k">new</span> Set([<span class="s">"Ana"</span>, <span class="s">"Ana"</span>]);
+
+<span class="c">// Map: pares chave → valor</span>
+<span class="k">const</span> m = <span class="k">new</span> Map();
+m.set(<span class="s">"Ana"</span>, <span class="n">9</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">3 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>Criar um Set</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>new Set()</code></b> cria um Set vazio. <b><code>new</code></b> é a palavra que cria um valor novo de um tipo, como Set ou Map.</p>
+<p>Passando um array, o Set já nasce com os elementos, <b>sem os repetidos</b>.</p>
+<p><b><code>size</code></b> diz quantos valores ele tem: é o <code>length</code> do Set.</p></div><div class="col"><pre class=""><span class="k">const</span> vazio = <span class="k">new</span> Set();
+console.log(vazio.size);   <span class="c">// 0</span>
+
+<span class="k">const</span> cores = <span class="k">new</span> Set([
+  <span class="s">"azul"</span>, <span class="s">"verde"</span>, <span class="s">"azul"</span>,
+]);
+console.log(cores.size);   <span class="c">// 2</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">4 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>add, has e delete</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>add(valor)</code></b> acrescenta um valor; se ele já está lá, nada muda.</p>
+<p><b><code>has(valor)</code></b> responde <code>true</code> ou <code>false</code>: o valor está no Set?</p>
+<p><b><code>delete(valor)</code></b> remove o valor. <b><code>clear()</code></b> esvazia tudo.</p></div><div class="col"><pre class=""><span class="k">const</span> s = <span class="k">new</span> Set();
+s.add(<span class="s">"Ana"</span>);
+s.add(<span class="s">"Bia"</span>);
+s.add(<span class="s">"Ana"</span>);   <span class="c">// ignorado</span>
+
+console.log(s.size);         <span class="c">// 2</span>
+console.log(s.has(<span class="s">"Bia"</span>));   <span class="c">// true</span>
+
+s.delete(<span class="s">"Bia"</span>);
+console.log(s.has(<span class="s">"Bia"</span>));   <span class="c">// false</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">5 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>Tirar repetidos de um array</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O uso mais comum do Set: tirar os repetidos de uma lista.</p>
+<p>O array vira Set (os repetidos somem) e o <b>spread</b> da Aula 18 transforma de volta em array, que tem <code>join</code>, <code>map</code> e <code>filter</code>.</p>
+<p>O Set mantém a ordem em que os valores entraram.</p></div><div class="col"><pre class=""><span class="k">const</span> votos = [<span class="n">3</span>, <span class="n">5</span>, <span class="n">3</span>, <span class="n">1</span>, <span class="n">5</span>, <span class="n">5</span>];
+
+<span class="k">const</span> sem = [...<span class="k">new</span> Set(votos)];
+console.log(sem.join(<span class="s">" "</span>));   <span class="c">// 3 5 1</span>
+
+<span class="c">// percorrer o Set</span>
+<span class="k">for</span> (<span class="k">const</span> v <span class="k">of</span> <span class="k">new</span> Set(votos)) {
+  console.log(v);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">6 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>Criar um Map</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>new Map()</code></b> cria um Map vazio. Ele guarda pares <b>chave → valor</b>.</p>
+<p><b><code>set(chave, valor)</code></b> guarda um par; se a chave já existe, troca o valor.</p>
+<p><b><code>get(chave)</code></b> devolve o valor, ou <code>undefined</code> se a chave não existe.</p></div><div class="col"><pre class=""><span class="k">const</span> notas = <span class="k">new</span> Map();
+notas.set(<span class="s">"Ana"</span>, <span class="n">8</span>);
+notas.set(<span class="s">"Bia"</span>, <span class="n">6</span>);
+notas.set(<span class="s">"Ana"</span>, <span class="n">9</span>);   <span class="c">// troca</span>
+
+console.log(notas.get(<span class="s">"Ana"</span>));   <span class="c">// 9</span>
+console.log(notas.get(<span class="s">"Zé"</span>));
+<span class="c">// undefined</span>
+console.log(notas.size);   <span class="c">// 2</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">7 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>has, delete e percorrer</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O Map também tem <b><code>has(chave)</code></b>, <b><code>delete(chave)</code></b> e <b><code>size</code></b>.</p>
+<p>O <b><code>for...of</code></b> passa pelos pares <code>[chave, valor]</code>, na ordem em que entraram, como os pares do <code>Object.entries</code>.</p>
+<p><code>keys()</code> e <code>values()</code> dão só as chaves ou só os valores.</p></div><div class="col"><pre class=""><span class="k">const</span> estoque = <span class="k">new</span> Map([
+  [<span class="s">"caneta"</span>, <span class="n">30</span>],
+  [<span class="s">"lápis"</span>, <span class="n">12</span>],
+]);
+
+console.log(estoque.has(<span class="s">"lápis"</span>));
+<span class="c">// true</span>
+
+<span class="k">for</span> (<span class="k">const</span> [item, n] <span class="k">of</span> estoque) {
+  console.log(item, n);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">8 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>Map ou objeto?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Os dois guardam pares, mas o Map tem vantagens:</p>
+<ul><li>a chave pode ser de <b>qualquer tipo</b>: número, boolean, até um objeto. No objeto, a chave vira texto;</li><li>tem <b><code>size</code></b> pronto;</li><li>é feito para pares que entram e saem o tempo todo.</li></ul>
+<p>O objeto continua melhor para a <b>ficha</b> de uma coisa, com chaves fixas.</p></div><div class="col"><pre class=""><span class="k">const</span> obj = {};
+obj[<span class="n">1</span>] = <span class="s">"um"</span>;
+console.log(Object.keys(obj)[<span class="n">0</span>]);
+<span class="c">// "1": virou texto</span>
+
+<span class="k">const</span> m = <span class="k">new</span> Map();
+m.set(<span class="n">1</span>, <span class="s">"um"</span>);
+console.log(m.has(<span class="n">1</span>));     <span class="c">// true</span>
+console.log(m.has(<span class="s">"1"</span>));   <span class="c">// false</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">9 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>Qual coleção escolher?</h2>
+  <div class="body"><table><tr><th>Coleção</th><th>Guarda</th><th>Use quando</th></tr><tr><td>array</td><td>lista em ordem, com repetidos</td><td>a posição importa</td></tr><tr><td>objeto</td><td>partes com nome fixo</td><td>é a ficha de uma coisa</td></tr><tr><td>Set</td><td>valores sem repetir</td><td>quer tirar repetidos ou perguntar "está?"</td></tr><tr><td>Map</td><td>pares de qualquer chave</td><td>os pares entram e saem, ou a chave não é texto</td></tr></table>
+<div class="box tip"><b>Set e Map não usam colchetes</b><p><code>s[0]</code> e <code>m["Ana"]</code> não funcionam: use <code>has</code>, <code>get</code> e <code>set</code>.</p></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">10 / 21</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 19</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Coleção</b></td><td>valor que guarda vários valores</td></tr><tr><td><b>Set</b></td><td>conjunto que guarda cada valor uma vez só</td></tr><tr><td><b>Map</b></td><td>coleção de pares chave → valor, com qualquer tipo de chave</td></tr><tr><td><b>new</b></td><td>cria um valor novo de um tipo: <code>new Set()</code></td></tr><tr><td><b>size</b></td><td>quantos valores (ou pares) a coleção tem</td></tr><tr><td><b>add / has / delete</b></td><td>acrescenta / pergunta se está / remove</td></tr><tr><td><b>set / get</b></td><td>no Map: guarda um par / pega o valor da chave</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">11 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 19</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Set</h4> <p>· cada valor uma vez só</p></div></div><div class="srow"><div class="node"><h4>Criar</h4><p><code>new Set(array)</code></p><p>os repetidos somem</p></div><div class="node"><h4>Usar</h4><p><code>add</code> · <code>has</code> · <code>delete</code></p><p><code>size</code> conta</p></div><div class="node"><h4>Voltar a array</h4><p>spread</p><p><code>[...new Set(v)]</code></p></div></div><div class="srow"><div class="node root"><h4>Map</h4> <p>· pares chave → valor</p></div></div><div class="srow"><div class="node"><h4>Criar</h4><p><code>new Map()</code></p><p>ou com pares</p></div><div class="node"><h4>Usar</h4><p><code>set</code> · <code>get</code> · <code>has</code> · <code>delete</code></p><p><code>size</code> conta</p></div><div class="node"><h4>Percorrer</h4><p><code>for...of</code></p><p><code>[chave, valor]</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">12 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 19</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Colchetes</h4><p>não servem no Set e no Map</p><p>use <code>get</code> e <code>has</code></p></div><div class="node"><h4>size, não length</h4><p><code>s.size</code></p><p><code>s.length</code> dá <code>undefined</code></p></div><div class="node"><h4>Chave com tipo</h4><p>no Map, 1 e "1" são diferentes</p><p>no objeto, viram a mesma</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">13 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 19</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula19</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Inscritos: 3
+Tem a Bia? true
+Ana, Bia, Caio, Davi
+Química: 5
+Oficinas: 3
+robótica: 10 vagas
+química: 5 vagas
+astronomia: 8 vagas</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">14 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A lista tem a Ana duas vezes. No Set, ela fica uma vez só: 3 inscritos.</p></div><div class="col"><pre><span class="c">// Set: guarda cada valor uma vez só</span>
+<span class="k">const</span> nomes = [
+  <span class="s">"Ana"</span>, <span class="s">"Bia"</span>, <span class="s">"Ana"</span>, <span class="s">"Caio"</span>,
+];
+<span class="k">const</span> unicos = <span class="k">new</span> Set(nomes);
+console.log(<span class="s">"Inscritos:"</span>, unicos.size);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">15 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>add</code> da Bia é ignorado, porque ela já está lá. O <code>has</code> confirma.</p>
+<p>O spread transforma o Set em array para usar o <code>join</code>.</p></div><div class="col"><pre>unicos.add(<span class="s">"Davi"</span>);
+unicos.add(<span class="s">"Bia"</span>);   <span class="c">// já existe</span>
+<span class="k">const</span> tem = unicos.has(<span class="s">"Bia"</span>);
+console.log(<span class="s">"Tem a Bia?"</span>, tem);
+
+<span class="c">// de volta para array</span>
+<span class="k">const</span> lista = [...unicos];
+console.log(lista.join(<span class="s">", "</span>));</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">16 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O Map guarda as vagas de cada oficina. O segundo <code>set</code> da química troca o 6 pelo 5.</p>
+<p><code>get</code> lê o valor, e <code>size</code> conta as oficinas.</p></div><div class="col"><pre><span class="c">// Map: pares chave → valor</span>
+<span class="k">const</span> vagas = <span class="k">new</span> Map();
+vagas.set(<span class="s">"robótica"</span>, <span class="n">10</span>);
+vagas.set(<span class="s">"química"</span>, <span class="n">6</span>);
+vagas.set(<span class="s">"astronomia"</span>, <span class="n">8</span>);
+
+vagas.set(<span class="s">"química"</span>, <span class="n">5</span>);   <span class="c">// muda</span>
+<span class="k">const</span> q = vagas.get(<span class="s">"química"</span>);
+console.log(<span class="s">"Química:"</span>, q);
+console.log(<span class="s">"Oficinas:"</span>, vagas.size);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">17 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>for...of</code> passa pelos pares, na ordem em que entraram.</p></div><div class="col"><pre><span class="k">for</span> (<span class="k">const</span> [oficina, n] <span class="k">of</span> vagas) {
+  console.log(<span class="s">`${oficina}: ${n} vagas`</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">18 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 19</span></div>
+  <h2>Parte 1 · O que aparece?</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com o código ao lado, escreva o resultado de cada linha.</p>
+<div class="fill"><div>a) <code>s.size</code></div><div class="blank"></div><div>b) <code>s.has(2)</code></div><div class="blank"></div><div>c) <code>s.has("2")</code></div><div class="blank"></div><div>d) <code>m.get("b")</code></div><div class="blank"></div><div>e) <code>m.get("z")</code></div><div class="blank"></div><div>f) <code>m.size</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">const</span> s = <span class="k">new</span> Set([<span class="n">1</span>, <span class="n">2</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">1</span>]);
+
+<span class="k">const</span> m = <span class="k">new</span> Map();
+m.set(<span class="s">"a"</span>, <span class="n">1</span>);
+m.set(<span class="s">"b"</span>, <span class="n">2</span>);
+m.set(<span class="s">"a"</span>, <span class="n">3</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">19 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 19</span></div>
+  <h2>Parte 2 · Visitantes da biblioteca</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>visitantes.js</code> com o array de nomes de quem entrou na biblioteca no dia, com repetidos: <code>["Ana", "Caio", "Ana", "Bia", "Caio", "Ana"]</code>.</p>
+<ol><li>Mostre quantas visitas houve e quantas <b>pessoas</b> diferentes.</li><li>Mostre os nomes sem repetir.</li><li>Pergunte se o Davi veio.</li></ol></div><div class="col"><pre class="term">Visitas: 6
+Pessoas: 3
+Nomes: Ana, Caio, Bia
+O Davi veio? false</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">20 / 21</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 19</span></div>
+  <h2>Contador de votos com Map</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>votos.js</code> que pede <b>5 votos</b> com <code>prompt</code> e conta quantos votos cada opção recebeu num <b>Map</b>.</p>
+<p>No fim, mostre cada opção com a contagem e quantas opções diferentes receberam voto.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Usei <code>get</code> com <code>|| 0</code> para a primeira vez?</li><li>Usei <code>size</code> para contar as opções?</li></ul></div><div class="col"><pre class="term">Voto? pizza
+Voto? pastel
+Voto? pizza
+Voto? suco
+Voto? pizza
+pizza: 3
+pastel: 1
+suco: 1
+Opções votadas: 3</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 20 · Manipulação de strings e datas</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 19</span><span class="pg">21 / 21</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

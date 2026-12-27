@@ -1,0 +1,9 @@
+body {
+  font-family: sans-serif;
+  margin: 16px;
+}
+label, input, small { display: block; }
+label { margin-top: 6px; }
+small { color: #b00020; }
+.erro { border: 2px solid #b00020; }
+.certo { border: 2px solid #0a7a3d; }

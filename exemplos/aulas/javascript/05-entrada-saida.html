@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 05 · Entrada e saída de dados · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 05 · Entrada e saída de dados</span>
+  <div class="bar-actions">
+    <a href="05-entrada-saida.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 05</p>
+    <h1>Entrada e saída de dados</h1>
+    <div class="rule"></div>
+    <p class="sub">Perguntar com prompt, converter a resposta e mostrar o resultado no console ou numa janela.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>cantina.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 05</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Receber dados de quem usa o programa com <b><code>prompt</code></b>.</li><li>Converter a resposta do <code>prompt</code> em número antes de fazer contas.</li><li>Mostrar resultados com <code>console.log</code>, <code>console.warn</code>, <code>console.error</code> e <code>console.table</code>.</li><li>Avisar com <b><code>alert</code></b> e perguntar sim ou não com <b><code>confirm</code></b>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">2 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Entrada, processamento e saída</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Todo programa segue três passos: <b>entrada</b> (receber os dados), <b>processamento</b> (calcular) e <b>saída</b> (mostrar o resultado).</p>
+<p>No navegador, a entrada mais simples é o <code>prompt</code>. A saída pode ser o console ou uma janela de <code>alert</code>.</p>
+<p>O método <code>toUpperCase()</code> passa um texto para MAIÚSCULAS.</p></div><div class="col"><pre class=""><span class="c">// ENTRADA</span>
+<span class="k">const</span> nome = prompt(<span class="s">"Seu nome?"</span>);
+
+<span class="c">// PROCESSAMENTO</span>
+<span class="k">const</span> alto = nome.toUpperCase();
+
+<span class="c">// SAÍDA</span>
+console.log(<span class="s">`Oi, ${alto}!`</span>);</pre>
+<pre class="term">Oi, RAFA!</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">3 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>prompt: perguntar</h2>
+  <div class="body"><div class="cols"><div class="col"><p><code>prompt("pergunta")</code> abre uma <b>janela</b> com a pergunta e uma caixa para digitar.</p>
+<p>Quando a pessoa confirma, o <code>prompt</code> <b>devolve</b> o que foi digitado: a resposta vai para a variável.</p>
+<p>Se a pessoa tocar em <b>Cancelar</b>, o <code>prompt</code> devolve <code>null</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> nome =
+  prompt(<span class="s">"Qual é o seu nome?"</span>);
+console.log(<span class="s">`Olá, ${nome}!`</span>);</pre>
+<pre class="term">Olá, Rafa!</pre>
+<div class="box tip"><b>No vsx</b><p>A pergunta e a resposta também aparecem no console, para você conferir o que foi digitado.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">4 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>O prompt devolve texto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O que vem do <code>prompt</code> é <b>sempre uma string</b>, mesmo que a pessoa digite um número.</p>
+<p>Somar duas respostas <b>junta os textos</b>, como na Aula 02. Converta com <code>Number</code> antes da conta.</p></div><div class="col"><pre class=""><span class="c">// a pessoa digita 2 e depois 3</span>
+<span class="k">const</span> a = prompt(<span class="s">"Um número:"</span>);
+<span class="k">const</span> b = prompt(<span class="s">"Outro:"</span>);
+console.log(a + b);
+<span class="c">// mostra: 23</span>
+console.log(Number(a) + Number(b));
+<span class="c">// mostra: 5</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">5 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Resposta vazia, errada ou cancelada</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Nem sempre a pessoa digita o que o programa espera. A tabela mostra o que chega em cada caso.</p>
+<div class="box goal"><b>Confira antes de usar</b><p><code>Number("")</code> dá <code>0</code> e <code>Number("abc")</code> dá <code>NaN</code>. Na Aula 06, o <code>if</code> vai conferir a resposta antes da conta.</p></div></div><div class="col"><table><tr><th>A pessoa</th><th>O prompt devolve</th><th><code>Number(...)</code> dá</th></tr><tr><td>digita 12</td><td><code>"12"</code></td><td><code>12</code></td></tr><tr><td>não digita nada</td><td><code>""</code></td><td><code>0</code></td></tr><tr><td>digita abc</td><td><code>"abc"</code></td><td><code>NaN</code></td></tr><tr><td>toca em Cancelar</td><td><code>null</code></td><td><code>0</code></td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">6 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Ponto, não vírgula</h2>
+  <div class="body"><div class="cols"><div class="col"><p>No Brasil escrevemos 4,50, mas o JavaScript só entende o <b>ponto</b> como separador decimal: <code>Number("4,50")</code> dá <code>NaN</code>.</p>
+<p>Por isso, a pergunta pode dar um <b>exemplo</b> do formato esperado.</p></div><div class="col"><pre class="">Number(<span class="s">"4.50"</span>)   <span class="c">// 4.5</span>
+Number(<span class="s">"4,50"</span>)   <span class="c">// NaN</span>
+
+<span class="k">const</span> preco = prompt(
+  <span class="s">"Preço (ex.: 4.50)?"</span>);</pre>
+<div class="box tip"><b>Dinheiro com duas casas</b><p><code>toFixed(2)</code>, da Aula 04, mostra o resultado como <code>4.50</code>.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">7 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>console: quatro jeitos de mostrar</h2>
+  <div class="body"><div class="cols"><div class="col"><table><tr><th>Comando</th><th>Mostra</th></tr><tr><td><code>console.log</code></td><td>uma linha comum</td></tr><tr><td><code>console.warn</code></td><td>um <b>aviso</b>, em amarelo</td></tr><tr><td><code>console.error</code></td><td>um <b>erro</b>, em vermelho</td></tr><tr><td><code>console.table</code></td><td>um valor com partes; no navegador, numa tabela</td></tr></table></div><div class="col"><pre class="">console.log(<span class="s">"Pedido feito"</span>);
+console.warn(<span class="s">"Quase sem troco"</span>);
+console.error(<span class="s">"Caixa fechado"</span>);</pre>
+<pre class="term">Pedido feito
+Quase sem troco
+Caixa fechado</pre>
+<p>No vsx, cada linha sai com a cor do seu tipo.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">8 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>console.table e objetos</h2>
+  <div class="body"><div class="cols"><div class="col"><p><code>{ nome, qtd }</code> junta as variáveis num <b>objeto</b>: um valor com várias partes, cada uma com um nome. Você vai estudar objetos na Aula 16.</p>
+<p>No navegador, o <code>console.table</code> desenha uma <b>tabela</b>. No vsx, o valor aparece em <b>JSON</b>, um formato de texto que você vai ver na Aula 30.</p></div><div class="col"><pre class=""><span class="k">const</span> nome = <span class="s">"Rafa"</span>;
+<span class="k">const</span> qtd = <span class="n">3</span>;
+console.table({ nome, qtd });</pre>
+<pre class="term">{
+  "nome": "Rafa",
+  "qtd": 3
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">9 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>alert e confirm: janelas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>alert("mensagem")</code> abre uma janela com a mensagem e um botão <b>OK</b>. O programa <b>espera</b> a pessoa tocar em OK para continuar.</p>
+<p><code>confirm("pergunta")</code> abre uma janela com <b>OK</b> e <b>Cancelar</b>. Ele devolve <code>true</code> (OK) ou <code>false</code> (Cancelar).</p></div><div class="col"><pre class="">alert(<span class="s">"Pedido recebido!"</span>);
+
+<span class="k">const</span> quer =
+  confirm(<span class="s">"Quer guardanapo?"</span>);
+console.log(<span class="s">`Guardanapo: ${quer}`</span>);</pre>
+<pre class="term">Guardanapo: true</pre>
+<p class="muted">Se a pessoa tocar em OK.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">10 / 24</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 05</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Entrada</b></td><td>os dados que o programa recebe: o que a pessoa digita, por exemplo</td></tr><tr><td><b>Processamento</b></td><td>o que o programa faz com os dados: contas, comparações</td></tr><tr><td><b>Saída</b></td><td>o resultado que o programa mostra</td></tr><tr><td><b>prompt</b></td><td>janela que pergunta e devolve o que foi digitado, como texto</td></tr><tr><td><b>Devolver</b></td><td>entregar um resultado para quem chamou: <code>prompt</code> devolve a resposta</td></tr><tr><td><b>null</b></td><td>o que o <code>prompt</code> devolve quando a pessoa cancela</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">11 / 24</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 05</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>console.warn / console.error</b></td><td>escrevem um aviso / um erro no console</td></tr><tr><td><b>console.table</b></td><td>mostra um valor com partes; no navegador, numa tabela</td></tr><tr><td><b>Objeto</b></td><td>valor com várias partes, cada uma com um nome: <code>{ nome, qtd }</code></td></tr><tr><td><b>alert</b></td><td>janela com uma mensagem e o botão OK</td></tr><tr><td><b>confirm</b></td><td>janela com OK e Cancelar; devolve <code>true</code> ou <code>false</code></td></tr><tr><td><b>JSON</b></td><td>formato de texto para valores com partes (Aula 30)</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">12 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 05</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Entrada e saída</h4> <p>· conversar com quem usa o programa</p></div></div><div class="srow"><div class="node"><h4>prompt</h4><p>pergunta e devolve <b>texto</b></p><p><code>prompt("Nome?")</code></p></div><div class="node"><h4>Number</h4><p>texto vira número</p><p><code>Number(resposta)</code></p></div><div class="node"><h4>confirm</h4><p>OK ou Cancelar</p><p><code>true</code> ou <code>false</code></p></div></div><div class="srow"><div class="node"><h4>console.log</h4><p>uma linha comum</p></div><div class="node"><h4>warn · error</h4><p>aviso · erro, com cor</p></div><div class="node"><h4>table · alert</h4><p>valor com partes · janela com OK</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">13 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 05</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>prompt dá string</h4><p><code>"2" + "3"</code> dá <code>"23"</code></p><p>converta antes</p></div><div class="node"><h4>Cancelar</h4><p>devolve <code>null</code></p><p><code>Number(null)</code> dá 0</p></div><div class="node"><h4>Vírgula</h4><p><code>Number("4,50")</code> dá <code>NaN</code></p><p>use ponto</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">14 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 05</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula05</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Qual é o seu nome? <span class="in">Rafa</span>
+Quantos salgados? <span class="in">3</span>
+Preço de cada (ex.: 4.50)? <span class="in">4.5</span>
+Pedido de Rafa
+3 salgados de R$ 4.5
+Total: R$ 13.50
+Aviso: a cantina fecha às 10h
+Sem troco para notas de 100</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">15 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O que aparece na tela</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre class="term">{
+  "nome": "Rafa",
+  "qtd": 3,
+  "total": 13.5
+}
+Levar: sim
+Alerta: Obrigado, Rafa! Retire no balcão.</pre></div><div class="col"><div class="box tip"><b>Responda diferente</b><p>Rode de novo e digite <b>4,50</b> no preço: o total vira <code>NaN</code>. Depois toque em <b>Cancelar</b> na pergunta de levar.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">16 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// ENTRADA: prompt pergunta e devolve o</span>
+<span class="c">// que a pessoa digitou, sempre texto</span>
+<span class="k">const</span> nome =
+  prompt(<span class="s">"Qual é o seu nome?"</span>);
+<span class="k">const</span> textoQtd =
+  prompt(<span class="s">"Quantos salgados?"</span>);
+<span class="k">const</span> textoPreco =
+  prompt(<span class="s">"Preço de cada (ex.: 4.50)?"</span>);</pre></div><div class="col"><p>Cada <code>prompt</code> faz uma pergunta e <b>espera</b> a resposta.</p>
+<p>O que a pessoa digita vai para a variável, <b>sempre como texto</b>. A pergunta do preço dá um exemplo do formato, com ponto.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">17 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// PROCESSAMENTO: converta o texto</span>
+<span class="c">// em número para fazer a conta</span>
+<span class="k">const</span> qtd = Number(textoQtd);
+<span class="k">const</span> preco = Number(textoPreco);
+<span class="k">const</span> total = qtd * preco;</pre></div><div class="col"><p><code>Number</code> converte as respostas em números.</p>
+<p>Aqui o <code>*</code> até converteria sozinho, mas um <code>+</code> juntaria os textos: converter antes evita a surpresa.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">18 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// SAÍDA: console.log escreve no console</span>
+console.log(<span class="s">`Pedido de ${nome}`</span>);
+console.log(
+  <span class="s">`${qtd} salgados de R$ ${preco}`</span>);
+console.log(
+  <span class="s">`Total: R$ ${total.toFixed(2)}`</span>);</pre></div><div class="col"><p>As template strings montam as linhas do pedido.</p>
+<p><code>toFixed(2)</code> mostra o total com duas casas: <code>13.50</code>.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">19 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// warn e error destacam a mensagem</span>
+console.warn(
+  <span class="s">"Aviso: a cantina fecha às 10h"</span>);
+console.error(
+  <span class="s">"Sem troco para notas de 100"</span>);
+
+<span class="c">// table mostra um valor com partes</span>
+console.table({ nome, qtd, total });</pre></div><div class="col"><p><code>console.warn</code> e <code>console.error</code> escrevem com destaque: aviso em amarelo, erro em vermelho.</p>
+<p><code>console.table</code> recebe um <b>objeto</b> com as três variáveis; no vsx, ele aparece em JSON.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">20 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// confirm: OK é true; Cancelar, false</span>
+<span class="k">const</span> levar =
+  confirm(<span class="s">"Quer levar para a sala?"</span>);
+console.log(
+  <span class="s">`Levar: ${levar ? "sim" : "não"}`</span>);
+
+<span class="c">// alert abre uma janela com a mensagem</span>
+alert(
+  <span class="s">`Obrigado, ${nome}! Retire no balcão.`</span>);</pre></div><div class="col"><p><code>confirm</code> devolve <code>true</code> (OK) ou <code>false</code> (Cancelar), e o ternário troca por sim ou não.</p>
+<p>O <code>alert</code> mostra o agradecimento numa janela. No vsx, ele também aparece no console como <b>Alerta</b>.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">21 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 05</span></div>
+  <h2>Parte 1 · O que aparece?</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><p>A pessoa digitou <b>5</b> no primeiro <code>prompt</code> (guardado em <code>a</code>) e <b>2</b> no segundo (em <code>b</code>). Escreva o resultado de cada expressão.</p>
+<div class="fill"><div>a) <code>a + b</code></div><div class="blank"></div><div>b) <code>Number(a) + Number(b)</code></div><div class="blank"></div><div>c) <code>a * b</code></div><div class="blank"></div><div>d) <code>typeof a</code></div><div class="blank"></div><div>e) <code>Number("7,5")</code></div><div class="blank"></div><div>f) <code>confirm("Sair?")</code> tocando em Cancelar</div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Lembre da Aula 02</b><p>O <code>+</code> com texto <b>junta</b>. Os outros operadores aritméticos convertem para número.</p></div>
+<div class="box note"><b>Atenção na letra e</b><p>Vírgula ou ponto?</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">22 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 05</span></div>
+  <h2>Parte 2 · Média das provas</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>media.js</code>. O programa deve:</p>
+<ol><li>perguntar o <b>nome</b> do aluno;</li><li>perguntar a <b>nota 1</b> e a <b>nota 2</b>;</li><li>converter as notas e calcular a <b>média</b>;</li><li>mostrar o nome e a média com <code>toFixed(2)</code>;</li><li>mostrar com <code>console.warn</code> o aviso <b>Abaixo de 6: recuperação</b>.</li></ol></div><div class="col"><pre class="term">Aluno: Rafa
+Média: 7.25
+Abaixo de 6: recuperação</pre>
+<p class="muted">Um jeito possível de a tela ficar, com as notas 6.5 e 8.</p>
+<div class="box tip"><b>Dica</b><p>Os parênteses decidem a ordem: <code>(n1 + n2) / 2</code>.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">23 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 05</span></div>
+  <h2>Ache o erro do caixa</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre class=""><span class="k">const</span> preco = prompt(<span class="s">"Preço?"</span>);
+<span class="k">const</span> qtd = prompt(<span class="s">"Quantidade?"</span>);
+<span class="k">const</span> total = preco * qtd;
+<span class="k">const</span> taxa = prompt(<span class="s">"Taxa?"</span>);
+<span class="k">const</span> comTaxa = total + taxa;
+console.log(<span class="s">`Total: ${comTaxa}`</span>);</pre>
+<p>A pessoa digitou <b>4</b>, <b>3</b> e <b>2</b>. Sem rodar, descubra o que aparece. A multiplicação deu certo, mas a soma não: explique <b>por quê</b> e corrija o programa.</p></div><div class="col"><h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Converti com <code>Number</code> tudo o que vem do <code>prompt</code>?</li><li>A pergunta mostra o formato esperado, com ponto?</li><li>O dinheiro aparece com <code>toFixed(2)</code>?</li></ul>
+<div class="box goal"><b>Próxima aula</b><p>Aula 06 · Estruturas condicionais</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 05</span><span class="pg">24 / 24</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

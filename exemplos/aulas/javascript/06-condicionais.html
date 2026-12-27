@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 06 · Estruturas condicionais · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 06 · Estruturas condicionais</span>
+  <div class="bar-actions">
+    <a href="06-condicionais.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 06</p>
+    <h1>Estruturas condicionais</h1>
+    <div class="rule"></div>
+    <p class="sub">if, else, else if e switch: o programa escolhe o caminho de acordo com as condições.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>boletim.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 06</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Rodar um bloco só quando a condição é verdadeira, com <b><code>if</code></b>.</li><li>Escolher entre dois caminhos com <b><code>else</code></b> e entre várias faixas com <b><code>else if</code></b>.</li><li>Juntar condições com <code>&amp;&amp;</code> e <code>||</code> dentro do <code>if</code>.</li><li>Comparar um valor com vários casos usando <b><code>switch</code></b>, <code>break</code> e <code>default</code>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">2 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>Decidir: o caminho depende da condição</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Até agora, o programa rodava <b>todas</b> as linhas, de cima para baixo.</p>
+<p>Uma <b>estrutura condicional</b> faz o programa <b>escolher</b>: algumas linhas só rodam se uma <b>condição</b> for verdadeira.</p>
+<p>A condição é uma expressão que dá <code>true</code> ou <code>false</code>, como as comparações da Aula 03.</p></div><div class="col"><pre class=""><span class="k">const</span> idade = <span class="n">17</span>;
+
+<span class="k">if</span> (idade &gt;= <span class="n">16</span>) {
+  console.log(<span class="s">"Pode votar"</span>);
+}
+console.log(<span class="s">"Fim"</span>);</pre>
+<pre class="term">Pode votar
+Fim</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">3 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>if: só quando é true</h2>
+  <div class="body"><div class="cols"><div class="col"><p><code>if</code> quer dizer "<b>se</b>". A condição fica entre <b>parênteses</b>; o que deve rodar fica no <b>bloco</b>, entre <code>{ }</code>.</p>
+<p>Se a condição der <code>false</code>, o bloco é <b>pulado</b> e o programa segue depois do <code>}</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> saldo = <span class="n">3</span>;
+
+<span class="k">if</span> (saldo &lt; <span class="n">5</span>) {
+  console.warn(<span class="s">"Saldo baixo!"</span>);
+}
+<span class="c">// com saldo 8, nada aparece</span></pre>
+<div class="box tip"><b>Recue o bloco</b><p>As linhas de dentro do bloco ficam <b>2 espaços</b> mais para a direita. O computador não exige, mas quem lê enxerga o que está dentro do <code>if</code>.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">4 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>else: o outro caminho</h2>
+  <div class="body"><div class="cols"><div class="col"><p><code>else</code> quer dizer "<b>senão</b>". O bloco do <code>else</code> roda quando a condição do <code>if</code> dá <code>false</code>.</p>
+<p>Assim, <b>um dos dois</b> blocos sempre roda, nunca os dois.</p></div><div class="col"><pre class=""><span class="k">const</span> nota = <span class="n">5</span>;
+
+<span class="k">if</span> (nota &gt;= <span class="n">6</span>) {
+  console.log(<span class="s">"Aprovado"</span>);
+} <span class="k">else</span> {
+  console.log(<span class="s">"Recuperação"</span>);
+}</pre>
+<pre class="term">Recuperação</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">5 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>else if: várias faixas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com <code>else if</code> ("senão, se") dá para testar <b>várias condições</b> em sequência.</p>
+<p>As condições são testadas <b>de cima para baixo</b>. A <b>primeira</b> que der <code>true</code> decide, e as outras são puladas.</p>
+<p>O <code>else</code> do fim pega <b>todo o resto</b>.</p></div><div class="col"><pre class=""><span class="k">const</span> temp = <span class="n">31</span>;
+
+<span class="k">if</span> (temp &lt; <span class="n">15</span>) {
+  console.log(<span class="s">"frio"</span>);
+} <span class="k">else</span> <span class="k">if</span> (temp &lt; <span class="n">25</span>) {
+  console.log(<span class="s">"agradável"</span>);
+} <span class="k">else</span> <span class="k">if</span> (temp &lt; <span class="n">30</span>) {
+  console.log(<span class="s">"quente"</span>);
+} <span class="k">else</span> {
+  console.log(<span class="s">"muito quente"</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">6 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>A ordem das condições importa</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Se a condição mais <b>larga</b> vier primeiro, ela engole as outras.</p>
+<p>No código ao lado, toda nota maior ou igual a 6 também é maior ou igual a 4: o "aprovado" nunca aparece.</p>
+<div class="box goal"><b>Do mais restrito para o mais largo</b><p>Comece pela faixa mais <b>apertada</b>: primeiro <code>&gt;= 6</code>, depois <code>&gt;= 4</code>.</p></div></div><div class="col"><pre class=""><span class="c">// ERRADO: a ordem está trocada</span>
+<span class="k">const</span> nota = <span class="n">8</span>;
+
+<span class="k">if</span> (nota &gt;= <span class="n">4</span>) {
+  console.log(<span class="s">"recuperação"</span>);
+} <span class="k">else</span> <span class="k">if</span> (nota &gt;= <span class="n">6</span>) {
+  console.log(<span class="s">"aprovado"</span>);
+}
+<span class="c">// mostra: recuperação</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">7 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>Condições com &amp;&amp; e ||</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A condição do <code>if</code> pode juntar comparações com os operadores lógicos da Aula 03.</p>
+<p><code>&amp;&amp;</code> exige <b>as duas</b>; <code>||</code> se contenta com <b>uma</b>.</p>
+<p>Use parênteses quando misturar os dois: eles deixam claro o que vem primeiro.</p></div><div class="col"><pre class=""><span class="k">const</span> idade = <span class="n">15</span>;
+<span class="k">const</span> comAdulto = <span class="n">true</span>;
+
+<span class="k">if</span> (idade &gt;= <span class="n">18</span> || comAdulto) {
+  console.log(<span class="s">"Pode entrar"</span>);
+}
+
+<span class="k">const</span> dia = <span class="n">6</span>;
+<span class="k">if</span> (dia === <span class="n">0</span> || dia === <span class="n">6</span>) {
+  console.log(<span class="s">"Fim de semana"</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">8 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>Qualquer valor vira condição</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Se a condição não for <code>true</code> ou <code>false</code>, o JavaScript converte: os valores <b>falsy</b> da Aula 02 (<code>0</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>) contam como <code>false</code>.</p>
+<p>Isso serve para conferir se a pessoa <b>digitou alguma coisa</b> no <code>prompt</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> nome = prompt(<span class="s">"Seu nome?"</span>);
+
+<span class="k">if</span> (nome) {
+  console.log(<span class="s">`Oi, ${nome}!`</span>);
+} <span class="k">else</span> {
+  console.log(<span class="s">"Você não digitou."</span>);
+}</pre>
+<p class="muted">Vazio ("") ou Cancelar (null) caem no else.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">9 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>switch: um valor, vários casos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <code>switch</code> compara <b>um valor</b> com vários <b>casos</b> (<code>case</code>). Ele usa a igualdade estrita <code>===</code>.</p>
+<p>Quando acha o caso igual, roda as linhas dali para baixo até o <b><code>break</code></b>, que sai do <code>switch</code>.</p>
+<p><b><code>default</code></b> é o caso padrão: roda quando nenhum <code>case</code> combina.</p></div><div class="col"><pre class=""><span class="k">const</span> opcao = <span class="n">2</span>;
+
+<span class="k">switch</span> (opcao) {
+  <span class="k">case</span> <span class="n">1</span>:
+    console.log(<span class="s">"Novo jogo"</span>);
+    <span class="k">break</span>;
+  <span class="k">case</span> <span class="n">2</span>:
+    console.log(<span class="s">"Continuar"</span>);
+    <span class="k">break</span>;
+  <span class="k">default</span>:
+    console.log(<span class="s">"Opção inválida"</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">10 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>Casos juntos e o break esquecido</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Sem <code>break</code>, o programa <b>continua</b> nos casos de baixo. Isso se chama <b>fall-through</b> ("cair através").</p>
+<p>Às vezes é de propósito: dois <code>case</code> seguidos, sem nada entre eles, dão o mesmo resultado.</p></div><div class="col"><pre class=""><span class="k">const</span> mes = <span class="n">7</span>;
+
+<span class="k">switch</span> (mes) {
+  <span class="k">case</span> <span class="n">1</span>:
+  <span class="k">case</span> <span class="n">7</span>:
+  <span class="k">case</span> <span class="n">12</span>:
+    console.log(<span class="s">"Férias"</span>);
+    <span class="k">break</span>;
+  <span class="k">default</span>:
+    console.log(<span class="s">"Aulas"</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">11 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>if ou switch?</h2>
+  <div class="body"><div class="cols"><div class="col"><table><tr><th>Situação</th><th>Use</th></tr><tr><td>faixas de valores: <code>nota &gt;= 6</code></td><td><code>if</code> / <code>else if</code></td></tr><tr><td>condições com <code>&amp;&amp;</code> ou <code>||</code></td><td><code>if</code></td></tr><tr><td>um valor com opções exatas: menu, dia da semana</td><td><code>switch</code></td></tr><tr><td>só um caminho opcional</td><td><code>if</code> sozinho</td></tr></table></div><div class="col"><div class="box tip"><b>Tudo o que o switch faz, o if também faz</b><p>O <code>switch</code> só é mais fácil de ler quando são <b>muitas opções exatas</b> do mesmo valor.</p></div>
+<div class="box note"><b>Bloco sempre com chaves</b><p>Um <code>if</code> com uma linha só aceita ficar sem <code>{ }</code>, mas, ao acrescentar outra linha, é fácil esquecer. Use sempre as chaves.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">12 / 25</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 06</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Estrutura condicional</b></td><td>faz o programa escolher quais linhas rodam</td></tr><tr><td><b>Condição</b></td><td>expressão que dá <code>true</code> ou <code>false</code></td></tr><tr><td><b>if</b></td><td>"se": roda o bloco quando a condição é <code>true</code></td></tr><tr><td><b>else</b></td><td>"senão": roda quando a condição do <code>if</code> é <code>false</code></td></tr><tr><td><b>else if</b></td><td>"senão, se": testa outra condição em sequência</td></tr><tr><td><b>Bloco</b></td><td>as linhas entre <code>{ }</code> que rodam juntas</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">13 / 25</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 06</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Recuo</b></td><td>os espaços no começo da linha que mostram o que está dentro do bloco</td></tr><tr><td><b>switch</b></td><td>compara um valor com vários casos</td></tr><tr><td><b>case</b></td><td>um dos valores que o <code>switch</code> compara</td></tr><tr><td><b>break</b></td><td>sai do <code>switch</code></td></tr><tr><td><b>default</b></td><td>o caso padrão: quando nenhum <code>case</code> combina</td></tr><tr><td><b>Fall-through</b></td><td>sem <code>break</code>, o programa continua nos casos de baixo</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">14 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 06</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Condicionais</h4> <p>· o programa escolhe o caminho</p></div></div><div class="srow"><div class="node"><h4>if</h4><p>roda só se for <code>true</code></p><p><code>if (saldo &lt; 5) { }</code></p></div><div class="node"><h4>else</h4><p>o outro caminho</p><p>um dos dois sempre roda</p></div><div class="node"><h4>else if</h4><p>várias faixas</p><p>a primeira <code>true</code> decide</p></div></div><div class="srow"><div class="node"><h4>switch</h4><p>um valor, vários casos</p><p><code>switch (opcao)</code></p></div><div class="node"><h4>break</h4><p>sai do <code>switch</code></p><p>evita cair no próximo</p></div><div class="node"><h4>default</h4><p>nenhum caso combinou</p><p>o "senão" do <code>switch</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">15 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 06</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Ordem</h4><p>do mais restrito ao mais largo</p><p><code>&gt;= 6</code> antes de <code>&gt;= 4</code></p></div><div class="node"><h4>= ou ===</h4><p><code>=</code> guarda, <code>===</code> compara</p><p><code>if (x === 1)</code></p></div><div class="node"><h4>Break esquecido</h4><p>cai no caso de baixo</p><p>fall-through</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">16 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 06</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula06</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Nota (0 a 10)? <span class="in">7.5</span>
+Quantas faltas? <span class="in">3</span>
+Situação: aprovado
+Dia (1 a 5)? <span class="in">3</span>
+Merenda: frango com legumes</pre>
+<div class="box tip"><b>Responda diferente</b><p>Rode com <b>9.5</b> e <b>0</b> faltas; depois com <b>3</b> e <b>20</b> faltas; e com o dia <b>7</b>.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">17 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="k">const</span> nota =
+  Number(prompt(<span class="s">"Nota (0 a 10)?"</span>));
+<span class="k">const</span> faltas =
+  Number(prompt(<span class="s">"Quantas faltas?"</span>));
+
+<span class="c">// if sozinho: o bloco só roda</span>
+<span class="c">// quando a condição é true</span>
+<span class="k">if</span> (faltas &gt; <span class="n">10</span>) {
+  console.warn(<span class="s">"Atenção às faltas!"</span>);
+}</pre></div><div class="col"><p>As respostas são convertidas logo na entrada.</p>
+<p>O <code>if</code> sozinho só mostra o aviso quando passa de 10 faltas; senão, nada acontece.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">18 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// if, else if e else: a primeira</span>
+<span class="c">// condição true decide</span>
+<span class="k">let</span> situacao;
+<span class="k">if</span> (faltas &gt; <span class="n">15</span>) {
+  situacao = <span class="s">"reprovado por falta"</span>;
+} <span class="k">else</span> <span class="k">if</span> (nota &gt;= <span class="n">6</span>) {
+  situacao = <span class="s">"aprovado"</span>;
+} <span class="k">else</span> <span class="k">if</span> (nota &gt;= <span class="n">4</span>) {
+  situacao = <span class="s">"recuperação"</span>;
+} <span class="k">else</span> {
+  situacao = <span class="s">"reprovado"</span>;
+}
+console.log(<span class="s">`Situação: ${situacao}`</span>);</pre></div><div class="col"><p>As condições são testadas <b>de cima para baixo</b>: a primeira <code>true</code> decide.</p>
+<p>Com nota 7.5 e 3 faltas, a primeira é <code>false</code> e a segunda é <code>true</code>: aprovado. As de baixo nem são testadas.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">19 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// &amp;&amp; : as duas condições</span>
+<span class="k">if</span> (nota &gt;= <span class="n">9</span> &amp;&amp; faltas === <span class="n">0</span>) {
+  console.log(<span class="s">"Nota alta e zero faltas!"</span>);
+}</pre></div><div class="col"><p>Com <code>&amp;&amp;</code>, a mensagem só aparece se <b>as duas</b> condições forem <code>true</code>.</p>
+<p>Com 3 faltas, <code>faltas === 0</code> é <code>false</code>: não aparece.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">20 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// switch: um valor, vários casos</span>
+<span class="k">const</span> dia =
+  Number(prompt(<span class="s">"Dia (1 a 5)?"</span>));
+<span class="k">let</span> prato;
+<span class="k">switch</span> (dia) {
+  <span class="k">case</span> <span class="n">1</span>:
+    prato = <span class="s">"arroz e feijão"</span>;
+    <span class="k">break</span>;
+  <span class="k">case</span> <span class="n">2</span>:
+    prato = <span class="s">"macarrão"</span>;
+    <span class="k">break</span>;
+  <span class="k">case</span> <span class="n">3</span>:</pre></div><div class="col"><p>O <code>switch</code> compara <code>dia</code> com cada <code>case</code>.</p>
+<p>Quando acha o igual, roda dali para baixo até o <code>break</code>.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">21 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre>  <span class="k">case</span> <span class="n">4</span>:
+    prato = <span class="s">"frango com legumes"</span>;
+    <span class="k">break</span>;
+  <span class="k">case</span> <span class="n">5</span>:
+    prato = <span class="s">"sopa"</span>;
+    <span class="k">break</span>;
+  <span class="k">default</span>:
+    prato = <span class="s">"não tem aula"</span>;
+}
+console.log(<span class="s">`Merenda: ${prato}`</span>);</pre></div><div class="col"><p>Os <code>case 3</code> e <code>case 4</code> estão juntos: os dois dão frango.</p>
+<p>O <code>default</code> vale quando nenhum <code>case</code> combina, como o dia 7.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">22 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 06</span></div>
+  <h2>Parte 1 · Qual caminho?</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Para cada valor de <code>x</code>, escreva o que aparece.</p>
+<pre class=""><span class="k">if</span> (x &gt; <span class="n">10</span>) {
+  console.log(<span class="s">"A"</span>);
+} <span class="k">else</span> <span class="k">if</span> (x &gt; <span class="n">5</span>) {
+  console.log(<span class="s">"B"</span>);
+} <span class="k">else</span> <span class="k">if</span> (x === <span class="n">5</span>) {
+  console.log(<span class="s">"C"</span>);
+} <span class="k">else</span> {
+  console.log(<span class="s">"D"</span>);
+}</pre></div><div class="col"><div class="fill"><div>a) <code>x = 12</code></div><div class="blank"></div><div>b) <code>x = 10</code></div><div class="blank"></div><div>c) <code>x = 5</code></div><div class="blank"></div><div>d) <code>x = 0</code></div><div class="blank"></div><div>e) <code>x = "7"</code> (texto)</div><div class="blank"></div></div>
+<div class="box tip"><b>Na letra e</b><p><code>&gt;</code> converte o texto para número, mas <code>===</code> não converte.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">23 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 06</span></div>
+  <h2>Parte 2 · Ingresso do cinema</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>cinema.js</code>. O programa deve:</p>
+<ol><li>perguntar a <b>idade</b> com <code>prompt</code>;</li><li>perguntar com <code>confirm</code> se a pessoa é <b>estudante</b>;</li><li>pagar <b>meia</b> (R$ 15) quem tem até 12 anos, 60 ou mais, ou é estudante;</li><li>os outros pagam <b>inteira</b> (R$ 30);</li><li>mostrar o tipo e o valor do ingresso.</li></ol></div><div class="col"><pre class="term">Idade? 16
+Ingresso: meia
+Valor: R$ 15</pre>
+<p class="muted">Um jeito possível, com 16 anos e estudante.</p>
+<div class="box tip"><b>Dica</b><p>Uma condição só, com <code>||</code>, resolve os três casos de meia.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">24 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 06</span></div>
+  <h2>Calculadora com switch</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie <code>calculadora.js</code>. O programa pergunta <b>dois números</b> e uma <b>operação</b> (<code>+</code>, <code>-</code>, <code>*</code> ou <code>/</code>) e mostra o resultado.</p>
+<p>Use <code>switch</code> para a operação e <code>default</code> para operação inválida. Na divisão por <b>zero</b>, mostre com <code>console.error</code> que não dá para dividir.</p></div><div class="col"><pre class="term">Primeiro número? 8
+Segundo número? 2
+Operação (+ - * /)? /
+8 / 2 = 4</pre>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>As condições estão do mais restrito ao mais largo?</li><li>Cada <code>case</code> tem o seu <code>break</code>?</li><li>Comparei com <code>===</code>, e não com <code>=</code>?</li></ul>
+<div class="box goal"><b>Próxima aula</b><p>Aula 07 · Estruturas de repetição</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 06</span><span class="pg">25 / 25</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

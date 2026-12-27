@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 01 · Declaração de variáveis: var, let e const · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 01 · Declaração de variáveis: var, let e const</span>
+  <div class="bar-actions">
+    <a href="01-variaveis.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 01</p>
+    <h1>Declaração de variáveis: var, let e const</h1>
+    <div class="rule"></div>
+    <p class="sub">Guardar valores com nome: quando o valor pode mudar, quando não pode e por que o var ficou para trás.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>variaveis.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 01</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Criar variáveis com <b><code>let</code></b> e <b><code>const</code></b> e escolher entre as duas.</li><li>Trocar o valor de uma variável com a <b>atribuição</b> <code>=</code>.</li><li>Explicar o que é <b>escopo de bloco</b> e por que o <b><code>var</code></b> escapa dele.</li><li>Mostrar valores na tela com <b><code>console.log</code></b>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">2 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>O que é uma variável</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Uma <b>variável</b> é uma caixa com <b>nome</b> que guarda um <b>valor</b> na memória. O programa usa o nome para ler e trocar o valor.</p>
+<p>Em JavaScript, a variável nasce com uma <b>palavra-chave</b> antes do nome: <code>let</code>, <code>const</code> ou <code>var</code>. Isso se chama <b>declarar</b> a variável.</p>
+<div class="box tip"><b>O ponto e vírgula</b><p>Cada <b>instrução</b> (uma ordem para o computador) termina com <code>;</code>. O JavaScript às vezes aceita sem, mas com <code>;</code> fica claro onde cada uma acaba.</p></div></div><div class="col"><pre class=""><span class="c">// guarda 0</span>
+<span class="k">let</span> gols = <span class="n">0</span>;
+<span class="c">// guarda "Ana"</span>
+<span class="k">const</span> NOME = <span class="s">"Ana"</span>;
+
+gols = <span class="n">2</span>;   <span class="c">// agora vale 2</span>
+console.log(NOME, gols);
+<span class="c">// mostra: Ana 2</span></pre>
+<div class="memory"><div class="cell"><span class="label">gols</span><div class="val">0 → 2</div><div class="kind">let: pode trocar</div></div><div class="cell"><span class="label">NOME</span><div class="val">"Ana"</div><div class="kind">const: fixo</div></div></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">3 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>let e const</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><table><tr><th>Palavra</th><th>O valor pode trocar?</th><th>Use quando</th></tr><tr><td><code>let</code></td><td><b>sim</b></td><td>o valor muda: placar, contador, saldo</td></tr><tr><td><code>const</code></td><td><b>não</b></td><td>o valor é fixo: nome do time, preço da entrada</td></tr><tr><td><code>var</code></td><td>sim</td><td>código <b>antigo</b>: evite em código novo</td></tr></table></div><div class="col"><div class="box goal"><b>Comece sempre pelo const</b><p>Só troque para <code>let</code> se o programa precisar mudar o valor. Assim ninguém troca sem querer um valor fixo.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">4 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>Trocar uma const dá erro</h2>
+  <div class="body"><div class="cols"><div class="col"><p><b>Constante</b> é o nome de uma variável <code>const</code>. Muita gente escreve as constantes de <b>configuração</b> em maiúsculas: <code>PONTOS_VITORIA</code>.</p>
+<p><code>TypeError</code> é o <b>tipo</b> do erro. A mensagem diz, em inglês: "atribuição a uma variável constante".</p></div><div class="col"><pre class=""><span class="k">const</span> PRECO = <span class="n">12</span>;
+<span class="c">// erro: não dá para trocar</span>
+PRECO = <span class="n">15</span>;</pre>
+<pre class="term"><span class="err">TypeError:</span>
+<span class="err">Assignment to constant variable.</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">5 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>Nomes de variáveis</h2>
+  <div class="body"><div class="cols"><div class="col"><table><tr><th>Pode</th><th>Não pode</th></tr><tr><td>letras, números, <code>_</code> e <code>$</code></td><td><b>começar</b> com número: <code>1lugar</code></td></tr><tr><td><code>pontosTotal</code>, <code>nota1</code></td><td>espaço: <code>pontos total</code></td></tr><tr><td>acentos (<code>média</code>), mas evite</td><td>palavras do JavaScript: <code>let</code>, <code>if</code></td></tr></table>
+<p>O JavaScript diferencia <b>maiúsculas de minúsculas</b>: <code>nota</code> e <code>Nota</code> são duas variáveis diferentes.</p></div><div class="col"><p>Para nomes com mais de uma palavra, use <b>camelCase</b>: a primeira palavra em minúscula e as outras começando com maiúscula.</p>
+<pre class=""><span class="k">let</span> pontosDoTime = <span class="n">0</span>;
+<span class="k">let</span> melhorJogador = <span class="s">"Bia"</span>;
+<span class="k">const</span> TAXA_DE_INSCRICAO = <span class="n">20</span>;</pre>
+<div class="box tip"><b>Nome bom explica o valor</b><p><code>p</code> não diz nada. <code>pontosDoTime</code> diz tudo.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">6 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>Escopo de bloco: onde a variável existe</h2>
+  <div class="body"><div class="cols"><div class="col"><p><b>Escopo</b> é o pedaço do programa onde a variável existe. Um <b>bloco</b> é o que está entre <code>{</code> e <code>}</code>.</p>
+<p><code>let</code> e <code>const</code> só existem <b>dentro do bloco</b> onde nasceram. Fora dele, o nome não é conhecido.</p>
+<div class="box note"><b>typeof</b><p><code>typeof</code> responde o <b>tipo</b> de um valor. Para um nome que não existe, ele responde <code>undefined</code> ("indefinido") em vez de dar erro. Você vai ver os tipos na Aula 02.</p></div></div><div class="col"><pre class="">{
+  <span class="k">let</span> bonus = <span class="n">5</span>;
+}
+<span class="c">// fora do bloco:</span>
+console.log(<span class="k">typeof</span> bonus);
+<span class="c">// mostra: undefined</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">7 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>O var escapa do bloco</h2>
+  <div class="body"><div class="cols"><div class="col"><p><code>var</code> é diferente: ele <b>escapa</b> do bloco. A variável continua existindo depois do <code>}</code>.</p>
+<p>Isso causava erros difíceis de achar, e por isso o <code>let</code> e o <code>const</code> chegaram em <b>2015</b>.</p></div><div class="col"><pre class="">{
+  <span class="k">var</span> antigo = <span class="s">"escapei"</span>;
+}
+<span class="c">// fora do bloco:</span>
+console.log(antigo);
+<span class="c">// mostra: escapei</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">8 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>console.log: mostrar valores</h2>
+  <div class="body"><div class="cols"><div class="col"><p><code>console.log(...)</code> escreve uma linha no <b>console</b>, a área de mensagens do programa. No vsx, o console aparece na tela quando você toca em ▶ Executar.</p>
+<p>Os valores separados por <b>vírgula</b> saem na mesma linha, com um espaço entre eles.</p>
+<p><b>Comentários</b> começam com <code>//</code> e vão até o fim da linha: o computador ignora, quem lê o código entende.</p></div><div class="col"><pre class=""><span class="k">const</span> time = <span class="s">"Tubarões"</span>;
+<span class="k">let</span> pontos = <span class="n">7</span>;
+console.log(<span class="s">"Time:"</span>, time);
+console.log(<span class="s">"Pontos:"</span>, pontos);
+<span class="c">// isto é um comentário</span></pre>
+<pre class="term">Time: Tubarões
+Pontos: 7</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">9 / 22</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 01</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Variável</b></td><td>caixa com nome que guarda um valor na memória</td></tr><tr><td><b>Declarar</b></td><td>criar a variável com <code>let</code>, <code>const</code> ou <code>var</code></td></tr><tr><td><b>Atribuição</b></td><td>guardar um valor com <code>=</code> (lê-se "recebe")</td></tr><tr><td><b>Constante</b></td><td>variável <code>const</code>: o valor não troca depois de guardado</td></tr><tr><td><b>Palavra-chave</b></td><td>palavra reservada do JavaScript, como <code>let</code> e <code>if</code>: não pode ser nome de variável</td></tr><tr><td><b>Instrução</b></td><td>uma ordem para o computador; termina com <code>;</code></td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">10 / 22</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 01</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Bloco</b></td><td>o trecho entre <code>{</code> e <code>}</code></td></tr><tr><td><b>Escopo</b></td><td>a parte do programa onde a variável existe</td></tr><tr><td><b>camelCase</b></td><td>nome com palavras juntas e maiúscula no começo de cada uma depois da primeira: <code>pontosDoTime</code></td></tr><tr><td><b>Console</b></td><td>área de mensagens do programa; <code>console.log</code> escreve nela</td></tr><tr><td><b>Comentário</b></td><td>texto depois de <code>//</code> que o computador ignora</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">11 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 01</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Variáveis</h4> <p>· caixas com nome para guardar valores</p></div></div><div class="srow"><div class="node"><h4>const</h4><p>o valor <b>não troca</b></p><p>comece por ela</p></div><div class="node"><h4>let</h4><p>o valor <b>pode trocar</b></p><p>placar, contador</p></div><div class="node"><h4>var</h4><p>jeito <b>antigo</b></p><p>evite em código novo</p></div></div><div class="srow"><div class="node"><h4>Declarar</h4><p>palavra-chave, nome e valor</p><p><code>let gols = 0;</code></p></div><div class="node"><h4>Atribuição</h4><p><code>=</code> guarda</p><p><code>gols = 2;</code></p></div><div class="node"><h4>console.log</h4><p>mostra no console</p><p><code>console.log(gols)</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">12 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 01</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns com variáveis</p></div></div><div class="srow"><div class="node"><h4>Escopo de bloco</h4><p><code>let</code> e <code>const</code> vivem só no <code>{ }</code></p><p><code>var</code> escapa</p></div><div class="node"><h4>Trocar uma const</h4><p>dá erro</p><p><code>TypeError</code></p></div><div class="node"><h4>Nomes</h4><p>camelCase, sem espaço</p><p>não começa com número</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">13 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 01</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula01</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Time: Tubarões do Sertão
+Vitórias: 0
+Vitórias: 2
+Empates: 1
+Pontos: 7
+Com o bônus: 12
+bonus fora: undefined
+var: escapei do bloco
+Erro ao trocar a const:
+Assignment to constant variable.</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">14 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// const: o valor não troca depois</span>
+<span class="k">const</span> TIME = <span class="s">"Tubarões do Sertão"</span>;
+<span class="k">const</span> PONTOS_VITORIA = <span class="n">3</span>;
+
+<span class="c">// let: o valor pode trocar</span>
+<span class="k">let</span> vitorias = <span class="n">0</span>;
+<span class="k">let</span> empates = <span class="n">0</span>;
+
+console.log(<span class="s">"Time:"</span>, TIME);
+console.log(<span class="s">"Vitórias:"</span>, vitorias);</pre></div><div class="col"><p>As <b>constantes</b> (<code>const</code>) guardam o que não muda no campeonato: o nome do time e quantos pontos vale uma vitória.</p>
+<p>As variáveis <code>let</code> começam em 0 porque vão mudar a cada jogo.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">15 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// o time ganhou dois jogos</span>
+<span class="c">// e empatou um</span>
+vitorias = vitorias + <span class="n">2</span>;
+empates = empates + <span class="n">1</span>;
+
+<span class="k">let</span> pontos =
+  vitorias * PONTOS_VITORIA + empates;
+console.log(<span class="s">"Vitórias:"</span>, vitorias);
+console.log(<span class="s">"Empates:"</span>, empates);
+console.log(<span class="s">"Pontos:"</span>, pontos);</pre></div><div class="col"><p>A <b>atribuição</b> <code>vitorias = vitorias + 2</code> lê o valor antigo, soma 2 e guarda de volta.</p>
+<p>Os pontos são calculados com os valores novos: 2 × 3 + 1 = 7.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">16 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// let só existe no bloco { }</span>
+<span class="c">// onde nasceu</span>
+{
+  <span class="k">let</span> bonus = <span class="n">5</span>;
+  pontos = pontos + bonus;
+  console.log(<span class="s">"Com o bônus:"</span>, pontos);
+}
+console.log(<span class="s">"bonus fora:"</span>,
+  <span class="k">typeof</span> bonus);</pre></div><div class="col"><p><code>bonus</code> nasceu <b>dentro do bloco</b> <code>{ }</code>: lá dentro ele existe e soma 5 aos pontos.</p>
+<p>Fora do bloco, <code>typeof bonus</code> responde <code>undefined</code>: o nome não existe mais.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">17 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// var é o jeito antigo:</span>
+<span class="c">// escapa do bloco</span>
+{
+  <span class="k">var</span> antigo = <span class="s">"escapei do bloco"</span>;
+}
+console.log(<span class="s">"var:"</span>, antigo);</pre></div><div class="col"><p><code>var</code> <b>escapa</b> do bloco: <code>antigo</code> continua existindo depois do <code>}</code>.</p>
+<p>É por isso que se evita o <code>var</code> em código novo.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">18 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// trocar uma const dá erro; o try</span>
+<span class="c">// mostra o erro sem parar o programa</span>
+<span class="k">try</span> {
+  TIME = <span class="s">"Outro nome"</span>;
+} <span class="k">catch</span> (erro) {
+  console.log(<span class="s">"Erro ao trocar a const:"</span>);
+  console.log(erro.message);
+}</pre></div><div class="col"><p>Trocar uma <code>const</code> dá <b>erro</b>. O <code>try</code> ("tentar") roda o código; se der erro, o <code>catch</code> ("pegar") recebe o erro sem parar o programa.</p>
+<p><code>erro.message</code> é o texto do erro, em inglês.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">19 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 01</span></div>
+  <h2>Parte 1 · let ou const?</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><p>Para cada valor, escreva no caderno se ele deve ser <b>let</b> ou <b>const</b> e dê um bom nome em camelCase.</p>
+<div class="fill"><div>a) o nome da escola</div><div class="blank"></div><div>b) a quantidade de gols de um jogador na partida</div><div class="blank"></div><div>c) o valor do pi, 3.14</div><div class="blank"></div><div>d) o saldo do cartão do ônibus</div><div class="blank"></div><div>e) a data de nascimento de uma pessoa</div><div class="blank"></div><div>f) a nota que o professor pode corrigir</div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>A pergunta que decide</b><p>Esse valor <b>muda</b> durante o programa? Se não muda, é <code>const</code>.</p></div>
+<p>Quais destes nomes são <b>inválidos</b>?</p>
+<p><code>nota1</code> · <code>1nota</code> · <code>nota final</code> · <code>notaFinal</code> · <code>let</code> · <code>_nota</code></p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">20 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 01</span></div>
+  <h2>Parte 2 · Cartão do ônibus</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>onibus.js</code>. O programa deve:</p>
+<ol><li>guardar o <b>preço da passagem</b>, 4.50, numa <code>const</code>;</li><li>guardar o <b>saldo</b> do cartão, 20, numa <code>let</code>;</li><li>mostrar o saldo;</li><li>descontar <b>duas viagens</b> do saldo e mostrar o novo saldo;</li><li>recarregar <b>10</b> e mostrar o saldo final.</li></ol></div><div class="col"><pre class="term">Saldo inicial: 20
+Depois de 2 viagens: 11
+Depois da recarga: 21</pre>
+<p class="muted small">Um jeito possível de a tela ficar.</p>
+<div class="box tip"><b>Dica</b><p><code>saldo = saldo - 2 * PASSAGEM;</code> calcula a direita primeiro e depois guarda em <code>saldo</code>.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">21 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 01</span></div>
+  <h2>Qual linha dá erro?</h2>
+  <div class="body"><div class="cols"><div class="col"><pre class=""><span class="k">const</span> meta = <span class="n">10</span>;
+<span class="k">let</span> feitos = <span class="n">3</span>;
+{
+  <span class="k">let</span> feitos = <span class="n">8</span>;
+  console.log(feitos);
+}
+console.log(feitos);
+feitos = feitos + meta;
+console.log(feitos);
+meta = meta + <span class="n">1</span>;</pre></div><div class="col"><p>Leia o código sem rodar. Para cada <code>console.log</code>, escreva o que aparece. Descubra também a <b>única linha</b> que dá erro e explique por quê.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Usei <code>const</code> em tudo que não muda?</li><li>Os nomes estão em camelCase e explicam o valor?</li><li>Sei dizer onde cada <code>let</code> existe?</li></ul>
+<div class="box goal"><b>Próxima aula</b><p>Aula 02 · Tipos de dados e conversão de tipos</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 01</span><span class="pg">22 / 22</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

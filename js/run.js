@@ -56,6 +56,45 @@ export function resolvePath(from, ref, root = "") {
   return root && ref.trim().startsWith("/") ? `${root}/${path}` : path;
 }
 
+/* import e export entre arquivos do projeto: o iframe isolado não lê arquivos,
+   então cada arquivo importado vira um módulo data:, com os imports dele já
+   trocados também. O nome do arquivo vai no fim, para o aviso de erro. */
+const IMPORT = /(\bimport\s*(?:[\w$*{}\s,]+?\s*from\s*)?|\bexport\s*(?:\*(?:\s*as\s+[\w$]+)?|\{[^}]*\})\s*from\s*|\bimport\s*\(\s*)(["'])([^"'\n]+)\2/g;
+
+export const usesImports = (code) => /\bimport\s*(?:\(|["'{*\w$])|\bexport\s/.test(code);
+
+export async function linkModules(code, from, { readText, root = "", missing = [], cache = new Map(), stack = [from] }) {
+  const urls = new Map();
+  for (const ref of new Set([...code.matchAll(IMPORT)].map((m) => m[3]))) {
+    const file = resolvePath(from, ref, root);
+    // de fora do projeto ou um ciclo (a importa b, que importa a): fica como está
+    if (!file || stack.includes(file)) continue;
+    if (!cache.has(file)) {
+      cache.set(file, readText(file).then(
+        async (text) => {
+          const linked = await linkModules(text, file, { readText, root, missing, cache, stack: [...stack, file] });
+          return "data:text/javascript;charset=utf-8," + encodeURIComponent(`${linked}\n//# vsx-file=${file}`);
+        },
+        () => {
+          missing.push(file);
+          return null;
+        },
+      ));
+    }
+    const url = await cache.get(file);
+    if (url) urls.set(ref, url);
+  }
+  return code.replace(IMPORT, (whole, head, quote, ref) => (urls.has(ref) ? head + quote + urls.get(ref) + quote : whole));
+}
+
+/* De qual arquivo importado veio o erro (o módulo data: leva o nome no fim). */
+const WHERE = `const vsxWhere = (e) => {
+    try {
+      const m = /vsx-file=([^\\n]*)$/.exec(decodeURIComponent(e.filename || ""));
+      return m ? m[1] + ", linha " + e.lineno : "";
+    } catch { return ""; }
+  };`;
+
 /** Texto seguro dentro de <script> ou <style> (não fecha a tag antes da hora). */
 const guard = (text, tag) => text.replace(new RegExp(`</(${tag})`, "gi"), "<\\/$1");
 
@@ -78,7 +117,8 @@ const PRELUDE = `(() => {
     try { window[name].length; } catch { try { Object.defineProperty(window, name, { value: memory(), configurable: true }); } catch {} }
   }
   const tell = (message) => parent.postMessage({ vsxRun: true, ...message }, "*");
-  addEventListener("error", (e) => tell({ error: e.message || String(e.error), line: e.lineno }));
+  ${WHERE}
+  addEventListener("error", (e) => tell({ error: e.message || String(e.error), line: e.lineno, where: vsxWhere(e) }));
   addEventListener("unhandledrejection", (e) => tell({ error: String(e.reason?.message || e.reason) }));
   document.addEventListener("click", (e) => {
     const link = e.target.closest && e.target.closest("a[data-vsx-page]");
@@ -123,7 +163,11 @@ const CONSOLE = `(() => {
   const warn = window.alert.bind(window);
   window.alert = (message = "") => { line("info", "Alerta: " + message); warn(message); };
   console.clear = () => { out.textContent = ""; };
-  addEventListener("error", (e) => line("error", "Erro: " + (e.message || e.error) + (e.lineno > VSX_FIRST_LINE - 1 ? " (linha " + (e.lineno - VSX_FIRST_LINE + 1) + ")" : "")));
+  ${WHERE}
+  addEventListener("error", (e) => {
+    const where = vsxWhere(e) || (e.lineno > VSX_FIRST_LINE - 1 ? "linha " + (e.lineno - VSX_FIRST_LINE + 1) : "");
+    line("error", "Erro: " + (e.message || e.error) + (where ? " (" + where + ")" : ""));
+  });
   addEventListener("unhandledrejection", (e) => line("error", "Erro: " + (e.reason?.message || e.reason)));
 })();`;
 
@@ -344,10 +388,14 @@ export class Runner {
   }
 
   async buildScript(path) {
-    const code = await this.readText(path);
+    let code = await this.readText(path);
     this.sources = [];
     this.missing = [];
     const module = /^\s*(import|export)\s/m.test(code) || /\.mjs$/i.test(path);
+    if (usesImports(code)) {
+      const root = this.rootOf ? this.rootOf(path) : "";
+      code = await linkModules(code, path, { readText: this.readText, root, missing: this.missing });
+    }
     const page = new DOMParser().parseFromString(CONSOLE_PAGE(escapeHtml(path)), "text/html");
     const setup = page.createElement("script");
     setup.textContent = guard(PROJECT_FILES + CONSOLE, "script");
@@ -388,12 +436,21 @@ export class Runner {
       jobs.push(this.inlineUrls(path, style.textContent).then((css) => (style.textContent = guard(css, "style"))));
     }
 
+    // módulos: os imports viram módulos data: (o iframe isolado não lê arquivos)
+    const cache = new Map();
+    const isModule = (script) => (script.getAttribute("type") || "").trim().toLowerCase() === "module";
+    const link = (code, from) =>
+      usesImports(code) ? linkModules(code, from, { readText: this.readText, root: this.rootOf(from), missing, cache }) : code;
+    for (const script of page.querySelectorAll("script:not([src])")) {
+      if (isModule(script)) jobs.push(Promise.resolve(link(script.textContent, path)).then((code) => (script.textContent = guard(code, "script"))));
+    }
+
     // scripts do projeto, no lugar onde estavam (a ordem importa)
     for (const script of page.querySelectorAll("script[src]")) {
       const file = this.resolve(path, script.getAttribute("src"));
       if (!file) continue;
       jobs.push(
-        this.readText(file).then(
+        this.readText(file).then(async (text) => (isModule(script) ? link(text, file) : text)).then(
           (code) => {
             script.removeAttribute("src");
             script.dataset.vsxFile = file;

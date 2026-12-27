@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 28 · Delegação de eventos · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 28 · Delegação de eventos</span>
+  <div class="bar-actions">
+    <a href="28-delegacao.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 28</p>
+    <h1>Delegação de eventos</h1>
+    <div class="rule"></div>
+    <p class="sub">Um ouvinte só, no elemento pai, cuidando de todos os filhos, até dos que forem criados depois.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>index.html</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 28</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar a <b>delegação de eventos</b> e por que ela funciona.</li><li>Pôr <b>um</b> ouvinte no pai para cuidar de vários filhos.</li><li>Descobrir o filho clicado com <code>e.target</code>, <code>matches</code> e <code>closest</code>.</li><li>Fazer elementos criados depois funcionarem sem ouvintes novos.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">2 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 28</span></div>
+  <h2>O problema: um ouvinte por item</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com um ouvinte em <b>cada</b> item da lista, aparecem dois problemas:</p>
+<ul><li>uma lista com 100 itens tem 100 ouvintes;</li><li>um item <b>criado depois</b> não tem ouvinte: o <code>forEach</code> já rodou, e o clique nele não faz nada.</li></ul>
+<p>A Aula 24 criava elementos novos; esta aula faz eles reagirem aos cliques.</p></div><div class="col"><pre class=""><span class="k">const</span> itens =
+  document.querySelectorAll(<span class="s">"li"</span>);
+itens.forEach((li) =&gt; {
+  li.addEventListener(<span class="s">"click"</span>, riscar);
+});
+
+<span class="c">// um item novo, criado depois...</span>
+<span class="k">const</span> novo =
+  document.createElement(<span class="s">"li"</span>);
+lista.append(novo);
+<span class="c">// ...não tem ouvinte!</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">3 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 28</span></div>
+  <h2>A solução: delegar ao pai</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Pela <b>bolha</b> da Aula 27, um clique num <code>li</code> também chega ao <code>ul</code>, o pai.</p>
+<p><b>Delegar</b> é pôr <b>um</b> ouvinte só no pai e, dentro dele, descobrir <b>qual filho</b> foi clicado com o <code>e.target</code>.</p>
+<p>Como o ouvinte está no pai, os filhos criados depois já funcionam.</p></div><div class="col"><pre class=""><span class="k">const</span> lista =
+  document.querySelector(<span class="s">"ul"</span>);
+
+<span class="c">// um ouvinte para todos os li</span>
+lista.addEventListener(<span class="s">"click"</span>, (e) =&gt; {
+  <span class="k">if</span> (e.target.matches(<span class="s">"li"</span>)) {
+    e.target.classList.toggle(<span class="s">"pego"</span>);
+  }
+});</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">4 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 28</span></div>
+  <h2>matches: o alvo combina?</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>matches</code></b> recebe um seletor do CSS e responde <code>true</code> ou <code>false</code>: o elemento combina com ele?</p>
+<p>No ouvinte delegado, ele decide <b>o que fazer</b> de acordo com quem foi clicado: um botão, um item, um link.</p></div><div class="col"><pre class="">lista.addEventListener(<span class="s">"click"</span>, (e) =&gt; {
+  <span class="k">const</span> t = e.target;
+  <span class="k">if</span> (t.matches(<span class="s">".excluir"</span>)) {
+    t.parentElement.remove();
+  } <span class="k">else</span> <span class="k">if</span> (t.matches(<span class="s">"li"</span>)) {
+    t.classList.toggle(<span class="s">"pego"</span>);
+  }
+});</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">5 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 28</span></div>
+  <h2>closest: o ancestral mais próximo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Às vezes o clique cai num elemento <b>dentro</b> do item: um <code>&lt;b&gt;</code>, um ícone, um botão.</p>
+<p><b><code>elemento.closest("seletor")</code></b> sobe pela árvore, começando nele mesmo, e devolve o <b>primeiro</b> que combina, ou <code>null</code>.</p>
+<p>Assim, <code>e.target.closest("li")</code> acha o item, mesmo com o clique num filho dele.</p></div><div class="col"><pre class="term">&lt;li&gt;              ← closest("li")
+  &lt;b&gt;Banana&lt;/b&gt;   ← clique aqui
+  &lt;button&gt;x&lt;/button&gt;
+&lt;/li&gt;
+
+e.target          → o &lt;b&gt;
+e.target.closest("li") → o &lt;li&gt;</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">6 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 28</span></div>
+  <h2>parentElement</h2>
+  <div class="body"><div class="cols"><div class="col"><p><b><code>elemento.parentElement</code></b> é o <b>pai</b> direto: um nível acima.</p>
+<p>O <code>closest</code> é mais seguro, porque não depende de quantos níveis existem entre o clique e o item.</p>
+<table><tr><th></th><th>Sobe</th><th>Se não achar</th></tr><tr><td><code>parentElement</code></td><td>um nível</td><td><code>null</code> no topo</td></tr><tr><td><code>closest("li")</code></td><td>até achar um <code>li</code></td><td><code>null</code></td></tr></table></div><div class="col"><div class="box tip"><b>Confira o null</b><p>Um clique no espaço do <code>ul</code>, fora dos itens, dá <code>closest("li")</code> igual a <code>null</code>. Teste com <code>if</code> antes de usar.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">7 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 28</span></div>
+  <h2>Delegar ou não?</h2>
+  <div class="body"><table><tr><th>Situação</th><th>Melhor</th></tr><tr><td>um botão só, fixo</td><td>ouvinte no próprio botão</td></tr><tr><td>muitos itens parecidos</td><td>delegar ao pai</td></tr><tr><td>itens criados ou removidos o tempo todo</td><td>delegar ao pai</td></tr><tr><td>eventos que não sobem, como <code>focus</code></td><td>ouvinte no próprio elemento</td></tr></table>
+<div class="box note"><b>Quem sobe e quem não sobe</b><p><code>click</code>, <code>input</code>, <code>keydown</code> e <code>submit</code> sobem pela bolha. <code>focus</code>, <code>blur</code>, <code>mouseenter</code> e <code>mouseleave</code> não sobem.</p></div></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">8 / 19</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 28</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Delegação</b></td><td>um ouvinte no pai cuida dos eventos dos filhos</td></tr><tr><td><b>matches</b></td><td>pergunta se o elemento combina com um seletor</td></tr><tr><td><b>closest</b></td><td>sobe pela árvore até achar quem combina</td></tr><tr><td><b>parentElement</b></td><td>o pai direto do elemento</td></tr><tr><td><b>Ancestral</b></td><td>qualquer elemento acima: pai, avô...</td></tr><tr><td><b>Elemento dinâmico</b></td><td>criado pelo JavaScript depois que a página abriu</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">9 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 28</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Delegação</h4> <p>· um ouvinte no pai</p></div></div><div class="srow"><div class="node"><h4>Por que funciona</h4><p>a bolha</p><p>o clique do filho chega ao pai</p></div><div class="node"><h4>Quem foi</h4><p><code>e.target</code></p><p>o elemento clicado</p></div><div class="node"><h4>Vantagem</h4><p>itens novos já funcionam</p><p>e menos ouvintes</p></div></div><div class="srow"><div class="node"><h4>Combina?</h4><p><code>t.matches(".excluir")</code></p><p><code>true</code> ou <code>false</code></p></div><div class="node"><h4>Subir</h4><p><code>t.closest("li")</code></p><p>o item, mesmo clicando num filho</p></div><div class="node"><h4>Pai direto</h4><p><code>t.parentElement</code></p><p>um nível acima</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">10 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 28</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Clique fora dos itens</h4><p><code>closest</code> dá <code>null</code></p><p>confira com <code>if</code></p></div><div class="node"><h4>Clique num filho do item</h4><p><code>e.target</code> é o filho</p><p>use <code>closest</code></p></div><div class="node"><h4>Eventos que não sobem</h4><p><code>focus</code> · <code>mouseenter</code></p><p>não dá para delegar</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">11 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 28</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 28</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula28</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: a página abre em tela cheia.</li></ol>
+<div class="box tip"><b>Experimente</b><p>Ponha "Alface", toque no Tomate, no x da Banana e na Alface nova, como na foto.</p></div></div><div class="col"><figure class="tela"><span class="bar">● ● ●</span><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAKACAIAAADcm4YUAAAQAElEQVR4nOzdC3yWdd0/8EudOBVjECHKSRQQ1CEgI9CkRAWVREPF1BAfEe3J1Pp7ICMeX6Q8hYfK0J4MsUeoVFTyBAooJj5xmoICMmPEWUBEGYkwceH/t90DOWxzPxhjY+/3qxe7d53u63DnPtf3/l2/X9rnn3+eAAAA5XNgAgAAlJsADQAAEQRoAACIIEADAEAEARoAACII0AAAEEGABgCACAI0AABEEKABACCCAA0AABEEaAAAiCBAAwBABAEaAAAiCNAAABBBgAYAgAgCNAAARBCgAQAgggANAAARBGgAAIggQAMAQAQBGgAAIgjQAAAQQYAGAIAIAjQAAEQQoAEAIIIADQAAEQRoAACIIEADAEAEARoAACII0AAAEEGABgCACAI0AABEEKABACCCAA0AABEEaAAAiCBAAwBABAEaAAAiCNAAABBBgAYAgAgCNAAARBCgAQAgggANAAARBGgAAIggQAMAQAQBGgAAIgjQAAAQQYAGAIAIAjQAAEQQoAEAIIIADQAAEQRoAACIIEADAEAEARqqhPfff3/kyJFnnXVWvXr1DtjqoIMOaty4cZh49913v/HGG5999lkCAOxrlRqgV61a1axZswNK8fzzzyd7Qdhsae84bNiwhCovXKb9+wquWLGiT58+DRs2vOaaa1555ZV169Ztm7Vly5b33nsvTBw4cGBWVlbr1q1Dzk4q0YYNG771rW+VePLD/5fD/6MTAKh50hKqpFBrHDNmzCeffHLttdcm7L9CXfncc89du3ZteRZu0qTJ4YcfngAA+5QmHFXO559/Pnny5DZt2nzve9/bvhjJ/mfJkiWXXnppOdNzEIq+tWvXTgCAfUqArlrmz5/fo0ePM88885///GfCfi3cKd17772LFi0q/yonn3xyAgDsawJ0VfHhhx/ecMMNJ5544qRJkxJqgJUrV77wwgtRq4TvJRIAYF/TBnrf27Rp0/Dhw3/2s5/pY6FGWbx48XvvvVf+5evVq3fMMcckAMC+pgK977388ssDBw6UnmuaNWvWFBQUlDY3fCRWr179eZFwi7VkyZIxY8YI0ABQFahAw76Rm5tb2qxLLrnkzjvvPPjgg1O/pqenNyuSAABVwP4foM8///xQw0ug+jjzzDO3ped9q3bt2n/7298SAGA7KtBQ5Rx99NEJAFBVaQMNAAARBOhy+fe//52Tk3P33XefddZZjRs3Puigg7Yf07hBgwatW7e+7rrrnn/++fXr1yf72mefffbGG2/ccccdnTt3DrXMnUZgDl/KN23a9MILLwyHEw4qHFpS6cKbzpgx46abbmrZsuW2kxl2LOzw/fff/+GHHyZ7wfvvv/+nP/3piiuuOO6448J77XRawolq167d9ddfX0Uu4m5IfUoHDRoUDmT7A6xXr144seHzsK8ud4nCnowbN+4b3/hG6gNQq1atsJPhAn3yySdfuu5+fykBqOIOqMz2watWrQp/I5ctW1bi3Oeee+78889PKlr4I9qrV68SZ/3yl78cOHBg2av/61//Gjp06PDhwzdt2pSUT1ZW1r333nv66aeHv+WlLTNs2LCf/OQnSbyy9zlEzxCLo/b2a1/72uDBg6+55ppDDz002ftCbHr66advvfXW0j4GKZdccsmvfvWrcK+SlHmuynMFwzu+9tprYQvZ2dlJuZ1zzjn33XffCSeckFSc3b7owTe/+c0XXnihtGEIwzGOGTMm3JB88MEHZW8nXO5w0i677LJyXu4NGzZ8+9vfDidw11nhNmz69OlHHXXUrrNKO9JtR7F69ervfe97r7zyyq7LHHzwweH/cT/60Y92bQVedS4lADWcCnSpwq1F+GPfpEmTEEnLn0eD8Nc9BIVLL730o48+SipL2NvHH388ZJrYvQ2R68Ybb8zMzIwKJbsnxKYePXqEM1N2eg6efPLJ448/PtxT7eENXnjH3r17n3nmmbFH99JLL5144okh6EedzH1iwYIFXbp0ufzyy780PSdFl7t///4dOnSYM2dOso+EqnBp6Tkp+v4k3AyE4L7T9JpwKQGoLgTokoXc9uCDD15wwQWhAp3slhABL7zwwvBXP9n7wt6Gem0oK27cuDHZLf/85z+7d+/+8ssvJ3tNTk7OaaedVlps2lU4lnD+w3HtdoZeunTpWWedFVJ4srvCNwnXXntteRoV7Cvjxo1r3759bKZ89913O3bsGD6ild9BzaeffhqybNkfg/BRrFu37vZTasKlBKAaEaBLNnbs2PCF+JYtW5I98Prrr4dKWyW0wgx7e9tttyV7Ji8v78orr1y4cGGyF4QAFNLwokWLkki33HJLqKkn8cJpD6XWd955J9kzf/rTn375y19WzZ4Qw3X/zne+s3t3TaHQ+93vfjdsIalcI0eOHDFiRBkLHHDAAWecccb2U2rCpQSgehGgS7BkyZKQR/cwPaeEStvDDz+c7E0h8t5www0VsrerVq36zW9+U+EJIxWAyhg3pGzr1q1LIoVDCBXH8le7y/bAAw/seXqrcDNnzgxndU8GsAyfmWuuuSZsJ6ks06dPHzRoUNnLtGnTpl27dtt+rQmXEoBqR4Auwf/+7//uRq20NPfdd99eKusmRfEiZIIQfJMK8uqrr1Z4JxjhFqKiAlA5zZ8///e//31SQUJt/u9//3tSlYRr9MMf/jDsWLJnwhauvvrqNWvWJJXi008/LWP08pQzzzyzfv36237d7y8lANWRAL2ztWvXPvnkk6XN7du3b/gDHJYJ1bvPi4T66Isvvnj22WeXtkpIt+G742TvCMXyp556qrS5vXr1Cnu7adOm1K5u3rx56dKlIY40bdq0jA2GZZKKs3jx4l//+tdlLHDggQf+4Ac/CPcYIVqFnfz444+feeaZ7WuQuyFcwXCNSpz1la98JdxyvPfee9tfwXCWwpUtY4NTp05NqpJwT1JGu+dwff/4xz+GsJi66P/3f/+XlZVV2sKhIvu73/0uqRoOOOCA8847b/sp+/2lBKA6EqB3trjIrtNr1aoVyqijRo069dRTv/rVr27roi4jI+Occ86ZMGFCiCwhC5a4zV1DwMCBAz/fqoxHo1JNNre3U69t48aNCwGixHWHDRsWkmjY2/T09NSUgw8+OESr6667bs6cOaeffnqJa23cuHHlypVJxSljD4Njjz123rx5Dz744HHHHXfQQQclRWNHX3DBBW+88cZvfvOb0s5n2d5///0nnniixFktW7YMx3799denusdOTQxXMJylcGUff/zx0noeDDcVu/YLEWv7ix6Ei1vakqnuR7b3t7/9bVsfduHzOXz48NLW7d279+zZs6+66qo6deokRRf9tNNOmzZt2n//93+XtkqI4yV+5itf+HxmZmZu+7XKXkoAajgBemerV68usburLl26dOrUqbS1wl/rfv36/fSnPy1x7oIFC959992kouXn54fid4mzLrnkkh//+MelZYgQrW655ZakFLvdWHlXIamUUSAPGWjy5Mlt2rTZdVYI0zfeeOMvfvGLJN7cuXP/8Y9/7Do93AKNHDmyWbNmpa3Ys2fPrl27ljhr+fLlVacDhzLuScJ90SOPPFKvXr2dpofzGa74gAEDSlwrbG3ixIlJ5QpF8VAaDwXycHsQ/k8Xaslf+9rXzjjjjO2HMd/vLyUA1VRaQvmEYlj4u1vaSBZJUYa+9NJLQzEvhJXWrVu3atXqlFNOadKkyQknnBAKY2WsuNtCaTnUmD/66KNQVAupd8aMGcuWLQu1248//jik513Hodheo0aNDjvssBI7cNiT59J2EtJPaS0Nwum68847y8hAYYEbbrjh9ddff+GFF5IYZ511Vjgn69evDxXKnJycsA9vvvlmODM9evQId0FlrBiuUWn7U1BQUCGPae65cHdX2gkJsXLo0KGpwvOuwudh8ODBr776aokt8kPNO9wBbvuyYm8LUT587bDtI3rkkUeGWvLVV18djm77u779+1ICUH0J0OUVSsjnn39+yMfhK+bSKrsnnXRSBT7PVx4hghxZJFTHr7jiiqSKCSettE7WQoEwlAnLXv3QQw8NuSoUXGM7BskoEiLU3hjbct9asmRJafckoXzbsWPHMtYNt3PhQzJkyJBdZ82aNWvlypXHHntssve1aNEiRPldb/AOLbLTxP34UgJQfWnCsbOGDRuWNspxCC4nn3xySKsDBw4Mhd4KrNRWplBKf+ihh0KxfLdHXSm/UBQvbdbFF19cnqp8+/btjz/++GQvC5dy+vTpoQS79x73rCihEFvaCJchQH/pAN2hppuWVsJt8+rVq0tsLLE39OnTJ0T5ZO+oRpcSgOpLBXpnzYvMnz+/tAU++OCDu4uE1yeeeOIFRdq2bVtpX3/vhg8//HDq1KlPP/30iy++WGl9luXn5//zn/8scVbIcOXsZ+OrX/1qOMl7owV5SFoLFiwI5e1wWsLtUHX5Wv/NN98scXr4VuSUU05JvswxxxwT7gBLbEI9e/bsc889N9nLwqWv8HepppcSgOpLgN5ZSGxnn312GQF6e+8USfVvEL5lDmXdq666qlWrVqkOJfahECnefvvtyZMnjx07Nnw7v0+K5eFNSxsIPWS4kOSScgh5q0OHDiEYJRUhVN+nTJkSktakSZMqtrORyvH5558vWbKkxFmh9rzT8NclOvzww4866qgSA3TlVKCPPvro4447Ltlj1f1SAlCtCdA7C5W8H/7wh2PGjIltzbx06dJUZTojI+Pqq6/+0Y9+tPe+py7NJ5988te//vX+++8PdbhkX9uwYcOyZctKnBUyXEhySfmEW5pkD4TQmZOT89vf/vaJJ57Y85FH9q1wfcvoE7A8Dj744NLOfKp/t73xtOv2wtc7RxxxRLJb9qdLCUC1pg10CVq0aDF8+PDd64Q4KRrt7Fe/+lXTpk379OmzYsWKpFKEuH/99dd/5Stf6du3b1VIz2ULGa7sTkK2t32/ZlH+/e9/P/vssyeccMKJJ5740EMP7d+Ra+PGjR07djzgy4Tw+tprr5W4hQ8++CA/Pz/Zy+rXr78bjZ1q1KUEoOoToEvWu3fvkSNH7naGTnnyySePPfbYUaNGxXYiEevFF19s3br17373O60/t1m/fv0VV1xx4YUX7o320/vKxx9/vPdGPAnl50po6hPunUp8irEM++WlBKBaE6BLFmp1V1111dy5c8sYA7k8QiLp169fKEjvvQz99NNPf/vb3y6ttXHNFCLXRRddVNogduxD5f/mIcWlBKAKEqDLEr4ynjZt2t///vdzzjkn2QP/9V//NXPmzGQvmD179jXXXFP+wnODBg1CoH/uuedefvnlww47LNlHwjfye++OoqCg4Cc/+ckrr7xSzuXD9wydOnUaNmzY/PnzL7/88qQKS09PD1cwqc5atmxZ/oX340sJQLXmIcIvcdBBB5166qkvvvjiJ598Mn78+IcffjhEz9iWEhs3bvzNb34zevTo2C+vyxbixd133112SFd9kwAAEABJREFUe9AQKTp27BhqeN/61re272uvtN7QKlB469KOd9myZRs2bCjnw2SxxfXs7OxHHnmk7GVCDD333HN79ux52mmnHXXUUdtGxqnYC1ThyngEcL+0H19KAKo1f2PKKwSXS4qkOp39y1/+8uyzz77zzjvlXH3ixIm5ublt2rRJKs6777770ksvlTb3uOOOu/fee0OwiP3SvKKEM9akSZNFixbtOiuk55D7Q9wpz3aWLl2alFsobP/5z3/evHlzaQt8//vf/+lPf1r5HaRUiBAKSwvQTZs2nT59ejlPabWwf19KAKo1TTiihTx64oknDh06dN68eeGve/g3fGV8xhlnlP3E4UcffbRw4cKkQoVQXlr5OezPzJkzL7zwwn2VnpOiAN2oUaMSZ61bt66c3bGFKvusWbOScluzZk34uqDEWeECPf7447/73e+qb+QKXyCUFpHDR3HTpk3JfmT/vpQAVGsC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t94qYwyXlOOOO+6ZZ54JmT7V13Uo75X2Hferr74aNphUtHBmfvazn73zzjuljUedEk5COO1Tp05t1apVsrvCMYZkeffdd3/pJfj+97+/cOHC7373u6lmNq1bt27btu2ui4Uv/R999NGqNkB02OdwEVeuXPmb3/zma1/7WnlWCZ+T6dOnh5uZ8PFOqoMacikBqEYO0BawnD777LO33347/CGfMGHCsmXLVq1atW1WyNZHHXVU+Gt92mmnnX/++SeffPJuNyoNdd9x48Y9/PDDoUi8bt261MS6des2bdq0Z8+e3/nOd8rYeLiUIbWHavSzzz4bYkQqZ4d9O/bYY88777zLL788fGUfvvdPqoCwq7m5uSHEhPMZ8vSWLVuSosPs1q1bv379zjnnnApslRsK9uGSjR49OiTybVctvFeo+l922WUXXnhhqMQn+4Vwc7VgwYJwSidOnDh//vztP6Lh83nCCSeE4w1p+8gjj0yqp5pzKQGo4gRoAACIoAkHAABEEKABACCCAA0AABEEaAAAiCBAAwBABAEaAAAiCNAAABBBgAYAgAgCNAAARBCgAQAgggANAAARBGgAAIggQAMAQAQBGgAAIgjQAAAQQYAGAIAIAjQAAEQQoAEAIIIADQAAEQRoAACIIEADAEAEARoAACII0AAAEEGABgCACAI0AABEEKABACCCAA0AABEEaAAAiCBAAwBABAEaAAAiCNAAABBBgAYAgAgCNAAARBCgAQAgggANAAARBGgAAIggQAMAQAQBGgAAIgjQAAAQQYAGAIAIAjQAAEQQoAEAIIIADQAAEQRoAACIIEADAEAEARoAACII0AAAEEGABgCACAI0AABEEKABACCCAA0AABEEaAAAiCBAAwBABAEaAAAiCNAAABBBgAYAgAgCNAAARBCgAQAgQlpSWQYOHJgAbDVs2LDyLPbWW29Nnz59+fLlBQUFSXWWlpbWpEmTzp07t2vXLgGgOjvg888/T/Yy0RkoTdkxety4cVOmTEn2L127du3Zs2cCQLVVeRXoclabgBriS2+tQ+05lZ579Ohx0kkn1apVK6nONm/ePG/evAkTJoSDatSokTo0QPW119tAp/5GSs/ATlL/WSgjRk+fPj0pSs8dOnSo7uk5CIcQDiQcTrL10ACopjxECFRRy5cvD/+G2nOyH0kdTurQAKimKq8JB0CU1FOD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DQAAEQRoAACIIEADAEAEARoAACII0AAAEEGABgCACAI0AABEEKABACCCAA0AABEEaAAAiCBAAwBABAEaAAAiCNAAABBBgAYAgAgCNAAARBCgAQAgggANAAARBGgAAIggQAMAQAQBGgAAIgjQAAAQQYAGAIAIAjQAAEQQoAEAIIIADQAAEQRoAACIIEADAEAEARoAACII0AAAEEGABgCACAI0AABEEKABACCCAA0AABEEaAAAiCBAAwBABAEaAAAiCNAAABBBgAYAgAgCNAAARBCgAQAgggANAAARBGgAAIggQAMAQAQBGgAAIgjQAAAQQYAGAIAIAjQAAEQQoAEAIIIADQAAwWrSrwAABCVJREFUEQRoAACIIEADAEAEARoAACII0AAAEEGABgCACAI0AABEEKABACCCAA0AABEEaAAAiCBAAwBABAEaAAAiCNAAABBBgAYAgAgCNAAARBCgAQAgggANAAARBGgAAIggQAMAQAQBGgAAIgjQAAAQQYAGAIAIAjQAAEQQoAEAIIIADQAAEQRoAACIIEADAEAEARoAACII0AAAEEGABgCACAI0AABEEKABACCCAA0AABEEaAAAiCBAAwBABAEaAAAiCNAAABBBgAYAgAgCNAAARBCgAQAgggANAAARBGgAAIggQAMAQAQBGgAAIgjQAAAQQYAGAIAIAjQAAEQQoAEAIIIADQAAEQRoAACIIEADAEAEARoAACII0AAAEEGABgCACAI0AABEEKABACCCAA0AABEEaAAAiCBAAwBABAEaAAAiCNAAABBBgAYAgAgCNAAARBCgAQAgggANAAARBGgAAIggQAMAQAQBGgAAIgjQAAAQQYAGAIAIAjQAAEQQoAEAIIIADQAAEQRoAACIIEADAEAEARoAACII0AAAEEGABgCACAI0AABEEKABACCCAA0AABEEaAAAiCBAAwBABAEaAAAiCNAAABBBgAYAgAgCNAAARBCgAQAgggANAAARBGgAAIggQAMAQAQBGgAAIgjQAAAQQYAGAIAIAjQAAEQQoAEAIIIADQAAEQRoAACIIEADAEAEARoAACII0AAAEEGABgCACAI0AABEEKABACCCAA0AABEEaAAAiCBAAwBABAEaAAAiCNAAABBBgAYAgAgCNAAARBCgAQAgggANAAARBGgAAIggQAMAQAQBGgAAIgjQAAAQQYAGAIAIAjQAAEQQoAEAIIIADQAAEQRoAACIIEADAEAEARoAACII0AAAEEGABgCACAI0AABEEKABACCCAA0AABEEaAAAiCBAAwBABAEaAAAiCNAAABBBgAYAgAgCNAAARBCgAQAgggANAAARBGgAAIggQAMAQAQBGgAAIgjQAAAQQYAGAIAIAjQAAEQQoAEAIIIADQAAEQRoAACIIEADAEAEARoAACII0AAAEEGABgCACAI0AABEEKABACCCAA0AABEEaAAAiCBAAwBABAEaAAAiCNAAABBBgAYAgAgCNAAARBCgAQAgggANAAARBGgAAIggQAMAQAQBGgAAIgjQAAAQQYAGAIAIAjQAAEQQoAEAIIIADQAAEQRoAACIIEADAEAEARoAACII0AAAEEGABgCACAI0AABEEKABACCCAA0AABEEaAAAiCBAAwBABAEaAAAiCNAAABBBgAYAgAgCNAAARBCgAQAgggANAAARBGgAAIggQAMAQAQBGgAAIgjQAAAQQYAGAIAIAjQAAEQQoAEAIIIADQAAEQRoAACIIEADAEAEARoAACII0AAAEOH/AwAA///SHSgmAAAABklEQVQDALOL5aHWHeqsAAAAAElFTkSuQmCC" alt="" /></figure></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">12 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 28</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A lista começa com dois itens, cada um com um botão <code>x</code>. Nenhum tem ouvinte próprio.</p></div><div class="col"><pre><span class="tg">&lt;form</span> <span class="attr">id</span>=<span class="s">"form"</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;input</span> <span class="attr">id</span>=<span class="s">"item"</span> <span class="attr">placeholder</span>=<span class="s">"Item"</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;button</span><span class="tg">&gt;</span>Pôr<span class="tg">&lt;/button</span><span class="tg">&gt;</span>
+<span class="tg">&lt;/form</span><span class="tg">&gt;</span>
+<span class="tg">&lt;ul</span> <span class="attr">id</span>=<span class="s">"lista"</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;li</span><span class="tg">&gt;</span>Banana <span class="tg">&lt;button</span><span class="tg">&gt;</span>x<span class="tg">&lt;/button</span><span class="tg">&gt;</span><span class="tg">&lt;/li</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;li</span><span class="tg">&gt;</span>Tomate <span class="tg">&lt;button</span><span class="tg">&gt;</span>x<span class="tg">&lt;/button</span><span class="tg">&gt;</span><span class="tg">&lt;/li</span><span class="tg">&gt;</span>
+<span class="tg">&lt;/ul</span><span class="tg">&gt;</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">13 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 28</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um ouvinte só, no <code>ul</code>. Se o alvo é um botão, o <code>closest</code> acha o <code>li</code> e remove. Se não, acha o <code>li</code> clicado e risca.</p></div><div class="col"><pre><span class="c">// UM ouvinte no pai cuida de todos</span>
+lista.addEventListener(<span class="s">"click"</span>, (e) =&gt; {
+  <span class="k">const</span> alvo = e.target;
+  <span class="c">// clicou no x: remove o item</span>
+  <span class="k">if</span> (alvo.matches(<span class="s">"button"</span>)) {
+    alvo.closest(<span class="s">"li"</span>).remove();
+    <span class="k">return</span>;
+  }
+  <span class="c">// clicou no item: risca</span>
+  <span class="k">const</span> li = alvo.closest(<span class="s">"li"</span>);
+  <span class="k">if</span> (li) li.classList.toggle(<span class="s">"pego"</span>);
+});</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">14 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 28</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O formulário cria um <code>li</code> novo, com texto.</p></div><div class="col"><pre><span class="c">// itens novos já funcionam: o ouvinte</span>
+<span class="c">// está no pai, não em cada item</span>
+form.addEventListener(<span class="s">"submit"</span>, (e) =&gt; {
+  e.preventDefault();
+  <span class="k">const</span> li =
+    document.createElement(<span class="s">"li"</span>);
+  li.textContent = campo.value + <span class="s">" "</span>;
+  <span class="k">const</span> x =</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">15 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 28</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O item novo ganha o botão <code>x</code> e entra na lista. Ele funciona sem ouvinte próprio, porque o do pai cuida dele.</p></div><div class="col"><pre>    document.createElement(<span class="s">"button"</span>);
+  x.textContent = <span class="s">"x"</span>;
+  li.append(x);
+  lista.append(li);
+  form.reset();
+});</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">16 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 28</span></div>
+  <h2>Parte 1 · O que acontece?</h2>
+  <div class="body"><p>Com o ouvinte delegado do exemplo, responda.</p>
+<div class="fill"><div>a) Clique no texto "Tomate"</div><div class="blank"></div><div>b) Clique no <code>x</code> da Banana</div><div class="blank"></div><div>c) Clique no espaço do <code>ul</code>, fora dos itens</div><div class="blank"></div><div>d) Um item criado depois e clicado</div><div class="blank"></div><div>e) Por que usar <code>closest("li")</code>, e não só <code>e.target</code>?</div><div class="blank"></div></div>
+<div class="box tip"><b>Dica</b><p>Para cada clique, pergunte: quem é o <code>e.target</code>? Ele é um <code>button</code>? Qual <code>li</code> está acima dele?</p></div></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">17 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 28</span></div>
+  <h2>Parte 2 · Escolha de assentos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx uma página com uma <code>div id="sala"</code> e, pelo JavaScript, <b>doze</b> botões de assento (A1 a A12), criados com um laço.</p>
+<p>Com <b>um</b> ouvinte na sala:</p>
+<ol><li>um clique num assento liga e desliga a classe <code>escolhido</code>;</li><li>um parágrafo mostra os assentos escolhidos, em ordem.</li></ol></div><div class="col"><pre class="term">A1 A2 A3 A4 A5 A6
+A7 A8 A9 A10 A11 A12
+Escolhidos: A3, A4</pre>
+<p class="muted">Depois de tocar em A3 e A4.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">18 / 19</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 28</span></div>
+  <h2>Tabela de notas editável</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><p>Crie uma tabela de alunos e notas, com um botão "Excluir" em cada linha e um formulário para acrescentar alunos.</p>
+<p>Com <b>um</b> ouvinte na tabela:</p>
+<ul><li>o Excluir remove a <b>linha</b> (<code>tr</code>), achada com <code>closest</code>;</li><li>um clique na <b>nota</b> soma 1 a ela (até 10);</li><li>a média da turma, embaixo, muda a cada clique.</li></ul>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>As linhas novas também funcionam?</li><li>Usei <code>matches</code> para saber o que foi clicado?</li></ul></div><div class="col"><pre class="term">Ana   8   Excluir
+Caio  7   Excluir
+Média: 7.50</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 29 · Validação de formulários</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 28</span><span class="pg">19 / 19</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

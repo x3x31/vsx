@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 30 · Manipulação de dados com JSON · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 30 · Manipulação de dados com JSON</span>
+  <div class="bar-actions">
+    <a href="30-json.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 30</p>
+    <h1>Manipulação de dados com JSON</h1>
+    <div class="rule"></div>
+    <p class="sub">O formato de texto que guarda e transporta objetos e arrays entre páginas, arquivos e servidores.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>mochila.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 30</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é <b>JSON</b> e para que serve.</li><li>Reconhecer as regras do formato JSON.</li><li>Transformar objeto em texto com <code>JSON.stringify</code> e texto em objeto com <code>JSON.parse</code>.</li><li>Tratar um JSON inválido com <code>try...catch</code>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">2 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 30</span></div>
+  <h2>O que é JSON</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>JSON</b> (JavaScript Object Notation, notação de objetos do JavaScript) é um formato de <b>texto</b> para guardar dados, escrito como os objetos e arrays do JavaScript.</p>
+<p>Um objeto só existe na memória do programa. Para <b>guardar</b> (num arquivo, no navegador) ou <b>enviar</b> (para um servidor), ele precisa virar <b>texto</b>: o JSON.</p>
+<p>Quase toda API da internet conversa em JSON, como você vai ver nas Aulas 38 a 41.</p></div><div class="col"><pre class="term">programa A           programa B
+{ objeto }           { objeto }
+    │                    ▲
+stringify              parse
+    ▼                    │
+'{"nome":"Ana"}' ──────► texto
+    (arquivo, internet,
+     LocalStorage)</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">3 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 30</span></div>
+  <h2>As regras do formato</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O JSON parece um objeto do JavaScript, mas é mais <b>rígido</b>:</p>
+<ul><li>as chaves vão <b>sempre</b> entre <b>aspas duplas</b>;</li><li>os textos também, só com aspas duplas;</li><li>valores aceitos: texto, número, <code>true</code>, <code>false</code>, <code>null</code>, array e objeto;</li><li><b>não</b> aceita funções, <code>undefined</code>, comentários nem vírgula depois do último item.</li></ul></div><div class="col"><pre class="">{
+  "nome": "Ana",
+  "idade": 16,
+  "aprovada": true,
+  "notas": [8, 9.5, 7],
+  "endereco": {
+    "cidade": "Natal"
+  },
+  "apelido": null
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">4 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 30</span></div>
+  <h2>JSON.stringify: objeto → texto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>JSON.stringify(valor)</code></b> transforma um objeto ou array num <b>texto JSON</b>.</p>
+<p>O resultado é uma <b>string</b>: dá para guardar, enviar ou mostrar, mas não dá para ler <code>.nome</code> direto nele.</p>
+<p>As funções e os <code>undefined</code> do objeto <b>somem</b> no texto.</p></div><div class="col"><pre class=""><span class="k">const</span> aluno = {
+  nome: <span class="s">"Ana"</span>,
+  nota: <span class="n">9</span>,
+  falar() { <span class="k">return</span> <span class="s">"oi"</span>; },
+};
+
+<span class="k">const</span> t = JSON.stringify(aluno);
+console.log(t);
+<span class="c">// {"nome":"Ana","nota":9}</span>
+console.log(<span class="k">typeof</span> t);   <span class="c">// string</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">5 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 30</span></div>
+  <h2>JSON arrumado</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com mais dois argumentos, o <code>stringify</code> <b>arruma</b> o texto: <code>JSON.stringify(valor, null, 2)</code>.</p>
+<p>O <code>2</code> é o número de espaços do recuo. O <code>null</code> do meio é um filtro, que aqui não é usado.</p>
+<p>Fica mais fácil de ler, por exemplo, para salvar num arquivo <code>.json</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> p = { nome: <span class="s">"Bia"</span>, nota: <span class="n">8</span> };
+
+console.log(
+  JSON.stringify(p, <span class="n">null</span>, <span class="n">2</span>)
+);</pre>
+<pre class="term">{
+  "nome": "Bia",
+  "nota": 8
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">6 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 30</span></div>
+  <h2>JSON.parse: texto → objeto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>JSON.parse(texto)</code></b> faz o caminho de volta: lê o texto JSON e monta o <b>objeto</b> (ou array).</p>
+<p>Depois do <code>parse</code>, as propriedades voltam a funcionar: <code>.nome</code>, <code>[0]</code>, <code>map</code>, <code>filter</code>...</p>
+<p>O objeto novo é uma <b>cópia</b>: mudar um não muda o outro.</p></div><div class="col"><pre class=""><span class="k">const</span> t =
+  <span class="s">'{"nome":"Caio","notas":[7,9]}'</span>;
+
+<span class="k">const</span> obj = JSON.parse(t);
+console.log(obj.nome);       <span class="c">// Caio</span>
+console.log(obj.notas[<span class="n">1</span>]);   <span class="c">// 9</span>
+
+<span class="k">const</span> soma = obj.notas
+  .reduce((a, n) =&gt; a + n, <span class="n">0</span>);
+console.log(soma);   <span class="c">// 16</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">7 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 30</span></div>
+  <h2>try...catch: quando o texto está errado</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Se o texto não segue as regras, o <code>JSON.parse</code> <b>lança um erro</b> e o programa <b>para</b>.</p>
+<p>O <b><code>try...catch</code></b> protege esse trecho: o código do <code>try</code> roda; se der erro, em vez de parar, o programa pula para o <code>catch</code>, que recebe o erro.</p></div><div class="col"><pre class=""><span class="k">const</span> t = <span class="s">"{ nome: 'Bia' }"</span>;
+
+<span class="k">try</span> {
+  <span class="k">const</span> obj = JSON.parse(t);
+  console.log(obj.nome);
+} <span class="k">catch</span> (erro) {
+  console.log(<span class="s">"Texto inválido"</span>);
+}
+console.log(<span class="s">"O programa segue"</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">8 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 30</span></div>
+  <h2>Por que esse texto é inválido?</h2>
+  <div class="body"><table><tr><th>Texto</th><th>Problema</th></tr><tr><td><code>{ nome: "Bia" }</code></td><td>chave sem aspas</td></tr><tr><td><code>{ "nome": 'Bia' }</code></td><td>aspas simples</td></tr><tr><td><code>{ "nota": 8, }</code></td><td>vírgula depois do último</td></tr><tr><td><code>[1, 2, 3]</code></td><td>nenhum: um array também é JSON válido</td></tr></table>
+<div class="box tip"><b>Copiar um objeto</b><p><code>JSON.parse(JSON.stringify(obj))</code> faz uma cópia completa, inclusive dos objetos de dentro. Mas as funções se perdem.</p></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">9 / 20</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 30</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>JSON</b></td><td>formato de texto para dados, como objetos do JavaScript</td></tr><tr><td><b>JSON.stringify</b></td><td>transforma objeto ou array em texto JSON</td></tr><tr><td><b>JSON.parse</b></td><td>transforma texto JSON em objeto ou array</td></tr><tr><td><b>Serializar</b></td><td>transformar um valor em texto para guardar ou enviar</td></tr><tr><td><b>null</b></td><td>o valor "nada", aceito no JSON</td></tr><tr><td><b>try...catch</b></td><td>roda um trecho e, se der erro, pula para o <code>catch</code></td></tr><tr><td><b>API</b></td><td>serviço que um programa usa pela internet, quase sempre com JSON</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">10 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 30</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>JSON</h4> <p>· dados em forma de texto</p></div></div><div class="srow"><div class="node"><h4>Formato</h4><p>como objeto do JS</p><p>chaves e textos com aspas duplas</p></div><div class="node"><h4>Aceita</h4><p>texto · número · boolean · null · array · objeto</p><p>sem funções</p></div><div class="node"><h4>Para quê</h4><p>guardar e enviar</p><p>arquivo, navegador, internet</p></div></div><div class="srow"><div class="node root"><h4>Ida e volta</h4> <p>· stringify e parse</p></div></div><div class="srow"><div class="node"><h4>Objeto → texto</h4><p><code>JSON.stringify(obj)</code></p><p>uma string</p></div><div class="node"><h4>Arrumado</h4><p><code>JSON.stringify(obj, null, 2)</code></p><p>com recuo</p></div><div class="node"><h4>Texto → objeto</h4><p><code>JSON.parse(texto)</code></p><p>com <code>try...catch</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">11 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 30</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Aspas simples ou chave sem aspas</h4><p>JSON inválido</p><p>o parse dá erro</p></div><div class="node"><h4>Ler <code>.nome</code> no texto</h4><p>o texto é string</p><p>faça o <code>parse</code> antes</p></div><div class="node"><h4>Funções no objeto</h4><p>somem no stringify</p><p>JSON guarda só dados</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">12 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 30</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 30</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula30</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">string
+54 letras
+mapa
+150
+{
+  "dono": "Rafa",
+  "moedas": 120,
+  "itens": [
+    "espada",
+    "mapa"
+  ]
+}
+JSON inválido!</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">13 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 30</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O objeto <code>mochila</code> tem texto, número e array. O <code>stringify</code> transforma tudo num texto só, do tipo <code>string</code>, com 54 letras.</p></div><div class="col"><pre><span class="k">const</span> mochila = {
+  dono: <span class="s">"Rafa"</span>,
+  moedas: <span class="n">120</span>,
+  itens: [<span class="s">"espada"</span>, <span class="s">"mapa"</span>],
+};
+
+<span class="c">// objeto → texto JSON</span>
+<span class="k">const</span> texto = JSON.stringify(mochila);
+console.log(<span class="k">typeof</span> texto);
+console.log(texto.length, <span class="s">"letras"</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">14 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 30</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>parse</code> monta o objeto de novo: os itens voltam a ser um array, e as moedas, um número que aceita contas.</p></div><div class="col"><pre><span class="c">// texto JSON → objeto</span>
+<span class="k">const</span> volta = JSON.parse(texto);
+console.log(volta.itens[<span class="n">1</span>]);
+console.log(volta.moedas + <span class="n">30</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">15 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 30</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com <code>null, 2</code>, o JSON sai arrumado, com recuo e um item por linha.</p></div><div class="col"><pre><span class="c">// JSON arrumado, com 2 espaços</span>
+<span class="k">const</span> bonito =
+  JSON.stringify(volta, <span class="n">null</span>, <span class="n">2</span>);
+console.log(bonito);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">16 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 30</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O texto tem chave sem aspas e aspas simples: não é JSON. O <code>try...catch</code> segura o erro e mostra o aviso, sem parar o programa.</p></div><div class="col"><pre><span class="c">// texto quebrado: o parse dá erro</span>
+<span class="k">try</span> {
+  JSON.parse(<span class="s">"{ dono: 'Bia' }"</span>);
+} <span class="k">catch</span> (erro) {
+  console.log(<span class="s">"JSON inválido!"</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">17 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 30</span></div>
+  <h2>Parte 1 · Válido ou inválido?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Diga se cada texto é um JSON válido e, se não for, o problema.</p>
+<div class="fill"><div>a) <code>{"cor": "azul"}</code></div><div class="blank"></div><div>b) <code>{cor: "azul"}</code></div><div class="blank"></div><div>c) <code>["a", "b",]</code></div><div class="blank"></div><div>d) <code>{"ok": true, "n": null}</code></div><div class="blank"></div><div>e) <code>{"nome": 'Ana'}</code></div><div class="blank"></div><div>f) <code>42</code></div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Dica</b><p>Confira as aspas das chaves, as aspas dos textos e a última vírgula.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">18 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 30</span></div>
+  <h2>Parte 2 · Ficha do jogador</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>jogador.js</code> com um objeto do jogador (nome, nível, itens e se está on-line).</p>
+<ol><li>Transforme em JSON e mostre o tipo e o tamanho do texto, em letras.</li><li>Faça o <code>parse</code> do texto, suba o nível em 1 e acrescente um item.</li><li>Mostre o JSON novo, arrumado com 2 espaços.</li></ol></div><div class="col"><pre class="term">string
+Tamanho: 55 letras
+{
+  "nome": "Bia",
+  "nivel": 4,
+  "itens": [
+    "arco",
+    "escudo"
+  ],
+  "online": true
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">19 / 20</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 30</span></div>
+  <h2>Ler um boletim em JSON</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>boletim.js</code> que <b>pergunta</b> com <code>prompt</code> um texto JSON com nome e notas.</p>
+<ul><li>Com o <code>parse</code> dentro de um <code>try...catch</code>, mostre "JSON inválido" se o texto estiver errado.</li><li>Se estiver certo, mostre o nome, a média com duas casas e se foi aprovado (6 ou mais).</li></ul>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Testei com um texto certo e um errado?</li><li>O <code>parse</code> está dentro do <code>try</code>?</li></ul></div><div class="col"><pre class="term">JSON? {"nome":"Caio","notas":[7,9]}
+Caio: média 8.00
+Aprovado</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 31 · Armazenamento local com LocalStorage</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 30</span><span class="pg">20 / 20</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

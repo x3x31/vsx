@@ -60,6 +60,23 @@ console.warn("cuidado");
 console.log({ nome: "Ana" });
 falhou();
 `,
+  // import e export entre arquivos, com um módulo que importa outro
+  "modulos/main.js": `import dobro, { NOME } from "./lib/conta.js";
+import * as conta from "./lib/conta.js";
+console.log(NOME, dobro(21), conta.NOME === NOME);
+conta.quebra();
+`,
+  "modulos/lib/conta.js": `import { vezes } from "../util.js";
+export const NOME = "conta";
+export default (n) => vezes(n, 2);
+export function quebra() {
+  naoTem();
+}
+`,
+  "modulos/util.js": "export const vezes = (a, b) => a * b;\n",
+  "modulos/pagina.html": `<!DOCTYPE html><html><body><p id="v"></p>
+<script type="module">import { vezes } from "./util.js"; document.getElementById("v").textContent = vezes(6, 7);</script>
+<script type="module" src="lib/conta.js"></script></body></html>`,
 };
 
 /** Abre um arquivo mesmo com a lista dobrada na sanfona (no celular, ela se dobra). */
@@ -237,6 +254,30 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
     await page.waitForSelector("#runner", { state: "hidden" });
     assert.ok(page.url().startsWith(site.url), "o voltar fecha a execução sem sair do vsx");
 
+    // import e export: os outros arquivos do projeto entram como módulos; o erro diz de qual arquivo veio
+    await openFile(page, "pagina.html");
+    await page.waitForFunction(() => document.querySelector(".tab.active")?.textContent.includes("pagina.html"));
+    await openFloat(page);
+    await page.click("#btn-run");
+    await page.waitForSelector("#runner:not([hidden])");
+    await page.frameLocator("#runner-frame").locator("#v", { hasText: "42" }).waitFor();
+    assert.ok(await page.isHidden("#runner-error"), "a página com módulos roda sem erro");
+    await page.click("#btn-runner-close");
+    await page.waitForSelector("#runner", { state: "hidden" });
+
+    await openFile(page, "main.js");
+    await page.waitForFunction(() => document.querySelector(".tab.active")?.textContent.includes("main.js"));
+    await openFloat(page);
+    await page.click("#btn-run");
+    await page.waitForSelector("#runner:not([hidden])");
+    const modLines = page.frameLocator("#runner-frame").locator(".line");
+    await modLines.nth(1).waitFor();
+    const modPrinted = await modLines.allTextContents();
+    assert.equal(modPrinted[0], "conta 42 true", "o import trouxe o default, os nomeados e o * as");
+    assert.match(modPrinted[1], /naoTem.*modulos\/lib\/conta\.js, linha 5/);
+    await page.goBack();
+    await page.waitForSelector("#runner", { state: "hidden" });
+
     // fechar o repositório pergunta pelo que não foi enviado e traz o rascunho de volta
     await page.click("#btn-close-repo");
     await page.waitForFunction(() => document.getElementById("dialog-title").textContent === "Alterações não enviadas");
@@ -250,7 +291,7 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
     await page.waitForFunction(() => document.querySelector(".CodeMirror").CodeMirror.getValue() === "// só no aparelho");
 
     // só os erros de propósito dos arquivos do aluno; nenhum do vsx
-    assert.deepEqual(errors, ["naoExiste is not defined", "falhou is not defined"]);
+    assert.deepEqual(errors, ["naoExiste is not defined", "falhou is not defined", "naoTem is not defined"]);
   } finally {
     await browser.close();
     await site.close();

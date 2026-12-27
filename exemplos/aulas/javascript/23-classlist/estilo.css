@@ -1,0 +1,13 @@
+body {
+  font-family: sans-serif;
+  margin: 16px;
+}
+.veio { color: #0a7a3d; }
+.veio::before { content: "✔ "; }
+.falta { color: #b00020; }
+.falta::before { content: "✘ "; }
+.fechada {
+  background: #2e3477;
+  color: white;
+  padding: 8px;
+}

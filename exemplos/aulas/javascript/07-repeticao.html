@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 07 · Estruturas de repetição · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 07 · Estruturas de repetição</span>
+  <div class="bar-actions">
+    <a href="07-repeticao.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 07</p>
+    <h1>Estruturas de repetição</h1>
+    <div class="rule"></div>
+    <p class="sub">for, while e do...while: repetir um bloco sem copiar código, com break e continue para controlar as voltas.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>treino.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 07</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Repetir um bloco um número certo de vezes com <b><code>for</code></b>.</li><li>Repetir enquanto uma condição é verdadeira com <b><code>while</code></b> e <b><code>do...while</code></b>.</li><li>Controlar as voltas com <b><code>break</code></b> e <b><code>continue</code></b>.</li><li>Usar <b>contadores</b> e <b>acumuladores</b> dentro de um laço.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">2 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Repetir sem copiar</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Para mostrar os números de 1 a 5, daria para escrever cinco <code>console.log</code>. E se fossem mil?</p>
+<p>Uma <b>estrutura de repetição</b>, ou <b>laço</b>, roda o mesmo bloco várias vezes. Cada repetição se chama <b>volta</b> (ou <b>iteração</b>).</p>
+<p>Em inglês, laço é <b>loop</b>.</p></div><div class="col"><pre class=""><span class="c">// sem laço: uma linha por número</span>
+console.log(<span class="n">1</span>);
+console.log(<span class="n">2</span>);
+console.log(<span class="n">3</span>);
+
+<span class="c">// com laço: três linhas para</span>
+<span class="c">// qualquer quantidade</span>
+<span class="k">for</span> (<span class="k">let</span> i = <span class="n">1</span>; i &lt;= <span class="n">3</span>; i++) {
+  console.log(i);
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">3 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>for: as três partes</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <code>for</code> tem três partes entre parênteses, separadas por <code>;</code>:</p>
+<ol><li><b>início</b>: cria o contador, <code>let i = 1</code>;</li><li><b>condição</b>: a volta só acontece se for <code>true</code>, <code>i &lt;= 3</code>;</li><li><b>passo</b>: roda no fim de cada volta, <code>i++</code>.</li></ol>
+<p>O contador do <code>for</code> costuma se chamar <code>i</code> (de <b>índice</b>).</p></div><div class="col"><pre class=""><span class="k">for</span> (<span class="k">let</span> i = <span class="n">1</span>; i &lt;= <span class="n">3</span>; i++) {
+  console.log(<span class="s">`Volta ${i}`</span>);
+}
+console.log(<span class="s">"Acabou"</span>);</pre>
+<pre class="term">Volta 1
+Volta 2
+Volta 3
+Acabou</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">4 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Como o for roda, passo a passo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O início roda <b>uma vez</b>. Depois, a cada volta: confere a condição, roda o bloco e dá o passo.</p>
+<p>Quando a condição dá <code>false</code>, o laço termina e o programa segue depois do <code>}</code>.</p></div><div class="col"><table><tr><th><code>i</code></th><th><code>i &lt;= 3</code>?</th><th>O que acontece</th></tr><tr><td>1</td><td><code>true</code></td><td>mostra Volta 1; <code>i</code> vira 2</td></tr><tr><td>2</td><td><code>true</code></td><td>mostra Volta 2; <code>i</code> vira 3</td></tr><tr><td>3</td><td><code>true</code></td><td>mostra Volta 3; <code>i</code> vira 4</td></tr><tr><td>4</td><td><code>false</code></td><td>sai do laço</td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">5 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>while: enquanto for verdade</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>while</code> quer dizer "<b>enquanto</b>". Ele repete o bloco <b>enquanto</b> a condição for <code>true</code>.</p>
+<p>Use quando <b>não se sabe</b> quantas voltas serão: depende do que acontece dentro do laço.</p></div><div class="col"><pre class=""><span class="k">let</span> saldo = <span class="n">10</span>;
+<span class="k">let</span> qtd = <span class="n">0</span>;
+
+<span class="k">while</span> (saldo &gt;= <span class="n">4.5</span>) {
+  saldo -= <span class="n">4.5</span>;
+  qtd++;
+}
+console.log(<span class="s">`Passagens: ${qtd}`</span>);</pre>
+<pre class="term">Passagens: 2</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">6 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>do...while: pelo menos uma vez</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No <code>do...while</code> ("faça... enquanto"), o bloco roda <b>primeiro</b> e a condição é conferida <b>depois</b>.</p>
+<p>Por isso ele roda <b>pelo menos uma vez</b>. É o laço certo para <b>perguntar até a resposta servir</b>.</p></div><div class="col"><pre class=""><span class="k">let</span> idade;
+<span class="k">do</span> {
+  idade = Number(
+    prompt(<span class="s">"Idade (0 a 120)?"</span>));
+} <span class="k">while</span> (idade &lt; <span class="n">0</span> || idade &gt; <span class="n">120</span>);</pre>
+<div class="box tip"><b>Repare no ponto e vírgula</b><p>O <code>do...while</code> termina com <code>;</code> depois do parêntese.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">7 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Cuidado com o laço infinito</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Se a condição <b>nunca</b> ficar <code>false</code>, o laço não para: é um <b>laço infinito</b>. A página trava.</p>
+<p>Confira sempre se alguma coisa <b>dentro</b> do laço muda a condição.</p></div><div class="col"><pre class=""><span class="c">// ERRADO: i nunca muda</span>
+<span class="k">let</span> i = <span class="n">1</span>;
+<span class="k">while</span> (i &lt;= <span class="n">3</span>) {
+  console.log(i);
+}
+
+<span class="c">// CERTO: o passo muda o i</span>
+<span class="k">while</span> (i &lt;= <span class="n">3</span>) {
+  console.log(i);
+  i++;
+}</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">8 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>break e continue</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>break</code></b> encerra o laço na hora, mesmo que a condição ainda seja <code>true</code>.</p>
+<p><b><code>continue</code></b> pula o resto <b>desta</b> volta e vai para a próxima.</p></div><div class="col"><pre class=""><span class="k">for</span> (<span class="k">let</span> i = <span class="n">1</span>; i &lt;= <span class="n">6</span>; i++) {
+  <span class="k">if</span> (i === <span class="n">3</span>) {
+    <span class="k">continue</span>;  <span class="c">// pula o 3</span>
+  }
+  <span class="k">if</span> (i === <span class="n">5</span>) {
+    <span class="k">break</span>;     <span class="c">// para no 5</span>
+  }
+  console.log(i);
+}
+<span class="c">// mostra: 1, 2 e 4</span></pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">9 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Contador e acumulador no laço</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>contador</b> soma 1 a cada vez que algo acontece: <code>qtd++</code>.</p>
+<p>Um <b>acumulador</b> junta valores: <code>soma += valor</code>.</p>
+<p>Os dois começam <b>antes</b> do laço, com 0, e são usados <b>depois</b> dele.</p></div><div class="col"><pre class=""><span class="k">const</span> notas = [<span class="n">7</span>, <span class="n">4</span>, <span class="n">9</span>];
+<span class="k">let</span> soma = <span class="n">0</span>;
+<span class="k">let</span> abaixo = <span class="n">0</span>;
+<span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; <span class="n">3</span>; i++) {
+  soma += notas[i];
+  <span class="k">if</span> (notas[i] &lt; <span class="n">6</span>) {
+    abaixo++;
+  }
+}
+console.log(soma / <span class="n">3</span>, abaixo);</pre>
+<p class="muted">Os colchetes guardam uma lista de valores: é um array, da Aula 12. <code>notas[0]</code> é o primeiro.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">10 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Qual laço usar?</h2>
+  <div class="body"><div class="cols"><div class="col"><table><tr><th>Situação</th><th>Laço</th></tr><tr><td>sei quantas voltas: de 1 a 10, cada aluno</td><td><code>for</code></td></tr><tr><td>repete até algo acontecer</td><td><code>while</code></td></tr><tr><td>pergunta até a resposta servir</td><td><code>do...while</code></td></tr></table></div><div class="col"><div class="box goal"><b>O mesmo problema, três laços</b><p>Todo <code>for</code> pode virar <code>while</code>, e o contrário também. Escolha o que deixa o código <b>mais fácil de ler</b>.</p></div>
+<div class="box note"><b>Bloco sempre com chaves</b><p>Como no <code>if</code>, use sempre <code>{ }</code> e recue as linhas de dentro.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">11 / 25</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 07</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Laço</b> (loop)</td><td>estrutura que repete um bloco</td></tr><tr><td><b>Volta</b> (iteração)</td><td>cada repetição do bloco</td></tr><tr><td><b>for</b></td><td>laço com início, condição e passo</td></tr><tr><td><b>Contador</b></td><td>variável que conta: começa em 0 e soma 1</td></tr><tr><td><b>Acumulador</b></td><td>variável que junta valores: <code>soma += valor</code></td></tr><tr><td><b>Índice</b></td><td>o número que conta as voltas, quase sempre <code>i</code></td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">12 / 25</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 07</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>while</b></td><td>"enquanto": repete enquanto a condição for <code>true</code></td></tr><tr><td><b>do...while</b></td><td>roda o bloco e depois confere: pelo menos uma vez</td></tr><tr><td><b>Laço infinito</b></td><td>laço cuja condição nunca fica <code>false</code></td></tr><tr><td><b>break</b></td><td>encerra o laço na hora</td></tr><tr><td><b>continue</b></td><td>pula para a próxima volta</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">13 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 07</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Repetição</h4> <p>· rodar o mesmo bloco várias vezes</p></div></div><div class="srow"><div class="node"><h4>for</h4><p>sei quantas voltas</p><p><code>for (let i = 1; i &lt;= 10; i++)</code></p></div><div class="node"><h4>while</h4><p>enquanto for <code>true</code></p><p>depende do que acontece</p></div><div class="node"><h4>do...while</h4><p>pelo menos uma vez</p><p>perguntar até servir</p></div></div><div class="srow"><div class="node"><h4>break</h4><p>encerra o laço</p></div><div class="node"><h4>continue</h4><p>pula a volta</p></div><div class="node"><h4>Contador e acumulador</h4><p><code>qtd++</code> · <code>soma += valor</code></p><p>começam antes do laço</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">14 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 07</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Laço infinito</h4><p>nada muda a condição</p><p>a página trava</p></div><div class="node"><h4>Fronteira</h4><p><code>&lt;</code> ou <code>&lt;=</code>?</p><p>conte as voltas</p></div><div class="node"><h4>Zerar no lugar certo</h4><p>antes do laço</p><p>não dentro dele</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">15 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 07</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula07</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span> e responda às perguntas: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Volta 1: 62 s
+Volta 2: 64 s
+Volta 3: 66 s
+Volta 4: 68 s
+Volta 5: 70 s
+Média: 66 s
+Goles: 4</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">16 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O que aparece na tela</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre class="term">Senha do armário? <span class="in">12</span>
+Senha do armário? <span class="in">1234</span>
+Armário aberto!
+Ímpar: 1
+Ímpar: 3
+Ímpar: 5
+Ímpar: 7</pre></div><div class="col"><div class="box tip"><b>Teste o do...while</b><p>Rode de novo e erre a senha três vezes: a pergunta volta até você digitar <b>1234</b>.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">17 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// for: quando se sabe quantas voltas</span>
+<span class="k">const</span> voltas = <span class="n">5</span>;
+<span class="k">let</span> total = <span class="n">0</span>;
+<span class="k">for</span> (<span class="k">let</span> v = <span class="n">1</span>; v &lt;= voltas; v++) {
+  <span class="k">const</span> tempo = <span class="n">60</span> + v * <span class="n">2</span>;
+  total += tempo;
+  console.log(<span class="s">`Volta ${v}: ${tempo} s`</span>);
+}
+console.log(<span class="s">`Média: ${total / voltas} s`</span>);</pre></div><div class="col"><p>O <code>for</code> roda 5 voltas: <code>v</code> começa em 1, a condição <code>v &lt;= voltas</code> é conferida antes de cada volta e <code>v++</code> soma 1 no fim.</p>
+<p><code>total</code> <b>acumula</b> os tempos para a média.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">18 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre><span class="c">// while: repete enquanto a</span>
+<span class="c">// condição for true</span>
+<span class="k">let</span> agua = <span class="n">500</span>;   <span class="c">// mililitros</span>
+<span class="k">let</span> goles = <span class="n">0</span>;
+<span class="k">while</span> (agua &gt; <span class="n">0</span>) {
+  agua -= <span class="n">150</span>;
+  goles++;
+}
+console.log(<span class="s">`Goles: ${goles}`</span>);</pre></div><div class="col"><p>O <code>while</code> não sabe quantas voltas vai dar: repete <b>enquanto</b> ainda tem água.</p>
+<p>Cada gole tira 150 ml, e o contador <code>goles</code> conta as voltas: 4.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">19 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// do...while: roda pelo menos uma</span>
+<span class="c">// vez e só depois confere</span>
+<span class="k">let</span> senha;
+<span class="k">do</span> {
+  senha = prompt(<span class="s">"Senha do armário?"</span>);
+} <span class="k">while</span> (senha !== <span class="s">"1234"</span>);
+console.log(<span class="s">"Armário aberto!"</span>);</pre></div><div class="col"><p>O <code>do...while</code> pergunta <b>antes</b> de conferir: a senha é pedida pelo menos uma vez.</p>
+<p>Enquanto a resposta for diferente de <code>"1234"</code>, a pergunta volta.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">20 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// continue pula a volta;</span>
+<span class="c">// break encerra o laço</span>
+<span class="k">for</span> (<span class="k">let</span> n = <span class="n">1</span>; n &lt;= <span class="n">10</span>; n++) {
+  <span class="k">if</span> (n % <span class="n">2</span> === <span class="n">0</span>) {
+    <span class="k">continue</span>;   <span class="c">// pula os pares</span>
+  }
+  <span class="k">if</span> (n &gt; <span class="n">7</span>) {
+    <span class="k">break</span>;      <span class="c">// para ao chegar no 9</span>
+  }
+  console.log(<span class="s">`Ímpar: ${n}`</span>);
+}</pre></div><div class="col"><p><code>continue</code> pula o resto da volta: os pares não aparecem.</p>
+<p><code>break</code> encerra o laço inteiro: ao chegar no 9, o <code>for</code> para, mesmo antes do 10.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">21 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 07</span></div>
+  <h2>Parte 1 · Quantas voltas?</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><p>Sem rodar, escreva o que cada laço mostra.</p>
+<pre class=""><span class="c">// a)</span>
+<span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; <span class="n">3</span>; i++) {
+  console.log(i);
+}
+<span class="c">// b)</span>
+<span class="k">for</span> (<span class="k">let</span> i = <span class="n">10</span>; i &gt; <span class="n">0</span>; i -= <span class="n">4</span>) {
+  console.log(i);
+}</pre></div><div class="col"><pre class=""><span class="c">// c)</span>
+<span class="k">let</span> n = <span class="n">1</span>;
+<span class="k">while</span> (n &lt; <span class="n">20</span>) {
+  n *= <span class="n">3</span>;
+}
+console.log(n);
+<span class="c">// d)</span>
+<span class="k">let</span> k = <span class="n">5</span>;
+<span class="k">do</span> {
+  console.log(k);
+} <span class="k">while</span> (k &lt; <span class="n">5</span>);</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">22 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 07</span></div>
+  <h2>Parte 2 · Tabuada</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>tabuada.js</code>. O programa deve:</p>
+<ol><li>perguntar um <b>número</b> com <code>prompt</code>;</li><li>mostrar a tabuada desse número, de 1 a 10, com <code>for</code>;</li><li>no fim, mostrar a <b>soma</b> de todos os resultados.</li></ol></div><div class="col"><pre class="term">Número? 7
+7 x 1 = 7
+7 x 2 = 14
+...
+7 x 10 = 70
+Soma: 385</pre>
+<p class="muted">Um jeito possível de a tela ficar.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">23 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 07</span></div>
+  <h2>Adivinhe o número</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie <code>adivinhe.js</code>. O programa sorteia um número de 1 a 10 e pergunta até a pessoa acertar, dizendo se o número é <b>maior</b> ou <b>menor</b>. No fim, mostra em quantas tentativas acertou.</p></div><div class="col"><pre class="term">Seu palpite? 3
+É maior!
+Seu palpite? 9
+É menor!
+Seu palpite? 6
+Acertou em 3 tentativas</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">24 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 07</span></div>
+  <h2>Adivinhe o número: o sorteio</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>Math.floor(Math.random() * 10) + 1</code> sorteia de 1 a 10: <code>Math.random()</code> dá um número entre 0 e 1, e <code>Math.floor</code> tira a parte decimal.</p>
+<p>O resultado vai de 0 a 9; o <code>+ 1</code> leva para 1 a 10.</p></div><div class="col"><pre class=""><span class="k">const</span> secreto =
+  Math.floor(Math.random() * <span class="n">10</span>) + <span class="n">1</span>;</pre>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Alguma coisa dentro do laço muda a condição?</li><li>Contadores e acumuladores começam antes do laço?</li></ul>
+<div class="box goal"><b>Próxima aula</b><p>Aula 08 · Funções tradicionais, parâmetros e retorno</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 07</span><span class="pg">25 / 25</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

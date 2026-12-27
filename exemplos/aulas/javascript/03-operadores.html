@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 03 · Operadores aritméticos, relacionais, lógicos e de atribuição · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 03 · Operadores aritméticos, relacionais, lógicos e de atribuição</span>
+  <div class="bar-actions">
+    <a href="03-operadores.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">JavaScript</p>
+    <p class="num">Aula 03</p>
+    <h1>Operadores aritméticos, relacionais, lógicos e de atribuição</h1>
+    <div class="rule"></div>
+    <p class="sub">Fazer contas, comparar valores, juntar condições e encurtar a escrita: os operadores que transformam dados em respostas.</p>
+    <div class="meta"><span>Linguagem <b>JavaScript</b></span><span>Exemplo <b>operadores.js</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Objetivos</span><span class="num">Aula 03</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Fazer contas com os operadores <b>aritméticos</b>, inclusive <b>módulo</b> <code>%</code> e <b>potência</b> <code>**</code>.</li><li>Comparar valores com os operadores <b>relacionais</b> e saber por que usar <code>===</code>.</li><li>Juntar condições com <code>&amp;&amp;</code>, <code>||</code> e <code>!</code>.</li><li>Encurtar contas com <code>++</code>, <code>--</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>%=</code> e <code>**=</code>.</li></ol></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">2 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Operador e operando</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Um <b>operador</b> é um símbolo que faz uma operação: <code>+</code>, <code>&gt;</code>, <code>&amp;&amp;</code>. Os valores que ele usa se chamam <b>operandos</b>: em <code>a + b</code>, <code>a</code> e <code>b</code> são operandos.</p>
+<p>Juntos, operadores e operandos formam uma <b>expressão</b>: um pedaço de código que <b>dá um valor</b>.</p></div><div class="col"><pre class=""><span class="k">const</span> a = <span class="n">17</span>;
+<span class="k">const</span> b = <span class="n">5</span>;
+<span class="k">const</span> soma = a + b;   <span class="c">// 22</span>
+<span class="k">const</span> maior = a &gt; b;  <span class="c">// true</span></pre>
+<div class="memory"><div class="cell"><span class="label">soma</span><div class="val">22</div><div class="kind">number</div></div><div class="cell"><span class="label">maior</span><div class="val">true</div><div class="kind">boolean</div></div></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">3 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Operadores aritméticos</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><table><tr><th>Operador</th><th>Faz</th><th>Exemplo</th><th>Resultado</th></tr><tr><td><code>+</code></td><td>soma</td><td><code>17 + 5</code></td><td><code>22</code></td></tr><tr><td><code>-</code></td><td>subtração</td><td><code>17 - 5</code></td><td><code>12</code></td></tr><tr><td><code>*</code></td><td>multiplicação</td><td><code>17 * 5</code></td><td><code>85</code></td></tr><tr><td><code>/</code></td><td>divisão</td><td><code>17 / 5</code></td><td><code>3.4</code></td></tr></table></div><div class="col"><p>Em JavaScript, a divisão <code>/</code> sempre dá o resultado <b>com a parte decimal</b>: <code>17 / 5</code> é <code>3.4</code>.</p>
+<p>Para pegar só a parte inteira, use <code>Math.floor(17 / 5)</code>, que dá <code>3</code>.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">4 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Módulo e potência</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><table><tr><th>Operador</th><th>Faz</th><th>Exemplo</th><th>Resultado</th></tr><tr><td><code>%</code></td><td><b>módulo</b>: o resto da divisão</td><td><code>17 % 5</code></td><td><code>2</code></td></tr><tr><td><code>**</code></td><td><b>potência</b></td><td><code>2 ** 3</code></td><td><code>8</code></td></tr></table></div><div class="col"><p>O <b>módulo</b> <code>%</code> devolve <b>o que sobra</b> da divisão. Lê-se "17 módulo 5".</p>
+<p><b>Potência</b> é multiplicar o número por ele mesmo: <code>2 ** 3</code> é <code>2 * 2 * 2</code>.</p>
+<div class="box tip"><b>O <code>+</code> também junta textos</b><p>Com uma string, o <code>+</code> faz <b>concatenação</b>, como na Aula 02.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">5 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Para que serve o módulo</h2>
+  <div class="body"><div class="cols"><div class="col"><pre class="term">  17 | 5
+ -15   3   ← quociente
+  --
+   2       ← resto</pre>
+<p>O <b>quociente</b> 3 é só a parte inteira de 17 / 5. O <b>resto</b> 2 é <code>17 % 5</code>.</p></div><div class="col"><table><tr><th>Para quê</th><th>Exemplo</th></tr><tr><td>saber se é <b>par</b></td><td><code>n % 2 === 0</code></td></tr><tr><td>separar <b>horas e minutos</b></td><td><code>130 % 60</code> = 10 min</td></tr><tr><td>pegar o <b>último dígito</b></td><td><code>437 % 10</code> = 7</td></tr><tr><td>repetir em <b>ciclo</b></td><td><code>dia % 7</code> volta a 0 a cada semana</td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">6 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Operadores relacionais</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Eles <b>comparam</b> dois valores e respondem sempre <code>true</code> ou <code>false</code>.</p></div><div class="col"><table><tr><th>Operador</th><th>Pergunta</th><th>Exemplo</th></tr><tr><td><code>&gt;</code></td><td>maior?</td><td><code>17 &gt; 5</code> → <code>true</code></td></tr><tr><td><code>&lt;</code></td><td>menor?</td><td><code>17 &lt; 5</code> → <code>false</code></td></tr><tr><td><code>&gt;=</code></td><td>maior ou igual?</td><td><code>6 &gt;= 6</code> → <code>true</code></td></tr><tr><td><code>&lt;=</code></td><td>menor ou igual?</td><td><code>17 &lt;= 5</code> → <code>false</code></td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">7 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Igual e diferente: === e !==</h2>
+  <div class="body"><div class="cols"><div class="col"><div class="box goal"><b>Use === e !==</b><p><code>===</code> é a <b>igualdade estrita</b>: compara o valor <b>e o tipo</b>. <code>==</code> converte os tipos antes (coerção): <code>5 == "5"</code> dá <code>true</code>.</p></div></div><div class="col"><table><tr><th>Operador</th><th>Pergunta</th><th>Exemplo</th></tr><tr><td><code>===</code></td><td>igual e do mesmo tipo?</td><td><code>5 === "5"</code> → <code>false</code></td></tr><tr><td><code>!==</code></td><td>diferente?</td><td><code>5 !== 8</code> → <code>true</code></td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">8 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Operadores lógicos: &amp;&amp;, || e !</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Juntam respostas <code>true</code> ou <code>false</code> numa só.</p>
+<ul><li><code>&amp;&amp;</code> (<b>E</b>): <code>true</code> só se <b>as duas</b> forem <code>true</code>.</li><li><code>||</code> (<b>OU</b>): <code>true</code> se <b>pelo menos uma</b> for <code>true</code>.</li><li><code>!</code> (<b>NÃO</b>): <b>inverte</b> a resposta.</li></ul></div><div class="col"><pre class=""><span class="c">// 16 anos ou mais E ingresso</span>
+<span class="k">const</span> entra =
+  idade &gt;= <span class="n">16</span> &amp;&amp; temIngresso;
+<span class="c">// domingo (0) OU sábado (6)</span>
+<span class="k">const</span> folga =
+  dia === <span class="n">0</span> || dia === <span class="n">6</span>;
+<span class="c">// NÃO é folga</span>
+<span class="k">const</span> util = !folga;</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">9 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Tabela-verdade</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A <b>tabela-verdade</b> mostra todas as combinações possíveis de <code>true</code> e <code>false</code> de uma operação lógica.</p>
+<p>Leia uma linha por vez: com A e B daquela linha, cada coluna mostra o resultado.</p></div><div class="col"><table><tr><th>A</th><th>B</th><th>A <code>&amp;&amp;</code> B</th><th>A <code>||</code> B</th><th><code>!</code>A</th></tr><tr><td><code>true</code></td><td><code>true</code></td><td><code>true</code></td><td><code>true</code></td><td><code>false</code></td></tr><tr><td><code>true</code></td><td><code>false</code></td><td><code>false</code></td><td><code>true</code></td><td><code>false</code></td></tr><tr><td><code>false</code></td><td><code>true</code></td><td><code>false</code></td><td><code>true</code></td><td><code>true</code></td></tr><tr><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td><td><code>true</code></td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">10 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Atribuição composta: contas mais curtas</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Quando a conta usa <b>a própria variável</b>, dá para escrever mais curto. Isso se chama <b>atribuição composta</b>.</p>
+<p>Somar 1 se chama <b>incremento</b> (<code>++</code>); tirar 1, <b>decremento</b> (<code>--</code>).</p>
+<p>São muito usados em <b>contadores</b> e <b>placares</b>.</p></div><div class="col"><table><tr><th>Curto</th><th>É o mesmo que</th><th>Se <code>p</code> valia 10</th></tr><tr><td><code>p++</code></td><td><code>p = p + 1</code></td><td><code>11</code></td></tr><tr><td><code>p--</code></td><td><code>p = p - 1</code></td><td><code>9</code></td></tr><tr><td><code>p += 5</code></td><td><code>p = p + 5</code></td><td><code>15</code></td></tr><tr><td><code>p -= 3</code></td><td><code>p = p - 3</code></td><td><code>7</code></td></tr><tr><td><code>p *= 2</code></td><td><code>p = p * 2</code></td><td><code>20</code></td></tr><tr><td><code>p /= 2</code></td><td><code>p = p / 2</code></td><td><code>5</code></td></tr><tr><td><code>p %= 3</code></td><td><code>p = p % 3</code></td><td><code>1</code></td></tr><tr><td><code>p **= 2</code></td><td><code>p = p ** 2</code></td><td><code>100</code></td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">11 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Precedência: quem vem primeiro</h2>
+  <div class="body"><div class="cols"><div class="col"><p><b>Precedência</b> é a ordem em que os operadores são calculados, como na matemática. Na dúvida, use <b>parênteses</b>: o que está dentro deles vem primeiro.</p></div><div class="col"><table><tr><th>Ordem</th><th>Operadores</th></tr><tr><td>1º</td><td><code>( )</code> parênteses</td></tr><tr><td>2º</td><td><code>**</code> potência</td></tr><tr><td>3º</td><td><code>*</code> <code>/</code> <code>%</code></td></tr><tr><td>4º</td><td><code>+</code> <code>-</code></td></tr><tr><td>5º</td><td><code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code></td></tr><tr><td>6º</td><td><code>===</code> <code>!==</code></td></tr><tr><td>7º</td><td><code>&amp;&amp;</code>, depois <code>||</code></td></tr><tr><td>8º</td><td><code>=</code> <code>+=</code> e os outros de atribuição</td></tr></table></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">12 / 26</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 03</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Operador / operando</b></td><td>símbolo que faz a operação / cada valor que ele usa</td></tr><tr><td><b>Expressão</b></td><td>pedaço de código que dá um valor: <code>a + b</code></td></tr><tr><td><b>Módulo</b></td><td>o operador <code>%</code>: o resto da divisão, <code>17 % 5</code> = 2</td></tr><tr><td><b>Potência</b></td><td>o operador <code>**</code>: <code>2 ** 3</code> = 8</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">13 / 26</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Vocabulário</span><span class="num">Aula 03</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Operador relacional</b></td><td>compara e responde <code>true</code> ou <code>false</code>: <code>&gt;</code>, <code>===</code>…</td></tr><tr><td><b>Igualdade estrita</b></td><td><code>===</code>: compara o valor e o tipo, sem converter</td></tr><tr><td><b>Operador lógico</b></td><td>junta respostas: <code>&amp;&amp;</code> (E), <code>||</code> (OU), <code>!</code> (NÃO)</td></tr><tr><td><b>Tabela-verdade</b></td><td>tabela com todas as combinações de <code>true</code> e <code>false</code> de uma operação lógica</td></tr><tr><td><b>Atribuição composta</b></td><td>conta e guarda de uma vez: <code>+=</code>, <code>*=</code>, <code>%=</code>…</td></tr><tr><td><b>Incremento / decremento</b></td><td>somar 1 (<code>++</code>) / tirar 1 (<code>--</code>)</td></tr><tr><td><b>Precedência</b></td><td>a ordem em que os operadores são calculados</td></tr></table></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">14 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 03</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Operadores</h4> <p>· transformam valores em novos valores</p></div></div><div class="srow"><div class="node"><h4>Aritméticos</h4><p>dão um <b>número</b></p><p><code>+ - * /</code> <code>%</code> (módulo) <code>**</code> (potência)</p></div><div class="node"><h4>Relacionais</h4><p>dão <code>true</code> ou <code>false</code></p><p><code>&gt; &lt; &gt;= &lt;= === !==</code></p></div><div class="node"><h4>Lógicos</h4><p>juntam respostas</p><p><code>&amp;&amp;</code> <code>||</code> <code>!</code></p></div></div><div class="srow"><div class="node"><h4>Atribuição composta</h4><p>conta com a própria variável</p><p><code>p += 3</code> <code>p %= 7</code> <code>p **= 2</code></p></div><div class="node"><h4>Incremento e decremento</h4><p>soma ou tira 1</p><p><code>p++</code> <code>p--</code></p></div><div class="node"><h4>Precedência</h4><p>parênteses primeiro</p><p><code>(a + b) * 2</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">15 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Resumo esquematizado</span><span class="num">Aula 03</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns com operadores</p></div></div><div class="srow"><div class="node"><h4>=== ou ==</h4><p><code>===</code> não converte o tipo</p><p><code>5 === "5"</code> → <code>false</code></p></div><div class="node"><h4>/ em JavaScript</h4><p>dá a parte decimal</p><p><code>Math.floor</code> para o inteiro</p></div><div class="node"><h4>= ou ===</h4><p><code>=</code> guarda · <code>===</code> compara</p><p><code>nota === 10</code></p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">16 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 03</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>JSAula03</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Soma: 22
+Subtração: 12
+Multiplicação: 85
+Divisão: 3.4
+Módulo (resto): 2
+Potência: 8
+17 &gt; 5: true
+17 &lt;= 5: false
+5 === '5': false
+5 == '5': true
+5 !== 8: true</pre></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">17 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O que aparece na tela</h2>
+  <div class="body"><div class="cols"><div class="col"><pre class="term">E: false
+OU: true
+NÃO: true
+Placar: 6
+Depois: 8
+No fim: 1
+Menos um: 0</pre></div><div class="col"><div class="box tip"><b>Rode de novo com outros números</b><p>Troque <code>a</code> e <code>b</code> por <b>20</b> e <b>4</b>: o resto vira 0. Depois troque <code>noTempo</code> para <code>true</code> e veja o <code>&amp;&amp;</code> mudar.</p></div>
+<div class="box goal"><b>Siga o placar</b><p>0 → 3 → 5 → <b>6</b>. Tira 2 e dobra: <b>8</b>. Ao quadrado, 64; 64 % 7 é <b>1</b>. Menos um: <b>0</b>.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">18 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// ARITMÉTICOS: fazem contas</span>
+<span class="k">const</span> a = <span class="n">17</span>;
+<span class="k">const</span> b = <span class="n">5</span>;
+console.log(<span class="s">"Soma:"</span>, a + b);
+console.log(<span class="s">"Subtração:"</span>, a - b);
+console.log(<span class="s">"Multiplicação:"</span>, a * b);
+console.log(<span class="s">"Divisão:"</span>, a / b);
+console.log(<span class="s">"Módulo (resto):"</span>, a % b);
+console.log(<span class="s">"Potência:"</span>, <span class="n">2</span> ** <span class="n">3</span>);</pre></div><div class="col"><p>Os aritméticos fazem contas com <code>a</code> (17) e <code>b</code> (5).</p>
+<p>A divisão dá <code>3.4</code>, com a parte decimal; o módulo dá <code>2</code>, o resto. <code>2 ** 3</code> é 2 × 2 × 2 = 8.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">19 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// RELACIONAIS: respondem true ou false</span>
+console.log(<span class="s">"17 &gt; 5:"</span>, a &gt; b);
+console.log(<span class="s">"17 &lt;= 5:"</span>, a &lt;= b);
+console.log(<span class="s">"5 === '5':"</span>, <span class="n">5</span> === <span class="s">"5"</span>);
+console.log(<span class="s">"5 == '5':"</span>, <span class="n">5</span> == <span class="s">"5"</span>);
+console.log(<span class="s">"5 !== 8:"</span>, <span class="n">5</span> !== <span class="n">8</span>);</pre></div><div class="col"><p>Os relacionais respondem <code>true</code> ou <code>false</code>.</p>
+<p><code>5 === "5"</code> é <code>false</code>: os tipos são diferentes (número e texto). <code>5 == "5"</code> converte antes e dá <code>true</code>: por isso se usa <code>===</code>.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">20 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// LÓGICOS: juntam respostas</span>
+<span class="k">const</span> temBola = <span class="n">true</span>;
+<span class="k">const</span> noTempo = <span class="n">false</span>;
+console.log(<span class="s">"E:"</span>, temBola &amp;&amp; noTempo);
+console.log(<span class="s">"OU:"</span>, temBola || noTempo);
+console.log(<span class="s">"NÃO:"</span>, !noTempo);</pre></div><div class="col"><p><code>temBola &amp;&amp; noTempo</code> é <code>false</code>: o E exige as duas.</p>
+<p>O <code>||</code> se contenta com uma: <code>true</code>. <code>!noTempo</code> inverte o <code>false</code>: <code>true</code>.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">21 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-left"><div class="col"><pre><span class="c">// ATRIBUIÇÃO: conta com a</span>
+<span class="c">// própria variável</span>
+<span class="k">let</span> pontos = <span class="n">0</span>;
+pontos += <span class="n">3</span>;    <span class="c">// cesta de três</span>
+pontos += <span class="n">2</span>;    <span class="c">// cesta de dois</span>
+pontos++;       <span class="c">// lance livre</span>
+console.log(<span class="s">"Placar:"</span>, pontos);
+pontos -= <span class="n">2</span>;    <span class="c">// a arbitragem anulou</span>
+pontos *= <span class="n">2</span>;    <span class="c">// rodada dobrada</span>
+console.log(<span class="s">"Depois:"</span>, pontos);</pre></div><div class="col"><p>O placar começa em 0. <code>+= 3</code> e <code>+= 2</code> somam as cestas; <code>++</code> soma o lance livre: 6.</p>
+<p><code>-= 2</code> tira 2 e <code>*= 2</code> dobra: 8.</p></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">22 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wide-left"><div class="col"><pre>pontos **= <span class="n">2</span>;   <span class="c">// ao quadrado</span>
+pontos %= <span class="n">7</span>;    <span class="c">// fica o resto por 7</span>
+console.log(<span class="s">"No fim:"</span>, pontos);
+pontos--;
+console.log(<span class="s">"Menos um:"</span>, pontos);</pre></div><div class="col"><p><code>**= 2</code> eleva ao quadrado: 64. <code>%= 7</code> guarda o resto de 64 por 7: 1. <code>--</code> tira 1: 0.</p>
+<div class="box tip"><b>Siga com o dedo</b><p>Escreva no caderno o valor de <code>pontos</code> depois de cada linha. Depois confira com o que o vsx mostrou.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">23 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 03</span></div>
+  <h2>Parte 1 · Calcule sem o computador</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Considere <code>const a = 10</code>, <code>const b = 3</code> e <code>const ok = true</code>. Escreva o resultado.</p>
+<div class="fill"><div>a) <code>a + b * 2</code></div><div class="blank"></div><div>b) <code>a % b</code></div><div class="blank"></div><div>c) <code>a / 4</code></div><div class="blank"></div><div>d) <code>b ** 2</code></div><div class="blank"></div><div>e) <code>a &gt; b &amp;&amp; b &gt; 5</code></div><div class="blank"></div></div></div><div class="col"><div class="fill"><div>f) <code>a &gt; b || b &gt; 5</code></div><div class="blank"></div><div>g) <code>!ok</code></div><div class="blank"></div><div>h) <code>a % 2 === 0</code></div><div class="blank"></div><div>i) <code>"10" === a</code></div><div class="blank"></div><div>j) <code>"10" == a</code></div><div class="blank"></div></div>
+<div class="box note"><b>Atenção na letra a</b><p>Multiplicação vem <b>antes</b> da soma. Olhe a tabela de precedência.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">24 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Exercício</span><span class="num">Aula 03</span></div>
+  <h2>Parte 2 · Tempo de tela</h2>
+  <div class="body"><div class="cols"><div class="col"><p>Crie no vsx o arquivo <code>tempo.js</code>. O programa deve:</p>
+<ol><li>guardar os <b>minutos</b> que um aluno passou no celular no dia: 200;</li><li>mostrar esse tempo em <b>horas e minutos</b>, usando <code>Math.floor</code> e <code>%</code>;</li><li>guardar numa variável se o tempo <b>passou de 3 horas</b> (180 minutos) e mostrar;</li><li>somar <b>30 minutos de bônus</b> com <code>+=</code> e mostrar o novo total;</li><li>mostrar se o novo total é <b>par</b>, usando <code>%</code> e <code>===</code>.</li></ol></div><div class="col"><pre class="term">Isso é 3 h e 20 min
+Passou de 3 horas? true
+Com o bônus: 230 minutos
+É par? true</pre>
+<p class="muted small">Um jeito possível de a tela ficar.</p>
+<div class="box tip"><b>Dica</b><p>As horas são <code>Math.floor(minutos / 60)</code>; o que sobra, <code>minutos % 60</code>.</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">25 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>JavaScript<span class="sec">Desafio</span><span class="num">Aula 03</span></div>
+  <h2>Quanto vale no final?</h2>
+  <div class="body"><div class="cols"><div class="col"><pre class=""><span class="k">let</span> x = <span class="n">4</span>;
+x += <span class="n">6</span>;
+x *= <span class="n">3</span>;
+x--;
+x %= <span class="n">7</span>;
+x **= <span class="n">2</span>;
+x = x - <span class="n">2</span> * x;
+console.log(x);
+console.log(x &lt; <span class="n">0</span> &amp;&amp;
+  x % <span class="n">2</span> === <span class="n">0</span>);</pre></div><div class="col"><p>Sem rodar, descubra o valor de <code>x</code> depois de cada linha. Monte uma tabela no caderno, linha por linha, e só depois confira no vsx.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Usei <code>%</code> para o resto e <code>Math.floor</code> para a parte inteira?</li><li>Comparei com <code>===</code> e <code>!==</code>?</li><li>Usei parênteses quando a ordem podia confundir?</li></ul>
+<div class="box goal"><b>Próxima aula</b><p>Aula 04 · Operador ternário e template strings</p></div></div></div></div>
+  <div class="foot"><span>JavaScript · Aula 03</span><span class="pg">26 / 26</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

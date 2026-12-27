@@ -284,52 +284,624 @@
       "id": "javascript",
       "name": "JavaScript",
       "ext": "js",
+      "discipline": "JavaScript",
       "items": [
         {
-          "name": "Condicionais",
-          "about": "if, else if, switch, ternário, ?? e ?.",
-          "path": "javascript/condicionais",
-          "folder": "ProjetoExemploJavaScriptCondicionais",
-          "open": "condicionais.js",
+          "name": "Aula 01 · Declaração de variáveis: var, let e const",
+          "about": "Guardar valores com nome: quando o valor pode mudar, quando não pode e por que o var ficou para trás.",
+          "path": "aulas/javascript/01-variaveis",
+          "folder": "JSAula01",
+          "open": "variaveis.js",
           "files": [
-            "condicionais.js"
-          ]
+            "variaveis.js"
+          ],
+          "aula": 1,
+          "roda": "sim",
+          "page": "aulas/javascript/01-variaveis.html",
+          "pdf": "aulas/javascript/01-variaveis.pdf"
         },
         {
-          "name": "Laços de repetição",
-          "about": "for, for...of, for...in, while, do...while, break e continue",
-          "path": "javascript/lacos",
-          "folder": "ProjetoExemploJavaScriptLacos",
-          "open": "lacos.js",
+          "name": "Aula 02 · Tipos de dados e conversão de tipos",
+          "about": "Texto, número, verdadeiro ou falso: o tipo decide o que dá para fazer com o valor, e às vezes é preciso trocar.",
+          "path": "aulas/javascript/02-tipos",
+          "folder": "JSAula02",
+          "open": "tipos.js",
           "files": [
-            "lacos.js"
-          ]
+            "tipos.js"
+          ],
+          "aula": 2,
+          "roda": "sim",
+          "page": "aulas/javascript/02-tipos.html",
+          "pdf": "aulas/javascript/02-tipos.pdf"
         },
         {
-          "name": "Projeto completo",
-          "about": "Um quiz com pontuação, em HTML, CSS e JavaScript",
-          "path": "javascript/projeto",
-          "folder": "ProjetoExemploJavaScriptCompleto",
+          "name": "Aula 03 · Operadores aritméticos, relacionais, lógicos e de atribuição",
+          "about": "Fazer contas, comparar valores, juntar condições e encurtar a escrita: os operadores que transformam dados em respostas.",
+          "path": "aulas/javascript/03-operadores",
+          "folder": "JSAula03",
+          "open": "operadores.js",
+          "files": [
+            "operadores.js"
+          ],
+          "aula": 3,
+          "roda": "sim",
+          "page": "aulas/javascript/03-operadores.html",
+          "pdf": "aulas/javascript/03-operadores.pdf"
+        },
+        {
+          "name": "Aula 04 · Operador ternário e template strings",
+          "about": "Escolher entre dois valores numa linha só e montar textos com variáveis no meio, sem somar pedaços.",
+          "path": "aulas/javascript/04-ternario-template",
+          "folder": "JSAula04",
+          "open": "ingresso.js",
+          "files": [
+            "ingresso.js"
+          ],
+          "aula": 4,
+          "roda": "sim",
+          "page": "aulas/javascript/04-ternario-template.html",
+          "pdf": "aulas/javascript/04-ternario-template.pdf"
+        },
+        {
+          "name": "Aula 05 · Entrada e saída de dados",
+          "about": "Perguntar com prompt, converter a resposta e mostrar o resultado no console ou numa janela.",
+          "path": "aulas/javascript/05-entrada-saida",
+          "folder": "JSAula05",
+          "open": "cantina.js",
+          "files": [
+            "cantina.js"
+          ],
+          "aula": 5,
+          "roda": "sim",
+          "page": "aulas/javascript/05-entrada-saida.html",
+          "pdf": "aulas/javascript/05-entrada-saida.pdf"
+        },
+        {
+          "name": "Aula 06 · Estruturas condicionais",
+          "about": "if, else, else if e switch: o programa escolhe o caminho de acordo com as condições.",
+          "path": "aulas/javascript/06-condicionais",
+          "folder": "JSAula06",
+          "open": "boletim.js",
+          "files": [
+            "boletim.js"
+          ],
+          "aula": 6,
+          "roda": "sim",
+          "page": "aulas/javascript/06-condicionais.html",
+          "pdf": "aulas/javascript/06-condicionais.pdf"
+        },
+        {
+          "name": "Aula 07 · Estruturas de repetição",
+          "about": "for, while e do...while: repetir um bloco sem copiar código, com break e continue para controlar as voltas.",
+          "path": "aulas/javascript/07-repeticao",
+          "folder": "JSAula07",
+          "open": "treino.js",
+          "files": [
+            "treino.js"
+          ],
+          "aula": 7,
+          "roda": "sim",
+          "page": "aulas/javascript/07-repeticao.html",
+          "pdf": "aulas/javascript/07-repeticao.pdf"
+        },
+        {
+          "name": "Aula 08 · Funções tradicionais, parâmetros e retorno",
+          "about": "Dar nome a um pedaço de código, chamar quantas vezes quiser e receber um resultado de volta.",
+          "path": "aulas/javascript/08-funcoes",
+          "folder": "JSAula08",
+          "open": "pizzaria.js",
+          "files": [
+            "pizzaria.js"
+          ],
+          "aula": 8,
+          "roda": "sim",
+          "page": "aulas/javascript/08-funcoes.html",
+          "pdf": "aulas/javascript/08-funcoes.pdf"
+        },
+        {
+          "name": "Aula 09 · Arrow Functions",
+          "about": "O jeito curto de escrever funções: a seta =>, o return implícito e quando preferir cada forma.",
+          "path": "aulas/javascript/09-arrow-functions",
+          "folder": "JSAula09",
+          "open": "academia.js",
+          "files": [
+            "academia.js"
+          ],
+          "aula": 9,
+          "roda": "sim",
+          "page": "aulas/javascript/09-arrow-functions.html",
+          "pdf": "aulas/javascript/09-arrow-functions.pdf"
+        },
+        {
+          "name": "Aula 10 · Callbacks",
+          "about": "Passar uma função para outra função chamar depois: a base dos eventos, dos métodos de array e do código assíncrono.",
+          "path": "aulas/javascript/10-callbacks",
+          "folder": "JSAula10",
+          "open": "cozinha.js",
+          "files": [
+            "cozinha.js"
+          ],
+          "aula": 10,
+          "roda": "sim",
+          "page": "aulas/javascript/10-callbacks.html",
+          "pdf": "aulas/javascript/10-callbacks.pdf"
+        },
+        {
+          "name": "Aula 11 · Escopo, hoisting e closures",
+          "about": "Onde cada variável existe, o que o JavaScript \"sobe\" antes de rodar e funções que lembram as variáveis de fora.",
+          "path": "aulas/javascript/11-escopo-closures",
+          "folder": "JSAula11",
+          "open": "placar.js",
+          "files": [
+            "placar.js"
+          ],
+          "aula": 11,
+          "roda": "sim",
+          "page": "aulas/javascript/11-escopo-closures.html",
+          "pdf": "aulas/javascript/11-escopo-closures.pdf"
+        },
+        {
+          "name": "Aula 12 · Arrays e manipulação de elementos",
+          "about": "Guardar uma lista de valores com um só nome, pegar cada um pela posição e percorrer a lista inteira.",
+          "path": "aulas/javascript/12-arrays",
+          "folder": "JSAula12",
+          "open": "playlist.js",
+          "files": [
+            "playlist.js"
+          ],
+          "aula": 12,
+          "roda": "sim",
+          "page": "aulas/javascript/12-arrays.html",
+          "pdf": "aulas/javascript/12-arrays.pdf"
+        },
+        {
+          "name": "Aula 13 · Métodos push, pop, shift, unshift, slice e splice",
+          "about": "Colocar e tirar elementos no começo, no fim e no meio da lista, e copiar um pedaço sem mexer no original.",
+          "path": "aulas/javascript/13-metodos-array",
+          "folder": "JSAula13",
+          "open": "fila.js",
+          "files": [
+            "fila.js"
+          ],
+          "aula": 13,
+          "roda": "sim",
+          "page": "aulas/javascript/13-metodos-array.html",
+          "pdf": "aulas/javascript/13-metodos-array.pdf"
+        },
+        {
+          "name": "Aula 14 · Métodos forEach, map, filter e reduce",
+          "about": "Percorrer, transformar, filtrar e resumir uma lista entregando um callback para cada elemento.",
+          "path": "aulas/javascript/14-foreach-map-filter-reduce",
+          "folder": "JSAula14",
+          "open": "notas.js",
+          "files": [
+            "notas.js"
+          ],
+          "aula": 14,
+          "roda": "sim",
+          "page": "aulas/javascript/14-foreach-map-filter-reduce.html",
+          "pdf": "aulas/javascript/14-foreach-map-filter-reduce.pdf"
+        },
+        {
+          "name": "Aula 15 · Métodos find, findIndex e includes",
+          "about": "Procurar na lista: saber se um valor está lá, achar o primeiro que passa num teste e descobrir a posição dele.",
+          "path": "aulas/javascript/15-find-includes",
+          "folder": "JSAula15",
+          "open": "biblioteca.js",
+          "files": [
+            "biblioteca.js"
+          ],
+          "aula": 15,
+          "roda": "sim",
+          "page": "aulas/javascript/15-find-includes.html",
+          "pdf": "aulas/javascript/15-find-includes.pdf"
+        },
+        {
+          "name": "Aula 16 · Objetos literais, propriedades e métodos",
+          "about": "Guardar as informações de uma coisa num valor só, com um nome para cada parte, e dar ações a esse valor.",
+          "path": "aulas/javascript/16-objetos",
+          "folder": "JSAula16",
+          "open": "ficha.js",
+          "files": [
+            "ficha.js"
+          ],
+          "aula": 16,
+          "roda": "sim",
+          "page": "aulas/javascript/16-objetos.html",
+          "pdf": "aulas/javascript/16-objetos.pdf"
+        },
+        {
+          "name": "Aula 17 · Object.keys, Object.values e Object.entries",
+          "about": "Transformar um objeto em array para usar nele tudo o que você já sabe fazer com listas.",
+          "path": "aulas/javascript/17-object-keys-values-entries",
+          "folder": "JSAula17",
+          "open": "votacao.js",
+          "files": [
+            "votacao.js"
+          ],
+          "aula": 17,
+          "roda": "sim",
+          "page": "aulas/javascript/17-object-keys-values-entries.html",
+          "pdf": "aulas/javascript/17-object-keys-values-entries.pdf"
+        },
+        {
+          "name": "Aula 18 · Desestruturação, Spread e Rest",
+          "about": "Tirar partes de objetos e arrays em uma linha, espalhar listas e juntar o que sobra.",
+          "path": "aulas/javascript/18-desestruturacao-spread-rest",
+          "folder": "JSAula18",
+          "open": "viagem.js",
+          "files": [
+            "viagem.js"
+          ],
+          "aula": 18,
+          "roda": "sim",
+          "page": "aulas/javascript/18-desestruturacao-spread-rest.html",
+          "pdf": "aulas/javascript/18-desestruturacao-spread-rest.pdf"
+        },
+        {
+          "name": "Aula 19 · Sets e Maps",
+          "about": "Duas coleções novas: o Set guarda cada valor uma vez só; o Map guarda pares com qualquer tipo de chave.",
+          "path": "aulas/javascript/19-sets-maps",
+          "folder": "JSAula19",
+          "open": "inscricoes.js",
+          "files": [
+            "inscricoes.js"
+          ],
+          "aula": 19,
+          "roda": "sim",
+          "page": "aulas/javascript/19-sets-maps.html",
+          "pdf": "aulas/javascript/19-sets-maps.pdf"
+        },
+        {
+          "name": "Aula 20 · Manipulação de strings e datas",
+          "about": "Limpar, cortar, procurar e trocar partes de um texto, e montar datas no formato brasileiro.",
+          "path": "aulas/javascript/20-strings-datas",
+          "folder": "JSAula20",
+          "open": "cracha.js",
+          "files": [
+            "cracha.js"
+          ],
+          "aula": 20,
+          "roda": "sim",
+          "page": "aulas/javascript/20-strings-datas.html",
+          "pdf": "aulas/javascript/20-strings-datas.pdf"
+        },
+        {
+          "name": "Aula 21 · Introdução ao DOM e seleção de elementos",
+          "about": "Como o JavaScript enxerga a página e encontra os elementos que vai ler ou mudar.",
+          "path": "aulas/javascript/21-dom-selecao",
+          "folder": "JSAula21",
           "open": "index.html",
           "files": [
-            "index.html",
-            "perguntas.js",
-            "quiz.js",
-            "style.css"
-          ]
+            "app.js",
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 21,
+          "roda": "sim",
+          "page": "aulas/javascript/21-dom-selecao.html",
+          "pdf": "aulas/javascript/21-dom-selecao.pdf"
         },
         {
-          "name": "Banco de dados",
-          "about": "Lista de tarefas num banco SQLite, em banco/tarefas.db. Precisa de internet",
-          "path": "javascript/banco",
-          "folder": "ProjetoExemploJavaScriptBanco",
+          "name": "Aula 22 · Manipulação de conteúdo, atributos e estilos",
+          "about": "Depois de achar o elemento, mudar o que ele mostra, os atributos da tag e a aparência.",
+          "path": "aulas/javascript/22-conteudo-atributos-estilos",
+          "folder": "JSAula22",
           "open": "index.html",
           "files": [
-            "banco.js",
-            "index.html",
-            "style.css",
+            "app.js",
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 22,
+          "roda": "sim",
+          "page": "aulas/javascript/22-conteudo-atributos-estilos.html",
+          "pdf": "aulas/javascript/22-conteudo-atributos-estilos.pdf"
+        },
+        {
+          "name": "Aula 23 · Manipulação de classes com classList",
+          "about": "Trocar a aparência ligando e desligando classes do CSS, em vez de mudar estilo por estilo.",
+          "path": "aulas/javascript/23-classlist",
+          "folder": "JSAula23",
+          "open": "index.html",
+          "files": [
+            "app.js",
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 23,
+          "roda": "sim",
+          "page": "aulas/javascript/23-classlist.html",
+          "pdf": "aulas/javascript/23-classlist.pdf"
+        },
+        {
+          "name": "Aula 24 · Criação, inserção e remoção de elementos",
+          "about": "Montar partes da página pelo JavaScript: criar tags novas, colocar no lugar certo e tirar o que sobra.",
+          "path": "aulas/javascript/24-criar-inserir-remover",
+          "folder": "JSAula24",
+          "open": "index.html",
+          "files": [
+            "app.js",
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 24,
+          "roda": "sim",
+          "page": "aulas/javascript/24-criar-inserir-remover.html",
+          "pdf": "aulas/javascript/24-criar-inserir-remover.pdf"
+        },
+        {
+          "name": "Aula 25 · Eventos com addEventListener",
+          "about": "Fazer a página reagir ao que a pessoa faz: um clique chama uma função, e a tela muda.",
+          "path": "aulas/javascript/25-addeventlistener",
+          "folder": "JSAula25",
+          "open": "index.html",
+          "files": [
+            "app.js",
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 25,
+          "roda": "sim",
+          "page": "aulas/javascript/25-addeventlistener.html",
+          "pdf": "aulas/javascript/25-addeventlistener.pdf"
+        },
+        {
+          "name": "Aula 26 · Eventos de mouse, teclado e formulários",
+          "about": "Reagir ao que se digita, às teclas, ao mouse e ao envio de um formulário, usando o objeto do evento.",
+          "path": "aulas/javascript/26-eventos-mouse-teclado-form",
+          "folder": "JSAula26",
+          "open": "index.html",
+          "files": [
+            "app.js",
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 26,
+          "roda": "sim",
+          "page": "aulas/javascript/26-eventos-mouse-teclado-form.html",
+          "pdf": "aulas/javascript/26-eventos-mouse-teclado-form.pdf"
+        },
+        {
+          "name": "Aula 27 · \"Propagação de eventos: bubbling e capturing\"",
+          "about": "O caminho que um clique faz pela árvore do DOM, e como ouvir na ida, na volta ou parar no meio.",
+          "path": "aulas/javascript/27-propagacao",
+          "folder": "JSAula27",
+          "open": "index.html",
+          "files": [
+            "app.js",
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 27,
+          "roda": "sim",
+          "page": "aulas/javascript/27-propagacao.html",
+          "pdf": "aulas/javascript/27-propagacao.pdf"
+        },
+        {
+          "name": "Aula 28 · Delegação de eventos",
+          "about": "Um ouvinte só, no elemento pai, cuidando de todos os filhos, até dos que forem criados depois.",
+          "path": "aulas/javascript/28-delegacao",
+          "folder": "JSAula28",
+          "open": "index.html",
+          "files": [
+            "app.js",
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 28,
+          "roda": "sim",
+          "page": "aulas/javascript/28-delegacao.html",
+          "pdf": "aulas/javascript/28-delegacao.pdf"
+        },
+        {
+          "name": "Aula 29 · Validação de formulários",
+          "about": "Conferir o que foi digitado antes de aceitar, mostrando ao lado de cada campo o que está errado.",
+          "path": "aulas/javascript/29-validacao",
+          "folder": "JSAula29",
+          "open": "index.html",
+          "files": [
+            "app.js",
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 29,
+          "roda": "sim",
+          "page": "aulas/javascript/29-validacao.html",
+          "pdf": "aulas/javascript/29-validacao.pdf"
+        },
+        {
+          "name": "Aula 30 · Manipulação de dados com JSON",
+          "about": "O formato de texto que guarda e transporta objetos e arrays entre páginas, arquivos e servidores.",
+          "path": "aulas/javascript/30-json",
+          "folder": "JSAula30",
+          "open": "mochila.js",
+          "files": [
+            "mochila.js"
+          ],
+          "aula": 30,
+          "roda": "sim",
+          "page": "aulas/javascript/30-json.html",
+          "pdf": "aulas/javascript/30-json.pdf"
+        },
+        {
+          "name": "Aula 31 · Armazenamento local com LocalStorage",
+          "about": "Guardar dados no próprio navegador para que continuem lá depois de fechar e abrir a página.",
+          "path": "aulas/javascript/31-localstorage",
+          "folder": "JSAula31",
+          "open": "index.html",
+          "files": [
+            "app.js",
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 31,
+          "roda": "sim",
+          "page": "aulas/javascript/31-localstorage.html",
+          "pdf": "aulas/javascript/31-localstorage.pdf"
+        },
+        {
+          "name": "Aula 32 · Classes, objetos e construtores",
+          "about": "Um molde para criar vários objetos do mesmo tipo, cada um com os seus dados e as mesmas ações.",
+          "path": "aulas/javascript/32-classes",
+          "folder": "JSAula32",
+          "open": "bichinho.js",
+          "files": [
+            "bichinho.js"
+          ],
+          "aula": 32,
+          "roda": "sim",
+          "page": "aulas/javascript/32-classes.html",
+          "pdf": "aulas/javascript/32-classes.pdf"
+        },
+        {
+          "name": "Aula 33 · Encapsulamento, getters e setters",
+          "about": "Proteger os dados de um objeto para que só mudem pelos caminhos que conferem as regras.",
+          "path": "aulas/javascript/33-encapsulamento",
+          "folder": "JSAula33",
+          "open": "cantina.js",
+          "files": [
+            "cantina.js"
+          ],
+          "aula": 33,
+          "roda": "sim",
+          "page": "aulas/javascript/33-encapsulamento.html",
+          "pdf": "aulas/javascript/33-encapsulamento.pdf"
+        },
+        {
+          "name": "Aula 34 · Herança, polimorfismo e métodos estáticos",
+          "about": "Criar classes a partir de outras, trocar o comportamento herdado e guardar dados na própria classe.",
+          "path": "aulas/javascript/34-heranca",
+          "folder": "JSAula34",
+          "open": "herois.js",
+          "files": [
+            "herois.js"
+          ],
+          "aula": 34,
+          "roda": "sim",
+          "page": "aulas/javascript/34-heranca.html",
+          "pdf": "aulas/javascript/34-heranca.pdf"
+        },
+        {
+          "name": "Aula 35 · \"Módulos JavaScript: import e export\"",
+          "about": "Dividir o programa em arquivos, cada um com uma parte, e juntar as partes com import e export.",
+          "path": "aulas/javascript/35-modulos",
+          "folder": "JSAula35",
+          "open": "main.js",
+          "files": [
+            "main.js",
+            "moeda.js",
+            "precos.js"
+          ],
+          "aula": 35,
+          "roda": "sim",
+          "page": "aulas/javascript/35-modulos.html",
+          "pdf": "aulas/javascript/35-modulos.pdf"
+        },
+        {
+          "name": "Aula 36 · \"Promises: then, catch e finally\"",
+          "about": "Representar um resultado que ainda vai chegar e tratar o sucesso e o erro sem empilhar callbacks.",
+          "path": "aulas/javascript/36-promises",
+          "folder": "JSAula36",
+          "open": "pedidos.js",
+          "files": [
+            "pedidos.js"
+          ],
+          "aula": 36,
+          "roda": "sim",
+          "page": "aulas/javascript/36-promises.html",
+          "pdf": "aulas/javascript/36-promises.pdf"
+        },
+        {
+          "name": "Aula 37 · Async e Await",
+          "about": "Escrever código assíncrono como se fosse uma receita, linha por linha, esperando cada passo com await.",
+          "path": "aulas/javascript/37-async-await",
+          "folder": "JSAula37",
+          "open": "delivery.js",
+          "files": [
+            "delivery.js"
+          ],
+          "aula": 37,
+          "roda": "sim",
+          "page": "aulas/javascript/37-async-await.html",
+          "pdf": "aulas/javascript/37-async-await.pdf"
+        },
+        {
+          "name": "Aula 38 · Fetch API e requisições HTTP",
+          "about": "Pedir dados a um servidor pela internet com fetch e ler a resposta em JSON.",
+          "path": "aulas/javascript/38-fetch",
+          "folder": "JSAula38",
+          "open": "endereco.js",
+          "files": [
+            "endereco.js"
+          ],
+          "aula": 38,
+          "roda": "sim",
+          "page": "aulas/javascript/38-fetch.html",
+          "pdf": "aulas/javascript/38-fetch.pdf"
+        },
+        {
+          "name": "Aula 39 · \"Métodos HTTP: GET, POST, PUT, PATCH e DELETE\"",
+          "about": "Ler, criar, trocar, mudar e apagar dados num servidor, cada pedido com o seu método.",
+          "path": "aulas/javascript/39-metodos-http",
+          "folder": "JSAula39",
+          "open": "tarefas.js",
+          "files": [
             "tarefas.js"
-          ]
+          ],
+          "aula": 39,
+          "roda": "sim",
+          "page": "aulas/javascript/39-metodos-http.html",
+          "pdf": "aulas/javascript/39-metodos-http.pdf"
+        },
+        {
+          "name": "Aula 40 · Consumo de APIs REST e manipulação de JSON",
+          "about": "Ler a documentação de uma API REST, buscar os dados e transformar o JSON no que a página precisa mostrar.",
+          "path": "aulas/javascript/40-apis-rest-json",
+          "folder": "JSAula40",
+          "open": "index.html",
+          "files": [
+            "app.js",
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 40,
+          "roda": "sim",
+          "page": "aulas/javascript/40-apis-rest-json.html",
+          "pdf": "aulas/javascript/40-apis-rest-json.pdf"
+        },
+        {
+          "name": "Aula 41 · Tratamento de respostas e erros de requisições",
+          "about": "Conferir o status e o corpo da resposta, tratar falhas de rede e demora, e mostrar uma mensagem clara para cada caso.",
+          "path": "aulas/javascript/41-erros-requisicoes",
+          "folder": "JSAula41",
+          "open": "index.html",
+          "files": [
+            "app.js",
+            "estilo.css",
+            "index.html"
+          ],
+          "aula": 41,
+          "roda": "sim",
+          "page": "aulas/javascript/41-erros-requisicoes.html",
+          "pdf": "aulas/javascript/41-erros-requisicoes.pdf"
+        },
+        {
+          "name": "Aula 42 · Integração com back-end e autenticação por tokens",
+          "about": "Entrar com usuário e senha, receber um token e usá-lo para pedir ao servidor o que só o dono pode ver.",
+          "path": "aulas/javascript/42-autenticacao-tokens",
+          "folder": "JSAula42",
+          "open": "index.html",
+          "files": [
+            "app.js",
+            "estilo.css",
+            "index.html",
+            "servidor.js"
+          ],
+          "aula": 42,
+          "roda": "sim",
+          "page": "aulas/javascript/42-autenticacao-tokens.html",
+          "pdf": "aulas/javascript/42-autenticacao-tokens.pdf"
         }
       ]
     },
