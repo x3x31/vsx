@@ -2942,6 +2942,14 @@ button.lang-choice:hover {
     display: none !important;
   }
 
+  /* sem o GitHub conectado não há a segunda linha (Local e os botões): o
+     Salvar fica nos botões flutuantes do editor */
+  html:not(.github-on) .titlebar .repo-bar,
+  html:not(.github-on) .titlebar .titlebar-actions {
+    display: none !important;
+  }
+
+  html:not(.github-on) .titlebar,
   html.under-bar-open .titlebar,
   html.editor-max .titlebar {
     row-gap: 0;
@@ -4342,13 +4350,48 @@ html[data-identity="escola"] .splash-logo-escola {
   }
 }
 
-/* Salvar e Commit & Push só aparecem com o editor expandido (a barra deles some) */
+/* o Commit & Push só aparece com o editor expandido (a barra dele some); o Salvar
+   fica sempre na pilha */
 .float-max {
   display: none;
 }
 
 html.editor-max .float-max {
   display: inline-flex;
+}
+
+#btn-float-save {
+  display: inline-flex;
+}
+
+/* alteração não salva no arquivo aberto: o + ganha o mesmo pontinho do Salvar, que
+   cresce um pouco e volta ao tamanho normal ao aparecer */
+.float-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 0 2px var(--bg-elevated);
+  pointer-events: none;
+}
+
+.float-dot.pulse {
+  animation: float-dot-pulse 0.5s ease-out;
+}
+
+@keyframes float-dot-pulse {
+  0% { transform: scale(0.4); }
+  50% { transform: scale(1.6); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-dot.pulse {
+    animation: none;
+  }
 }
 
 /* sem o GitHub conectado não há para onde enviar: o editor expandido fica sem o Commit & Push */

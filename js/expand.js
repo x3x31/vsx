@@ -97,6 +97,27 @@ export function setupExpand({ button, area, editor, layout, saveButton, commitBu
     to.addEventListener("click", () => from.click());
   };
   if (saveButton && floatSave) mirror(saveButton, floatSave);
+
+  // o + mostra o pontinho do Salvar: ao começar a editar e ao abrir um arquivo que
+  // ainda não foi salvo, ele cresce um pouco e volta ao tamanho normal
+  const dot = toggle?.querySelector(".float-dot");
+  if (saveButton && dot) {
+    let shown = null;
+    const sync = () => {
+      const dirty = editor.activeDirty;
+      const path = dirty ? editor.currentPath : null;
+      dot.hidden = !dirty;
+      if (!dirty || path === shown) return void (shown = path);
+      shown = path;
+      dot.classList.remove("pulse");
+      void dot.offsetWidth; // recomeça a animação
+      dot.classList.add("pulse");
+    };
+    new MutationObserver(sync).observe(saveButton, { attributes: true, attributeFilter: ["class"] });
+    editor.cm.on("swapDoc", () => queueMicrotask(sync));
+    dot.addEventListener("animationend", () => dot.classList.remove("pulse"));
+    sync();
+  }
   if (commitButton && floatCommit) mirror(commitButton, floatCommit);
 
   // Desfazer: a última edição do arquivo aberto (sem abrir o teclado)

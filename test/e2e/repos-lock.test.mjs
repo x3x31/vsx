@@ -2,7 +2,8 @@
  * Sem o GitHub conectado, os repositórios ficam recolhidos e presos: no
  * celular saem da página e ficam só na faixa da barra de cima (sem a divisória
  * de arrastar), com os arquivos colados nela; o toque abre a janela para
- * conectar. Ao conectar, os repositórios se abrem.
+ * conectar. Ao conectar, os repositórios se abrem. O terminal preso fica só na
+ * faixa de baixo.
  *
  *   npm run test:e2e
  */
@@ -48,6 +49,9 @@ test("celular sem GitHub: repositórios só na faixa de cima, arquivos colados n
     assert.equal(await visivel(page, "#panel-repos"), false, "os repositórios saem da página");
     assert.equal(await visivel(page, "#splitter-repos"), false, "sem a divisória de arrastar");
     assert.ok(await visivel(page, '#dock [data-open="panel-repos"]'), "Repositórios fica na faixa de cima");
+    // o terminal preso (sem o OpenCode ligado) fica só na faixa de baixo
+    assert.ok(await page.evaluate(() => document.getElementById("terminal").classList.contains("locked")));
+    assert.equal(await visivel(page, "#dock-terminal"), false, "o terminal não vai para a faixa de cima");
 
     const colados = await page.evaluate(() => {
       const bar = document.getElementById("titlebar").getBoundingClientRect().bottom;

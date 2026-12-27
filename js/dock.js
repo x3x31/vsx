@@ -125,7 +125,7 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
     for (const button of dock.querySelectorAll("[data-open]")) {
       const id = button.dataset.open;
       let show =
-        docked.has(id) || peek.has(id) || node(id).classList.contains("locked") || (collapsed && FOLDABLE.includes(id));
+        docked.has(id) || peek.has(id) || (FOLDABLE.includes(id) && node(id).classList.contains("locked")) || (collapsed && FOLDABLE.includes(id));
       // o editor com arquivo aberto aparece como o arquivo
       if (id === "editor-area" && file) show = false;
       button.hidden = !(phone && show);

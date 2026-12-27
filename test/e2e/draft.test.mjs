@@ -135,7 +135,7 @@ test("sem conta: edita, cria e executa; nada se perde ao reabrir; conectar Ã© sÃ
     assert.equal(await page.locator(".tab", { hasText: "eu.html" }).count(), 0, "a aba do arquivo removido fecha");
 
     // enviar pede a conta, fora dos passos
-    await page.click("#btn-commit");
+    await page.locator("#btn-commit").evaluate((b) => b.click()); // no celular sem GitHub a linha dele some
     await page.waitForSelector("#modal-connect:not([hidden])");
     assert.ok(await page.isHidden("#connect-step"));
     assert.equal(await page.textContent("#btn-connect-cancel"), "Cancelar");

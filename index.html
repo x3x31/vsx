@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.31.3" />
+    <meta name="vsx-version" content="2.31.4" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -361,8 +361,8 @@
             <!-- flutua no canto de baixo do código; no celular acompanha a parte visível -->
             <div class="editor-float">
               <!-- uma sanfona que abre para cima com o + (amarelo), que vira x (vermelho) para
-                   fechar: Desfazer, expandir e Executar; com o editor expandido, também Salvar
-                   e Commit & Push -->
+                   fechar: Desfazer, Salvar, expandir e Executar; com o editor expandido, também
+                   Commit & Push. Com alteração não salva, o + ganha o pontinho do Salvar -->
               <div class="float-stack" id="float-stack">
               <div class="float-more" id="float-more">
               <button class="btn float-button float-round" id="btn-float-undo" type="button" title="Desfazer a última edição" aria-label="Desfazer a última edição" disabled>
@@ -381,6 +381,7 @@
               </div>
               <button class="btn float-button float-round float-toggle" id="btn-float-toggle" type="button" title="Mostrar os botões" aria-label="Mostrar os botões" aria-expanded="false" aria-controls="float-more">
                 <svg class="i" aria-hidden="true"><use href="#i-plus" /></svg>
+                <span class="float-dot" id="float-dot" aria-hidden="true" hidden></span>
               </button>
               <button class="btn btn-primary float-button" id="btn-run" title="Executar em tela cheia" aria-label="Executar em tela cheia" hidden>
                 <svg class="i" aria-hidden="true"><use href="#i-play" /></svg>

@@ -2,8 +2,10 @@
  * O editor expandido e as telas abaixo da barra superior.
  *
  * Editor expandido: o botão flutuante (logo acima do Executar) cobre os outros
- * painéis e deixa só a primeira linha da barra superior; Salvar e Commit & Push
- * passam para a pilha de botões. O cursor continua à vista quando o teclado sobe.
+ * painéis e deixa só a primeira linha da barra superior; o Commit & Push passa
+ * para a pilha de botões, onde o Salvar sempre está. Sem o GitHub conectado, o
+ * celular fica sem a segunda linha da barra (Local e os botões). Alteração não
+ * salva põe no + o pontinho do Salvar, que pulsa ao aparecer. O cursor continua à vista quando o teclado sobe.
  * A página não dá zoom; com o editor expandido, a pinça e o Ctrl+roda mudam só o
  * tamanho do código. O botão e o voltar do celular devolvem o tamanho.
  *
@@ -28,6 +30,8 @@ test("editor expandido: só a barra superior; zoom só no código", async () => 
     await page.goto(site.url);
     await skipSteps(page);
 
+    // sem o GitHub, a barra fica só com a primeira linha
+    for (const id of ["#repo-bar", "#btn-save", "#btn-commit"]) assert.ok(await page.isHidden(id), id);
     // sem arquivo aberto, nada a expandir
     assert.ok(await page.isHidden("#btn-float-toggle"));
     await page.locator("#file-tree .tree-name", { hasText: "index.html" }).first().evaluate((el) => el.click());
@@ -53,9 +57,9 @@ test("editor expandido: só a barra superior; zoom só no código", async () => 
 
     await openFloat(page);
     await page.waitForTimeout(400);
-    // aberta: Desfazer, expandir e Executar, sem Salvar e Commit & Push (que estão na barra)
-    for (const id of ["#btn-float-undo", "#btn-expand", "#btn-run"]) assert.ok(await page.isVisible(id), id);
-    for (const id of ["#btn-float-save", "#btn-float-commit"]) assert.ok(await page.isHidden(id), id);
+    // aberta: Desfazer, Salvar, expandir e Executar, sem o Commit & Push
+    for (const id of ["#btn-float-undo", "#btn-float-save", "#btn-expand", "#btn-run"]) assert.ok(await page.isVisible(id), id);
+    assert.ok(await page.isHidden("#btn-float-commit"));
     // fechar a sanfona pelo toque não deixa o botão com cara de selecionado
     await page.tap("#btn-float-toggle");
     await page.waitForTimeout(300);
@@ -89,13 +93,20 @@ test("editor expandido: só a barra superior; zoom só no código", async () => 
     for (const id of ["#btn-float-undo", "#btn-float-save", "#btn-expand", "#btn-run", "#btn-float-toggle"]) stack.push(await page.locator(id).boundingBox());
     for (let i = 1; i < stack.length; i++) assert.ok(stack[i - 1].y + stack[i - 1].height <= stack[i].y, `pilha ${i}`);
 
-    // Desfazer volta a última edição
+    // Desfazer volta a última edição; editar põe o pontinho no +, que pulsa
     assert.ok(await page.isDisabled("#btn-float-undo"));
+    assert.ok(await page.isHidden("#float-dot"));
     await page.evaluate(() => document.querySelector("#editor-host .CodeMirror").CodeMirror.replaceRange("x", { line: 0, ch: 0 }));
     assert.ok(await page.isEnabled("#btn-float-undo"));
+    assert.ok(await page.isVisible("#float-dot"));
+    assert.ok(await page.isEnabled("#btn-float-save"));
+    assert.ok(await page.evaluate(() => document.getElementById("float-dot").getAnimations().length > 0), "pulso");
     await page.tap("#btn-float-undo");
     assert.ok(await page.evaluate(() => document.querySelector("#editor-host .CodeMirror").CodeMirror.getLine(0).startsWith("<!DOCTYPE")));
     assert.ok(await page.isDisabled("#btn-float-undo"));
+    // o Salvar da pilha salva e o pontinho some
+    await page.tap("#btn-float-save");
+    await page.waitForSelector("#float-dot", { state: "hidden" });
 
     // a pinça no código expandido aumenta só a letra (e os números das linhas)
     await pinch(195, area.y + area.height / 2, 40, 120);
@@ -117,12 +128,11 @@ test("editor expandido: só a barra superior; zoom só no código", async () => 
     await page.tap("#btn-expand");
     assert.equal(await size(), bigger);
     assert.ok(await page.isHidden("#btn-expand"));
-    // fora do expandido, o expandir fica logo acima do Executar, e Salvar volta à barra
+    // fora do expandido, o expandir fica logo acima do Executar; o Salvar continua na pilha
     await page.tap("#btn-float-toggle");
     await page.tap("#btn-expand");
     assert.equal(await page.getAttribute("#btn-expand", "aria-pressed"), "false");
-    assert.ok(await page.isHidden("#btn-float-save"));
-    assert.ok(await page.isVisible("#btn-save"));
+    assert.ok(await page.isHidden("#btn-save"));
     await openFloat(page);
     await page.waitForTimeout(400);
     const [expand, run] = [await page.locator("#btn-expand").boundingBox(), await page.locator("#btn-run").boundingBox()];
@@ -219,7 +229,7 @@ test("Commit & Push pergunta antes de salvar, e fechar um arquivo não salvo ped
     const dirty = () => page.evaluate(() => document.querySelector(".tab.active").classList.contains("dirty"));
     assert.ok(await dirty());
 
-    await page.click("#btn-commit");
+    await page.locator("#btn-commit").evaluate((b) => b.click()); // no celular sem GitHub a linha dele some
     await page.waitForSelector("#modal-dialog:not([hidden])");
     assert.equal(await page.textContent("#dialog-title"), "Salvar antes de enviar?");
     await page.click("#btn-dialog-cancel");
@@ -227,7 +237,7 @@ test("Commit & Push pergunta antes de salvar, e fechar um arquivo não salvo ped
     assert.ok(await dirty(), "cancelar não salva");
 
     // confirmando, salva e segue (sem conta, pede para conectar)
-    await page.click("#btn-commit");
+    await page.locator("#btn-commit").evaluate((b) => b.click()); // no celular sem GitHub a linha dele some
     await page.click("#btn-dialog-ok");
     await page.waitForSelector("#modal-connect:not([hidden])");
     assert.equal(await dirty(), false);
