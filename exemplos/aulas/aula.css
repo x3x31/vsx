@@ -16,7 +16,7 @@
   --warn: #8a6d00;
   --warn-soft: #fff9d6;
   --green: #1f9d55;
-  --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+  --mono: "Cascadia Mono", Consolas, "SF Mono", Menlo, "Roboto Mono", "Droid Sans Mono", "Noto Sans Mono", "Liberation Mono", monospace;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
