@@ -1360,6 +1360,12 @@ html[data-identity="escola"] .toggle-logo-escola {
   display: none;
 }
 
+/* sem o GitHub: os repositórios ficam só no título, que abre a janela para conectar */
+.panel-repos.locked .panel-head-actions,
+.panel-repos.locked .draft-item {
+  display: none;
+}
+
 .sidebar.files-collapsed .panel-repos:not(.collapsed) {
   flex: 1 1 auto;
 }
@@ -3614,6 +3620,13 @@ a.user-menu-item {
   .sidebar.collapsed,
   .sidebar-rail,
   .panel.docked {
+    display: none !important;
+  }
+
+  /* sem o GitHub, os repositórios saem da página e ficam só na faixa de cima;
+     os arquivos vêm logo abaixo dela, sem divisória */
+  .panel-repos.locked,
+  .sidebar.repos-locked #splitter-repos {
     display: none !important;
   }
 

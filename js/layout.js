@@ -176,7 +176,10 @@ export function setupLayout({ onResize, onLocked } = {}) {
 
   const state = read();
 
-  /** Painéis presos no cabeçalho (o terminal, com o Codespace desligado). Não é guardado. */
+  /**
+   * Painéis presos recolhidos: o terminal, com o Codespace desligado, e os
+   * repositórios, sem o GitHub conectado. Não é guardado.
+   */
   const locked = new Set();
   const isCollapsed = (name) => locked.has(name) || Boolean(state.collapsed[name]);
   const collapsedNow = () => Object.fromEntries(Object.keys(PANELS).map((name) => [name, isCollapsed(name)]));
@@ -410,8 +413,17 @@ export function setupLayout({ onResize, onLocked } = {}) {
     if (on) locked.add(name);
     else locked.delete(name);
     nodes[name].classList.toggle("locked", on);
-    main.classList.toggle(`${name}-locked`, on);
+    (name === "repos" ? sidebar : main).classList.toggle(`${name}-locked`, on);
     applyCollapsed(name);
+    notifyResize();
+  };
+
+  /** Abre o painel (se não estiver preso), e guarda a escolha. */
+  const open = (name) => {
+    if (locked.has(name) || !state.collapsed[name]) return;
+    state.collapsed[name] = false;
+    applyCollapsed(name);
+    write(state);
     notifyResize();
   };
 
@@ -446,6 +458,7 @@ export function setupLayout({ onResize, onLocked } = {}) {
   return {
     toggle,
     lock,
+    open,
     isCollapsed,
   };
 }

@@ -23,6 +23,8 @@
  *
  * Com o Codespace desligado, o painel do terminal sai da página e fica preso na
  * faixa do rodapé: o toque abre a janela para ligar (quem decide é a aba).
+ * Do mesmo jeito, sem o GitHub conectado, os repositórios saem da página e
+ * ficam presos na faixa de cima: o toque abre a janela para conectar.
  *
  * Tocar no nome de um painel (no título dele ou nas faixas) amplia o painel: ele
  * ocupa toda a área entre a barra de cima e a de baixo. Tocar de novo no título
@@ -122,7 +124,8 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
     let any = file;
     for (const button of dock.querySelectorAll("[data-open]")) {
       const id = button.dataset.open;
-      let show = docked.has(id) || peek.has(id) || (collapsed && FOLDABLE.includes(id));
+      let show =
+        docked.has(id) || peek.has(id) || node(id).classList.contains("locked") || (collapsed && FOLDABLE.includes(id));
       // o editor com arquivo aberto aparece como o arquivo
       if (id === "editor-area" && file) show = false;
       button.hidden = !(phone && show);
@@ -336,6 +339,8 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
   /** Amplia o painel: abre, se preciso, e ocupa a área entre as barras. */
   function fill(id) {
     const name = LAYOUT_NAMES[id];
+    // preso (repositórios sem o GitHub): o layout abre a janela para conectar
+    if (node(id).classList.contains("locked")) return layout?.toggle(name);
     if (layout?.isCollapsed(name)) layout.toggle(name);
     if (!stacked()) return;
     setFull(id);

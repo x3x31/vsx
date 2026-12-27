@@ -1197,6 +1197,9 @@ function renderUser() {
   if (!login) closeUserMenu();
   // sem conta não há repositório para criar, atualizar nem filtrar
   for (const id of ["btn-new-repo", "btn-reload-repos", "repo-search-box"]) $(id).hidden = !login;
+  // sem conta, os repositórios ficam recolhidos e o toque neles abre a janela para conectar
+  layout?.lock("repos", !login);
+  dock?.render();
   renderOpenCode();
 }
 
@@ -2237,7 +2240,8 @@ async function boot() {
   finishSplash();
   setupPullToRefresh({ bar: $("titlebar"), indicator: $("pull-indicator"), glow: $("pull-glow") });
   layout = setupLayout({
-    onLocked: () => openOpenCodeModal(),
+    // sem o GitHub, os repositórios abrem a janela para conectar; sem o Codespace, o terminal a de ligar
+    onLocked: (name) => (name === "repos" ? openConnectModal() : openOpenCodeModal()),
     // o CodeMirror e o terminal precisam se reajustar quando o espaço muda
     onResize: () => {
       editor.refresh();
@@ -2429,6 +2433,8 @@ async function boot() {
   // a barra lateral recolhida deixa os atalhos: um toque abre e mostra o painel
   for (const button of document.querySelectorAll(".rail-btn")) {
     button.addEventListener("click", () => {
+      // repositórios sem o GitHub: só a janela para conectar
+      if ($(button.dataset.open).classList.contains("locked")) return layout?.toggle("repos");
       if (layout?.isCollapsed("sidebar")) layout.toggle("sidebar");
       requestAnimationFrame(() => $(button.dataset.open).scrollIntoView({ block: "start" }));
     });
@@ -2448,6 +2454,8 @@ async function boot() {
   });
 
   localApp = await servedByBridge();
+  // sem token guardado, a conta que aparecer agora acabou de ser conectada
+  const hadToken = Boolean(getToken());
   const borrowsLogin = localApp || !isLoginApp();
   if (borrowsLogin) takeHandoffToken();
   // no vsx original: um vsx local ou um fork pode ter pedido a conta (?vsx_local=...)
@@ -2484,6 +2492,8 @@ async function boot() {
 
   try {
     await connectWithToken(token);
+    // acabou de conectar (pelos Repositórios ou pelo Perfil): os repositórios se abrem
+    if (!hadToken) layout?.open("repos");
   } catch (err) {
     if (err.status === 401) {
       clearToken();
