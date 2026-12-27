@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 15 · Coleções de objetos · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 15 · Coleções de objetos</span>
+  <div class="bar-actions">
+    <a href="15-colecoes.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 15</p>
+    <h1>Coleções de objetos</h1>
+    <div class="rule"></div>
+    <p class="sub">Arrays, Map e Set para guardar, buscar, filtrar e ordenar muitos objetos.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>biblioteca.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 15</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Escolher entre <b>array</b>, <b>Map</b> e <b>Set</b>.</li><li>Buscar, filtrar, transformar e somar com <code>find</code>, <code>filter</code>, <code>map</code> e <code>reduce</code>.</li><li><b>Ordenar</b> objetos por um atributo com <code>sort</code>.</li><li>Guardar a coleção <b>dentro</b> de uma classe, protegida.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">2 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Três coleções</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>coleção</b> é um objeto que guarda <b>muitos</b> outros. O TypeScript traz três prontas:</p>
+<ul><li><b>Array</b>: uma lista em ordem, com repetidos. Acha pela <b>posição</b>.</li><li><b>Map</b> (mapa): pares <b>chave → valor</b>. Acha pela <b>chave</b>, como o código do livro.</li><li><b>Set</b> (conjunto): valores <b>sem repetição</b>.</li></ul></div><div class="col"><table><tr><th>Preciso de</th><th>Use</th></tr><tr><td>uma lista em ordem</td><td><code>Livro[]</code></td></tr><tr><td>achar pela chave</td><td><code>Map&lt;string, Livro&gt;</code></td></tr><tr><td>não repetir</td><td><code>Set&lt;string&gt;</code></td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">3 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Um array de objetos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>Livro[]</code> é um array em que <b>cada posição é um objeto</b> <code>Livro</code>. O compilador só deixa entrar livros.</p>
+<p>O laço <b><code>for...of</code></b> passa por cada objeto, em ordem. Dentro dele, use os atributos e os métodos do objeto.</p>
+<p><code>length</code> dá a quantidade e <code>push</code> põe mais um no fim.</p></div><div class="col"><pre class=""><span class="k">const</span> livros: Livro[] = [
+  <span class="k">new</span> Livro(<span class="s">"A1"</span>, <span class="s">"Iracema"</span>, <span class="n">256</span>),
+  <span class="k">new</span> Livro(<span class="s">"B2"</span>, <span class="s">"Sapiens"</span>, <span class="n">464</span>),
+];
+<span class="k">const</span> h =
+  <span class="k">new</span> Livro(<span class="s">"C3"</span>, <span class="s">"Hobbit"</span>, <span class="n">336</span>);
+livros.push(h);
+
+<span class="k">for</span> (<span class="k">const</span> l <span class="k">of</span> livros) {
+  console.log(l.titulo, l.paginas);
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">4 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Funções curtas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Os métodos das coleções recebem uma <b>função de seta</b> (_arrow function_): <code>(l) =&gt; l.paginas &gt; 300</code>.</p>
+<p>Leia assim: "para cada livro <code>l</code>, devolva <code>l.paginas &gt; 300</code>". O que vem antes da seta são os <b>parâmetros</b>; depois dela, o <b>valor devolvido</b>.</p>
+<p>O array chama essa função <b>uma vez por objeto</b>. Ela costuma ser chamada de <b>callback</b> (função que você entrega para ser chamada depois).</p></div><div class="col"><pre class=""><span class="c">// a forma longa</span>
+<span class="k">function</span> grande(l: Livro): <span class="t">boolean</span> {
+  <span class="k">return</span> l.paginas &gt; <span class="n">300</span>;
+}
+
+<span class="c">// a mesma, com seta</span>
+<span class="k">const</span> grande2 =
+  (l: Livro) =&gt; l.paginas &gt; <span class="n">300</span>;</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">5 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Buscar e filtrar</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ul><li><b><code>find</code></b>: o <b>primeiro</b> objeto que passa no teste, ou <code>undefined</code> se nenhum passar.</li><li><b><code>filter</code></b>: um array <b>novo</b> com <b>todos</b> que passam.</li><li><b><code>some</code></b>: algum passa? <b><code>every</code></b>: todos passam? Os dois dão <code>true</code> ou <code>false</code>.</li></ul>
+<p>Como <code>find</code> pode não achar, use <code>?.</code> para ler o atributo.</p></div><div class="col"><pre class=""><span class="k">const</span> g = livros.find(
+  (l) =&gt; l.paginas &gt; <span class="n">300</span>);
+console.log(g?.titulo);
+
+<span class="k">const</span> curtos = livros.filter(
+  (l) =&gt; l.paginas &lt; <span class="n">400</span>);
+console.log(curtos.length);
+
+livros.some((l) =&gt; l.emprestado);
+livros.every((l) =&gt; l.paginas &gt; <span class="n">0</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">6 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Transformar e somar</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>map</code></b> cria um array novo do <b>mesmo tamanho</b>, trocando cada objeto pelo que a função devolve: de livros para títulos.</p>
+<p><b><code>reduce</code></b> junta tudo num <b>valor só</b>. A função recebe o <b>acumulado</b> e o objeto da vez; o último argumento (<code>0</code>) é o valor do começo.</p></div><div class="col"><pre class=""><span class="k">const</span> titulos = livros.map(
+  (l) =&gt; l.titulo);
+console.log(titulos.join(<span class="s">", "</span>));
+
+<span class="k">const</span> total = livros.reduce(
+  (soma, l) =&gt; soma + l.paginas, <span class="n">0</span>);
+console.log(total);</pre>
+<pre class="term">Iracema, Sapiens, Hobbit
+1056</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">7 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Ordenar objetos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>sort</code></b> recebe uma função que <b>compara</b> dois objetos, <code>a</code> e <code>b</code>. Resultado <b>negativo</b>: <code>a</code> vem antes; <b>positivo</b>: <code>b</code> vem antes; <b>zero</b>: tanto faz.</p>
+<p><code>a.paginas - b.paginas</code> põe o menor primeiro. Para texto, use <code>localeCompare</code>, que respeita os acentos.</p>
+<p>Cuidado: <code>sort</code> <b>muda o próprio array</b>. Para manter o original, ordene uma cópia: <code>[...livros].sort(...)</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> menor = [...livros].sort(
+  (a, b) =&gt; a.paginas - b.paginas);
+
+<span class="k">const</span> az = [...livros].sort(
+  (a, b) =&gt;
+    a.titulo.localeCompare(b.titulo));
+
+console.log(menor[<span class="n">0</span>].titulo);
+console.log(az[<span class="n">0</span>].titulo);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">8 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Map: achar pela chave</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>Map</b> guarda pares <b>chave → valor</b>. <code>Map&lt;string, Livro&gt;</code> diz, entre os sinais <code>&lt; &gt;</code>, o tipo da chave e o do valor.</p>
+<ul><li><code>set(chave, valor)</code> guarda; <code>get(chave)</code> devolve, ou <code>undefined</code>;</li><li><code>has(chave)</code> diz se existe; <code>delete(chave)</code> apaga;</li><li><code>size</code> dá a quantidade.</li></ul>
+<p>Achar pela chave é direto: não precisa percorrer a lista.</p></div><div class="col"><pre class=""><span class="k">const</span> acervo =
+  <span class="k">new</span> Map&lt;<span class="t">string</span>, Livro&gt;();
+acervo.<span class="k">set</span>(<span class="s">"A1"</span>, iracema);
+acervo.<span class="k">set</span>(<span class="s">"B2"</span>, sapiens);
+
+console.log(acervo.<span class="k">get</span>(<span class="s">"A1"</span>)?.titulo);
+console.log(acervo.has(<span class="s">"Z9"</span>));
+console.log(acervo.size);</pre>
+<pre class="term">Iracema
+false
+2</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">9 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Percorrer um Map</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <code>for...of</code> num Map dá, a cada volta, o par <code>[chave, valor]</code>. Escrever <code>const [cod, l]</code> separa o par em duas variáveis: é a <b>desestruturação</b>.</p>
+<p><code>values()</code> dá só os valores e <code>keys()</code> só as chaves. Para virar um array e usar <code>filter</code> ou <code>sort</code>, espalhe: <code>[...acervo.values()]</code>.</p></div><div class="col"><pre class=""><span class="k">for</span> (<span class="k">const</span> [cod, l] <span class="k">of</span> acervo) {
+  console.log(cod, l.titulo);
+}
+
+<span class="k">const</span> lista = [...acervo.values()];
+console.log(lista.length);</pre>
+<pre class="term">A1 Iracema
+B2 Sapiens
+2</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">10 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Set: sem repetidos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>Set</b> guarda cada valor <b>uma vez só</b>: adicionar de novo não muda nada.</p>
+<ul><li><code>add</code> põe, <code>has</code> confere, <code>delete</code> tira e <code>size</code> conta.</li><li><code>new Set(array)</code> cria o conjunto já <b>sem os repetidos</b>.</li></ul>
+<p>Para objetos, o Set compara a <b>referência</b>: dois livros iguais, criados com <code>new</code> separados, contam como dois.</p></div><div class="col"><pre class=""><span class="k">const</span> generos = <span class="k">new</span> Set&lt;<span class="t">string</span>&gt;();
+generos.add(<span class="s">"Romance"</span>);
+generos.add(<span class="s">"História"</span>);
+generos.add(<span class="s">"Romance"</span>);   <span class="c">// ignora</span>
+console.log(generos.size);
+
+<span class="k">const</span> notas = [<span class="n">7</span>, <span class="n">9</span>, <span class="n">7</span>, <span class="n">10</span>, <span class="n">9</span>];
+<span class="k">const</span> unicas = <span class="k">new</span> Set(notas);
+console.log([...unicas]);</pre>
+<pre class="term">2
+[ 7, 9, 10 ]</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">11 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>A coleção dentro da classe</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Quando a coleção é o coração de uma classe, deixe-a <b><code>private</code></b> e ofereça <b>métodos</b>: <code>adicionar</code>, <code>buscar</code>, <code>emprestar</code>.</p>
+<p>Assim, ninguém de fora apaga um livro sem querer, e cada regra fica num lugar só. Para mostrar, devolva uma <b>cópia</b>.</p></div><div class="col"><pre class=""><span class="k">class</span> Biblioteca {
+  <span class="k">private</span> acervo =
+    <span class="k">new</span> Map&lt;<span class="t">string</span>, Livro&gt;();
+
+  adicionar(l: Livro): <span class="t">void</span> {
+    <span class="k">this</span>.acervo.<span class="k">set</span>(l.codigo, l);
+  }
+  livros(): Livro[] {
+    <span class="k">return</span> [...<span class="k">this</span>.acervo.values()];
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">12 / 28</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 15</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Coleção</b></td><td>objeto que guarda muitos outros</td></tr><tr><td><b>Map</b></td><td>pares chave → valor; acha pela chave</td></tr><tr><td><b>Set</b></td><td>conjunto de valores sem repetição</td></tr><tr><td><b>Função de seta</b></td><td><code>(l) =&gt; l.paginas</code>: uma função curta</td></tr><tr><td><b>Callback</b></td><td>função entregue para ser chamada depois</td></tr><tr><td>**<code>find</code> · <code>filter</code>**</td><td>o primeiro que passa · todos que passam</td></tr><tr><td>**<code>map</code> · <code>reduce</code>**</td><td>transforma cada um · junta num valor</td></tr><tr><td><b>Comparador</b></td><td>a função do <code>sort</code>: negativo, <code>a</code> primeiro</td></tr><tr><td><b>Desestruturação</b></td><td><code>const [cod, l] = par</code>: separa em variáveis</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">13 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 15</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Coleções</h4> <p>· guardar muitos objetos</p></div></div><div class="srow"><div class="node"><h4>Array</h4><p><code>Livro[]</code></p><p>ordem e posição</p></div><div class="node"><h4>Map</h4><p><code>Map&lt;string, Livro&gt;</code></p><p><code>set</code> · <code>get</code> · <code>has</code></p></div><div class="node"><h4>Set</h4><p><code>Set&lt;string&gt;</code></p><p>sem repetidos</p></div></div><div class="srow"><div class="node"><h4>Buscar</h4><p><code>find</code> · <code>filter</code></p><p>um · todos</p></div><div class="node"><h4>Transformar</h4><p><code>map</code> · <code>reduce</code></p><p>troca · junta</p></div><div class="node"><h4>Ordenar</h4><p><code>[...l].sort(cmp)</code></p><p>numa cópia</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">14 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 15</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4><code>find</code> não achou</h4><p>dá <code>undefined</code></p><p>use <code>?.</code></p></div><div class="node"><h4><code>sort</code></h4><p>muda o original</p><p>ordene uma cópia</p></div><div class="node"><h4>Coleção exposta</h4><p>qualquer um mexe</p><p><code>private</code> e métodos</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">15 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 15</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula15</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Iracema: emprestado
+Iracema: já saiu
+Z9: não existe
+Livres: 3
+Passa de 300: O Cortiço
+Total: 1368 páginas
+Menor: Iracema
+Gêneros: Romance, História, Fantasia</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">16 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (1/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O livro sabe se está emprestado.</p></div><div class="col"><pre><span class="k">class</span> Livro {
+  emprestado = <span class="n">false</span>;
+  constructor(
+    <span class="k">public</span> codigo: <span class="t">string</span>,
+    <span class="k">public</span> titulo: <span class="t">string</span>,
+    <span class="k">public</span> genero: <span class="t">string</span>,
+    <span class="k">public</span> paginas: <span class="t">number</span>,
+  ) {}
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">17 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (2/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A biblioteca guarda os livros num <b>Map</b> pelo código e os gêneros num <b>Set</b>.</p></div><div class="col"><pre><span class="k">class</span> Biblioteca {
+  <span class="c">// Map: acha o livro pelo código</span>
+  <span class="k">private</span> acervo =
+    <span class="k">new</span> Map&lt;<span class="t">string</span>, Livro&gt;();
+  <span class="c">// Set: cada gênero entra uma vez só</span>
+  generos = <span class="k">new</span> Set&lt;<span class="t">string</span>&gt;();
+
+  adicionar(l: Livro): <span class="t">void</span> {
+    <span class="k">this</span>.acervo.<span class="k">set</span>(l.codigo, l);
+    <span class="k">this</span>.generos.add(l.genero);
+  }</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">18 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (3/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>get</code> acha o livro pelo código, sem percorrer nada.</p></div><div class="col"><pre>emprestar(cod: <span class="t">string</span>): <span class="t">string</span> {
+  <span class="k">const</span> l = <span class="k">this</span>.acervo.<span class="k">get</span>(cod);
+  <span class="k">if</span> (!l) <span class="k">return</span> <span class="s">`${cod}: não existe`</span>;
+  <span class="k">const</span> t = l.titulo;
+  <span class="k">if</span> (l.emprestado) {
+    <span class="k">return</span> <span class="s">`${t}: já saiu`</span>;
+  }
+  l.emprestado = <span class="n">true</span>;
+  <span class="k">return</span> <span class="s">`${t}: emprestado`</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">19 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (4/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para usar <code>filter</code> e <code>sort</code>, a biblioteca entrega um array novo.</p></div><div class="col"><pre><span class="c">// um array novo, com os livros do Map</span>
+livros(): Livro[] {
+  <span class="k">return</span> [...<span class="k">this</span>.acervo.values()];
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">20 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (5/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Quatro livros; dois do mesmo gênero. O código Z9 não existe.</p></div><div class="col"><pre><span class="k">const</span> bib = <span class="k">new</span> Biblioteca();
+bib.adicionar(<span class="k">new</span> Livro(
+  <span class="s">"A1"</span>, <span class="s">"Iracema"</span>, <span class="s">"Romance"</span>, <span class="n">256</span>));
+bib.adicionar(<span class="k">new</span> Livro(
+  <span class="s">"B2"</span>, <span class="s">"O Cortiço"</span>, <span class="s">"Romance"</span>, <span class="n">312</span>));
+bib.adicionar(<span class="k">new</span> Livro(
+  <span class="s">"C3"</span>, <span class="s">"Sapiens"</span>, <span class="s">"História"</span>, <span class="n">464</span>));
+bib.adicionar(<span class="k">new</span> Livro(
+  <span class="s">"D4"</span>, <span class="s">"O Hobbit"</span>, <span class="s">"Fantasia"</span>, <span class="n">336</span>));
+
+console.log(bib.emprestar(<span class="s">"A1"</span>));
+console.log(bib.emprestar(<span class="s">"A1"</span>));
+console.log(bib.emprestar(<span class="s">"Z9"</span>));</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">21 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (6/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>filter</code> pega os livres; <code>find</code>, o primeiro com mais de 300 páginas.</p></div><div class="col"><pre><span class="k">const</span> todos = bib.livros();
+<span class="k">const</span> livres = todos.filter(
+  (l) =&gt; !l.emprestado);
+console.log(<span class="s">"Livres:"</span>, livres.length);
+
+<span class="k">const</span> grande = todos.find(
+  (l) =&gt; l.paginas &gt; <span class="n">300</span>);
+<span class="k">const</span> nome = grande?.titulo;
+console.log(<span class="s">"Passa de 300:"</span>, nome);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">22 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (7/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>reduce</code> soma as páginas; <code>sort</code>, numa cópia, põe o menor primeiro.</p></div><div class="col"><pre><span class="k">const</span> total = todos.reduce(
+  (soma, l) =&gt; soma + l.paginas, <span class="n">0</span>);
+console.log(<span class="s">`Total: ${total} páginas`</span>);
+
+<span class="k">const</span> ordem = [...todos].sort(
+  (a, b) =&gt; a.paginas - b.paginas);
+console.log(<span class="s">"Menor:"</span>, ordem[<span class="n">0</span>].titulo);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">23 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (8/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O Set ficou com três gêneros, sem repetir Romance.</p></div><div class="col"><pre><span class="k">const</span> g = [...bib.generos].join(<span class="s">", "</span>);
+console.log(<span class="s">"Gêneros:"</span>, g);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">24 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 15</span></div>
+  <h2>Parte 1 · O que aparece? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com o código ao lado, diga o que cada linha mostra.</p>
+<div class="fill"><div>a) `p.find((x)</div><div class="answer">x.idade &gt; 20)?.nome` ___</div><div>b) `p.filter((x)</div><div class="answer">x.idade &lt; 20).length` ___</div><div>c) `p.map((x)</div><div class="answer">x.nome).join("-")` ___</div><div>d) `p.reduce((s, x)</div><div class="answer">s + x.idade, 0)` ___</div></div></div><div class="col"><pre class=""><span class="k">class</span> Pessoa {
+  constructor(
+    <span class="k">public</span> nome: <span class="t">string</span>,
+    <span class="k">public</span> idade: <span class="t">number</span>,
+  ) {}
+}
+<span class="k">const</span> p = [
+  <span class="k">new</span> Pessoa(<span class="s">"Ana"</span>, <span class="n">19</span>),
+  <span class="k">new</span> Pessoa(<span class="s">"Leo"</span>, <span class="n">25</span>),
+  <span class="k">new</span> Pessoa(<span class="s">"Bia"</span>, <span class="n">31</span>),
+];</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">25 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 15</span></div>
+  <h2>Parte 1 · O que aparece? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue, com o mesmo código.</p>
+<div class="fill"><div>e) `p.some((x)</div><div class="answer">x.idade &gt; 30)` ___</div><div>f) `[...p].sort((a, b)</div><div class="answer">b.idade - a.idade)[0].nome` ___</div><div>g) `new Set(p.map((x)</div><div class="answer">x.idade &gt; 20)).size` ___</div></div></div><div class="col"><pre class=""><span class="k">class</span> Pessoa {
+  constructor(
+    <span class="k">public</span> nome: <span class="t">string</span>,
+    <span class="k">public</span> idade: <span class="t">number</span>,
+  ) {}
+}
+<span class="k">const</span> p = [
+  <span class="k">new</span> Pessoa(<span class="s">"Ana"</span>, <span class="n">19</span>),
+  <span class="k">new</span> Pessoa(<span class="s">"Leo"</span>, <span class="n">25</span>),
+  <span class="k">new</span> Pessoa(<span class="s">"Bia"</span>, <span class="n">31</span>),
+];</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">26 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 15</span></div>
+  <h2>Parte 2 · Estoque da papelaria</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>estoque.ts</code> com <code>Produto</code> (nome, quantidade, preço) e <code>Estoque</code>, que guarda um array <b>privado</b>.</p>
+<ol><li>Métodos <code>emFalta()</code> (quantidade zero), <code>valorTotal()</code> (com <code>reduce</code>) e <code>porPreco()</code> (do mais barato ao mais caro, numa cópia).</li><li>Cadastre Lápis (R$ 2, 50 un.), Caneta (R$ 4, 30), Caderno (R$ 18, 0) e Mochila (R$ 150, 2).</li></ol></div><div class="col"><pre class="term">Em falta: Caderno
+Valor do estoque: R$ 520.00
+Mais barato: Lápis
+Mais caro: Mochila</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">27 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 15</span></div>
+  <h2>Agenda de contatos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>Agenda</code> guarda os contatos num <b><code>Map</code></b> pelo nome e os grupos num <b><code>Set</code></b>. Adicionar um nome repetido é recusado (use <code>has</code>).</p>
+<p>Métodos para adicionar, buscar o telefone, remover e listar em ordem alfabética (<code>localeCompare</code>).</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O Map é <code>private</code>?</li><li>O grupo "família" aparece uma vez só?</li></ul></div><div class="col"><pre class="term">Bia já está na agenda
+Ana: 9999-1111
+Contatos: 3
+Grupos: família, trabalho
+Sem o Leo: Ana, Bia</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 16 · Tratamento de exceções</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 15</span><span class="pg">28 / 28</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

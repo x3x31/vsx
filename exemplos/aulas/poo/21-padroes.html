@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 21 · Padrões de projeto · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 21 · Padrões de projeto</span>
+  <div class="bar-actions">
+    <a href="21-padroes.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 21</p>
+    <h1>Padrões de projeto</h1>
+    <div class="rule"></div>
+    <p class="sub">Soluções conhecidas para problemas que se repetem: Singleton, Factory, Strategy e Observer.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>loja.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 21</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é um <b>padrão de projeto</b> e os três grupos de padrões.</li><li>Usar o <b>Singleton</b> e o <b>Factory</b> para controlar a criação de objetos.</li><li>Trocar um comportamento com o <b>Strategy</b>.</li><li>Avisar vários objetos de uma mudança com o <b>Observer</b>.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">2 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 21</span></div>
+  <h2>Receitas que já deram certo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>padrão de projeto</b> (_design pattern_) é uma <b>solução conhecida</b> para um problema que aparece de novo e de novo. Não é um código pronto: é uma <b>receita</b>, com nome, que você adapta.</p>
+<p>O livro que os tornou famosos, de 1994, tem quatro autores e ficou conhecido como <b>GoF</b> (_Gang of Four_, a turma dos quatro). Ele divide os 23 padrões em três grupos.</p>
+<p>Ter um <b>nome</b> ajuda a conversar: "aqui cabe um Observer".</p></div><div class="col"><table><tr><th>Grupo</th><th>Resolve</th><th>Nesta aula</th></tr><tr><td>criação</td><td>como criar objetos</td><td>Singleton, Factory</td></tr><tr><td>estrutura</td><td>como montar classes</td><td>(Adapter, Decorator…)</td></tr><tr><td>comportamento</td><td>como os objetos conversam</td><td>Strategy, Observer</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">3 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 21</span></div>
+  <h2>Singleton: um só objeto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>Singleton</b> (objeto único) garante que a classe tenha <b>um só objeto</b>, e dá um ponto para pegá-lo de qualquer lugar.</p>
+<p>Ele junta o que você já viu: <b>construtor privado</b> (ninguém usa <code>new</code>) e um <b>atributo estático</b> que guarda o único objeto, criado na primeira vez.</p>
+<p>Serve para configurações e registros. Use com cuidado: é um objeto <b>global</b>, e tudo o que muda nele muda para todos.</p></div><div class="col"><pre class=""><span class="k">class</span> Config {
+  <span class="k">private</span> <span class="k">static</span> unica?: Config;
+  <span class="k">private</span> constructor() {}
+
+  <span class="k">static</span> obter(): Config {
+    <span class="k">if</span> (!Config.unica) {
+      Config.unica = <span class="k">new</span> Config();
+    }
+    <span class="k">return</span> Config.unica;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">4 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 21</span></div>
+  <h2>Factory: quem cria é a fábrica</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No <b>Factory</b> (fábrica), um método decide <b>qual classe</b> criar, a partir de um dado: um nome, uma escolha do usuário, um tipo lido de um arquivo.</p>
+<p>Quem usa só pede, com <code>criar("retirada")</code>. Não precisa conhecer as classes nem escrever <code>new</code>. Uma classe nova muda <b>só a fábrica</b>.</p></div><div class="col"><pre class=""><span class="k">class</span> FabricaDeFrete {
+  <span class="k">static</span> criar(tipo: <span class="t">string</span>): Frete {
+    <span class="k">switch</span> (tipo) {
+      <span class="k">case</span> <span class="s">"retirada"</span>:
+        <span class="k">return</span> <span class="k">new</span> Retirada();
+      <span class="k">default</span>:
+        <span class="k">return</span> <span class="k">new</span> Correio();
+    }
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">5 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 21</span></div>
+  <h2>Strategy: trocar o como</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No <b>Strategy</b> (estratégia), cada jeito de fazer uma tarefa vira uma classe que cumpre a <b>mesma interface</b>. Quem usa recebe uma estratégia e chama o método, sem saber qual é.</p>
+<p>Trocar o frete é trocar o <b>objeto</b>, não o código: é o <b>aberto e fechado</b> (aula 20).</p></div><div class="col"><pre class=""><span class="k">interface</span> Frete {
+  calcular(peso: <span class="t">number</span>): <span class="t">number</span>;
+}
+<span class="k">class</span> Correio <span class="k">implements</span> Frete {
+  calcular(p: <span class="t">number</span>) {
+    <span class="k">return</span> <span class="n">10</span> + p * <span class="n">2</span>;
+  }
+}
+
+<span class="k">function</span> total(f: Frete, p: <span class="t">number</span>) {
+  <span class="k">return</span> <span class="n">50</span> + f.calcular(p);
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">6 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 21</span></div>
+  <h2>Observer: avisar quem quer saber</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No <b>Observer</b> (observador), um objeto guarda uma <b>lista de inscritos</b> e, quando algo acontece, <b>avisa todos</b>, chamando um método de cada um.</p>
+<p>O estoque não sabe quem são os inscritos: só que cumprem <code>Ouvinte</code>. Inscrever mais um não muda o estoque.</p>
+<p>É o mesmo jeito do <code>addEventListener</code> do navegador: o botão avisa todos os que se inscreveram no clique.</p></div><div class="col"><pre class=""><span class="k">interface</span> Ouvinte {
+  avisar(produto: <span class="t">string</span>): <span class="t">void</span>;
+}
+<span class="k">class</span> Estoque {
+  <span class="k">private</span> ouvintes: Ouvinte[] = [];
+  inscrever(o: Ouvinte) {
+    <span class="k">this</span>.ouvintes.push(o);
+  }
+  chegou(produto: <span class="t">string</span>) {
+    <span class="k">for</span> (<span class="k">const</span> o <span class="k">of</span> <span class="k">this</span>.ouvintes)
+      o.avisar(produto);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">7 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 21</span></div>
+  <h2>Quando usar cada um</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um padrão é uma resposta a um <b>problema</b>: sem o problema, ele só complica. Comece simples e use o padrão quando a dor aparecer.</p>
+<p>A tabela ao lado liga a pergunta ao padrão.</p></div><div class="col"><table><tr><th>Pergunta</th><th>Padrão</th></tr><tr><td>precisa de um objeto só?</td><td>Singleton</td></tr><tr><td>qual classe criar depende de um dado?</td><td>Factory</td></tr><tr><td>vários jeitos de fazer a mesma coisa?</td><td>Strategy</td></tr><tr><td>vários precisam saber de uma mudança?</td><td>Observer</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">8 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 21</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Padrão de projeto</b></td><td>solução conhecida, com nome, para um problema que se repete</td></tr><tr><td><b>GoF</b></td><td>os quatro autores do livro dos 23 padrões</td></tr><tr><td><b>Singleton</b></td><td>a classe tem um só objeto</td></tr><tr><td><b>Factory</b></td><td>um método decide qual classe criar</td></tr><tr><td><b>Strategy</b></td><td>cada jeito de fazer é uma classe trocável</td></tr><tr><td><b>Observer</b></td><td>avisa todos os inscritos quando algo muda</td></tr><tr><td><b>Inscrito</b></td><td>quem pediu para ser avisado</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">9 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 21</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Padrões de projeto</h4> <p>· receitas com nome</p></div></div><div class="srow"><div class="node"><h4>Criação</h4><p>Singleton</p><p>construtor privado e um estático</p></div><div class="node"><h4>Criação</h4><p>Factory</p><p><code>criar(tipo)</code> escolhe a classe</p></div><div class="node"><h4>Comportamento</h4><p>Strategy</p><p>interface e classes trocáveis</p></div></div><div class="srow"><div class="node"><h4>Comportamento</h4><p>Observer</p><p>lista de inscritos e <code>avisar</code></p></div><div class="node"><h4>Estrutura</h4><p>Adapter, Decorator</p><p>montar classes</p></div><div class="node"><h4>Regra</h4><p>sem o problema</p><p>sem o padrão</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">10 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 21</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Singleton</h4><p>é global</p><p>tudo muda para todos</p></div><div class="node"><h4>Padrão em tudo</h4><p>complica</p><p>só quando dói</p></div><div class="node"><h4>Strategy com <code>if</code></h4><p>perde o sentido</p><p>troque o objeto</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">11 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 21</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 21</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula21</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Mesma config? true
+Taxa em b: 0.2
+Correio: R$ 16.00
+Retirada: R$ 0.00
+Ana: chegou Fone
+Leo: chegou Fone</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">12 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 21</span></div>
+  <h2>O coração do exemplo (1/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Singleton</b>: o único objeto fica num atributo estático e privado.</p></div><div class="col"><pre><span class="c">// Singleton: uma só configuração</span>
+<span class="k">class</span> Config {
+  <span class="k">private</span> <span class="k">static</span> unica?: Config;
+  taxa = <span class="n">0.1</span>;
+  <span class="k">private</span> constructor() {}
+
+  <span class="k">static</span> obter(): Config {
+    <span class="k">if</span> (!Config.unica) {
+      Config.unica = <span class="k">new</span> Config();
+    }
+    <span class="k">return</span> Config.unica;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">13 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 21</span></div>
+  <h2>O coração do exemplo (2/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Strategy</b>: o contrato do frete e o Correio.</p></div><div class="col"><pre><span class="c">// Strategy: o frete é trocável</span>
+<span class="k">interface</span> Frete {
+  nome: <span class="t">string</span>;
+  calcular(peso: <span class="t">number</span>): <span class="t">number</span>;
+}
+<span class="k">class</span> Correio <span class="k">implements</span> Frete {
+  nome = <span class="s">"Correio"</span>;
+  calcular(peso: <span class="t">number</span>): <span class="t">number</span> {
+    <span class="k">return</span> <span class="n">10</span> + peso * <span class="n">2</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">14 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 21</span></div>
+  <h2>O coração do exemplo (3/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A Retirada é outra estratégia, com o mesmo contrato.</p></div><div class="col"><pre><span class="k">class</span> Retirada <span class="k">implements</span> Frete {
+  nome = <span class="s">"Retirada"</span>;
+  calcular(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="n">0</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">15 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 21</span></div>
+  <h2>O coração do exemplo (4/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Factory</b>: a fábrica escolhe a classe pelo nome.</p></div><div class="col"><pre><span class="c">// Factory: cria o frete pelo nome</span>
+<span class="k">class</span> FabricaDeFrete {
+  <span class="k">static</span> criar(tipo: <span class="t">string</span>): Frete {
+    <span class="k">switch</span> (tipo) {
+      <span class="k">case</span> <span class="s">"retirada"</span>:
+        <span class="k">return</span> <span class="k">new</span> Retirada();
+      <span class="k">default</span>:
+        <span class="k">return</span> <span class="k">new</span> Correio();
+    }
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">16 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 21</span></div>
+  <h2>O coração do exemplo (5/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Observer</b>: o contrato dos inscritos, e o cliente que o cumpre.</p></div><div class="col"><pre><span class="c">// Observer: avisa quem se inscreveu</span>
+<span class="k">interface</span> Ouvinte {
+  avisar(produto: <span class="t">string</span>): <span class="t">void</span>;
+}
+<span class="k">class</span> Cliente <span class="k">implements</span> Ouvinte {
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>) {}
+  avisar(p: <span class="t">string</span>): <span class="t">void</span> {
+    <span class="k">const</span> n = <span class="k">this</span>.nome;
+    console.log(<span class="s">`${n}: chegou ${p}`</span>);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">17 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 21</span></div>
+  <h2>O coração do exemplo (6/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O estoque guarda os inscritos e avisa todos.</p></div><div class="col"><pre><span class="k">class</span> Estoque {
+  <span class="k">private</span> ouvintes: Ouvinte[] = [];
+  inscrever(o: Ouvinte): <span class="t">void</span> {
+    <span class="k">this</span>.ouvintes.push(o);
+  }
+  chegou(produto: <span class="t">string</span>): <span class="t">void</span> {
+    <span class="k">for</span> (<span class="k">const</span> o <span class="k">of</span> <span class="k">this</span>.ouvintes) {
+      o.avisar(produto);
+    }
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">18 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 21</span></div>
+  <h2>O coração do exemplo (7/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>a</code> e <code>b</code> são o mesmo objeto: mudar a taxa em um muda no outro.</p></div><div class="col"><pre><span class="k">const</span> a = Config.obter();
+<span class="k">const</span> b = Config.obter();
+console.log(<span class="s">"Mesma config?"</span>, a === b);
+a.taxa = <span class="n">0.2</span>;
+console.log(<span class="s">"Taxa em b:"</span>, b.taxa);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 21</span></div>
+  <h2>O coração do exemplo (8/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A fábrica cria cada frete; depois, dois clientes recebem o aviso.</p></div><div class="col"><pre><span class="k">const</span> tipos = [<span class="s">"correio"</span>, <span class="s">"retirada"</span>];
+<span class="k">for</span> (<span class="k">const</span> tipo <span class="k">of</span> tipos) {
+  <span class="k">const</span> f = FabricaDeFrete.criar(tipo);
+  <span class="k">const</span> v = f.calcular(<span class="n">3</span>).toFixed(<span class="n">2</span>);
+  console.log(<span class="s">`${f.nome}: R$ ${v}`</span>);
+}
+
+<span class="k">const</span> estoque = <span class="k">new</span> Estoque();
+estoque.inscrever(<span class="k">new</span> Cliente(<span class="s">"Ana"</span>));
+estoque.inscrever(<span class="k">new</span> Cliente(<span class="s">"Leo"</span>));
+estoque.chegou(<span class="s">"Fone"</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">20 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 21</span></div>
+  <h2>Parte 1 · Qual padrão?</h2>
+  <div class="body"><p>Para cada situação, diga <b>qual padrão</b> resolve e por quê.</p>
+<div class="fill"><div>a) O jogo tem um único placar, que várias telas leem e mudam.</div><div class="blank"></div><div>b) O usuário escolhe "PIX", "cartão" ou "boleto" num menu, e o sistema precisa criar o objeto certo.</div><div class="blank"></div><div>c) Ao publicar um vídeo, todos os seguidores do canal recebem uma notificação.</div><div class="blank"></div><div>d) O mapa calcula a rota a pé, de carro ou de ônibus, e o usuário troca a qualquer momento.</div><div class="blank"></div><div>e) Um programa com uma tela e um só cálculo: vale usar os quatro?</div><div class="blank"></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">21 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 21</span></div>
+  <h2>Parte 2 · Um contador único</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>contador.ts</code> com um <b>Singleton</b> <code>Contador</code>, que conta as visitas de um site.</p>
+<ol><li>Construtor privado, <code>static obter()</code>, <code>somar()</code> e <code>get total</code>.</li><li>Duas funções diferentes, <code>paginaInicial()</code> e <code>paginaContato()</code>, pegam o contador com <code>obter()</code> e somam.</li></ol></div><div class="col"><pre class="term">Início: 1 visita
+Contato: 2 visitas
+Início: 3 visitas
+Mesmo contador? true</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">22 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 21</span></div>
+  <h2>Leilão com avisos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>Observer</b>: o <code>Leilao</code> guarda os <code>Participante</code> inscritos. A cada lance <b>maior</b> que o atual, avisa todos, menos quem deu o lance.</p>
+<p>Um lance menor ou igual é recusado com uma mensagem.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O leilão só conhece a interface <code>Participante</code>?</li><li>Quem deu o lance não recebe o próprio aviso?</li></ul></div><div class="col"><pre class="term">Leo vê: Ana deu R$ 100
+Bia vê: Ana deu R$ 100
+Ana vê: Leo deu R$ 150
+Bia vê: Leo deu R$ 150
+Lance de Bia recusado (R$ 120)
+Vencedor: Leo com R$ 150</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 22 · Pacotes, módulos e organização</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 21</span><span class="pg">23 / 23</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

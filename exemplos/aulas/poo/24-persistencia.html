@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 24 · Persistência de objetos · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 24 · Persistência de objetos</span>
+  <div class="bar-actions">
+    <a href="24-persistencia.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 24</p>
+    <h1>Persistência de objetos</h1>
+    <div class="rule"></div>
+    <p class="sub">Guardar os objetos num arquivo para eles continuarem lá na próxima vez que o programa rodar.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>tarefas.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 24</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é <b>persistência</b> e onde os dados podem ficar.</li><li><b>Serializar</b> objetos em JSON e <b>reconstruí-los</b> depois.</li><li>Usar <b><code>async</code></b> e <b><code>await</code></b> para esperar a leitura e a gravação.</li><li>Trocar o repositório da memória por um <b>repositório em arquivo</b>.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">2 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 24</span></div>
+  <h2>Os objetos somem</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Todos os objetos das aulas anteriores viviam na <b>memória</b>: quando o programa termina, eles <b>somem</b>. Rodar de novo começa do zero.</p>
+<p><b>Persistência</b> é guardar os dados num lugar que <b>dura</b>, para o programa encontrá-los na próxima vez.</p>
+<p>Os lugares mais comuns estão ao lado. Nesta aula, um <b>arquivo JSON</b>; na próxima disciplina, um <b>banco de dados</b>.</p></div><div class="col"><table><tr><th>Onde</th><th>Exemplo</th><th>Bom para</th></tr><tr><td>arquivo</td><td><code>tarefas.json</code></td><td>programas pequenos</td></tr><tr><td>navegador</td><td><code>localStorage</code></td><td>preferências</td></tr><tr><td>banco de dados</td><td>SQLite, PostgreSQL</td><td>muitos dados e usuários</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">3 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 24</span></div>
+  <h2>Serializar: objeto em texto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um arquivo guarda <b>texto</b> (ou bytes), não objetos. <b>Serializar</b> é transformar o objeto num texto que guarda os dados dele.</p>
+<p><b><code>JSON.stringify(obj, null, 2)</code></b> faz isso. O <code>2</code> põe dois espaços de recuo, para o arquivo ficar fácil de ler.</p>
+<p>Só os <b>atributos</b> vão para o texto: os <b>métodos</b> ficam de fora.</p></div><div class="col"><pre class=""><span class="k">const</span> dados = {
+  titulo: <span class="s">"Estudar POO"</span>,
+  feita: <span class="n">true</span>,
+};
+<span class="k">const</span> t =
+  JSON.stringify(dados, <span class="n">null</span>, <span class="n">2</span>);
+console.log(t);</pre>
+<pre class="term">{
+  "titulo": "Estudar POO",
+  "feita": true
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">4 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 24</span></div>
+  <h2>Desserializar: texto em objeto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>JSON.parse(texto)</code></b> faz o caminho de volta. Mas o resultado é um <b>objeto simples</b>: tem os atributos, e <b>não tem</b> os métodos da classe.</p>
+<p>Por isso, a classe oferece um <b>método de fábrica</b> (aula 18) que recebe os dados simples e cria um objeto de verdade: <code>Tarefa.deDados(d)</code>.</p>
+<p>E um método que faz o contrário, <code>paraDados()</code>, devolve só o que vai para o arquivo.</p></div><div class="col"><pre class=""><span class="k">const</span> d = JSON.parse(t);
+d.texto();            <span class="c">// erro: não tem</span>
+
+<span class="k">class</span> Tarefa {
+  <span class="k">static</span> deDados(d: TarefaDados) {
+    <span class="k">return</span> <span class="k">new</span> Tarefa(
+      d.titulo, d.feita);
+  }
+}
+Tarefa.deDados(d).texto();   <span class="c">// ok</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">5 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 24</span></div>
+  <h2>A forma do arquivo</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>JSON.parse</code> não sabe a forma do que leu. Uma <b>interface</b> descreve o formato do arquivo, para o compilador conferir o uso: <code>Dados</code> tem <code>execucoes</code> e uma lista de <code>TarefaDados</code>.</p>
+<p>Ao lado, o <code>tarefas.json</code> depois da primeira execução.</p></div><div class="col"><pre class="term">{
+  "execucoes": 1,
+  "tarefas": [
+    { "titulo": "Estudar POO",
+      "feita": true },
+    { "titulo": "Fazer o exercício",
+      "feita": false },
+    { "titulo": "Revisar a aula 23",
+      "feita": false }
+  ]
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">6 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 24</span></div>
+  <h2>Esperar: async e await</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Ler e gravar um arquivo <b>demora</b>: o programa pede, e a resposta vem depois. Por isso, essas funções devolvem uma <b><code>Promise</code></b> (promessa): um valor que <b>vai chegar</b>.</p>
+<p><b><code>await</code></b> (esperar) para a função até a promessa se cumprir e entrega o valor. Ele só pode ser usado dentro de uma função marcada com <b><code>async</code></b>, que também passa a devolver uma <code>Promise</code>.</p></div><div class="col"><pre class=""><span class="k">async</span> <span class="k">function</span> main() {
+  <span class="k">const</span> repo =
+    <span class="k">new</span> RepositorioArquivo(<span class="s">"t.json"</span>);
+  <span class="c">// espera a leitura terminar</span>
+  <span class="k">const</span> salvo = <span class="k">await</span> repo.carregar();
+  console.log(salvo);
+}
+
+main();</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">7 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 24</span></div>
+  <h2>Os arquivos no vsx</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No vsx, o programa lê e grava arquivos do próprio projeto com <b><code>vsx.lerArquivo(nome)</code></b> e <b><code>vsx.salvarArquivo(nome, texto)</code></b>.</p>
+<p><b><code>declare const vsx</code></b> (declarar) <b>avisa</b> o compilador que o <code>vsx</code> existe e diz os tipos, sem criar nada.</p>
+<p><code>lerArquivo</code> devolve <b>bytes</b> (<code>Uint8Array</code>), ou <code>null</code> se o arquivo não existe. Um <b><code>TextDecoder</code></b> transforma os bytes em texto.</p></div><div class="col"><pre class="">declare <span class="k">const</span> vsx: {
+  lerArquivo(nome: <span class="t">string</span>):
+    Promise&lt;Uint8Array | <span class="n">null</span>&gt;;
+  salvarArquivo(nome: <span class="t">string</span>,
+    conteudo: <span class="t">string</span>):
+    Promise&lt;<span class="t">void</span>&gt;;
+};
+
+<span class="k">const</span> b = <span class="k">await</span>
+  vsx.lerArquivo(<span class="s">"t.json"</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">8 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 24</span></div>
+  <h2>Um repositório em arquivo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>repositório</b> da aula 23 guardava num <code>Map</code>. Agora, o <code>RepositorioArquivo</code> faz o mesmo papel, num arquivo: <code>carregar</code> lê e desserializa; <code>salvar</code> serializa e grava.</p>
+<p>O resto do programa <b>não sabe</b> onde os dados ficam. Trocar o arquivo por um banco é trocar <b>só o repositório</b>.</p></div><div class="col"><table><tr><th>Camada de dados</th><th>Guarda em</th></tr><tr><td><code>RepositorioMemoria</code></td><td>um <code>Map</code> (some)</td></tr><tr><td><code>RepositorioArquivo</code></td><td><code>tarefas.json</code></td></tr><tr><td><code>RepositorioSQLite</code></td><td>um banco de dados</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">9 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 24</span></div>
+  <h2>Bancos de dados</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com muitos dados ou muitas pessoas ao mesmo tempo, um arquivo JSON não basta. Um <b>banco de dados</b> guarda os dados em <b>tabelas</b> e responde a perguntas na linguagem <b>SQL</b>.</p>
+<p>Um <b>ORM</b> (_Object-Relational Mapping_, mapeamento de objetos para tabelas) liga as classes às tabelas, como Prisma e TypeORM. Eles precisam de um <b>servidor</b>, por isso ficam <b>fora do vsx</b>. O SQL você vai praticar na próxima disciplina, com o <b>SQLite</b>.</p></div><div class="col"><pre class="term">classe Tarefa  ⇄  tabela tarefas
+┌──────────┐  ┌────┬─────────┬─────┐
+│ titulo   │  │ id │ titulo  │feita│
+│ feita    │  ├────┼─────────┼─────┤
+└──────────┘  │ 1  │ Estudar │ 1   │
+              └────┴─────────┴─────┘</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">10 / 31</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 24</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Persistência</b></td><td>guardar os dados num lugar que dura</td></tr><tr><td><b>Serializar</b></td><td>objeto → texto (<code>JSON.stringify</code>)</td></tr><tr><td><b>Desserializar</b></td><td>texto → objeto simples (<code>JSON.parse</code>)</td></tr><tr><td><b><code>Promise</code></b></td><td>um valor que vai chegar depois</td></tr><tr><td>**<code>async</code> · <code>await</code>**</td><td>função que espera · esperar a promessa</td></tr><tr><td><b><code>declare</code></b></td><td>avisa o compilador que algo existe, sem criar</td></tr><tr><td><b><code>TextDecoder</code></b></td><td>transforma bytes em texto</td></tr><tr><td><b>Banco de dados</b></td><td>guarda tabelas e responde em SQL</td></tr><tr><td><b>ORM</b></td><td>liga classes a tabelas do banco</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">11 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 24</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Persistência</h4> <p>· os dados duram</p></div></div><div class="srow"><div class="node"><h4>Guardar</h4><p><code>JSON.stringify(obj, null, 2)</code></p><p>só os atributos</p></div><div class="node"><h4>Ler</h4><p><code>JSON.parse(t)</code></p><p>objeto sem métodos</p></div><div class="node"><h4>Reconstruir</h4><p><code>Tarefa.deDados(d)</code></p><p>e <code>paraDados()</code></p></div></div><div class="srow"><div class="node"><h4>Esperar</h4><p><code>await</code> dentro de <code>async</code></p><p>a <code>Promise</code> se cumpre</p></div><div class="node"><h4>No vsx</h4><p><code>vsx.lerArquivo</code> · <code>salvarArquivo</code></p><p><code>declare const vsx</code></p></div><div class="node"><h4>Camada</h4><p><code>RepositorioArquivo</code></p><p>o resto não muda</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">12 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 24</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Métodos no JSON</h4><p>não vão</p><p>reconstrua o objeto</p></div><div class="node"><h4>Arquivo que não existe</h4><p><code>lerArquivo</code> dá <code>null</code></p><p>comece do zero</p></div><div class="node"><h4><code>await</code> sem <code>async</code></h4><p>não compila</p><p>marque a função</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">13 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 24</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula24</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Sem arquivo: do zero
+Execução 1
+[x] Estudar POO
+[ ] Fazer o exercício
+[ ] Revisar a aula 23
+Salvo: 245 caracteres</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">14 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>Rode de novo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Depois da primeira vez, aparece o arquivo <b><code>tarefas.json</code></b> na lista de Arquivos. Abra para ver os dados salvos.</p>
+<p>Toque em <b>▶ Executar</b> outra vez: o programa <b>lê</b> o arquivo, continua de onde parou e conclui mais uma tarefa.</p></div><div class="col"><pre class="term">Lido de tarefas.json
+Execução 2
+[x] Estudar POO
+[x] Fazer o exercício
+[ ] Revisar a aula 23
+Salvo: 244 caracteres</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">15 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>O coração do exemplo (1/12)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>declare</code> avisa o compilador que o <code>vsx</code> existe, com os tipos.</p></div><div class="col"><pre><span class="c">// o vsx oferece estas duas funções</span>
+declare <span class="k">const</span> vsx: {
+  lerArquivo(nome: <span class="t">string</span>):
+    Promise&lt;Uint8Array | <span class="n">null</span>&gt;;
+  salvarArquivo(nome: <span class="t">string</span>,
+    conteudo: <span class="t">string</span>): Promise&lt;<span class="t">void</span>&gt;;
+};</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">16 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>O coração do exemplo (2/12)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As interfaces dizem a forma do arquivo.</p></div><div class="col"><pre><span class="c">// a forma dos dados no arquivo</span>
+<span class="k">interface</span> TarefaDados {
+  titulo: <span class="t">string</span>;
+  feita: <span class="t">boolean</span>;
+}
+<span class="k">interface</span> Dados {
+  execucoes: <span class="t">number</span>;
+  tarefas: TarefaDados[];
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">17 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>O coração do exemplo (3/12)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A tarefa tem título e se está feita.</p></div><div class="col"><pre><span class="k">class</span> Tarefa {
+  constructor(
+    <span class="k">public</span> titulo: <span class="t">string</span>,
+    <span class="k">public</span> feita = <span class="n">false</span>,
+  ) {}
+</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">18 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>O coração do exemplo (4/12)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>paraDados</code> vai para o arquivo; <code>deDados</code> reconstrói o objeto.</p></div><div class="col"><pre><span class="c">// objeto → dados simples</span>
+paraDados(): TarefaDados {
+  <span class="k">return</span> {
+    titulo: <span class="k">this</span>.titulo,
+    feita: <span class="k">this</span>.feita,
+  };
+}
+<span class="c">// dados simples → objeto</span>
+<span class="k">static</span> deDados(d: TarefaDados) {
+  <span class="k">return</span> <span class="k">new</span> Tarefa(
+    d.titulo, d.feita);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">19 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>O coração do exemplo (5/12)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O texto da tarefa, com <code>[x]</code> quando feita.</p></div><div class="col"><pre>
+  texto(): <span class="t">string</span> {
+    <span class="k">const</span> m = <span class="k">this</span>.feita ? <span class="s">"x"</span> : <span class="s">" "</span>;
+    <span class="k">return</span> <span class="s">`[${m}] ${this.titulo}`</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">20 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>O coração do exemplo (6/12)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Carregar</b>: lê os bytes. Sem arquivo, devolve <code>null</code>.</p></div><div class="col"><pre><span class="c">// a camada de dados, agora num arquivo</span>
+<span class="k">class</span> RepositorioArquivo {
+  constructor(<span class="k">private</span> nome: <span class="t">string</span>) {}
+
+  <span class="k">async</span> carregar():
+    Promise&lt;Dados | <span class="n">null</span>&gt; {
+    <span class="k">const</span> b =
+      <span class="k">await</span> vsx.lerArquivo(<span class="k">this</span>.nome);
+    <span class="k">if</span> (!b) <span class="k">return</span> <span class="n">null</span>;  <span class="c">// não existe</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">21 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>O coração do exemplo (7/12)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Bytes → texto → objeto.</p></div><div class="col"><pre>  <span class="c">// bytes → texto → objeto</span>
+  <span class="k">const</span> leitor = <span class="k">new</span> TextDecoder();
+  <span class="k">const</span> t = leitor.decode(b);
+  <span class="k">return</span> JSON.parse(t);
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">22 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>O coração do exemplo (8/12)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Salvar</b>: objeto → texto → arquivo. Devolve o tamanho do texto.</p></div><div class="col"><pre>  <span class="k">async</span> salvar(
+    d: Dados,
+  ): Promise&lt;<span class="t">number</span>&gt; {
+    <span class="c">// objeto → texto, com 2 espaços</span>
+    <span class="k">const</span> t =
+      JSON.stringify(d, <span class="n">null</span>, <span class="n">2</span>);
+    <span class="k">await</span> vsx.salvarArquivo(
+      <span class="k">this</span>.nome, t);
+    <span class="k">return</span> t.length;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">23 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>O coração do exemplo (9/12)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>main</code> é <code>async</code> para poder esperar a leitura.</p></div><div class="col"><pre><span class="k">async</span> <span class="k">function</span> main() {
+  <span class="k">const</span> repo = <span class="k">new</span> RepositorioArquivo(
+    <span class="s">"tarefas.json"</span>);
+  <span class="k">const</span> salvo = <span class="k">await</span> repo.carregar();
+  <span class="k">let</span> execucoes = <span class="n">0</span>;
+  <span class="k">let</span> tarefas: Tarefa[];</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">24 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>O coração do exemplo (10/12)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com arquivo, reconstrói as tarefas; sem, começa com três.</p></div><div class="col"><pre><span class="k">if</span> (salvo) {
+  console.log(<span class="s">"Lido de tarefas.json"</span>);
+  execucoes = salvo.execucoes;
+  tarefas = salvo.tarefas
+    .map(Tarefa.deDados);
+} <span class="k">else</span> {
+  console.log(<span class="s">"Sem arquivo: do zero"</span>);
+  tarefas = [
+    <span class="k">new</span> Tarefa(<span class="s">"Estudar POO"</span>),
+    <span class="k">new</span> Tarefa(<span class="s">"Fazer o exercício"</span>),
+    <span class="k">new</span> Tarefa(<span class="s">"Revisar a aula 23"</span>),
+  ];
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">25 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>O coração do exemplo (11/12)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Conclui a primeira que falta e mostra a lista.</p></div><div class="col"><pre><span class="c">// cada execução conclui mais uma</span>
+execucoes++;
+<span class="k">const</span> prox = tarefas.find(
+  (t) =&gt; !t.feita);
+<span class="k">if</span> (prox) prox.feita = <span class="n">true</span>;
+
+console.log(<span class="s">`Execução ${execucoes}`</span>);
+<span class="k">for</span> (<span class="k">const</span> t <span class="k">of</span> tarefas) {
+  console.log(t.texto());
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">26 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 24</span></div>
+  <h2>O coração do exemplo (12/12)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Salva tudo para a próxima vez. <code>{ execucoes, ... }</code> é o mesmo que <code>{ execucoes: execucoes }</code>.</p></div><div class="col"><pre>  <span class="k">const</span> lista = tarefas.map(
+    (t) =&gt; t.paraDados());
+  <span class="k">const</span> n = <span class="k">await</span> repo.salvar(
+    { execucoes, tarefas: lista });
+  console.log(<span class="s">`Salvo: ${n} caracteres`</span>);
+}
+
+main();</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">27 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 24</span></div>
+  <h2>Parte 1 · O que acontece? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Responda sobre o código ao lado.</p>
+<div class="fill"><div>a) O que tem no texto <code>t</code>?</div><div class="blank"></div><div>b) <code>JSON.parse(t).dobro()</code> funciona? Por quê?</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Ponto {
+  constructor(
+    <span class="k">public</span> x: <span class="t">number</span>,
+    <span class="k">public</span> y: <span class="t">number</span>) {}
+  dobro() {
+    <span class="k">return</span> <span class="k">new</span> Ponto(
+      <span class="k">this</span>.x * <span class="n">2</span>, <span class="k">this</span>.y * <span class="n">2</span>);
+  }
+}
+<span class="k">const</span> t = JSON.stringify(
+  <span class="k">new</span> Ponto(<span class="n">1</span>, <span class="n">2</span>));</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">28 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 24</span></div>
+  <h2>Parte 1 · O que acontece? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue, com o mesmo código.</p>
+<div class="fill"><div>c) Como ter de novo um <code>Ponto</code> com o método <code>dobro</code>?</div><div class="blank"></div><div>d) Por que <code>carregar</code> precisa de <code>await</code>?</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Ponto {
+  constructor(
+    <span class="k">public</span> x: <span class="t">number</span>,
+    <span class="k">public</span> y: <span class="t">number</span>) {}
+  dobro() {
+    <span class="k">return</span> <span class="k">new</span> Ponto(
+      <span class="k">this</span>.x * <span class="n">2</span>, <span class="k">this</span>.y * <span class="n">2</span>);
+  }
+}
+<span class="k">const</span> t = JSON.stringify(
+  <span class="k">new</span> Ponto(<span class="n">1</span>, <span class="n">2</span>));</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">29 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 24</span></div>
+  <h2>Parte 2 · Agenda que lembra</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>agenda.ts</code>. A classe <code>Contato</code> (nome e telefone) tem <code>paraDados()</code> e <code>static deDados()</code>.</p>
+<ol><li>Ao rodar, lê <code>agenda.json</code> (ou começa vazia) e acrescenta o próximo contato da lista Ana, Bia, Leo.</li><li>Salva a agenda e mostra os nomes. Rode três vezes.</li></ol></div><div class="col"><pre class="term">Agenda vazia
+Adicionado: Ana
+Contatos: Ana</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">30 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 24</span></div>
+  <h2>Recorde que não se perde</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>Placar</code> guarda o recorde e as partidas em <code>placar.json</code>. Cada execução é uma rodada com os pontos da lista 120, 90, 150.</p>
+<p>Se o arquivo estiver <b>com defeito</b>, o <code>JSON.parse</code> lança um erro: trate com <code>try</code>/<code>catch</code> e comece do zero, avisando.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O placar é reconstruído com um método de fábrica?</li><li>Um <code>placar.json</code> com texto qualquer não derruba o programa?</li></ul></div><div class="col"><pre class="term">Arquivo com defeito: do zero
+Rodada 1: 120 pontos
+Novo recorde: 120</pre>
+<div class="box goal"><b>Fim da disciplina</b><p>Esta foi a última aula de Programação Orientada a Objetos.</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 24</span><span class="pg">31 / 31</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

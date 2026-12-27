@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 12 · Interfaces e implementação de interfaces · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 12 · Interfaces e implementação de interfaces</span>
+  <div class="bar-actions">
+    <a href="12-interfaces.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 12</p>
+    <h1>Interfaces e implementação de interfaces</h1>
+    <div class="rule"></div>
+    <p class="sub">Contratos que dizem o que um objeto precisa ter, para classes sem parentesco serem usadas do mesmo jeito.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>dispositivos.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 12</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é uma <b>interface</b> (um contrato).</li><li>Declarar interfaces e <b>implementá-las</b> com <b><code>implements</code></b>.</li><li>Implementar <b>várias</b> interfaces numa classe só.</li><li>Usar interfaces como <b>tipo</b> e comparar com classes abstratas.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">2 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Um contrato</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>interface</b> é um <b>contrato</b>: lista o que um objeto <b>precisa ter</b> (atributos e métodos), sem nenhum código dentro.</p>
+<p>Pense na tomada: abajur, geladeira e carregador são bem diferentes, mas têm o <b>mesmo encaixe</b>.</p>
+<p>Na casa inteligente, a lâmpada e o robô não têm parentesco, mas os dois <b>ligam e desligam</b>: os dois cumprem o contrato <code>Ligavel</code>.</p></div><div class="col"><pre class="term">     contrato Ligavel
+     ligado, ligar(), desligar()
+       ▲               ▲
+       │ implements    │ implements
+   Lampada           Robo
+   (sem parentesco entre elas)</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">3 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Declarar uma interface</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A palavra <b><code>interface</code></b> cria o contrato. Dentro, vão os <b>atributos</b> com o tipo e os <b>métodos</b> só com a assinatura, como nos métodos abstratos.</p>
+<p>O nome costuma dizer uma <b>capacidade</b>: <code>Ligavel</code>, <code>Recarregavel</code>, <code>Imprimivel</code>. Também é comum um nome de coisa: <code>Produto</code>, <code>Usuario</code>.</p>
+<p>A interface <b>não tem</b> construtor nem corpo de método: ela não faz nada, só descreve.</p></div><div class="col"><pre class=""><span class="k">interface</span> Ligavel {
+  ligado: <span class="t">boolean</span>;
+  ligar(): <span class="t">void</span>;
+  desligar(): <span class="t">void</span>;
+}
+
+<span class="k">interface</span> Recarregavel {
+  bateria: <span class="t">number</span>;
+  recarregar(): <span class="t">void</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">4 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>implements: cumprir o contrato</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>class Lampada implements Ligavel</code></b> promete que a classe tem <b>tudo</b> o que o contrato pede. O compilador confere a promessa.</p>
+<p>Se faltar um membro, ou se um tipo não combinar, a classe não compila, e o erro diz exatamente o que falta.</p>
+<p>A classe pode ter <b>mais</b> do que o contrato pede: a lâmpada tem também o cômodo.</p></div><div class="col"><pre class=""><span class="k">class</span> Lampada <span class="k">implements</span> Ligavel {
+  ligado = <span class="n">false</span>;
+  ligar() { <span class="k">this</span>.ligado = <span class="n">true</span>; }
+  <span class="c">// esqueceu o desligar</span>
+}</pre>
+<pre class="term">error TS2420: Class 'Lampada'
+incorrectly implements interface
+'Ligavel'. Property 'desligar' is
+missing in type 'Lampada' but
+required in type 'Ligavel'.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">5 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Vários contratos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma classe <b>estende</b> uma mãe só, mas pode <b>implementar</b> quantas interfaces quiser, separadas por vírgula.</p>
+<p>O robô é <code>Ligavel</code> <b>e</b> <code>Recarregavel</code>. Ele pode ser usado onde se espera qualquer um dos dois.</p>
+<p>Uma classe pode também estender uma mãe <b>e</b> implementar interfaces: <code>class Robo extends Maquina implements Ligavel</code>.</p></div><div class="col"><pre class=""><span class="k">class</span> Robo
+  <span class="k">implements</span> Ligavel, Recarregavel {
+  ligado = <span class="n">false</span>;
+  bateria = <span class="n">30</span>;
+  ligar() { <span class="k">this</span>.ligado = <span class="n">true</span>; }
+  desligar() { <span class="k">this</span>.ligado = <span class="n">false</span>; }
+  recarregar() { <span class="k">this</span>.bateria = <span class="n">100</span>; }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">6 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>A interface como tipo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma interface é um <b>tipo</b>: serve para variáveis, parâmetros e arrays. <code>desligarTudo(l: Ligavel[])</code> aceita lâmpadas, robôs e qualquer classe futura que cumpra o contrato.</p>
+<p>É o <b>polimorfismo por interface</b>: objetos de classes sem parentesco respondem à mesma chamada.</p>
+<p>Pela variável <code>Ligavel</code>, só o que está no contrato pode ser usado: <code>l.bateria</code> é recusado, mesmo que o objeto seja um robô.</p></div><div class="col"><pre class=""><span class="k">function</span> desligarTudo(l: Ligavel[]) {
+  <span class="k">for</span> (<span class="k">const</span> i <span class="k">of</span> l) i.desligar();
+}
+desligarTudo([sala, robo]);
+
+<span class="k">const</span> r: Recarregavel = robo;
+r.recarregar();   <span class="c">// ok</span>
+r.ligar();        <span class="c">// recusado</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">7 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Interfaces para dados</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma interface também descreve a <b>forma de um objeto</b> comum, sem classe nenhuma: <code>const p: Ponto = { x: 1, y: 2 }</code>.</p>
+<p>Os atributos podem ser <b>opcionais</b> (<code>?</code>) ou <b>só de leitura</b> (<code>readonly</code>), como nas classes.</p>
+<p>É muito usado para os dados que chegam de uma API em JSON: a interface diz quais campos o objeto tem.</p></div><div class="col"><pre class=""><span class="k">interface</span> Aluno {
+  <span class="k">readonly</span> matricula: <span class="t">number</span>;
+  nome: <span class="t">string</span>;
+  apelido?: <span class="t">string</span>;
+}
+
+<span class="k">const</span> a: Aluno = {
+  matricula: <span class="n">101</span>,
+  nome: <span class="s">"Ana"</span>,
+};
+a.matricula = <span class="n">5</span>;   <span class="c">// recusado</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">8 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>A interface some ao rodar</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A interface existe <b>só para o compilador</b>: quando o TypeScript vira JavaScript, ela desaparece. Por isso, <code>obj instanceof Ligavel</code> <b>não funciona</b>.</p>
+<p>Para conferir ao rodar se um objeto tem um método, use o operador <b><code>in</code></b>: <code>"recarregar" in obj</code> responde se o objeto tem esse membro.</p></div><div class="col"><pre class=""><span class="k">function</span> carregar(x: <span class="t">object</span>) {
+  <span class="k">if</span> (<span class="s">"recarregar"</span> <span class="k">in</span> x) {
+    console.log(<span class="s">"pode recarregar"</span>);
+  }
+}
+robo <span class="k">instanceof</span> Ligavel;  <span class="c">// erro</span></pre>
+<pre class="term">error TS2693: 'Ligavel' only refers
+to a type, but is being used as a
+value here.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">9 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Interface ou classe abstrata?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>As duas definem o que as filhas precisam ter. A diferença é que a <b>classe abstrata</b> pode trazer <b>código pronto</b> e atributos com valor, e a <b>interface</b> não traz nada.</p>
+<p>Use a abstrata quando as classes são <b>da mesma família</b> e dividem código. Use a interface quando classes <b>diferentes</b> precisam de uma mesma <b>capacidade</b>.</p></div><div class="col"><table><tr><th></th><th>Interface</th><th>Classe abstrata</th></tr><tr><td>código pronto</td><td>não</td><td>sim</td></tr><tr><td>quantas por classe</td><td>várias</td><td>uma</td></tr><tr><td>existe ao rodar</td><td>não</td><td>sim</td></tr><tr><td>parentesco</td><td>não precisa</td><td>é a mãe</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">10 / 24</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 12</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Interface</b></td><td>um contrato: o que o objeto precisa ter, sem código</td></tr><tr><td><b><code>implements</code></b></td><td>a classe promete cumprir o contrato</td></tr><tr><td><b>Implementar</b></td><td>escrever na classe tudo o que a interface pede</td></tr><tr><td><b>Polimorfismo por interface</b></td><td>classes sem parentesco respondem à mesma chamada</td></tr><tr><td><b><code>readonly</code></b></td><td>só de leitura: não muda depois de criado</td></tr><tr><td>**Operador <code>in</code>**</td><td><code>"metodo" in obj</code>: o objeto tem esse membro?</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">11 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 12</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Interface</h4> <p>· um contrato, sem código</p></div></div><div class="srow"><div class="node"><h4>Declarar</h4><p><code>interface Ligavel { ... }</code></p><p>atributos e assinaturas</p></div><div class="node"><h4>Cumprir</h4><p><code>class Lampada implements Ligavel</code></p><p>o <code>tsc</code> confere</p></div><div class="node"><h4>Vários</h4><p><code>implements Ligavel, Recarregavel</code></p><p>vírgula</p></div></div><div class="srow"><div class="node"><h4>Tipo</h4><p><code>l: Ligavel[]</code></p><p>qualquer classe que cumpra</p></div><div class="node"><h4>Dados</h4><p><code>const p: Ponto = { x: 1 }</code></p><p>sem classe</p></div><div class="node"><h4>Ao rodar</h4><p>some</p><p>use <code>in</code></p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">12 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 12</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Faltou membro</h4><p>a classe não compila</p><p>escreva tudo</p></div><div class="node"><h4>instanceof</h4><p>não existe ao rodar</p><p>use <code>"x" in obj</code></p></div><div class="node"><h4>Código na interface</h4><p>não pode</p><p>use classe abstrata</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">13 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 12</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula12</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Sala: true
+Robô: true
+Bateria: 20
+Depois: false false
+Bateria: 100</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">14 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Dois contratos: <code>Ligavel</code> e <code>Recarregavel</code>. Só dizem o que tem, sem código.</p></div><div class="col"><pre><span class="c">// contratos: só dizem o que tem</span>
+<span class="k">interface</span> Ligavel {
+  ligado: <span class="t">boolean</span>;
+  ligar(): <span class="t">void</span>;
+  desligar(): <span class="t">void</span>;
+}
+
+<span class="k">interface</span> Recarregavel {
+  bateria: <span class="t">number</span>;
+  recarregar(): <span class="t">void</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">15 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A lâmpada cumpre <code>Ligavel</code> e ainda tem o cômodo, que o contrato não pede.</p></div><div class="col"><pre><span class="k">class</span> Lampada <span class="k">implements</span> Ligavel {
+  ligado = <span class="n">false</span>;
+  constructor(<span class="k">public</span> comodo: <span class="t">string</span>) {}
+  ligar() { <span class="k">this</span>.ligado = <span class="n">true</span>; }
+  desligar() { <span class="k">this</span>.ligado = <span class="n">false</span>; }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">16 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O robô cumpre os dois contratos: liga e desliga, e tem bateria. Ligar gasta 10%.</p></div><div class="col"><pre><span class="c">// uma classe, dois contratos</span>
+<span class="k">class</span> Robo
+  <span class="k">implements</span> Ligavel, Recarregavel {
+  ligado = <span class="n">false</span>;
+  bateria = <span class="n">30</span>;
+  ligar() {
+    <span class="k">this</span>.ligado = <span class="n">true</span>;
+    <span class="k">this</span>.bateria -= <span class="n">10</span>;
+  }
+  desligar() { <span class="k">this</span>.ligado = <span class="n">false</span>; }
+  recarregar() { <span class="k">this</span>.bateria = <span class="n">100</span>; }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">17 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>desligarTudo</code> aceita qualquer <code>Ligavel</code>: não precisa saber se é lâmpada ou robô.</p></div><div class="col"><pre><span class="c">// aceita qualquer Ligavel</span>
+<span class="k">function</span> desligarTudo(l: Ligavel[]) {
+  <span class="k">for</span> (<span class="k">const</span> i <span class="k">of</span> l) i.desligar();
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">18 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os dois ligam; o robô gasta bateria.</p></div><div class="col"><pre><span class="k">const</span> sala = <span class="k">new</span> Lampada(<span class="s">"sala"</span>);
+<span class="k">const</span> robo = <span class="k">new</span> Robo();
+sala.ligar();
+robo.ligar();
+console.log(<span class="s">"Sala:"</span>, sala.ligado);
+console.log(<span class="s">"Robô:"</span>, robo.ligado);
+console.log(<span class="s">"Bateria:"</span>, robo.bateria);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">19 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os dois desligam pela mesma função. Pela variável <code>Recarregavel</code>, o robô recarrega.</p></div><div class="col"><pre>desligarTudo([sala, robo]);
+<span class="k">const</span> s = sala.ligado;
+console.log(<span class="s">"Depois:"</span>, s, robo.ligado);
+
+<span class="k">const</span> r: Recarregavel = robo;
+r.recarregar();
+console.log(<span class="s">"Bateria:"</span>, robo.bateria);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">20 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 12</span></div>
+  <h2>Parte 1 · Compila ou não? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com o código ao lado, diga se cada linha <b>compila</b> e, se não, por quê.</p>
+<div class="fill"><div>a) a classe <code>Pdf</code></div><div class="blank"></div><div>b) a classe <code>Foto</code></div><div class="blank"></div><div>c) <code>const i: Imprimivel = new Pdf()</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">interface</span> Imprimivel {
+  paginas: <span class="t">number</span>;
+  imprimir(): <span class="t">string</span>;
+}
+<span class="k">class</span> Pdf <span class="k">implements</span> Imprimivel {
+  paginas = <span class="n">3</span>;
+  imprimir() { <span class="k">return</span> <span class="s">"pdf"</span>; }
+}
+<span class="k">class</span> Foto <span class="k">implements</span> Imprimivel {
+  imprimir() { <span class="k">return</span> <span class="s">"foto"</span>; }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">21 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 12</span></div>
+  <h2>Parte 1 · Compila ou não? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue, com o mesmo código.</p>
+<div class="fill"><div>d) <code>i.paginas</code> e <code>i.imprimir()</code> com o <code>i</code> da letra c</div><div class="blank"></div><div>e) <code>new Imprimivel()</code></div><div class="blank"></div><div>f) <code>new Pdf() instanceof Imprimivel</code></div><div class="blank"></div><div>g) <code>"imprimir" in new Pdf()</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">interface</span> Imprimivel {
+  paginas: <span class="t">number</span>;
+  imprimir(): <span class="t">string</span>;
+}
+<span class="k">class</span> Pdf <span class="k">implements</span> Imprimivel {
+  paginas = <span class="n">3</span>;
+  imprimir() { <span class="k">return</span> <span class="s">"pdf"</span>; }
+}
+<span class="k">class</span> Foto <span class="k">implements</span> Imprimivel {
+  imprimir() { <span class="k">return</span> <span class="s">"foto"</span>; }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">22 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 12</span></div>
+  <h2>Parte 2 · Documentos imprimíveis</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>imprimivel.ts</code> com a interface <code>Imprimivel</code> (método <code>imprimir(): string</code>).</p>
+<ol><li>Três classes <b>sem parentesco</b> que a implementam: <code>Boleto</code> (valor e vencimento), <code>Recibo</code> (quem pagou e valor) e <code>Certificado</code> (aluno e curso).</li><li>A função <code>imprimirTodos(docs: Imprimivel[])</code>, que mostra cada um e a quantidade.</li></ol></div><div class="col"><pre class="term">[Boleto] R$ 150.00, vence 10/01
+[Recibo] Ana pagou R$ 80.00
+[Certificado] Bia concluiu Python
+Documentos: 3</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">23 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 12</span></div>
+  <h2>Loja com contratos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Interfaces <code>Produto</code> (<code>nome</code>, <code>preco</code>), <code>ComDesconto</code> (<code>desconto()</code>, em %) e <code>Entregavel</code> (<code>frete()</code>).</p>
+<p><code>Livro</code> e <code>Curso</code>: Produto e ComDesconto; <code>Geladeira</code>: Produto e Entregavel. <code>valorFinal(p: Produto)</code> aplica o desconto e soma o frete, conferindo com <code>in</code>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Nenhuma classe estende outra?</li><li><code>valorFinal</code> usa <code>in</code>, e não <code>instanceof</code>?</li></ul></div><div class="col"><pre class="term">Livro: R$ 36.00
+Geladeira: R$ 2580.00
+Curso de TS: R$ 160.00
+Total: R$ 2776.00</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 13 · Associação entre objetos</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 12</span><span class="pg">24 / 24</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 13 · Associação entre objetos · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 13 · Associação entre objetos</span>
+  <div class="bar-actions">
+    <a href="13-associacao.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 13</p>
+    <h1>Associação entre objetos</h1>
+    <div class="rule"></div>
+    <p class="sub">Objetos que conhecem outros objetos: professor, aluno e disciplina ligados entre si.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>escola.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 13</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é <b>associação</b> entre objetos.</li><li>Criar ligações de <b>um sentido</b> e de <b>dois sentidos</b>.</li><li>Ler a <b>multiplicidade</b> (1, 0..1, muitos) de uma ligação.</li><li>Tratar ligações <b>opcionais</b> com <code>?</code>, <code>?.</code> e <code>??</code>.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">2 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Objetos que se conhecem</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Num sistema de verdade, os objetos não vivem sozinhos: a disciplina <b>tem</b> um professor, o professor <b>dá</b> várias disciplinas, a disciplina <b>tem</b> alunos.</p>
+<p>Essa ligação entre objetos de classes diferentes se chama <b>associação</b>. Um objeto guarda, num atributo, <b>o outro objeto</b> (ou uma lista deles).</p>
+<p>Cada um continua existindo por conta própria: se a disciplina acabar, o professor e os alunos continuam.</p></div><div class="col"><pre class="term">  Professor ─── dá ─── Disciplina
+  Rita                 Matemática
+                       Física
+                          │ tem
+                          ▼
+                        Aluno
+                        Ana, Bia</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">3 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Um atributo que é um objeto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Até aqui, os atributos eram texto, número ou booleano. Um atributo também pode ter como <b>tipo uma classe</b>: <code>professor: Professor</code>.</p>
+<p>Ele guarda o <b>objeto inteiro</b>, com tudo o que ele tem. Pela disciplina, chega-se ao nome do professor: <code>mat.professor.nome</code>.</p>
+<p>Esse caminho de ponto em ponto se chama <b>navegação</b>: de um objeto, você navega até o outro.</p></div><div class="col"><pre class=""><span class="k">class</span> Professor {
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>) {}
+}
+
+<span class="k">class</span> Disciplina {
+  professor: Professor;
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>,
+              p: Professor) {
+    <span class="k">this</span>.professor = p;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">4 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Navegar de um objeto ao outro</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Criado o professor e entregue à disciplina, a disciplina <b>conhece</b> o professor.</p>
+<p>A ligação vale <b>num sentido só</b>: a disciplina sabe quem é o professor, mas o professor não sabe quais disciplinas dá. É a associação <b>unidirecional</b> (de uma direção).</p></div><div class="col"><pre class=""><span class="k">const</span> rita = <span class="k">new</span> Professor(<span class="s">"Rita"</span>);
+<span class="k">const</span> mat =
+  <span class="k">new</span> Disciplina(<span class="s">"Matemática"</span>, rita);
+
+console.log(mat.professor.nome);</pre>
+<pre class="term">Rita</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">5 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>A mesma referência</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O atributo não guarda uma <b>cópia</b> do professor: guarda uma <b>referência</b>, o endereço do mesmo objeto na memória.</p>
+<p>Por isso, se o nome mudar em <code>rita</code>, a disciplina <b>vê a mudança</b>: as duas variáveis apontam para o mesmo objeto.</p>
+<p>Duas disciplinas podem apontar para o mesmo professor, e o professor continua sendo um objeto só.</p></div><div class="col"><pre class=""><span class="k">const</span> fis =
+  <span class="k">new</span> Disciplina(<span class="s">"Física"</span>, rita);
+
+rita.nome = <span class="s">"Rita Lima"</span>;
+console.log(mat.professor.nome);
+console.log(fis.professor.nome);
+console.log(mat.professor === rita);</pre>
+<pre class="term">Rita Lima
+Rita Lima
+true</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">6 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Dois sentidos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na associação <b>bidirecional</b> (de duas direções), os dois lados se conhecem: a disciplina tem o professor e o professor tem a <b>lista</b> das disciplinas.</p>
+<p>O cuidado é manter os dois lados <b>combinando</b>. Por isso, um método só liga as duas pontas de uma vez: <code>atribuir</code> grava o professor na disciplina <b>e</b> a disciplina no professor.</p>
+<p>Se alguém ligasse só um lado, o sistema ficaria contraditório.</p></div><div class="col"><pre class=""><span class="k">class</span> Professor {
+  disciplinas: Disciplina[] = [];
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>) {}
+}
+
+<span class="k">class</span> Disciplina {
+  professor?: Professor;
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>) {}
+  atribuir(p: Professor): <span class="t">void</span> {
+    <span class="k">this</span>.professor = p;
+    p.disciplinas.push(<span class="k">this</span>);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">7 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Multiplicidade</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A <b>multiplicidade</b> diz <b>quantos</b> objetos ficam de cada lado da ligação. Ela vem escrita nos diagramas e decide o tipo do atributo.</p>
+<ul><li><b>1</b>: exatamente um, sempre. Atributo comum: <code>professor: Professor</code>.</li><li><b>0..1</b>: nenhum ou um. Atributo opcional: <code>professor?: Professor</code>.</li><li><b>muitos</b> (<code>*</code> ou <code>0..*</code>): uma lista. <code>alunos: Aluno[] = []</code>.</li></ul></div><div class="col"><table><tr><th>Lado</th><th>Multiplicidade</th><th>Tipo</th></tr><tr><td>disciplina → professor</td><td>0..1</td><td><code>Professor?</code></td></tr><tr><td>professor → disciplinas</td><td>*</td><td><code>Disciplina[]</code></td></tr><tr><td>disciplina → alunos</td><td>*</td><td><code>Aluno[]</code></td></tr><tr><td>aluno → disciplinas</td><td>não guarda</td><td>(um sentido)</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">8 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>A ligação opcional</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com <code>professor?: Professor</code>, o atributo pode estar <b>vazio</b> (<code>undefined</code>, sem valor). Usar <code>d.professor.nome</code> direto é recusado: o compilador sabe que pode não haver professor.</p>
+<p>O **encadeamento opcional <code>?.</code>** só continua se houver objeto: <code>d.professor?.nome</code> dá o nome ou <code>undefined</code>.</p>
+<p>O operador <b><code>??</code></b> (coalescência nula) dá um valor de reserva quando o da esquerda é <code>undefined</code> ou <code>null</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> qui = <span class="k">new</span> Disciplina(<span class="s">"Química"</span>);
+
+qui.professor.nome;   <span class="c">// recusado</span>
+<span class="k">const</span> p = qui.professor?.nome
+  ?? <span class="s">"a definir"</span>;
+console.log(p);</pre>
+<pre class="term">error TS18048: 'qui.professor' is
+possibly 'undefined'.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">9 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Uma lista de objetos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O lado <b>muitos</b> é um array de objetos. Um método adiciona (<code>matricular</code>), e um laço <code>for...of</code> percorre a lista.</p>
+<p>O mesmo aluno pode estar em <b>várias</b> listas: é o mesmo objeto, não uma cópia. Matricular a Ana em Física e em Matemática não cria duas Anas.</p>
+<p>Para contar, use <code>length</code>: <code>mat.alunos.length</code>.</p></div><div class="col"><pre class=""><span class="k">class</span> Disciplina {
+  alunos: Aluno[] = [];
+  matricular(a: Aluno): <span class="t">void</span> {
+    <span class="k">this</span>.alunos.push(a);
+  }
+}
+
+mat.matricular(ana);
+fis.matricular(ana);   <span class="c">// a mesma Ana</span>
+console.log(mat.alunos.length);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">10 / 26</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 13</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Associação</b></td><td>ligação entre objetos de classes diferentes</td></tr><tr><td><b>Referência</b></td><td>o endereço de um objeto; não é uma cópia</td></tr><tr><td><b>Navegação</b></td><td>ir de um objeto ao outro pelo ponto: <code>d.professor.nome</code></td></tr><tr><td><b>Unidirecional</b></td><td>só um lado conhece o outro</td></tr><tr><td><b>Bidirecional</b></td><td>os dois lados se conhecem</td></tr><tr><td><b>Multiplicidade</b></td><td>quantos de cada lado: 1, 0..1, muitos (<code>*</code>)</td></tr><tr><td><b><code>?.</code></b></td><td>encadeamento opcional: continua só se houver objeto</td></tr><tr><td><b><code>??</code></b></td><td>coalescência nula: valor de reserva para <code>undefined</code> ou <code>null</code></td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">11 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 13</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Associação</h4> <p>· objetos que conhecem outros</p></div></div><div class="srow"><div class="node"><h4>Atributo</h4><p><code>professor: Professor</code></p><p>guarda o objeto</p></div><div class="node"><h4>Navegar</h4><p><code>d.professor.nome</code></p><p>de ponto em ponto</p></div><div class="node"><h4>Referência</h4><p>o mesmo objeto</p><p>não é cópia</p></div></div><div class="srow"><div class="node"><h4>Um sentido</h4><p>só um lado guarda</p><p>unidirecional</p></div><div class="node"><h4>Dois sentidos</h4><p>os dois guardam</p><p>bidirecional</p></div><div class="node"><h4>Ligar</h4><p>um método</p><p>liga as duas pontas</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">12 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 13</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Multiplicidade</h4> <p>· quantos de cada lado</p></div></div><div class="srow"><div class="node"><h4>1</h4><p><code>p: Professor</code></p><p>sempre um</p></div><div class="node"><h4>0..1</h4><p><code>p?: Professor</code></p><p><code>?.</code> e <code>??</code></p></div><div class="node"><h4>Muitos</h4><p><code>alunos: Aluno[] = []</code></p><p><code>push</code> e <code>for...of</code></p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">13 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 13</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula13</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Matemática: Rita · 2
+Física: Rita · 1
+Química: a definir · 0
+Rita: 140h, 2 turmas
+Ana Souza</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">14 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (1/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O aluno só tem nome. O professor guarda a <b>lista</b> das disciplinas que dá.</p></div><div class="col"><pre><span class="k">class</span> Aluno {
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>) {}
+}
+
+<span class="k">class</span> Professor {
+  <span class="c">// um professor dá várias disciplinas</span>
+  disciplinas: Disciplina[] = [];
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>) {}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">15 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (2/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>carga</code> percorre as disciplinas do professor e soma as horas.</p></div><div class="col"><pre>carga(): <span class="t">number</span> {
+  <span class="k">let</span> h = <span class="n">0</span>;
+  <span class="k">for</span> (<span class="k">const</span> d <span class="k">of</span> <span class="k">this</span>.disciplinas) {
+    h += d.horas;
+  }
+  <span class="k">return</span> h;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">16 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (3/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A disciplina tem <b>0 ou 1</b> professor (<code>?</code>) e <b>muitos</b> alunos (array).</p></div><div class="col"><pre><span class="k">class</span> Disciplina {
+  professor?: Professor;  <span class="c">// 0 ou 1</span>
+  alunos: Aluno[] = [];   <span class="c">// 0 ou mais</span>
+
+  constructor(
+    <span class="k">public</span> nome: <span class="t">string</span>,
+    <span class="k">public</span> horas: <span class="t">number</span>,
+  ) {}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">17 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (4/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>atribuir</code> liga as duas pontas de uma vez. <code>matricular</code> põe o aluno na lista.</p></div><div class="col"><pre><span class="c">// liga as duas pontas</span>
+atribuir(p: Professor): <span class="t">void</span> {
+  <span class="k">this</span>.professor = p;
+  p.disciplinas.push(<span class="k">this</span>);
+}
+matricular(a: Aluno): <span class="t">void</span> {
+  <span class="k">this</span>.alunos.push(a);
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">18 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (5/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Sem professor, <code>?.</code> dá <code>undefined</code> e <code>??</code> troca por "a definir".</p></div><div class="col"><pre>  ficha(): <span class="t">string</span> {
+    <span class="k">const</span> p = <span class="k">this</span>.professor?.nome
+      ?? <span class="s">"a definir"</span>;
+    <span class="k">const</span> n = <span class="k">this</span>.alunos.length;
+    <span class="k">return</span> <span class="s">`${this.nome}: ${p} · ${n}`</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">19 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (6/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma professora, três disciplinas e dois alunos: cada um é um objeto só.</p></div><div class="col"><pre><span class="k">const</span> rita = <span class="k">new</span> Professor(<span class="s">"Rita"</span>);
+<span class="k">const</span> mat =
+  <span class="k">new</span> Disciplina(<span class="s">"Matemática"</span>, <span class="n">80</span>);
+<span class="k">const</span> fis =
+  <span class="k">new</span> Disciplina(<span class="s">"Física"</span>, <span class="n">60</span>);
+<span class="k">const</span> qui =
+  <span class="k">new</span> Disciplina(<span class="s">"Química"</span>, <span class="n">60</span>);
+<span class="k">const</span> ana = <span class="k">new</span> Aluno(<span class="s">"Ana"</span>);
+<span class="k">const</span> bia = <span class="k">new</span> Aluno(<span class="s">"Bia"</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">20 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (7/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Rita dá duas disciplinas; Ana está em duas, sem virar duas Anas.</p></div><div class="col"><pre>mat.atribuir(rita);
+fis.atribuir(rita);
+mat.matricular(ana);
+mat.matricular(bia);
+fis.matricular(ana);   <span class="c">// a mesma Ana</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">21 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (8/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A Rita sabe a própria carga. Mudar o nome da Ana aparece em Física: é a mesma referência.</p></div><div class="col"><pre><span class="k">for</span> (<span class="k">const</span> d <span class="k">of</span> [mat, fis, qui]) {
+  console.log(d.ficha());
+}
+<span class="k">const</span> n = rita.disciplinas.length;
+<span class="k">const</span> h = rita.carga();
+console.log(<span class="s">`Rita: ${h}h, ${n} turmas`</span>);
+
+ana.nome = <span class="s">"Ana Souza"</span>;
+console.log(fis.alunos[<span class="n">0</span>].nome);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">22 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 13</span></div>
+  <h2>Parte 1 · O que aparece? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com o código ao lado, diga o que cada linha mostra.</p>
+<div class="fill"><div>a) <code>console.log(t.dono.nome)</code></div><div class="blank"></div><div>b) <code>console.log(c.dono?.nome ?? "livre")</code></div><div class="blank"></div><div>c) <code>console.log(t.dono === c.dono)</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Pessoa {
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>) {}
+}
+<span class="k">class</span> Celular {
+  dono?: Pessoa;
+  constructor(<span class="k">public</span> marca: <span class="t">string</span>) {}
+}
+<span class="k">const</span> leo = <span class="k">new</span> Pessoa(<span class="s">"Leo"</span>);
+<span class="k">const</span> t = <span class="k">new</span> Celular(<span class="s">"Tok"</span>);
+<span class="k">const</span> c = <span class="k">new</span> Celular(<span class="s">"Cel"</span>);
+t.dono = leo;</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">23 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 13</span></div>
+  <h2>Parte 1 · O que aparece? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue, com o mesmo código e na ordem.</p>
+<div class="fill"><div>d) <code>leo.nome = "Léo"; console.log(t.dono?.nome)</code></div><div class="blank"></div><div>e) <code>c.dono = t.dono; console.log(c.dono?.nome)</code></div><div class="blank"></div><div>f) a ligação é de um sentido ou de dois?</div><div class="blank"></div><div>g) qual a multiplicidade de celular → pessoa?</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Pessoa {
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>) {}
+}
+<span class="k">class</span> Celular {
+  dono?: Pessoa;
+  constructor(<span class="k">public</span> marca: <span class="t">string</span>) {}
+}
+<span class="k">const</span> leo = <span class="k">new</span> Pessoa(<span class="s">"Leo"</span>);
+<span class="k">const</span> t = <span class="k">new</span> Celular(<span class="s">"Tok"</span>);
+<span class="k">const</span> c = <span class="k">new</span> Celular(<span class="s">"Cel"</span>);
+t.dono = leo;</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">24 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 13</span></div>
+  <h2>Parte 2 · Motorista e carro</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>motorista.ts</code> com as classes <code>Motorista</code> (nome e CNH) e <code>Carro</code> (placa e <code>motorista?</code>).</p>
+<ol><li>O método <code>dirigir(m)</code> do carro troca o motorista, e <code>info()</code> mostra a placa e o motorista, ou "sem motorista".</li><li>Mostre dois carros, um sem motorista, e troque o motorista do primeiro.</li></ol></div><div class="col"><pre class="term">ABC1D23: Ana (CNH 123)
+XYZ9K88: sem motorista
+Agora: ABC1D23: Bia (CNH 456)</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">25 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 13</span></div>
+  <h2>Consultório</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Classes <code>Medico</code>, <code>Paciente</code> e <code>Consulta</code> (médico, paciente e horário). Médico e paciente guardam a <b>lista</b> das suas consultas.</p>
+<p>A função <code>agendar(m, p, hora)</code> cria a consulta e liga <b>os dois lados</b>. Mostre as consultas e quantas cada um tem.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Um só lugar liga as duas pontas?</li><li>A mesma Ana aparece nas duas consultas dela?</li></ul></div><div class="col"><pre class="term">Dr. Caio atende Ana às 09:00
+Dr. Caio atende Leo às 10:00
+Dra. Luz atende Ana às 11:00
+Dr. Caio: 2 consultas
+Ana: 2 consultas</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 14 · Agregação e composição</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 13</span><span class="pg">26 / 26</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

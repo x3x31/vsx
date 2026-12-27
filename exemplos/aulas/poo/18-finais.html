@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 18 · Membros e classes finais · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 18 · Membros e classes finais</span>
+  <div class="bar-actions">
+    <a href="18-finais.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 18</p>
+    <h1>Membros e classes finais</h1>
+    <div class="rule"></div>
+    <p class="sub">O que não pode mudar depois de criado, e classes que ninguém estende nem cria de fora.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>configuracao.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 18</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é um membro <b>final</b> e como o TypeScript o faz.</li><li>Usar <b><code>readonly</code></b> e <b><code>static readonly</code></b> para o que não muda.</li><li>Congelar objetos e arrays ao rodar com <b><code>Object.freeze</code></b>.</li><li>Usar o <b>construtor privado</b> para controlar a criação e impedir a herança.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">2 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Final: o que não muda</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Em várias linguagens, como Java, a palavra <b><code>final</code></b> marca o que <b>não pode mudar</b>: um atributo que não troca de valor, um método que as filhas não sobrescrevem, uma classe que ninguém estende.</p>
+<p>O TypeScript <b>não tem</b> a palavra <code>final</code>. Ele chega ao mesmo resultado com outras ferramentas, uma para cada caso.</p></div><div class="col"><table><tr><th>Em Java</th><th>No TypeScript</th></tr><tr><td>atributo <code>final</code></td><td><code>readonly</code></td></tr><tr><td>constante <code>static final</code></td><td><code>static readonly</code></td></tr><tr><td>objeto imutável</td><td><code>Object.freeze</code></td></tr><tr><td>classe <code>final</code></td><td>construtor <code>private</code></td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">3 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>readonly: só no construtor</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um atributo <b><code>readonly</code></b> (só de leitura) recebe valor <b>na declaração</b> ou <b>no construtor</b>, e depois nunca mais.</p>
+<p>Tentar mudar depois é recusado pelo compilador. É ideal para o que identifica o objeto: o número da conta, o CPF, a data de criação.</p></div><div class="col"><pre class=""><span class="k">class</span> Conta {
+  <span class="k">readonly</span> numero: <span class="t">number</span>;
+  constructor(n: <span class="t">number</span>) {
+    <span class="k">this</span>.numero = n;      <span class="c">// ok</span>
+  }
+}
+<span class="k">const</span> c = <span class="k">new</span> Conta(<span class="n">10</span>);
+c.numero = <span class="n">99</span>;            <span class="c">// recusado</span></pre>
+<pre class="term">error TS2540: Cannot assign to
+'numero' because it is a
+read-only property.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">4 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Constantes da classe</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>static readonly</code></b> cria uma <b>constante</b> que pertence à classe: um valor só, para todos os objetos, que nunca muda.</p>
+<p>Por costume, as constantes vêm em <b>MAIÚSCULAS</b>, com <code>_</code> entre as palavras: <code>MAX_USUARIOS</code>. Assim se vê, de longe, que não mudam.</p>
+<p>Elas trocam os <b>números mágicos</b> por nomes: <code>Configuracao.MAX_USUARIOS</code> diz o que o <code>50</code> é.</p></div><div class="col"><pre class=""><span class="k">class</span> Configuracao {
+  <span class="k">static</span> <span class="k">readonly</span> VERSAO = <span class="s">"2.1"</span>;
+  <span class="k">static</span> <span class="k">readonly</span> MAX_USUARIOS = <span class="n">50</span>;
+}
+
+<span class="k">const</span> m = Configuracao.MAX_USUARIOS;
+console.log(m);
+<span class="c">// recusado:</span>
+Configuracao.VERSAO = <span class="s">"3"</span>;</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">5 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Congelar ao rodar</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <code>readonly</code> existe <b>só para o compilador</b>: quando vira JavaScript, ele some. Para garantir <b>ao rodar</b>, use <b><code>Object.freeze</code></b> (congelar).</p>
+<p>Num objeto congelado, mudar, pôr ou tirar atributos <b>não funciona</b>: num array, <code>push</code> lança um erro.</p>
+<p>O congelamento é <b>raso</b>: só vale para o primeiro nível. Um objeto dentro do congelado continua mudável.</p></div><div class="col"><pre class=""><span class="k">const</span> dias = Object.freeze(
+  [<span class="s">"seg"</span>, <span class="s">"ter"</span>, <span class="s">"qua"</span>]);
+
+<span class="k">try</span> {
+  (dias <span class="k">as</span> <span class="t">string</span>[]).push(<span class="s">"qui"</span>);
+} <span class="k">catch</span> {
+  console.log(<span class="s">"não mudou"</span>);
+}
+console.log(dias.length);</pre>
+<pre class="term">não mudou
+3</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">6 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Arrays só de leitura</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>readonly string[]</code></b> é um array que o compilador não deixa mudar: <code>push</code>, <code>pop</code> e <code>sort</code> são recusados. Ler, percorrer e usar <code>map</code> e <code>filter</code> continuam valendo.</p>
+<p>Atenção: <code>readonly idiomas: string[]</code> impede só <b>trocar</b> o array por outro; o <code>push</code> ainda passa. Para impedir os dois, use <code>readonly idiomas: readonly string[]</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> a: <span class="k">readonly</span> <span class="t">string</span>[] =
+  [<span class="s">"pt"</span>, <span class="s">"en"</span>];
+a.push(<span class="s">"es"</span>);          <span class="c">// recusado</span>
+<span class="k">const</span> b = a.map(
+  (x) =&gt; x.toUpperCase());
+console.log(b);</pre>
+<pre class="term">error TS2339: Property 'push' does
+not exist on type 'readonly
+string[]'.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">7 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>as const</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>as const</code></b> (como constante) transforma um objeto ou array escrito no código em **todo <code>readonly</code>**, em todos os níveis, para o compilador.</p>
+<p>Os valores também ficam <b>exatos</b>: o tipo de <code>tema</code> passa a ser <code>"escuro"</code>, e não qualquer <code>string</code>.</p></div><div class="col"><pre class=""><span class="k">const</span> PADRAO = {
+  tema: <span class="s">"escuro"</span>,
+  idiomas: [<span class="s">"pt"</span>, <span class="s">"en"</span>],
+} <span class="k">as</span> <span class="k">const</span>;
+
+<span class="c">// os dois são recusados:</span>
+PADRAO.tema = <span class="s">"claro"</span>;
+PADRAO.idiomas.push(<span class="s">"es"</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">8 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Construtor privado</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b><code>private constructor</code></b> impede o <code>new</code> <b>fora</b> da classe. Para criar um objeto, só pelos <b>métodos estáticos</b> que a própria classe oferece.</p>
+<p>Esses métodos se chamam <b>métodos de fábrica</b>: eles podem <b>validar</b> antes de criar. Assim, um CPF inválido <b>nunca chega a existir</b>: <code>criar</code> devolve <code>null</code>.</p></div><div class="col"><pre class=""><span class="k">class</span> Cpf {
+  <span class="k">private</span> constructor(
+    <span class="k">readonly</span> numero: <span class="t">string</span>) {}
+
+  <span class="k">static</span> criar(t: <span class="t">string</span>) {
+    <span class="k">if</span> (t.length !== <span class="n">11</span>) <span class="k">return</span> <span class="n">null</span>;
+    <span class="k">return</span> <span class="k">new</span> Cpf(t);
+  }
+}
+<span class="k">new</span> Cpf(<span class="s">"1"</span>);             <span class="c">// recusado</span>
+<span class="k">const</span> c = Cpf.criar(<span class="s">"12345678909"</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">9 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Classe que ninguém estende</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com o construtor privado, a classe também <b>não pode ser estendida</b>: a filha precisaria chamar <code>super()</code>, e o construtor da mãe está fechado.</p>
+<p>É o jeito do TypeScript de ter uma classe <b>final</b>. Use quando a classe deve ficar <b>exatamente</b> como foi feita: um valor como CPF ou dinheiro.</p></div><div class="col"><pre class=""><span class="k">class</span> CpfEspecial <span class="k">extends</span> Cpf {}</pre>
+<pre class="term">error TS2675: Cannot extend a class
+'Cpf'. Class constructor is marked
+as private.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">10 / 25</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 18</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Final</b></td><td>o que não muda, não é sobrescrito ou não é estendido</td></tr><tr><td><b><code>readonly</code></b></td><td>só de leitura: valor só na declaração ou no construtor</td></tr><tr><td><b>Constante</b></td><td><code>static readonly</code>: um valor da classe que nunca muda</td></tr><tr><td><b><code>Object.freeze</code></b></td><td>congela o objeto ao rodar (só o primeiro nível)</td></tr><tr><td><b><code>readonly string[]</code></b></td><td>array que o compilador não deixa mudar</td></tr><tr><td><b><code>as const</code></b></td><td>tudo <code>readonly</code>, com os valores exatos</td></tr><tr><td><b>Construtor privado</b></td><td>só a própria classe usa <code>new</code></td></tr><tr><td><b>Método de fábrica</b></td><td>método estático que cria o objeto, validando</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">11 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 18</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Final</h4> <p>· o que não pode mudar</p></div></div><div class="srow"><div class="node"><h4>Atributo</h4><p><code>readonly numero</code></p><p>só no construtor</p></div><div class="node"><h4>Constante</h4><p><code>static readonly MAX = 50</code></p><p>em MAIÚSCULAS</p></div><div class="node"><h4>Ao rodar</h4><p><code>Object.freeze(obj)</code></p><p>congela o 1º nível</p></div></div><div class="srow"><div class="node"><h4>Array</h4><p><code>readonly string[]</code></p><p>sem <code>push</code></p></div><div class="node"><h4>Literal</h4><p><code>{ ... } as const</code></p><p>tudo <code>readonly</code></p></div><div class="node"><h4>Classe</h4><p><code>private constructor</code></p><p>sem <code>new</code> e sem <code>extends</code></p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">12 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 18</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4><code>readonly</code> ao rodar</h4><p>some</p><p>use <code>Object.freeze</code></p></div><div class="node"><h4><code>readonly lista: T[]</code></h4><p>ainda aceita <code>push</code></p><p><code>readonly T[]</code></p></div><div class="node"><h4><code>freeze</code></h4><p>é raso</p><p>o de dentro muda</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">13 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 18</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula18</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Escola v2.1, até 50 usuários
+Idiomas: pt, en
+Congelado: não mudou
+123.456.789-09
+Inválido: null</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">14 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (1/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Duas constantes da classe e um array que não pode mudar.</p></div><div class="col"><pre><span class="k">class</span> Configuracao {
+  <span class="c">// constantes da classe: nunca mudam</span>
+  <span class="k">static</span> <span class="k">readonly</span> VERSAO = <span class="s">"2.1"</span>;
+  <span class="k">static</span> <span class="k">readonly</span> MAX_USUARIOS = <span class="n">50</span>;
+
+  <span class="k">readonly</span> idiomas: <span class="k">readonly</span> <span class="t">string</span>[];</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">15 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (2/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O construtor guarda uma <b>cópia congelada</b> dos idiomas.</p></div><div class="col"><pre>constructor(
+  <span class="k">readonly</span> nome: <span class="t">string</span>,
+  idiomas: <span class="t">string</span>[],
+) {
+  <span class="c">// cópia congelada: não muda nunca</span>
+  <span class="k">this</span>.idiomas =
+    Object.freeze([...idiomas]);
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">16 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (3/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O resumo usa as constantes pelo nome da classe.</p></div><div class="col"><pre>  resumo(): <span class="t">string</span> {
+    <span class="k">const</span> v = Configuracao.VERSAO;
+    <span class="k">const</span> m = Configuracao.MAX_USUARIOS;
+    <span class="k">const</span> n = <span class="k">this</span>.nome;
+    <span class="k">return</span> <span class="s">`${n} v${v}, `</span>
+      + <span class="s">`até ${m} usuários`</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">17 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (4/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O construtor do CPF é privado: só <code>criar</code> faz um, e só se o número for válido.</p></div><div class="col"><pre><span class="k">class</span> Cpf {
+  <span class="c">// ninguém de fora usa new Cpf(...)</span>
+  <span class="k">private</span> constructor(
+    <span class="k">readonly</span> numero: <span class="t">string</span>,
+  ) {}
+
+  <span class="c">// o único jeito de criar: validando</span>
+  <span class="k">static</span> criar(t: <span class="t">string</span>): Cpf | <span class="n">null</span> {
+    <span class="k">const</span> n = t.replaceAll(<span class="s">"."</span>, <span class="s">""</span>)
+      .replaceAll(<span class="s">"-"</span>, <span class="s">""</span>);
+    <span class="k">if</span> (n.length !== <span class="n">11</span>) <span class="k">return</span> <span class="n">null</span>;
+    <span class="k">return</span> <span class="k">new</span> Cpf(n);
+  }</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">18 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (5/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O número é <code>readonly</code>: formatar só lê, sem mudar.</p></div><div class="col"><pre>  formatado(): <span class="t">string</span> {
+    <span class="k">const</span> n = <span class="k">this</span>.numero;
+    <span class="k">return</span> <span class="s">`${n.slice(0, 3)}.`</span>
+      + <span class="s">`${n.slice(3, 6)}.`</span>
+      + <span class="s">`${n.slice(6, 9)}-`</span>
+      + n.slice(<span class="n">9</span>);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">19 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (6/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Mesmo forçando o tipo com <code>as</code>, o array congelado não aceita o <code>push</code>.</p></div><div class="col"><pre><span class="k">const</span> cfg = <span class="k">new</span> Configuracao(
+  <span class="s">"Escola"</span>, [<span class="s">"pt"</span>, <span class="s">"en"</span>]);
+console.log(cfg.resumo());
+<span class="k">const</span> i = cfg.idiomas.join(<span class="s">", "</span>);
+console.log(<span class="s">"Idiomas:"</span>, i);
+
+<span class="k">try</span> {
+  (cfg.idiomas <span class="k">as</span> <span class="t">string</span>[]).push(<span class="s">"es"</span>);
+} <span class="k">catch</span> {
+  console.log(<span class="s">"Congelado: não mudou"</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">20 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (7/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O CPF válido é criado e formatado; o inválido nem existe.</p></div><div class="col"><pre><span class="k">const</span> ok = Cpf.criar(<span class="s">"123.456.789-09"</span>);
+console.log(ok?.formatado());
+<span class="k">const</span> ruim = Cpf.criar(<span class="s">"123"</span>);
+console.log(<span class="s">"Inválido:"</span>, ruim);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">21 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 18</span></div>
+  <h2>Parte 1 · Compila ou não? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com o código ao lado, diga se cada linha <b>compila</b>, e por quê.</p>
+<div class="fill"><div>a) <code>const t = new Turma("A")</code></div><div class="blank"></div><div>b) <code>t.codigo = "B"</code></div><div class="blank"></div><div>c) <code>t.alunos.push("Ana")</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Turma {
+  <span class="k">static</span> <span class="k">readonly</span> LIMITE = <span class="n">40</span>;
+  <span class="k">readonly</span> alunos: <span class="t">string</span>[] = [];
+  constructor(
+    <span class="k">readonly</span> codigo: <span class="t">string</span>) {}
+}
+<span class="k">class</span> Senha {
+  <span class="k">private</span> constructor(
+    <span class="k">readonly</span> valor: <span class="t">string</span>) {}
+  <span class="k">static</span> gerar() {
+    <span class="k">return</span> <span class="k">new</span> Senha(<span class="s">"x7k2"</span>);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">22 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 18</span></div>
+  <h2>Parte 1 · Compila ou não? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue, com o mesmo código.</p>
+<div class="fill"><div>d) <code>Turma.LIMITE = 50</code></div><div class="blank"></div><div>e) <code>new Senha("abc")</code></div><div class="blank"></div><div>f) <code>Senha.gerar().valor</code></div><div class="blank"></div><div>g) <code>class Forte extends Senha {}</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Turma {
+  <span class="k">static</span> <span class="k">readonly</span> LIMITE = <span class="n">40</span>;
+  <span class="k">readonly</span> alunos: <span class="t">string</span>[] = [];
+  constructor(
+    <span class="k">readonly</span> codigo: <span class="t">string</span>) {}
+}
+<span class="k">class</span> Senha {
+  <span class="k">private</span> constructor(
+    <span class="k">readonly</span> valor: <span class="t">string</span>) {}
+  <span class="k">static</span> gerar() {
+    <span class="k">return</span> <span class="k">new</span> Senha(<span class="s">"x7k2"</span>);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">23 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 18</span></div>
+  <h2>Parte 2 · Ponto imutável</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>ponto.ts</code>. A classe <code>Ponto</code> tem <code>x</code> e <code>y</code> <b><code>readonly</code></b> e a constante <code>static readonly ORIGEM</code>.</p>
+<ol><li><code>mover(dx, dy)</code> <b>não muda</b> o ponto: devolve um <code>Ponto</code> <b>novo</b>.</li><li><code>distancia(outro)</code> usa <code>Math.hypot(dx, dy)</code>, que calcula a hipotenusa.</li></ol></div><div class="col"><pre class="term">A = (1, 2)
+B = (4, 6)
+A continua (1, 2)
+Distância: 5
+Origem: (0, 0)</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">24 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 18</span></div>
+  <h2>Dinheiro sem erro</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>Dinheiro</code> guarda os <b>centavos</b> num <code>readonly</code>, tem <b>construtor privado</b> e as fábricas <code>deReais</code> e <code>deCentavos</code>, que lançam um erro para valor negativo.</p>
+<p><code>somar</code> devolve um <code>Dinheiro</code> novo. <code>static readonly ZERO</code> serve de começo para somar o carrinho.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Nenhum método muda os centavos?</li><li><code>new Dinheiro(5)</code> é recusado?</li></ul></div><div class="col"><pre class="term">R$ 10.50 + R$ 2.25 = R$ 12.75
+Carrinho: R$ 32.75
+Erro: valor negativo</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 19 · UML e diagramas de classes</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 18</span><span class="pg">25 / 25</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

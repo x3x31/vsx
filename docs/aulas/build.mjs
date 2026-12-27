@@ -87,7 +87,9 @@ function steps(lesson) {
       ? `Este exemplo não roda no vsx: siga as orientações do professor.`
       : PAGES.includes(disc.lang) || /\.html?$/i.test(open)
         ? `Toque em [[▶ Executar]]: a página abre em tela cheia.`
-        : disc.lang === "javascript"
+        : disc.lang === "typescript"
+          ? `Na primeira vez, toque em [[Instalar TypeScript e React]]. Depois, toque em [[▶ Executar]]: o console aparece na tela.`
+          : disc.lang === "javascript"
           ? `Toque em [[▶ Executar]]${list(meta.entradas).length ? " e responda às perguntas" : ""}: o console aparece na tela.`
           : `Toque em [[▶ Executar]]${list(meta.entradas).length ? " e responda às perguntas" : ""}.`,
   ];

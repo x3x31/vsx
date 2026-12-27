@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 08 · Herança e reutilização de código · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 08 · Herança e reutilização de código</span>
+  <div class="bar-actions">
+    <a href="08-heranca.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 08</p>
+    <h1>Herança e reutilização de código</h1>
+    <div class="rule"></div>
+    <p class="sub">Criar classes a partir de outras, aproveitando o que já existe e acrescentando o que é novo.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>funcionarios.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 08</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar <b>herança</b> e a relação <b>"é um"</b>.</li><li>Criar uma classe <b>filha</b> com <b><code>extends</code></b>.</li><li>Chamar o construtor da classe <b>mãe</b> com <b><code>super(...)</code></b>.</li><li>Usar <b><code>protected</code></b> e conferir a hierarquia com <code>instanceof</code>.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">2 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>O problema: código repetido</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma empresa tem funcionários comuns, gerentes e estagiários. Os três têm <b>nome</b>, <b>salário</b>, <b>aumento</b> e <b>ficha</b>.</p>
+<p>Escrever três classes com tudo isso copiado é perigoso: uma correção na ficha teria que ser feita em três lugares, e um deles sempre fica para trás.</p>
+<p><b>Herança</b> resolve: o que é comum fica numa classe só, e as outras <b>herdam</b> dela.</p></div><div class="col"><pre class="term">        Funcionario
+   nome, salario, aumentar(),
+   ficha()
+       ▲             ▲
+       │ extends     │ extends
+   Gerente        Estagiario
+   equipe,        curso,
+   contratar(),   estudo()
+   bonus()</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">3 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Mãe e filha</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A classe que <b>dá</b> a herança é a <b>classe mãe</b>, também chamada de <b>superclasse</b> ou <b>classe base</b>.</p>
+<p>A que <b>recebe</b> é a <b>classe filha</b>: <b>subclasse</b> ou <b>classe derivada</b>. Ela tem tudo o que a mãe tem e acrescenta o que é dela.</p>
+<p>Use herança só quando a frase <b>"a filha é um tipo de mãe"</b> for verdadeira: um gerente <b>é um</b> funcionário. Isso se chama relação <b>"é um"</b>.</p></div><div class="col"><table><tr><th>Frase</th><th>Herança?</th></tr><tr><td>Gerente é um Funcionário</td><td>sim</td></tr><tr><td>Carro é um Veículo</td><td>sim</td></tr><tr><td>Carro é um Motor</td><td>não: o carro <b>tem</b> um motor</td></tr><tr><td>Aluno é uma Turma</td><td>não: a turma <b>tem</b> alunos</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">4 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>extends</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>class Gerente extends Funcionario</code></b> cria a filha. A palavra <b><code>extends</code></b> quer dizer "estende": a filha estende a mãe.</p>
+<p>Sem escrever nada, o gerente já tem <code>nome</code>, <code>salario</code>, <code>aumentar()</code> e <code>ficha()</code>. No corpo, vem só o que é <b>novo</b>: a equipe, <code>contratar()</code> e <code>bonus()</code>.</p>
+<p>Se a filha não precisa de dados novos no <code>new</code>, ela nem escreve construtor: <b>herda</b> o da mãe.</p></div><div class="col"><pre class=""><span class="k">class</span> Gerente <span class="k">extends</span> Funcionario {
+  equipe: <span class="t">string</span>[] = [];
+
+  contratar(nome: <span class="t">string</span>): <span class="t">void</span> {
+    <span class="k">this</span>.equipe.push(nome);
+  }
+}
+
+<span class="k">const</span> ana = <span class="k">new</span> Gerente(<span class="s">"Ana"</span>, <span class="n">8000</span>);
+ana.contratar(<span class="s">"Bia"</span>);   <span class="c">// da filha</span>
+ana.aumentar(<span class="n">10</span>);       <span class="c">// herdado</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">5 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>super: o construtor da mãe</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Quando a filha <b>tem</b> construtor, ele precisa chamar <b><code>super(...)</code></b>: é o construtor da mãe, que prepara a parte herdada (nome e salário).</p>
+<p>O <code>super(...)</code> vem <b>antes</b> de usar o <code>this</code>. Sem ele, o compilador recusa, e no vsx o programa para no <code>new</code>.</p></div><div class="col"><pre class=""><span class="k">class</span> Estagiario <span class="k">extends</span> Funcionario {
+  constructor(
+    nome: <span class="t">string</span>, bolsa: <span class="t">number</span>,
+    <span class="k">public</span> curso: <span class="t">string</span>,
+  ) {
+    <span class="k">super</span>(nome, bolsa);
+  }
+}</pre>
+<pre class="term">error TS2377: Constructors for
+derived classes must contain a
+'super' call.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">6 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>protected na herança</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O que é <b><code>private</code></b> na mãe <b>não</b> chega à filha: só a própria mãe usa. O que é <b><code>protected</code></b> chega: a filha usa, mas quem está de fora não.</p>
+<p>No exemplo, <code>salario</code> é <code>protected</code>: o gerente calcula o bônus com <code>this.salario</code>, e o programa principal continua sem poder mexer no salário.</p></div><div class="col"><pre class=""><span class="k">class</span> Funcionario {
+  constructor(
+    <span class="k">public</span> nome: <span class="t">string</span>,
+    <span class="k">protected</span> salario: <span class="t">number</span>,
+  ) {}
+}
+<span class="k">class</span> Gerente <span class="k">extends</span> Funcionario {
+  bonus(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.salario * <span class="n">0.1</span>;  <span class="c">// ok</span>
+  }
+}
+ana.salario = <span class="n">0</span>;  <span class="c">// erro: protected</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">7 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>A hierarquia e o instanceof</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um gerente é um <code>Gerente</code> <b>e também</b> um <code>Funcionario</code>. Por isso, <code>ana instanceof Funcionario</code> dá <code>true</code>.</p>
+<p>O contrário não vale: um funcionário comum <b>não</b> é gerente.</p>
+<p>E onde o programa espera um <code>Funcionario</code>, aceita qualquer filha: uma variável <code>Funcionario</code> pode guardar um gerente. Essa ideia é a base do <b>polimorfismo</b>, na Aula 10.</p></div><div class="col"><pre class=""><span class="k">const</span> ana = <span class="k">new</span> Gerente(<span class="s">"Ana"</span>, <span class="n">8000</span>);
+<span class="k">const</span> bia = <span class="k">new</span> Funcionario(<span class="s">"Bia"</span>, <span class="n">1</span>);
+
+ana <span class="k">instanceof</span> Gerente;      <span class="c">// true</span>
+ana <span class="k">instanceof</span> Funcionario;  <span class="c">// true</span>
+bia <span class="k">instanceof</span> Gerente;      <span class="c">// false</span>
+
+<span class="k">const</span> f: Funcionario = ana;  <span class="c">// ok</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">8 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Uma mãe só</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No TypeScript, cada classe estende <b>uma</b> mãe só: <code>extends A, B</code> não existe. Isso se chama <b>herança simples</b>.</p>
+<p>Mas a herança pode ter <b>vários níveis</b>: <code>Estagiario</code> estende <code>Funcionario</code>, que poderia estender <code>Pessoa</code>. A filha herda de todos acima dela.</p>
+<p>Muitos níveis deixam o código difícil de seguir. Quando a relação é <b>"tem um"</b>, use <b>composição</b> (Aula 14), e não herança.</p></div><div class="col"><pre class="term">Pessoa         nome
+  ▲
+Funcionario    + salario
+  ▲
+Estagiario     + curso
+
+um estagiário tem nome,
+salário e curso</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">9 / 26</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 08</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Herança</b></td><td>uma classe recebe tudo o que outra tem</td></tr><tr><td><b>Classe mãe (superclasse, base)</b></td><td>a classe que dá a herança</td></tr><tr><td><b>Classe filha (subclasse, derivada)</b></td><td>a classe que herda e acrescenta</td></tr><tr><td><b><code>extends</code></b></td><td>cria a filha: <code>class Gerente extends Funcionario</code></td></tr><tr><td><b><code>super(...)</code></b></td><td>chama o construtor da mãe</td></tr><tr><td><b>"é um"</b></td><td>o teste da herança: um gerente é um funcionário</td></tr><tr><td><b><code>protected</code></b></td><td>a filha usa; quem está de fora, não</td></tr><tr><td><b>Herança simples</b></td><td>cada classe tem uma mãe só</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">10 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 08</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Herança</h4> <p>· aproveitar e acrescentar</p></div></div><div class="srow"><div class="node"><h4>Criar</h4><p><code>class Gerente extends Funcionario</code></p><p>filha da mãe</p></div><div class="node"><h4>Herda</h4><p>atributos e métodos</p><p>sem reescrever</p></div><div class="node"><h4>Acrescenta</h4><p><code>contratar()</code>, <code>bonus()</code></p><p>o que é dela</p></div></div><div class="srow"><div class="node"><h4>Construtor</h4><p><code>super(nome, bolsa)</code></p><p>antes do <code>this</code></p></div><div class="node"><h4>protected</h4><p><code>protected salario</code></p><p>a filha usa</p></div><div class="node"><h4>Confere</h4><p><code>ana instanceof Funcionario</code></p><p><code>true</code></p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">11 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 08</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Sem super</h4><p>o construtor não passa</p><p>chame <code>super(...)</code></p></div><div class="node"><h4>private na mãe</h4><p>a filha não vê</p><p>use <code>protected</code></p></div><div class="node"><h4>"Tem um"</h4><p>carro não é motor</p><p>use composição</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">12 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 08</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula08</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Ana: R$ 8800.00
+Bônus: 1760.00
+Léo: R$ 1200.00
+Léo estuda TI
+Bia: R$ 3000.00
+true
+false</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">13 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (1/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A classe mãe: nome público e salário <code>protected</code>, para as filhas poderem usar.</p></div><div class="col"><pre><span class="c">// a classe mãe: o que todos têm</span>
+<span class="k">class</span> Funcionario {
+  constructor(
+    <span class="k">public</span> nome: <span class="t">string</span>,
+    <span class="k">protected</span> salario: <span class="t">number</span>,
+  ) {}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">14 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (2/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os dois métodos da mãe, que todas as filhas vão herdar.</p></div><div class="col"><pre>  aumentar(pct: <span class="t">number</span>): <span class="t">void</span> {
+    <span class="k">this</span>.salario *= <span class="n">1</span> + pct / <span class="n">100</span>;
+  }
+
+  ficha(): <span class="t">string</span> {
+    <span class="k">const</span> s = <span class="k">this</span>.salario.toFixed(<span class="n">2</span>);
+    <span class="k">return</span> <span class="s">`${this.nome}: R$ ${s}`</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">15 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (3/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>Gerente</code> estende <code>Funcionario</code> e acrescenta a equipe e o <code>contratar</code>. Não tem construtor: usa o da mãe.</p></div><div class="col"><pre><span class="c">// Gerente É UM Funcionario, com mais</span>
+<span class="k">class</span> Gerente <span class="k">extends</span> Funcionario {
+  equipe: <span class="t">string</span>[] = [];
+
+  contratar(nome: <span class="t">string</span>): <span class="t">void</span> {
+    <span class="k">this</span>.equipe.push(nome);
+  }</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">16 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (4/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>bonus</code> usa o <code>salario</code>, que é <code>protected</code>: 10% por pessoa da equipe.</p></div><div class="col"><pre>  bonus(): <span class="t">number</span> {
+    <span class="k">const</span> n = <span class="k">this</span>.equipe.length;
+    <span class="c">// protected: a filha pode usar</span>
+    <span class="k">return</span> <span class="k">this</span>.salario * <span class="n">0.1</span> * n;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">17 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (5/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>Estagiario</code> recebe um dado a mais, o curso. Por isso tem construtor, e o <code>super</code> passa nome e bolsa para a mãe.</p></div><div class="col"><pre><span class="k">class</span> Estagiario <span class="k">extends</span> Funcionario {
+  constructor(
+    nome: <span class="t">string</span>,
+    bolsa: <span class="t">number</span>,
+    <span class="k">public</span> curso: <span class="t">string</span>,
+  ) {
+    <span class="k">super</span>(nome, bolsa);  <span class="c">// o da mãe</span>
+  }</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">18 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (6/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O método novo do estagiário usa o <code>nome</code>, herdado, e o <code>curso</code>, dele.</p></div><div class="col"><pre>  estudo(): <span class="t">string</span> {
+    <span class="k">const</span> c = <span class="k">this</span>.curso;
+    <span class="k">return</span> <span class="s">`${this.nome} estuda ${c}`</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">19 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (7/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Três objetos, de três classes da mesma família.</p></div><div class="col"><pre><span class="k">const</span> ana = <span class="k">new</span> Gerente(<span class="s">"Ana"</span>, <span class="n">8000</span>);
+<span class="k">const</span> leo =
+  <span class="k">new</span> Estagiario(<span class="s">"Léo"</span>, <span class="n">1200</span>, <span class="s">"TI"</span>);
+<span class="k">const</span> bia =
+  <span class="k">new</span> Funcionario(<span class="s">"Bia"</span>, <span class="n">3000</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">20 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (8/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A gerente usa os métodos dela e os herdados: com 10% de aumento, o salário vai a 8800, e o bônus a 1760.</p></div><div class="col"><pre>ana.contratar(<span class="s">"Bia"</span>);
+ana.contratar(<span class="s">"Léo"</span>);
+ana.aumentar(<span class="n">10</span>);            <span class="c">// herdado</span>
+console.log(ana.ficha());    <span class="c">// herdado</span>
+<span class="k">const</span> b = ana.bonus().toFixed(<span class="n">2</span>);
+console.log(<span class="s">"Bônus:"</span>, b);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">21 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (9/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A mesma <code>ficha</code> herdada serve para todos. O <code>instanceof</code> mostra a hierarquia.</p></div><div class="col"><pre>console.log(leo.ficha());
+console.log(leo.estudo());
+console.log(bia.ficha());
+
+console.log(ana <span class="k">instanceof</span> Funcionario);
+console.log(bia <span class="k">instanceof</span> Gerente);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">22 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 08</span></div>
+  <h2>Parte 1 · O que aparece? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com as classes ao lado, <code>c = new Cao("Rex")</code> e <code>a = new Animal("Mimi")</code>.</p>
+<div class="fill"><div>a) <code>c.comer()</code></div><div class="blank"></div><div>b) <code>c.latir()</code></div><div class="blank"></div><div>c) <code>a.latir()</code>, no <code>tsc</code> e no vsx</div><div class="blank"></div><div>d) <code>c instanceof Animal</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Animal {
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>) {}
+
+  comer(): <span class="t">string</span> {
+    <span class="k">return</span> <span class="s">`${this.nome} come`</span>;
+  }
+}
+
+<span class="k">class</span> Cao <span class="k">extends</span> Animal {
+  latir(): <span class="t">string</span> {
+    <span class="k">return</span> <span class="s">"Au!"</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">23 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 08</span></div>
+  <h2>Parte 1 · O que aparece? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue, com os mesmos objetos.</p>
+<div class="fill"><div>e) <code>a instanceof Cao</code></div><div class="blank"></div><div>f) <code>Cao</code> precisa de construtor? Por quê?</div><div class="blank"></div><div>g) "Cão é um Animal" e "Animal é um Cão": qual vale?</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Animal {
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>) {}
+
+  comer(): <span class="t">string</span> {
+    <span class="k">return</span> <span class="s">`${this.nome} come`</span>;
+  }
+}
+
+<span class="k">class</span> Cao <span class="k">extends</span> Animal {
+  latir(): <span class="t">string</span> {
+    <span class="k">return</span> <span class="s">"Au!"</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">24 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 08</span></div>
+  <h2>Parte 2 · Veículos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>veiculos.ts</code> com a mãe <code>Veiculo</code>: <code>modelo</code>, <code>ano</code>, <code>km</code> protegido (começa 0), <code>rodar(km)</code> e <code>ficha()</code>.</p>
+<ol><li><code>Carro extends Veiculo</code>: recebe também <code>portas</code>; método <code>tipo()</code>.</li><li><code>Moto extends Veiculo</code>: recebe também <code>cilindradas</code>; método <code>revisao()</code>, <code>true</code> a partir de 1000 km.</li></ol></div><div class="col"><pre class="term">Onix (2023): 1500 km
+carro de 4 portas
+CG (2021): 800 km
+Revisão? false
+É um Veiculo? true</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">25 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 08</span></div>
+  <h2>Contas do banco</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Mãe <code>Conta</code>: <code>titular</code>, <code>saldo</code> protegido, <code>depositar(v)</code> e <code>ficha()</code>.</p>
+<ul><li><code>Poupanca</code>: recebe a <code>taxa</code>; tem <code>renderJuros()</code>.</li><li><code>Corrente</code>: recebe o <code>limite</code>; <code>sacar(v)</code> aceita saldo negativo até o limite e devolve <code>true</code> ou <code>false</code>.</li></ul>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>As filhas chamam <code>super(...)</code>? O saldo é <code>protected</code>?</li></ul></div><div class="col"><pre class="term">Poupança Ana: R$ 1010.00
+Corrente Caio: R$ -150.00
+Saque além do limite: false</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 09 · Sobrecarga e sobrescrita de métodos</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 08</span><span class="pg">26 / 26</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

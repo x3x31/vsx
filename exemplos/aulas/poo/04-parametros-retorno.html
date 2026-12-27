@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 04 · Parâmetros, argumentos e retorno de métodos · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 04 · Parâmetros, argumentos e retorno de métodos</span>
+  <div class="bar-actions">
+    <a href="04-parametros-retorno.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 04</p>
+    <h1>Parâmetros, argumentos e retorno de métodos</h1>
+    <div class="rule"></div>
+    <p class="sub">Como os métodos recebem dados, devolvem respostas e trabalham com outros objetos.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>carrinho.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 04</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Diferenciar <b>parâmetro</b> de <b>argumento</b>.</li><li>Dar tipo aos parâmetros e ao <b>retorno</b> de um método.</li><li>Receber e devolver <b>objetos</b>, e <b>encadear</b> chamadas com <code>return this</code>.</li><li>Usar o <b>parâmetro rest</b> (<code>...itens</code>) e o <b>retorno antecipado</b>.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">2 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Parâmetro e argumento</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Parâmetro</b> é o nome que o método <b>declara</b> para receber um dado: em <code>add(item: Item)</code>, o parâmetro é <code>item</code>.</p>
+<p><b>Argumento</b> é o valor que você <b>passa</b> na chamada: em <code>c.add(caderno)</code>, o argumento é <code>caderno</code>.</p>
+<p>Os argumentos entram <b>pela ordem</b>. O compilador confere a quantidade e o tipo de cada um.</p></div><div class="col"><pre class=""><span class="k">class</span> Termometro {
+  converter(graus: <span class="t">number</span>): <span class="t">number</span> {
+    <span class="k">return</span> graus * <span class="n">1.8</span> + <span class="n">32</span>;
+  }
+}
+<span class="k">const</span> t = <span class="k">new</span> Termometro();
+t.converter(<span class="n">25</span>);   <span class="c">// ok</span>
+t.converter(<span class="s">"25"</span>);</pre>
+<pre class="term">error TS2345: Argument of type
+'string' is not assignable to
+parameter of type 'number'.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">3 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>O tipo do retorno</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>retorno</b> é o valor que o método devolve com <b><code>return</code></b>. O tipo vem depois dos parênteses: <code>total(): number</code>.</p>
+<p>Quando o método não devolve nada, o tipo é <b><code>void</code></b>. O <code>return</code> sozinho também serve para <b>sair</b> do método antes do fim.</p>
+<p>Se você não escrever o tipo, o TypeScript <b>deduz</b> pelo <code>return</code>. Escrever ajuda: o compilador avisa se algum caminho devolve outra coisa.</p></div><div class="col"><pre class=""><span class="k">class</span> Nota {
+  constructor(<span class="k">public</span> valor: <span class="t">number</span>) {}
+
+  aprovado(): <span class="t">boolean</span> {
+    <span class="k">return</span> <span class="k">this</span>.valor &gt;= <span class="n">6</span>;
+  }
+
+  mostrar(): <span class="t">void</span> {
+    console.log(<span class="k">this</span>.valor);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">4 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Objetos como parâmetro</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um parâmetro pode ser de uma <b>classe</b>: <code>add(item: Item)</code> só aceita objetos <code>Item</code>. Dentro do método, você usa os atributos e métodos dele.</p>
+<p>Atenção: o método recebe o <b>mesmo</b> objeto, e não uma cópia. Isso se chama <b>passagem por referência</b>: mudar o objeto lá dentro muda o original.</p>
+<p>Números e textos são diferentes: chegam como <b>cópia</b> (passagem por valor), e mudar o parâmetro não muda a variável de fora.</p></div><div class="col"><pre class=""><span class="k">class</span> Loja {
+  promocao(i: Item, pct: <span class="t">number</span>) {
+    i.preco *= <span class="n">1</span> - pct / <span class="n">100</span>;
+  }
+}
+
+<span class="k">const</span> m = <span class="k">new</span> Item(<span class="s">"Mochila"</span>, <span class="n">120</span>);
+<span class="k">new</span> Loja().promocao(m, <span class="n">20</span>);
+console.log(m.preco);   <span class="c">// 96</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">5 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Devolver objetos e encadear</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um método também pode <b>devolver um objeto</b>: <code>maisCaro(): Item</code> devolve um dos itens do carrinho.</p>
+<p>Quando o método devolve o <b>próprio objeto</b> (<code>return this</code>), dá para <b>encadear</b> as chamadas: <code>c.add(a).add(b)</code>. Cada chamada devolve o carrinho, e a próxima continua nele.</p>
+<p>Esse estilo é chamado de <b>interface fluente</b>.</p></div><div class="col"><pre class=""><span class="k">class</span> Carrinho {
+  itens: Item[] = [];
+
+  add(item: Item): Carrinho {
+    <span class="k">this</span>.itens.push(item);
+    <span class="k">return</span> <span class="k">this</span>;
+  }
+}
+
+<span class="k">const</span> c = <span class="k">new</span> Carrinho();
+c.add(caderno).add(caneta);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">6 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Parâmetro rest</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com <b><code>...</code></b> antes do nome, o parâmetro recebe <b>quantos argumentos vierem</b>, juntos num array. Esse é o <b>parâmetro rest</b> (o resto).</p>
+<p>O tipo é de array: <code>...novos: Item[]</code>. Só pode haver um rest, e ele vai <b>no fim</b> da lista.</p>
+<p>Com a mesma ideia, <code>...lista</code> na <b>chamada</b> espalha um array em argumentos (o <b>spread</b>).</p></div><div class="col"><pre class=""><span class="k">class</span> Carrinho {
+  addVarios(...novos: Item[]): <span class="t">void</span> {
+    <span class="k">for</span> (<span class="k">const</span> i <span class="k">of</span> novos) {
+      <span class="k">this</span>.add(i);
+    }
+  }
+}
+
+c.addVarios(a);
+c.addVarios(a, b, c);
+c.addVarios(...lista);   <span class="c">// spread</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">7 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Retorno antecipado e "talvez nada"</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Retorno antecipado</b> é sair do método logo no começo, quando não há o que fazer: um carrinho vazio não tem item mais caro.</p>
+<p>O tipo <b><code>Item | undefined</code></b> quer dizer "um <code>Item</code> <b>ou</b> nada". A barra <code>|</code> junta dois tipos, e isso se chama <b>união de tipos</b>.</p>
+<p>Na chamada, <b><code>?.</code></b> (encadeamento opcional) só acessa o atributo se houver objeto: <code>caro?.nome</code> dá <code>undefined</code> em vez de erro.</p></div><div class="col"><pre class="">maisCaro(): Item | <span class="n">undefined</span> {
+  <span class="k">if</span> (<span class="k">this</span>.itens.length === <span class="n">0</span>) {
+    <span class="k">return</span> <span class="n">undefined</span>;   <span class="c">// sai já</span>
+  }
+  <span class="c">// ... procura o maior</span>
+}
+
+<span class="k">const</span> caro = c.maisCaro();
+console.log(caro?.nome);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">8 / 24</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 04</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Parâmetro</b></td><td>o nome declarado no método para receber um dado</td></tr><tr><td><b>Argumento</b></td><td>o valor passado na chamada</td></tr><tr><td><b>Retorno</b></td><td>o valor que o método devolve com <code>return</code></td></tr><tr><td><b>Passagem por referência</b></td><td>o método recebe o mesmo objeto, não uma cópia</td></tr><tr><td><b>Encadear (fluente)</b></td><td><code>c.add(a).add(b)</code>, com <code>return this</code></td></tr><tr><td><b>Parâmetro rest</b></td><td><code>...novos: Item[]</code>: todos os argumentos que vierem</td></tr><tr><td><b>União de tipos</b></td><td><code>Item | undefined</code>: um tipo ou outro</td></tr><tr><td><b><code>?.</code></b></td><td>só acessa se houver objeto (encadeamento opcional)</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">9 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 04</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Métodos</h4> <p>· recebem e devolvem</p></div></div><div class="srow"><div class="node"><h4>Parâmetro</h4><p><code>add(item: Item)</code></p><p>o nome declarado</p></div><div class="node"><h4>Argumento</h4><p><code>c.add(caderno)</code></p><p>o valor passado</p></div><div class="node"><h4>Retorno</h4><p><code>total(): number</code></p><p>ou <code>void</code></p></div></div><div class="srow"><div class="node"><h4>Objeto</h4><p><code>promocao(i: Item)</code></p><p>o mesmo, não cópia</p></div><div class="node"><h4>Encadear</h4><p><code>return this</code></p><p><code>c.add(a).add(b)</code></p></div><div class="node"><h4>Rest</h4><p><code>...novos: Item[]</code></p><p>quantos vierem</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">10 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 04</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Tipo errado</h4><p><code>converter("25")</code></p><p>o <code>tsc</code> recusa</p></div><div class="node"><h4>Objeto mudou</h4><p>era o mesmo, não cópia</p><p>cuidado ao alterar</p></div><div class="node"><h4>Pode ser nada</h4><p><code>Item \| undefined</code></p><p>use <code>?.</code></p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">11 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 04</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula04</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Itens: 4
+Total: R$ 167.00
+Cupom: R$ 150.30
+Mais caro: Mochila
+Mochila: R$ 96.00
+Agora: R$ 143.00</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">12 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (1/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A classe <code>Item</code> com três propriedades de parâmetro e o <code>subtotal</code>, que devolve um número.</p></div><div class="col"><pre><span class="k">class</span> Item {
+  constructor(
+    <span class="k">public</span> nome: <span class="t">string</span>,
+    <span class="k">public</span> preco: <span class="t">number</span>,
+    <span class="k">public</span> qtd: <span class="t">number</span> = <span class="n">1</span>,
+  ) {}
+
+  subtotal(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.preco * <span class="k">this</span>.qtd;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">13 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (2/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>add</code> recebe um <code>Item</code> e devolve o próprio carrinho: por isso dá para encadear.</p></div><div class="col"><pre><span class="k">class</span> Carrinho {
+  itens: Item[] = [];
+
+  <span class="c">// devolve this: dá para encadear</span>
+  add(item: Item): Carrinho {
+    <span class="k">this</span>.itens.push(item);
+    <span class="k">return</span> <span class="k">this</span>;
+  }</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">14 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (3/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>addVarios</code> usa o parâmetro rest; <code>total</code> tem um parâmetro com valor padrão, o cupom em %.</p></div><div class="col"><pre><span class="c">// rest: quantos itens vierem</span>
+addVarios(...novos: Item[]): <span class="t">void</span> {
+  <span class="k">for</span> (<span class="k">const</span> i <span class="k">of</span> novos) <span class="k">this</span>.add(i);
+}
+
+total(cupom: <span class="t">number</span> = <span class="n">0</span>): <span class="t">number</span> {
+  <span class="k">let</span> soma = <span class="n">0</span>;
+  <span class="k">for</span> (<span class="k">const</span> i <span class="k">of</span> <span class="k">this</span>.itens) {
+    soma += i.subtotal();
+  }
+  <span class="k">return</span> soma * (<span class="n">1</span> - cupom / <span class="n">100</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">15 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (4/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>maisCaro</code> sai logo se o carrinho estiver vazio: o retorno antecipado.</p></div><div class="col"><pre><span class="c">// retorno antecipado</span>
+maisCaro(): Item | <span class="n">undefined</span> {
+  <span class="k">if</span> (<span class="k">this</span>.itens.length === <span class="n">0</span>) {
+    <span class="k">return</span> <span class="n">undefined</span>;
+  }</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">16 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (5/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com itens, ele guarda o maior até agora e devolve esse objeto.</p></div><div class="col"><pre>  <span class="k">let</span> maior = <span class="k">this</span>.itens[<span class="n">0</span>];
+  <span class="k">for</span> (<span class="k">const</span> i <span class="k">of</span> <span class="k">this</span>.itens) {
+    <span class="k">if</span> (i.preco &gt; maior.preco) {
+      maior = i;
+    }
+  }
+  <span class="k">return</span> maior;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">17 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (6/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>promocao</code> muda o preço do item <b>recebido</b>: é o mesmo objeto que está no carrinho. A função <code>rs</code> formata o valor em reais.</p></div><div class="col"><pre>  <span class="c">// muda o objeto recebido</span>
+  promocao(i: Item, pct: <span class="t">number</span>): <span class="t">void</span> {
+    i.preco *= <span class="n">1</span> - pct / <span class="n">100</span>;
+  }
+}
+
+<span class="k">const</span> rs = (v: <span class="t">number</span>): <span class="t">string</span> =&gt;
+  <span class="s">`R$ ${v.toFixed(2)}`</span>;</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">18 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (7/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As chamadas encadeadas e o rest com dois itens: a mochila e a régua.</p></div><div class="col"><pre><span class="k">const</span> m = <span class="k">new</span> Item(<span class="s">"Mochila"</span>, <span class="n">120</span>);
+<span class="k">const</span> c = <span class="k">new</span> Carrinho();
+c.add(<span class="k">new</span> Item(<span class="s">"Caderno"</span>, <span class="n">15</span>, <span class="n">2</span>))
+  .add(<span class="k">new</span> Item(<span class="s">"Caneta"</span>, <span class="n">3</span>, <span class="n">4</span>));
+c.addVarios(m, <span class="k">new</span> Item(<span class="s">"Régua"</span>, <span class="n">5</span>));</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">19 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (8/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>?.</code> no resultado. Depois da promoção, o total muda, porque a mochila do carrinho é o <b>mesmo</b> objeto.</p></div><div class="col"><pre><span class="k">const</span> caro = c.maisCaro();
+console.log(<span class="s">"Itens:"</span>, c.itens.length);
+console.log(<span class="s">"Total:"</span>, rs(c.total()));
+console.log(<span class="s">"Cupom:"</span>, rs(c.total(<span class="n">10</span>)));
+console.log(<span class="s">"Mais caro:"</span>, caro?.nome);
+
+c.promocao(m, <span class="n">20</span>);
+console.log(<span class="s">"Mochila:"</span>, rs(m.preco));
+console.log(<span class="s">"Agora:"</span>, rs(c.total()));</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">20 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 04</span></div>
+  <h2>Parte 1 · O que aparece? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com a classe ao lado e <code>const c = new Cofre()</code>, responda.</p>
+<div class="fill"><div>a) em <code>c.guardar(50)</code>, o parâmetro e o argumento</div><div class="blank"></div><div>b) <code>c.guardar(50).guardar(30)</code> e <code>c.saldo</code></div><div class="blank"></div><div>c) depois disso, <code>c.tirar(100)</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Cofre {
+  saldo: <span class="t">number</span> = <span class="n">0</span>;
+
+  guardar(v: <span class="t">number</span>): Cofre {
+    <span class="k">this</span>.saldo += v;
+    <span class="k">return</span> <span class="k">this</span>;
+  }
+  tirar(v: <span class="t">number</span>): <span class="t">boolean</span> {
+    <span class="k">const</span> ok = v &lt;= <span class="k">this</span>.saldo;
+    <span class="k">if</span> (ok) <span class="k">this</span>.saldo -= v;
+    <span class="k">return</span> ok;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">21 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 04</span></div>
+  <h2>Parte 1 · O que aparece? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue, com o mesmo objeto <code>c</code>.</p>
+<div class="fill"><div>d) <code>c.tirar(30)</code> e depois <code>c.saldo</code></div><div class="blank"></div><div>e) o tipo de retorno de <code>tirar</code></div><div class="blank"></div><div>f) <code>const x = c.guardar(1)</code> e <code>x === c</code></div><div class="blank"></div><div>g) <code>c.guardar("10")</code> no <code>tsc</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Cofre {
+  saldo: <span class="t">number</span> = <span class="n">0</span>;
+
+  guardar(v: <span class="t">number</span>): Cofre {
+    <span class="k">this</span>.saldo += v;
+    <span class="k">return</span> <span class="k">this</span>;
+  }
+  tirar(v: <span class="t">number</span>): <span class="t">boolean</span> {
+    <span class="k">const</span> ok = v &lt;= <span class="k">this</span>.saldo;
+    <span class="k">if</span> (ok) <span class="k">this</span>.saldo -= v;
+    <span class="k">return</span> ok;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">22 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 04</span></div>
+  <h2>Parte 2 · Calculadora encadeada</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>calculadora.ts</code> com a classe <code>Calculadora</code> e o atributo <code>valor</code> (começa 0).</p>
+<ol><li><code>somar</code>, <code>subtrair</code>, <code>multiplicar</code> e <code>dividir</code>, com <code>return this</code>. Dividir por 0 não muda nada.</li><li><code>resultado(casas = 2)</code>: o valor em texto.</li><li><code>media(...nums)</code>: a média dos números.</li></ol></div><div class="col"><pre class="term">((0 + 10 + 5) x 3) - 4 = 41.00
+Dividir por 0: 41.00
+Média de 7, 8 e 10: 8.3</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">23 / 24</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 04</span></div>
+  <h2>Montador de mensagens</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie a classe <code>Mensagem</code> com métodos encadeáveis: <code>para(nome)</code>, <code>assunto(t)</code> e <code>linhas(...ts)</code>, que acrescenta quantas linhas vierem.</p>
+<p>Crie também <code>texto()</code>, que devolve tudo junto, uma parte por linha, e <code>palavras()</code>, que conta as palavras das linhas do corpo.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Todos os métodos de montar terminam com <code>return this</code>?</li><li>A mensagem inteira é montada numa só expressão encadeada?</li></ul></div><div class="col"><pre class="term">Para: Turma 2A
+Assunto: Prova
+Oi, pessoal!
+A prova é sexta.
+(6 palavras)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 05 · Encapsulamento e modificadores de acesso</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 04</span><span class="pg">24 / 24</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

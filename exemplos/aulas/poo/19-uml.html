@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 19 · UML e diagramas de classes · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 19 · UML e diagramas de classes</span>
+  <div class="bar-actions">
+    <a href="19-uml.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 19</p>
+    <h1>UML e diagramas de classes</h1>
+    <div class="rule"></div>
+    <p class="sub">Desenhar as classes e as ligações entre elas antes de programar, e ler o desenho para escrever o código.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>emprestimo.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 19</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é a <b>UML</b> e para que serve o <b>diagrama de classes</b>.</li><li>Ler e desenhar a <b>caixa</b> de uma classe, com visibilidade e tipos.</li><li>Reconhecer as <b>setas</b>: associação, agregação, composição, herança, implementação e dependência.</li><li>Passar um diagrama para <b>código</b> TypeScript.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">2 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>Um desenho antes do código</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A <b>UML</b> (_Unified Modeling Language_, linguagem de modelagem unificada) é um jeito <b>padrão</b> de desenhar sistemas: qualquer pessoa da área lê o mesmo desenho do mesmo jeito.</p>
+<p>Ela tem vários diagramas. O mais usado em orientação a objetos é o <b>diagrama de classes</b>: mostra as classes, o que cada uma tem e como elas se ligam.</p>
+<p>Desenhar antes ajuda a <b>pensar</b> e a <b>combinar</b> com a equipe.</p></div><div class="col"><table><tr><th>Diagrama</th><th>Mostra</th></tr><tr><td>de classes</td><td>classes e ligações</td></tr><tr><td>de casos de uso</td><td>o que cada usuário faz</td></tr><tr><td>de sequência</td><td>a ordem das chamadas</td></tr><tr><td>de atividades</td><td>os passos de um processo</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">3 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>A caixa da classe</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Cada classe é uma <b>caixa</b> com três partes, de cima para baixo:</p>
+<ol><li>o <b>nome</b> da classe;</li><li>os <b>atributos</b>, com o tipo depois de <code>:</code>;</li><li>os <b>métodos</b>, com os parâmetros e o tipo devolvido.</li></ol>
+<p>É a mesma ordem do código: nome, atributos, métodos.</p></div><div class="col"><pre class="term">┌─────────────────────────────┐
+│           Conta             │
+├─────────────────────────────┤
+│ + titular: string           │
+│ - saldo: number             │
+├─────────────────────────────┤
+│ + depositar(v: number): void│
+│ + extrato(): string         │
+└─────────────────────────────┘</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">4 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>Os sinais da caixa</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Antes de cada membro vem a <b>visibilidade</b>, com um sinal:</p>
+<ul><li><b><code>+</code></b> público; <b><code>-</code></b> privado; <b><code>#</code></b> protegido.</li></ul>
+<p>Outras marcas: membro <b>estático</b> vem <b>sublinhado</b>; classe ou método <b>abstrato</b> vem em _itálico_ ou com <b>«abstract»</b>; interface vem com <b>«interface»</b>.</p></div><div class="col"><table><tr><th>UML</th><th>TypeScript</th></tr><tr><td><code>+ nome</code></td><td><code>public nome</code></td></tr><tr><td><code>- saldo</code></td><td><code>private saldo</code></td></tr><tr><td><code># limite</code></td><td><code>protected limite</code></td></tr><tr><td>«abstract»</td><td><code>abstract class</code></td></tr><tr><td>«interface»</td><td><code>interface</code></td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">5 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>Do desenho ao código</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Passar a caixa para o código é <b>traduzir</b> linha por linha: cada atributo vira um atributo com a visibilidade do sinal, cada método vira um método com a mesma assinatura.</p>
+<p>O diagrama não mostra o <b>corpo</b> dos métodos: isso é decidido na hora de programar.</p></div><div class="col"><pre class=""><span class="k">class</span> Conta {
+  constructor(
+    <span class="k">public</span> titular: <span class="t">string</span>,
+    <span class="k">private</span> saldo: <span class="t">number</span>,
+  ) {}
+  depositar(v: <span class="t">number</span>): <span class="t">void</span> {
+    <span class="k">this</span>.saldo += v;
+  }
+  extrato(): <span class="t">string</span> {
+    <span class="k">return</span> <span class="s">`R$ ${this.saldo}`</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">6 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>As setas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>As <b>linhas</b> entre as caixas dizem como as classes se ligam. Cada tipo de ponta tem um sentido.</p>
+<p>A <b>dependência</b> é a mais fraca: a classe só <b>usa</b> a outra por um momento, num parâmetro ou numa variável, sem guardá-la num atributo.</p></div><div class="col"><table><tr><th>Seta</th><th>Ligação</th><th>No código</th></tr><tr><td><code>A ─── B</code></td><td>associação</td><td>atributo do tipo B</td></tr><tr><td><code>A ◇── B</code></td><td>agregação</td><td>recebe B pronto</td></tr><tr><td><code>A ◆── B</code></td><td>composição</td><td>cria B dentro</td></tr><tr><td><code>A ──▷ B</code></td><td>herança</td><td><code>extends B</code></td></tr><tr><td><code>A ┄┄▷ B</code></td><td>implementação</td><td><code>implements B</code></td></tr><tr><td><code>A ┄┄&gt; B</code></td><td>dependência</td><td>usa B num método</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">7 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>Herança e interface</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Na <b>herança</b>, a seta tem a ponta de <b>triângulo vazio</b> e aponta para a <b>mãe</b>. Na <b>implementação</b>, a linha é <b>tracejada</b> e aponta para a interface.</p>
+<p>Por isso se lê de baixo para cima: "o aluno <b>é um</b> usuário"; "o e-mail <b>cumpre</b> o contrato <code>Enviavel</code>".</p></div><div class="col"><pre class="term">   ┌───────────────┐  ┌──────────────┐
+   │  «abstract»   │  │ «interface»  │
+   │   Usuario     │  │  Enviavel    │
+   └───────────────┘  └──────────────┘
+      △         △            △
+      │         │            ┊
+  ┌───────┐ ┌─────────┐  ┌───────┐
+  │ Aluno │ │Professor│  │ Email │
+  └───────┘ └─────────┘  └───────┘</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">8 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>Multiplicidade nas pontas</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Nas pontas vai a <b>multiplicidade</b> (aula 13). Lê-se até a ponta do outro lado: "uma biblioteca tem <b>muitos</b> (<code>*</code>) empréstimos".</p>
+<table><tr><th>Sinal</th><th>Quer dizer</th></tr><tr><td><code>1</code></td><td>exatamente um</td></tr><tr><td><code>0..1</code></td><td>nenhum ou um</td></tr><tr><td><code>*</code> ou <code>0..*</code></td><td>nenhum ou muitos</td></tr><tr><td><code>1..*</code></td><td>pelo menos um</td></tr></table></div><div class="col"><pre class="term">┌──────────┐ 1     * ┌────────────┐
+│Biblioteca│◆────────│ Emprestimo │
+└──────────┘         └────────────┘
+                     *  │      │ *
+                        │      │
+                     1  │      │ 1
+               ┌─────────┐  ┌───────┐
+               │ Usuario │  │ Livro │
+               └─────────┘  └───────┘</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">9 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 19</span></div>
+  <h2>Desenhar no computador</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para começar, <b>papel e lápis</b> bastam. No computador, ferramentas como o <b>draw.io</b> (gratuita, no navegador) têm as caixas e as setas prontas.</p>
+<p>Outra opção é escrever o diagrama como <b>texto</b>, com o <b>Mermaid</b>: o texto ao lado vira o desenho. O GitHub mostra diagramas Mermaid direto nos arquivos <code>.md</code>.</p></div><div class="col"><pre class="term">classDiagram
+  Usuario &lt;|-- Aluno
+  Usuario &lt;|-- Professor
+  Biblioteca *-- Emprestimo
+  Emprestimo --&gt; Usuario
+  Emprestimo --&gt; Livro
+  class Usuario {
+    +nome: string
+    #limite: number
+    +prazo() number
+  }</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">10 / 29</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 19</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>UML</b></td><td>linguagem padrão de desenhos de sistemas</td></tr><tr><td><b>Diagrama de classes</b></td><td>as classes, o que têm e como se ligam</td></tr><tr><td><b>Visibilidade</b></td><td><code>+</code> público, <code>-</code> privado, <code>#</code> protegido</td></tr><tr><td><b>Herança</b></td><td>seta com triângulo vazio, para a mãe</td></tr><tr><td><b>Implementação</b></td><td>linha tracejada com triângulo, para a interface</td></tr><tr><td><b>Dependência</b></td><td>linha tracejada com seta: só usa por um momento</td></tr><tr><td><b>Multiplicidade</b></td><td><code>1</code>, <code>0..1</code>, <code>*</code>, <code>1..*</code> nas pontas</td></tr><tr><td><b>Mermaid</b></td><td>diagramas escritos como texto</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">11 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 19</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Diagrama de classes</h4> <p>· o desenho das classes</p></div></div><div class="srow"><div class="node"><h4>Caixa</h4><p>nome · atributos · métodos</p><p>a ordem do código</p></div><div class="node"><h4>Sinais</h4><p><code>+</code> · <code>-</code> · <code>#</code></p><p>público, privado, protegido</p></div><div class="node"><h4>Marcas</h4><p>«abstract» · «interface»</p><p>sublinhado é estático</p></div></div><div class="srow"><div class="node"><h4>Ligações</h4><p>─── · ◇── · ◆──</p><p>associação, agregação, composição</p></div><div class="node"><h4>Família</h4><p>──▷ · ┄┄▷</p><p>herança, implementação</p></div><div class="node"><h4>Uso</h4><p>┄┄&gt;</p><p>dependência</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">12 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 19</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Do desenho ao código</h4> <p>· traduzir linha por linha</p></div></div><div class="srow"><div class="node"><h4>Sinal</h4><p>vira <code>public</code> · <code>private</code> · <code>protected</code></p><p>e o tipo depois de <code>:</code></p></div><div class="node"><h4>Seta</h4><p>vira <code>extends</code> · <code>implements</code></p><p>ou um atributo</p></div><div class="node"><h4><code>*</code> na ponta</h4><p>vira um array</p><p><code>1</code> é um atributo</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">13 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 19</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula19</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Ana levou Iracema (7 dias)
+Ana levou Sapiens (7 dias)
+Ana: limite cheio
+Rui levou O Hobbit (15 dias)
+Empréstimos: 3</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">14 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O diagrama do exemplo</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O exemplo é este diagrama, passado para o código.</p></div><div class="col"><pre class="term">       ┌──────────────────────┐
+       │ «abstract» Usuario   │
+       │ + nome: string       │
+       │ # limite: number     │
+       │ + prazo(): number    │
+       │ + podePegar(n): bool │
+       └──────────────────────┘
+          △              △
+     ┌─────────┐   ┌───────────┐
+     │  Aluno  │   │ Professor │
+     └─────────┘   └───────────┘</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">15 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (1/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>+ nome</code> é <code>public</code>; <code># limite</code> é <code>protected</code>. A classe abstrata deixa <code>prazo</code> para as filhas.</p></div><div class="col"><pre><span class="c">// «abstract» Usuario: + nome, # limite</span>
+<span class="k">abstract</span> <span class="k">class</span> Usuario {
+  constructor(
+    <span class="k">public</span> nome: <span class="t">string</span>,
+    <span class="k">protected</span> limite: <span class="t">number</span>,
+  ) {}
+  <span class="k">abstract</span> prazo(): <span class="t">number</span>;
+  podePegar(qtd: <span class="t">number</span>): <span class="t">boolean</span> {
+    <span class="k">return</span> qtd &lt; <span class="k">this</span>.limite;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">16 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (2/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As setas de herança viram <code>extends</code>: cada filha dá o limite e o prazo.</p></div><div class="col"><pre><span class="c">// herança: Aluno ──▷ Usuario</span>
+<span class="k">class</span> Aluno <span class="k">extends</span> Usuario {
+  constructor(nome: <span class="t">string</span>) {
+    <span class="k">super</span>(nome, <span class="n">2</span>);
+  }
+  prazo(): <span class="t">number</span> { <span class="k">return</span> <span class="n">7</span>; }
+}
+<span class="k">class</span> Professor <span class="k">extends</span> Usuario {
+  constructor(nome: <span class="t">string</span>) {
+    <span class="k">super</span>(nome, <span class="n">5</span>);
+  }
+  prazo(): <span class="t">number</span> { <span class="k">return</span> <span class="n">15</span>; }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">17 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (3/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O livro e o empréstimo. A ponta <code>1</code> vira um atributo comum.</p></div><div class="col"><pre><span class="k">class</span> Livro {
+  constructor(<span class="k">public</span> titulo: <span class="t">string</span>) {}
+}
+
+<span class="c">// associação: 1 usuário, 1 livro</span>
+<span class="k">class</span> Emprestimo {
+  constructor(
+    <span class="k">readonly</span> usuario: Usuario,
+    <span class="k">readonly</span> livro: Livro,
+    <span class="k">readonly</span> dias: <span class="t">number</span>,
+  ) {}
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">18 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (4/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A ponta <code>*</code> da composição vira um array privado.</p></div><div class="col"><pre><span class="c">// composição: Biblioteca ◆── *</span>
+<span class="k">class</span> Biblioteca {
+  <span class="k">private</span> lista: Emprestimo[] = [];
+</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">19 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (5/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A biblioteca <b>cria</b> o empréstimo, dentro dela: é a composição.</p></div><div class="col"><pre>emprestar(u: Usuario, l: Livro) {
+  <span class="k">const</span> n = <span class="k">this</span>.doUsuario(u).length;
+  <span class="k">if</span> (!u.podePegar(n)) {
+    <span class="k">return</span> <span class="s">`${u.nome}: limite cheio`</span>;
+  }
+  <span class="k">const</span> e = <span class="k">new</span> Emprestimo(
+    u, l, u.prazo());
+  <span class="k">this</span>.lista.push(e);
+  <span class="k">const</span> d = e.dias;
+  <span class="k">const</span> t = <span class="s">`${l.titulo} (${d} dias)`</span>;
+  <span class="k">return</span> <span class="s">`${u.nome} levou ${t}`</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">20 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (6/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um método privado (<code>-</code> no diagrama) e o total.</p></div><div class="col"><pre>  <span class="k">private</span> doUsuario(u: Usuario) {
+    <span class="k">return</span> <span class="k">this</span>.lista.filter(
+      (e) =&gt; e.usuario === u);
+  }
+
+  <span class="k">get</span> total(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.lista.length;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">21 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (7/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma aluna, um professor e três livros.</p></div><div class="col"><pre><span class="k">const</span> bib = <span class="k">new</span> Biblioteca();
+<span class="k">const</span> ana = <span class="k">new</span> Aluno(<span class="s">"Ana"</span>);
+<span class="k">const</span> rui = <span class="k">new</span> Professor(<span class="s">"Rui"</span>);
+<span class="k">const</span> l1 = <span class="k">new</span> Livro(<span class="s">"Iracema"</span>);
+<span class="k">const</span> l2 = <span class="k">new</span> Livro(<span class="s">"Sapiens"</span>);
+<span class="k">const</span> l3 = <span class="k">new</span> Livro(<span class="s">"O Hobbit"</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">22 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 19</span></div>
+  <h2>O coração do exemplo (8/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A aluna para no limite de 2; o professor ainda pode levar.</p></div><div class="col"><pre>console.log(bib.emprestar(ana, l1));
+console.log(bib.emprestar(ana, l2));
+console.log(bib.emprestar(ana, l3));
+console.log(bib.emprestar(rui, l3));
+console.log(<span class="s">"Empréstimos:"</span>, bib.total);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">23 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 19</span></div>
+  <h2>Parte 1 · Lendo um diagrama (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com o diagrama ao lado, responda:</p>
+<div class="fill"><div>a) Quais atributos são privados?</div><div class="blank"></div><div>b) <code>Pedido</code> e <code>Item</code>: que ligação é?</div><div class="blank"></div><div>c) Quantos itens um pedido pode ter?</div><div class="blank"></div></div></div><div class="col"><pre class="term">┌──────────────────────┐
+│ Pedido               │
+│ - numero: number     │
+│ - itens: Item[]      │
+│ + total(): number    │
+└──────────────────────┘
+ ◆ 1           ┊ implements
+ │ 1..*        ▽ «interface» Pagavel
+┌──────────────────────┐
+│ Item  + nome: string │
+│ - preco: number      │
+└──────────────────────┘</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">24 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 19</span></div>
+  <h2>Parte 1 · Lendo um diagrama (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Continue, com o mesmo diagrama.</p>
+<div class="fill"><div>d) O que liga <code>Pedido</code> a <code>Pagavel</code>, e como fica no código?</div><div class="blank"></div><div>e) Escreva a primeira linha da classe <code>Pedido</code></div><div class="blank"></div><div>f) Um item existe sem o pedido?</div><div class="blank"></div></div></div><div class="col"><pre class="term">┌──────────────────────┐
+│ Pedido               │
+│ - numero: number     │
+│ - itens: Item[]      │
+│ + total(): number    │
+└──────────────────────┘
+ ◆ 1           ┊ implements
+ │ 1..*        ▽ «interface» Pagavel
+┌──────────────────────┐
+│ Item  + nome: string │
+│ - preco: number      │
+└──────────────────────┘</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">25 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 19</span></div>
+  <h2>Parte 2 · Do diagrama ao código</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Crie no vsx o arquivo <code>ingresso.ts</code> com as classes do diagrama. <code>Meia</code> custa metade e <code>Vip</code>, uma vez e meia o preço.</p>
+<p>Crie três ingressos para o Show (R$ 80) e mostre cada um e o total.</p></div><div class="col"><pre class="term">     ┌──────────────────────┐
+     │ «abstract» Ingresso  │
+     │ + evento: string     │
+     │ # preco: number      │
+     │ + valor(): number    │
+     │ + tipo(): string     │
+     └──────────────────────┘
+       △        △        △
+   ┌───────┐ ┌──────┐ ┌─────┐
+   │Inteira│ │ Meia │ │ Vip │
+   └───────┘ └──────┘ └─────┘</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">26 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 19</span></div>
+  <h2>Parte 2 · A saída esperada</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Rodando o <code>ingresso.ts</code>, o console deve mostrar:</p></div><div class="col"><pre class="term">Show: inteira R$ 80.00
+Show: meia R$ 40.00
+Show: vip R$ 120.00
+Total: R$ 240.00</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">27 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 19</span></div>
+  <h2>O hotel do diagrama</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Passe o diagrama para <code>hotel.ts</code>. O quarto custa a diária × as noites; <code>Reserva</code> cumpre <code>Cobravel</code>.</p>
+<p>Reserve o quarto 12 para Bia (3 noites, R$ 150) e o 20 para Leo (2, R$ 250).</p></div><div class="col"><pre class="term">┌───────┐ 1     * ┌─────────┐
+│ Hotel │◆────────│ Quarto  │
+└───────┘         └─────────┘
+  1 ◆                 1 │
+    │ *                 │
+┌─────────┐ *           │
+│ Reserva │─────────────┘
+└─────────┘ * ── 1 Hospede
+     ┊ implements
+     ▽
+«interface» Cobravel: total()</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">28 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 19</span></div>
+  <h2>O hotel: a saída esperada</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Cada <code>*</code> virou um array?</li><li><code>Reserva</code> tem <code>implements Cobravel</code>?</li></ul></div><div class="col"><pre class="term">Quartos livres: 3
+Bia: quarto 12, 3 noites, R$ 450.00
+Leo: quarto 20, 2 noites, R$ 500.00
+Quartos livres: 1
+Faturamento: R$ 950.00</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 20 · Princípios SOLID</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 19</span><span class="pg">29 / 29</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

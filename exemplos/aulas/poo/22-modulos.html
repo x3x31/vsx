@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 22 · Pacotes, módulos e organização · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 22 · Pacotes, módulos e organização</span>
+  <div class="bar-actions">
+    <a href="22-modulos.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 22</p>
+    <h1>Pacotes, módulos e organização</h1>
+    <div class="rule"></div>
+    <p class="sub">Um programa em vários arquivos e pastas, ligados por export e import.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>main.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 22</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é um <b>módulo</b> e por que separar o código em arquivos.</li><li>Usar <b><code>export</code></b> e <b><code>import</code></b>, nomeados e <b>default</b>.</li><li>Organizar as classes em <b>pastas por assunto</b>.</li><li>Criar um <b><code>index.ts</code></b> que serve de porta para a pasta.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">2 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>Um arquivo só não cabe</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com dez classes, um arquivo só passa de mil linhas, e achar algo vira uma busca.</p>
+<p>A saída é dividir: <b>um assunto por arquivo</b>. Cada arquivo <code>.ts</code> que exporta ou importa algo é um <b>módulo</b>: tem o <b>próprio escopo</b>, e o que está dentro dele só é visto de fora se for <b>exportado</b>.</p>
+<p>Um <b>pacote</b> é um conjunto de módulos publicado, como o React.</p></div><div class="col"><pre class="term">loja/
+├── main.ts          o começo
+├── modelos/
+│   ├── produto.ts
+│   ├── cliente.ts
+│   └── index.ts     a porta da pasta
+├── servicos/
+│   └── carrinho.ts
+└── util/
+    └── moeda.ts</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">3 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>export: o que sai do arquivo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>export</code></b> antes de uma classe, função ou constante diz: "isto pode ser usado em outros arquivos".</p>
+<p>O que não tem <code>export</code> fica <b>escondido</b> no arquivo: é um encapsulamento no nível do arquivo. Exporte só o que os outros precisam.</p></div><div class="col"><pre class=""><span class="c">// util/moeda.ts</span>
+<span class="k">export</span> <span class="k">const</span> FRETE_GRATIS = <span class="n">100</span>;
+
+<span class="k">export</span> <span class="k">function</span> reais(v: <span class="t">number</span>) {
+  <span class="k">return</span> <span class="s">`R$ ${v.toFixed(2)}`</span>;
+}
+
+<span class="c">// sem export: só este arquivo vê</span>
+<span class="k">function</span> arredondar(v: <span class="t">number</span>) {
+  <span class="k">return</span> Math.round(v);
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">4 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>import: o que entra</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>import { nome } from "caminho"</code></b> traz o que outro arquivo exportou. As chaves <code>{ }</code> listam os <b>nomes exportados</b>, separados por vírgula; o nome tem de ser <b>igual</b>.</p>
+<p>O caminho é <b>relativo</b> ao arquivo que importa:</p>
+<ul><li><b><code>./</code></b> é a mesma pasta;</li><li><b><code>../</code></b> sobe uma pasta.</li></ul>
+<p>A extensão <code>.ts</code> não se escreve.</p></div><div class="col"><pre class=""><span class="c">// servicos/carrinho.ts</span>
+<span class="k">import</span> { Produto, Cliente }
+  <span class="k">from</span> <span class="s">"../modelos"</span>;
+<span class="k">import</span> { FRETE_GRATIS }
+  <span class="k">from</span> <span class="s">"../util/moeda"</span>;</pre>
+<pre class="term">servicos/carrinho.ts
+  ../  sobe para loja/
+  ../util/moeda  →  loja/util/moeda.ts</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">5 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>export default</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um arquivo pode ter <b>uma</b> exportação <b>principal</b>: <b><code>export default</code></b>. Ela é importada <b>sem chaves</b>, e quem importa escolhe o nome.</p>
+<p>É comum quando o arquivo tem uma classe só, com o mesmo nome do arquivo. As duas formas podem conviver no mesmo arquivo.</p></div><div class="col"><pre class=""><span class="c">// servicos/carrinho.ts</span>
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> Carrinho {
+  <span class="c">// ...</span>
+}
+
+<span class="c">// main.ts</span>
+<span class="k">import</span> Carrinho
+  <span class="k">from</span> <span class="s">"./servicos/carrinho"</span>;</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">6 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>Importar tudo e renomear</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>import * as moeda</code></b> traz <b>tudo</b> o que o arquivo exporta, dentro de um objeto: <code>moeda.reais(...)</code>, <code>moeda.FRETE_GRATIS</code>. Deixa claro de onde veio cada coisa.</p>
+<p><b><code>as</code></b> também <b>renomeia</b> um nome importado, para evitar choque: dois arquivos exportando <code>Item</code>, por exemplo.</p></div><div class="col"><pre class=""><span class="k">import</span> * <span class="k">as</span> moeda
+  <span class="k">from</span> <span class="s">"./util/moeda"</span>;
+console.log(moeda.reais(<span class="n">10</span>));
+
+<span class="k">import</span> { Produto <span class="k">as</span> Item }
+  <span class="k">from</span> <span class="s">"./modelos"</span>;
+<span class="k">const</span> i = <span class="k">new</span> Item(<span class="s">"Caneca"</span>, <span class="n">35</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">7 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>Pastas por assunto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Agrupe os arquivos em <b>pastas por assunto</b>. Uma divisão comum:</p>
+<ul><li><b><code>modelos/</code></b>: as classes de dados (produto, cliente);</li><li><b><code>servicos/</code></b>: as regras e operações (carrinho, pagamento);</li><li><b><code>util/</code></b>: funções de apoio, sem regra do negócio (formatar dinheiro).</li></ul>
+<p>O <b><code>main.ts</code></b> só <b>junta as peças</b>: cria os objetos e chama os serviços.</p></div><div class="col"><table><tr><th>Pasta</th><th>Guarda</th><th>Exemplo</th></tr><tr><td><code>modelos/</code></td><td>dados</td><td><code>Produto</code></td></tr><tr><td><code>servicos/</code></td><td>regras</td><td><code>Carrinho</code></td></tr><tr><td><code>util/</code></td><td>apoio</td><td><code>reais()</code></td></tr><tr><td>raiz</td><td>o começo</td><td><code>main.ts</code></td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">8 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>index.ts: a porta da pasta</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b><code>index.ts</code></b> dentro da pasta <b>reexporta</b> o que ela oferece: <code>export { Produto } from "./produto"</code>. Esse arquivo costuma ser chamado de <b>barril</b> (_barrel_).</p>
+<p>Quem importa escreve só o nome da <b>pasta</b>: <code>from "../modelos"</code>. O <code>index.ts</code> é achado sozinho, e a organização de dentro da pasta pode mudar sem quebrar os outros.</p></div><div class="col"><pre class=""><span class="c">// modelos/index.ts</span>
+<span class="k">export</span> { Produto } <span class="k">from</span> <span class="s">"./produto"</span>;
+<span class="k">export</span> { Cliente } <span class="k">from</span> <span class="s">"./cliente"</span>;
+
+<span class="c">// em qualquer outro arquivo</span>
+<span class="k">import</span> { Produto, Cliente }
+  <span class="k">from</span> <span class="s">"../modelos"</span>;</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">9 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 22</span></div>
+  <h2>Cuidados</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ul><li><b>Importação circular</b>: <code>a.ts</code> importa <code>b.ts</code>, que importa <code>a.ts</code>. Um dos dois pode receber <code>undefined</code>. Se acontecer, separe o que os dois usam num terceiro arquivo.</li><li><b>Um assunto por arquivo</b>: se o nome do arquivo precisa de "e", talvez sejam dois.</li><li><b>Nomes iguais aos da classe</b>: <code>produto.ts</code> guarda <code>Produto</code>. Fica fácil de achar.</li></ul></div><div class="col"><pre class="term">✗ circular
+  pedido.ts  ⇄  cliente.ts
+
+✓ separado
+  pedido.ts  →  tipos.ts
+  cliente.ts →  tipos.ts</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">10 / 26</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 22</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Módulo</b></td><td>arquivo com o próprio escopo, que exporta ou importa</td></tr><tr><td><b>Pacote</b></td><td>conjunto de módulos publicado para outros usarem</td></tr><tr><td><b><code>export</code></b></td><td>deixa usar em outros arquivos</td></tr><tr><td><b><code>import</code></b></td><td>traz o que outro arquivo exportou</td></tr><tr><td><b><code>export default</code></b></td><td>a exportação principal, importada sem chaves</td></tr><tr><td><b>Caminho relativo</b></td><td><code>./</code> mesma pasta, <code>../</code> uma pasta acima</td></tr><tr><td><b>Barril</b></td><td><code>index.ts</code> que reexporta o que a pasta oferece</td></tr><tr><td><b>Importação circular</b></td><td>dois arquivos que importam um ao outro</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">11 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 22</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Módulos</h4> <p>· um assunto por arquivo</p></div></div><div class="srow"><div class="node"><h4>Sair</h4><p><code>export class Produto</code></p><p>o resto fica escondido</p></div><div class="node"><h4>Entrar</h4><p><code>import { Produto } from "./produto"</code></p><p>nome igual</p></div><div class="node"><h4>Principal</h4><p><code>export default</code></p><p>importa sem chaves</p></div></div><div class="srow"><div class="node"><h4>Tudo</h4><p><code>import * as moeda</code></p><p><code>moeda.reais()</code></p></div><div class="node"><h4>Renomear</h4><p><code>{ Produto as Item }</code></p><p>evita choque</p></div><div class="node"><h4>Porta</h4><p><code>modelos/index.ts</code></p><p><code>from "../modelos"</code></p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">12 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 22</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Organização</h4> <p>· pastas por assunto</p></div></div><div class="srow"><div class="node"><h4><code>modelos/</code></h4><p>os dados</p><p><code>Produto</code>, <code>Cliente</code></p></div><div class="node"><h4><code>servicos/</code></h4><p>as regras</p><p><code>Carrinho</code></p></div><div class="node"><h4><code>util/</code></h4><p>o apoio</p><p><code>reais()</code></p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">13 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 22</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula22</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Cliente: Ana
+Subtotal: R$ 85.00
+Frete: R$ 15.00
+Com a caneta: R$ 105.00</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">14 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
+  <h2>O coração do exemplo (1/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>util/moeda.ts</code> exporta uma constante e uma função, sem classe.</p></div><div class="col"><pre><span class="c">// util/moeda.ts: funções soltas</span>
+
+<span class="k">export</span> <span class="k">const</span> FRETE_GRATIS = <span class="n">100</span>;
+
+<span class="k">export</span> <span class="k">function</span> reais(v: <span class="t">number</span>) {
+  <span class="k">return</span> <span class="s">`R$ ${v.toFixed(2)}`</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">15 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
+  <h2>O coração do exemplo (2/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Cada modelo no seu arquivo, com <code>export</code>.</p></div><div class="col"><pre><span class="c">// modelos/produto.ts: um por arquivo</span>
+
+<span class="k">export</span> <span class="k">class</span> Produto {
+  constructor(
+    <span class="k">readonly</span> nome: <span class="t">string</span>,
+    <span class="k">readonly</span> preco: <span class="t">number</span>,
+  ) {}
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">16 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
+  <h2>O coração do exemplo (3/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>index.ts</code> é a porta da pasta <code>modelos</code>.</p></div><div class="col"><pre><span class="c">// modelos/index.ts: a porta da pasta</span>
+<span class="c">// junta o que a pasta exporta</span>
+
+<span class="k">export</span> { Produto } <span class="k">from</span> <span class="s">"./produto"</span>;
+<span class="k">export</span> { Cliente } <span class="k">from</span> <span class="s">"./cliente"</span>;</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">17 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
+  <h2>O coração do exemplo (4/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O carrinho importa da pasta <code>modelos</code> e do <code>util</code>, subindo com <code>../</code>.</p></div><div class="col"><pre><span class="c">// servicos/carrinho.ts: usa os modelos</span>
+
+<span class="k">import</span> { Produto, Cliente }
+  <span class="k">from</span> <span class="s">"../modelos"</span>;
+<span class="k">import</span> { FRETE_GRATIS }
+  <span class="k">from</span> <span class="s">"../util/moeda"</span>;
+
+<span class="c">// a exportação principal do arquivo</span>
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> Carrinho {
+  <span class="k">private</span> itens: Produto[] = [];
+  constructor(<span class="k">readonly</span> dono: Cliente) {}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">18 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
+  <h2>O coração do exemplo (5/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O resto do carrinho é a classe de sempre.</p></div><div class="col"><pre>  adicionar(p: Produto): <span class="t">void</span> {
+    <span class="k">this</span>.itens.push(p);
+  }
+  subtotal(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.itens.reduce(
+      (s, p) =&gt; s + p.preco, <span class="n">0</span>);
+  }
+  frete(): <span class="t">number</span> {
+    <span class="k">const</span> s = <span class="k">this</span>.subtotal();
+    <span class="k">return</span> s &gt;= FRETE_GRATIS ? <span class="n">0</span> : <span class="n">15</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">19 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
+  <h2>O coração do exemplo (6/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>main.ts</code> importa das três pastas, de três jeitos.</p></div><div class="col"><pre><span class="c">// Aula 22 · Pacotes e módulos</span>
+<span class="c">// main.ts: o começo; só junta as peças</span>
+
+<span class="k">import</span> Carrinho
+  <span class="k">from</span> <span class="s">"./servicos/carrinho"</span>;
+<span class="k">import</span> { Produto, Cliente }
+  <span class="k">from</span> <span class="s">"./modelos"</span>;
+<span class="k">import</span> * <span class="k">as</span> moeda <span class="k">from</span> <span class="s">"./util/moeda"</span>;</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">20 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
+  <h2>O coração do exemplo (7/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>E só junta as peças: cria os objetos e mostra.</p></div><div class="col"><pre><span class="k">const</span> ana = <span class="k">new</span> Cliente(<span class="s">"Ana"</span>);
+<span class="k">const</span> c = <span class="k">new</span> Carrinho(ana);
+c.adicionar(<span class="k">new</span> Produto(<span class="s">"Caneca"</span>, <span class="n">35</span>));
+c.adicionar(<span class="k">new</span> Produto(<span class="s">"Agenda"</span>, <span class="n">50</span>));
+
+<span class="k">const</span> sub = moeda.reais(c.subtotal());
+<span class="k">const</span> fre = moeda.reais(c.frete());
+console.log(<span class="s">"Cliente:"</span>, c.dono.nome);
+console.log(<span class="s">"Subtotal:"</span>, sub);
+console.log(<span class="s">"Frete:"</span>, fre);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">21 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 22</span></div>
+  <h2>O coração do exemplo (8/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com a caneta, o subtotal passa de R$ 100 e o frete some.</p></div><div class="col"><pre>c.adicionar(<span class="k">new</span> Produto(<span class="s">"Caneta"</span>, <span class="n">20</span>));
+<span class="k">const</span> t = moeda.reais(
+  c.subtotal() + c.frete());
+console.log(<span class="s">"Com a caneta:"</span>, t);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">22 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 22</span></div>
+  <h2>Parte 1 · O import certo (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na estrutura ao lado, escreva o <code>import</code> que falta.</p>
+<div class="fill"><div>a) Em <code>main.ts</code>, importar a classe <code>Aluno</code> (exportada com <code>export class</code>).</div><div class="blank"></div><div>b) Em <code>servicos/boletim.ts</code>, importar <code>Aluno</code>.</div><div class="blank"></div></div></div><div class="col"><pre class="term">escola/
+├── main.ts
+├── modelos/
+│   └── aluno.ts
+└── servicos/
+    └── boletim.ts</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">23 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 22</span></div>
+  <h2>Parte 1 · O import certo (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue, com a mesma estrutura.</p>
+<div class="fill"><div>c) Em <code>main.ts</code>, importar <code>Boletim</code> (com <code>export default</code>).</div><div class="blank"></div><div>d) Se existisse <code>modelos/index.ts</code>, como ficaria a letra b?</div><div class="blank"></div></div></div><div class="col"><pre class="term">escola/
+├── main.ts
+├── modelos/
+│   └── aluno.ts
+└── servicos/
+    └── boletim.ts</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">24 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 22</span></div>
+  <h2>Parte 2 · Separar a escola</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx a pasta <code>escola</code> com os arquivos da estrutura da Parte 1:</p>
+<ol><li><code>modelos/aluno.ts</code>: a classe <code>Aluno</code> (nome e notas).</li><li><code>servicos/boletim.ts</code>: <code>export default class Boletim</code>, com <code>media(a)</code> e <code>situacao(a)</code> (aprovado com 7 ou mais).</li><li><code>main.ts</code>: cria dois alunos e mostra o boletim.</li></ol></div><div class="col"><pre class="term">Ana: média 8.0, aprovada
+Leo: média 5.5, em recuperação</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">25 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 22</span></div>
+  <h2>Biblioteca em pastas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Organize em <code>modelos/</code> (<code>Livro</code>, <code>Leitor</code>, <code>index.ts</code>), <code>servicos/emprestimos.ts</code> e <code>util/datas.ts</code> (soma dias e formata).</p>
+<p>O <code>main.ts</code> importa os modelos pela pasta e as datas com <code>import * as</code>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Nenhum <code>import</code> aponta para dentro de <code>modelos/</code> sem ser pelo <code>index.ts</code>?</li><li>Algo que só um arquivo usa ficou sem <code>export</code>?</li></ul></div><div class="col"><pre class="term">Ana levou Iracema
+Devolver até 15/03/2026
+Leitores: 1, livros fora: 1</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 23 · Camadas e responsabilidades</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 22</span><span class="pg">26 / 26</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

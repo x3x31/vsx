@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 16 · Tratamento de exceções · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 16 · Tratamento de exceções</span>
+  <div class="bar-actions">
+    <a href="16-excecoes.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 16</p>
+    <h1>Tratamento de exceções</h1>
+    <div class="rule"></div>
+    <p class="sub">Avisar que algo deu errado com throw e tratar o problema com try, catch e finally, sem derrubar o programa.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>saque.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 16</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é uma <b>exceção</b> e quando ela acontece.</li><li><b>Lançar</b> exceções com <code>throw</code> e <b>tratar</b> com <code>try</code> e <code>catch</code>.</li><li>Usar <b><code>finally</code></b> para o que precisa rodar sempre.</li><li>Criar <b>classes de erro próprias</b> e separá-las com <code>instanceof</code>.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">2 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Quando algo dá errado</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>exceção</b> é um <b>aviso de problema</b> que interrompe o caminho normal do programa: um saque maior que o saldo, um arquivo que não existe, uma idade negativa.</p>
+<p>Se ninguém tratar o aviso, o programa <b>para</b> ali: as linhas seguintes não rodam. No vsx, o console mostra o erro e a linha onde ele foi lançado.</p></div><div class="col"><pre class="">console.log(<span class="s">"antes"</span>);
+<span class="k">const</span> x: <span class="t">number</span> = <span class="n">5</span>;
+<span class="k">if</span> (x &gt; <span class="n">2</span>) {
+  <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"valor alto"</span>);
+}
+console.log(<span class="s">"depois"</span>);</pre>
+<pre class="term">antes
+Erro (a.ts, linha 4): valor alto</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">3 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Lançar: throw</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b><code>throw</code></b> (lançar) dispara a exceção. O que se lança é um objeto da classe <b><code>Error</code></b>, criado com uma <b>mensagem</b> que explica o problema.</p>
+<p>Depois do <code>throw</code>, o método <b>para na hora</b>: nada abaixo dele roda. Por isso o saldo só muda se as conferências passarem.</p>
+<p>O objeto <code>Error</code> tem <code>message</code> (a mensagem) e <code>name</code> (o tipo do erro).</p></div><div class="col"><pre class=""><span class="k">class</span> Conta {
+  constructor(<span class="k">private</span> saldo: <span class="t">number</span>) {}
+
+  sacar(v: <span class="t">number</span>): <span class="t">void</span> {
+    <span class="k">if</span> (v &gt; <span class="k">this</span>.saldo) {
+      <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"sem saldo"</span>);
+    }
+    <span class="k">this</span>.saldo -= v;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">4 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Tratar: try e catch</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O bloco <b><code>try</code></b> (tentar) envolve o código que <b>pode</b> lançar. Se nada der errado, o <code>catch</code> é pulado.</p>
+<p>Se algo for lançado, o programa <b>pula</b> para o <b><code>catch</code></b> (pegar), que recebe o erro na variável <code>e</code>. Depois do <code>catch</code>, o programa <b>continua</b> normalmente.</p></div><div class="col"><pre class=""><span class="k">const</span> c = <span class="k">new</span> Conta(<span class="n">50</span>);
+<span class="k">try</span> {
+  c.sacar(<span class="n">80</span>);
+  console.log(<span class="s">"sacou"</span>);   <span class="c">// pulada</span>
+} <span class="k">catch</span> (e) {
+  console.log(<span class="s">"Problema:"</span>, e);
+}
+console.log(<span class="s">"segue o programa"</span>);</pre>
+<pre class="term">Problema: Error: sem saldo
+segue o programa</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">5 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>O tipo do erro no catch</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Qualquer coisa pode ser lançada, até um texto. Por isso, no TypeScript, o <code>e</code> do <code>catch</code> tem o tipo <b><code>unknown</code></b> (desconhecido): antes de usar <code>e.message</code>, é preciso <b>conferir</b> o que ele é.</p>
+<p><code>e instanceof Error</code> confere se o objeto é um <code>Error</code>. Dentro do <code>if</code>, o compilador já deixa usar <code>e.message</code>.</p></div><div class="col"><pre class=""><span class="k">try</span> {
+  c.sacar(<span class="n">80</span>);
+} <span class="k">catch</span> (e) {
+  console.log(e.message);  <span class="c">// recusado</span>
+  <span class="k">if</span> (e <span class="k">instanceof</span> Error) {
+    console.log(e.message);  <span class="c">// ok</span>
+  }
+}</pre>
+<pre class="term">error TS18046: 'e' is of type
+'unknown'.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">6 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>finally: roda sempre</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O bloco <b><code>finally</code></b> (por fim) roda <b>sempre</b>: depois do <code>try</code>, se deu certo, ou depois do <code>catch</code>, se deu errado.</p>
+<p>Use para o que precisa acontecer de qualquer jeito: mostrar o saldo, fechar um arquivo, esconder o "carregando".</p></div><div class="col"><pre class=""><span class="k">try</span> {
+  c.sacar(<span class="n">20</span>);
+  console.log(<span class="s">"ok"</span>);
+} <span class="k">catch</span> (e) {
+  console.log(<span class="s">"negado"</span>);
+} <span class="k">finally</span> {
+  console.log(<span class="s">"fim da operação"</span>);
+}</pre>
+<pre class="term">ok
+fim da operação</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">7 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Erros próprios</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma classe pode **estender <code>Error</code>** e virar um tipo de erro do seu sistema: <code>SemSaldo</code>, <code>ValorInvalido</code>.</p>
+<p>O construtor chama <b><code>super(mensagem)</code></b> e dá um <code>name</code>. A classe pode ter atributos a mais, como quanto falta.</p>
+<p>Uma mãe comum, como <code>ErroCaixa</code>, junta todos os erros do caixa numa <b>família</b>.</p></div><div class="col"><pre class=""><span class="k">class</span> ErroCaixa <span class="k">extends</span> Error {}
+
+<span class="k">class</span> SemSaldo <span class="k">extends</span> ErroCaixa {
+  constructor(<span class="k">public</span> falta: <span class="t">number</span>) {
+    <span class="k">super</span>(<span class="s">`faltam R$ ${falta}`</span>);
+    <span class="k">this</span>.name = <span class="s">"SemSaldo"</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">8 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Separar com instanceof</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com classes próprias, o <code>catch</code> <b>separa</b> os erros com <code>instanceof</code>, do mais específico ao mais geral.</p>
+<p>O que não for do seu sistema não deve ser escondido: <b>relance</b> com <code>throw e</code>, para quem estiver acima tratar, ou para o programa mostrar o erro.</p></div><div class="col"><pre class=""><span class="k">try</span> {
+  conta.sacar(v);
+} <span class="k">catch</span> (e) {
+  <span class="k">if</span> (e <span class="k">instanceof</span> SemSaldo) {
+    console.log(<span class="s">"Falta"</span>, e.falta);
+  } <span class="k">else</span> <span class="k">if</span> (e <span class="k">instanceof</span> ErroCaixa) {
+    console.log(<span class="s">"Erro:"</span>, e.message);
+  } <span class="k">else</span> {
+    <span class="k">throw</span> e;   <span class="c">// repassa</span>
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">9 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 16</span></div>
+  <h2>Quando lançar</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Lance uma exceção quando o método <b>não consegue</b> cumprir o que promete: valor inválido no construtor, saque sem saldo, arquivo ausente.</p>
+<p>Não use exceção para o caminho <b>normal</b>: procurar e não achar costuma ser só <code>undefined</code>. E nunca deixe um <code>catch</code> <b>vazio</b>: ele esconde o problema.</p></div><div class="col"><table><tr><th>Situação</th><th>Faça</th></tr><tr><td>dado inválido</td><td><code>throw</code> no método</td></tr><tr><td>não achou na busca</td><td>devolva <code>undefined</code></td></tr><tr><td>sabe resolver</td><td><code>catch</code> e trate</td></tr><tr><td>não sabe resolver</td><td>deixe subir ou <code>throw e</code></td></tr><tr><td><code>catch {}</code> vazio</td><td>nunca</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">10 / 26</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 16</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Exceção</b></td><td>aviso de problema que interrompe o caminho normal</td></tr><tr><td><b><code>throw</code></b></td><td>lança a exceção; o método para ali</td></tr><tr><td><b><code>try</code></b></td><td>bloco que pode lançar</td></tr><tr><td><b><code>catch</code></b></td><td>bloco que trata o erro lançado</td></tr><tr><td><b><code>finally</code></b></td><td>bloco que roda sempre, com ou sem erro</td></tr><tr><td><b><code>Error</code></b></td><td>a classe dos erros: <code>message</code> e <code>name</code></td></tr><tr><td><b><code>unknown</code></b></td><td>tipo desconhecido: confira antes de usar</td></tr><tr><td><b>Relançar</b></td><td><code>throw e</code>: passar adiante o que não sabe tratar</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">11 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 16</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Exceções</h4> <p>· avisos de problema</p></div></div><div class="srow"><div class="node"><h4>Lançar</h4><p><code>throw new Error("...")</code></p><p>o método para</p></div><div class="node"><h4>Tratar</h4><p><code>try { } catch (e) { }</code></p><p>o programa segue</p></div><div class="node"><h4>Sempre</h4><p><code>finally { }</code></p><p>com ou sem erro</p></div></div><div class="srow"><div class="node"><h4>Erro próprio</h4><p><code>class SemSaldo extends Error</code></p><p><code>super(msg)</code></p></div><div class="node"><h4>Separar</h4><p><code>e instanceof SemSaldo</code></p><p>do específico ao geral</p></div><div class="node"><h4>Não é seu</h4><p><code>throw e</code></p><p>repassa</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">12 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 16</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4><code>e.message</code> direto</h4><p><code>e</code> é <code>unknown</code></p><p>confira com <code>instanceof</code></p></div><div class="node"><h4><code>catch</code> vazio</h4><p>esconde o erro</p><p>trate ou repasse</p></div><div class="node"><h4>Busca sem resultado</h4><p>não é exceção</p><p>devolva <code>undefined</code></p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">13 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 16</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula16</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Saque de 100: ok
+Saldo: R$ 50.00
+Negado: faltam R$ 30
+Saldo: R$ 50.00
+Erro: valor inválido: -5
+Saldo: R$ 50.00</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">14 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (1/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma família de erros: <code>ErroCaixa</code> é a mãe; <code>SemSaldo</code> guarda quanto falta.</p></div><div class="col"><pre><span class="c">// erros próprios: filhos de Error</span>
+<span class="k">class</span> ErroCaixa <span class="k">extends</span> Error {}
+
+<span class="k">class</span> SemSaldo <span class="k">extends</span> ErroCaixa {
+  constructor(<span class="k">public</span> falta: <span class="t">number</span>) {
+    <span class="k">super</span>(<span class="s">`faltam R$ ${falta}`</span>);
+    <span class="k">this</span>.name = <span class="s">"SemSaldo"</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">15 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (2/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>ValorInvalido</code> também é um <code>ErroCaixa</code>.</p></div><div class="col"><pre><span class="k">class</span> ValorInvalido <span class="k">extends</span> ErroCaixa {
+  constructor(v: <span class="t">number</span>) {
+    <span class="k">super</span>(<span class="s">`valor inválido: ${v}`</span>);
+    <span class="k">this</span>.name = <span class="s">"ValorInvalido"</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">16 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (3/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A conta guarda o saldo, privado.</p></div><div class="col"><pre><span class="k">class</span> Conta {
+  constructor(
+    <span class="k">public</span> titular: <span class="t">string</span>,
+    <span class="k">private</span> saldo: <span class="t">number</span>,
+  ) {}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">17 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (4/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>sacar</code> lança antes de mexer no saldo: só tira se tudo passou.</p></div><div class="col"><pre>sacar(v: <span class="t">number</span>): <span class="t">void</span> {
+  <span class="k">if</span> (v &lt;= <span class="n">0</span> || v % <span class="n">10</span> !== <span class="n">0</span>) {
+    <span class="k">throw</span> <span class="k">new</span> ValorInvalido(v);
+  }
+  <span class="k">if</span> (v &gt; <span class="k">this</span>.saldo) {
+    <span class="k">const</span> f = v - <span class="k">this</span>.saldo;
+    <span class="k">throw</span> <span class="k">new</span> SemSaldo(f);
+  }
+  <span class="k">this</span>.saldo -= v;  <span class="c">// só se deu certo</span>
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">18 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (5/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O extrato mostra o saldo com duas casas.</p></div><div class="col"><pre>  <span class="k">get</span> extrato(): <span class="t">string</span> {
+    <span class="k">const</span> s = <span class="k">this</span>.saldo.toFixed(<span class="n">2</span>);
+    <span class="k">return</span> <span class="s">`Saldo: R$ ${s}`</span>;
+  }
+}
+
+<span class="k">const</span> conta = <span class="k">new</span> Conta(<span class="s">"Ana"</span>, <span class="n">150</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">19 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (6/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>try</code> tenta o saque. Se ele lançar, a linha do "ok" é pulada.</p></div><div class="col"><pre><span class="k">function</span> tentar(v: <span class="t">number</span>): <span class="t">void</span> {
+  <span class="k">try</span> {
+    conta.sacar(v);
+    console.log(<span class="s">`Saque de ${v}: ok`</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">20 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (7/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>catch</code> separa os erros, do mais específico ao mais geral, e repassa o resto.</p></div><div class="col"><pre>} <span class="k">catch</span> (e) {
+  <span class="k">if</span> (e <span class="k">instanceof</span> SemSaldo) {
+    console.log(<span class="s">"Negado:"</span>, e.message);
+  } <span class="k">else</span> <span class="k">if</span> (e <span class="k">instanceof</span> ErroCaixa) {
+    console.log(<span class="s">"Erro:"</span>, e.message);
+  } <span class="k">else</span> {
+    <span class="k">throw</span> e;   <span class="c">// não é nosso: repassa</span>
+  }</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">21 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (8/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>finally</code> mostra o saldo, com ou sem erro.</p></div><div class="col"><pre>  } <span class="k">finally</span> {
+    console.log(conta.extrato);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">22 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 16</span></div>
+  <h2>O coração do exemplo (9/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um saque dá certo; dois são recusados, e o programa vai até o fim.</p></div><div class="col"><pre>tentar(<span class="n">100</span>);
+tentar(<span class="n">80</span>);
+tentar(-<span class="n">5</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">23 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 16</span></div>
+  <h2>Parte 1 · O que aparece?</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Escreva <b>em ordem</b> o que aparece no console.</p>
+<div class="fill"><div>a) <code>teste(4)</code></div><div class="blank"></div><div>b) <code>teste(0)</code></div><div class="blank"></div><div>c) <code>teste(-1)</code></div><div class="blank"></div><div>d) sem o <code>finally</code>, o que mudaria?</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">function</span> teste(n: <span class="t">number</span>) {
+  <span class="k">try</span> {
+    <span class="k">if</span> (n &lt; <span class="n">0</span>) <span class="k">throw</span> <span class="s">"negativo"</span>;
+    <span class="k">if</span> (n === <span class="n">0</span>) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"0"</span>);
+    console.log(<span class="n">10</span> / n);
+  } <span class="k">catch</span> (e) {
+    <span class="k">if</span> (e <span class="k">instanceof</span> Error) {
+      console.log(<span class="s">"E:"</span>, e.message);
+    } <span class="k">else</span> console.log(<span class="s">"outro"</span>);
+  } <span class="k">finally</span> { console.log(<span class="s">"fim"</span>); }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">24 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 16</span></div>
+  <h2>Parte 2 · Idade válida</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>idade.ts</code>. A classe <code>Pessoa</code> tem um <b>setter</b> <code>idade</code> que lança <b><code>IdadeInvalida</code></b> (filha de <code>Error</code>) fora de 0 a 130.</p>
+<ol><li>Tente pôr as idades 30, -2 e 200 numa pessoa, cada uma num <code>try</code>.</li><li>No fim, mostre que a idade continua a última válida.</li></ol></div><div class="col"><pre class="term">Ana: 30 anos
+Erro: idade -2 fora de 0 a 130
+Erro: idade 200 fora de 0 a 130
+Ana continua com 30 anos</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">25 / 26</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 16</span></div>
+  <h2>Reservas do hotel</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>reservar(quarto, noites)</code> lança <code>QuartoInexistente</code>, <code>QuartoOcupado</code> ou <code>NoitesInvalidas</code>, filhas de <code>ErroReserva</code>.</p>
+<p>Faça os pedidos num laço: <code>catch</code> mostra a mensagem e <code>finally</code> conta as tentativas.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O <code>catch</code> relança o que não é <code>ErroReserva</code>?</li><li>O quarto só fica ocupado se nada foi lançado?</li></ul></div><div class="col"><pre class="term">101: reservado por 2 noites
+101: já está ocupado
+999: não existe
+102: noites inválidas (0)
+102: reservado por 3 noites
+Tentativas: 5, reservas: 2</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 17 · Generics e enum</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 16</span><span class="pg">26 / 26</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 23 · Camadas e responsabilidades · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 23 · Camadas e responsabilidades</span>
+  <div class="bar-actions">
+    <a href="23-camadas.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 23</p>
+    <h1>Camadas e responsabilidades</h1>
+    <div class="rule"></div>
+    <p class="sub">Separar o programa em apresentação, negócio e dados, para mudar uma parte sem mexer nas outras.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>main.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 23</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Reconhecer código com <b>responsabilidades misturadas</b>.</li><li>Separar o programa nas camadas de <b>apresentação</b>, <b>negócio</b> e <b>dados</b>.</li><li>Respeitar a <b>direção</b> das dependências entre as camadas.</li><li><b>Montar</b> as camadas no <code>main.ts</code> e trocar uma delas sem mexer nas outras.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">2 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>Tudo misturado</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No código ao lado, a mesma função <b>mostra</b> mensagens, <b>decide</b> a regra do saldo e <b>grava</b> os dados.</p>
+<p>Se a tela virar uma página web, ou se os dados forem para um banco, essa função inteira tem de ser reescrita. E testar a regra do saldo obriga a passar pela tela.</p>
+<p>É a <b>responsabilidade única</b> (aula 20), agora no tamanho do programa inteiro.</p></div><div class="col"><pre class=""><span class="k">function</span> transferir(de, para, v) {
+  <span class="k">const</span> a = contas.<span class="k">get</span>(de);
+  <span class="k">if</span> (v &gt; a.saldo) {
+    console.log(<span class="s">"Sem saldo!"</span>);
+    <span class="k">return</span>;
+  }
+  a.saldo -= v;
+  contas.<span class="k">get</span>(para).saldo += v;
+  localStorage.setItem(<span class="s">"contas"</span>,
+    JSON.stringify([...contas]));
+  console.log(<span class="s">"Feito!"</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">3 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>Três camadas</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma <b>camada</b> é um grupo de classes com <b>uma responsabilidade</b> no programa. A divisão mais comum tem três:</p>
+<ul><li><b>Apresentação</b>: conversa com o usuário (tela, console, página).</li><li><b>Negócio</b>: as <b>regras</b> do sistema (saldo, limite, prazo).</li><li><b>Dados</b>: guarda e busca (memória, arquivo, banco).</li></ul></div><div class="col"><pre class="term">┌────────────────────────────────┐
+│ Apresentação: Tela (mostra)    │
+└───────────────┬────────────────┘
+                ▼ usa
+┌────────────────────────────────┐
+│ Negócio: ServicoContas (regras)│
+└───────────────┬────────────────┘
+                ▼ usa
+┌────────────────────────────────┐
+│ Dados: Repositorio (guarda)    │
+└────────────────────────────────┘</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">4 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>A direção das setas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Cada camada <b>só conhece a de baixo</b>: a apresentação chama o negócio, o negócio chama os dados. Nunca o contrário.</p>
+<p>Por isso, o negócio **não usa <code>console.log</code><b>: quem fala com o usuário é a apresentação. O negócio só </b>devolve<b> valores ou </b>lança** erros.</p>
+<p>Assim, a mesma regra serve para o console, para uma página e para um aplicativo.</p></div><div class="col"><table><tr><th>Camada</th><th>Pode usar</th><th>Não pode</th></tr><tr><td>apresentação</td><td>negócio</td><td>dados direto</td></tr><tr><td>negócio</td><td>dados</td><td>tela, <code>console</code></td></tr><tr><td>dados</td><td>o modelo</td><td>regras, tela</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">5 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>A camada de dados</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A camada de dados tem os <b>repositórios</b>: classes que só <b>guardam</b> e <b>buscam</b> objetos, sem nenhuma regra.</p>
+<p>O negócio conhece só a <b>interface</b> <code>Repositorio</code> (a inversão de dependência, aula 20). Hoje os dados ficam num <code>Map</code>; amanhã, num banco, e o negócio nem fica sabendo.</p></div><div class="col"><pre class=""><span class="k">export</span> <span class="k">interface</span> Repositorio {
+  buscar(n: <span class="t">number</span>):
+    Conta | <span class="n">undefined</span>;
+  salvar(c: Conta): <span class="t">void</span>;
+}
+
+<span class="k">export</span> <span class="k">class</span> RepositorioMemoria
+  <span class="k">implements</span> Repositorio {
+  <span class="c">// guarda num Map</span>
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">6 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>A camada de negócio</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>serviço</b> reúne as <b>regras</b>: conferir se a conta existe, se há saldo, e só então mexer nos valores e salvar.</p>
+<p>Quando uma regra não passa, ele <b>lança</b> um erro com a mensagem. Não decide <b>como</b> mostrar: isso é da apresentação.</p></div><div class="col"><pre class=""><span class="k">export</span> <span class="k">class</span> ServicoContas {
+  constructor(
+    <span class="k">private</span> repo: Repositorio) {}
+
+  transferir(de: <span class="t">number</span>,
+    para: <span class="t">number</span>, v: <span class="t">number</span>) {
+    <span class="k">const</span> a = <span class="k">this</span>.conta(de);
+    <span class="k">if</span> (v &gt; a.saldo)
+      <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"sem saldo"</span>);
+    <span class="c">// muda e salva</span>
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">7 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>A camada de apresentação</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A <b>tela</b> recebe o pedido do usuário, chama o serviço e <b>mostra</b> o resultado. É ela que tem o <code>try</code>/<code>catch</code> e os <code>console.log</code>.</p>
+<p>Formatar o dinheiro (<code>R$ 50.00</code>) também é da apresentação: o negócio trabalha com números.</p></div><div class="col"><pre class=""><span class="k">export</span> <span class="k">class</span> Tela {
+  transferir(de: <span class="t">number</span>,
+    para: <span class="t">number</span>, v: <span class="t">number</span>) {
+    <span class="k">try</span> {
+      <span class="k">this</span>.servico.transferir(
+        de, para, v);
+      console.log(<span class="s">"ok"</span>);
+    } <span class="k">catch</span> (e) {
+      <span class="c">// mostra a mensagem</span>
+    }
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">8 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 23</span></div>
+  <h2>Montar as camadas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b><code>main.ts</code></b> monta as camadas <b>de baixo para cima</b>: cria o repositório, entrega ao serviço, entrega o serviço à tela.</p>
+<p>É o único lugar que conhece as classes <b>concretas</b>. Trocar a memória por um banco é mudar <b>uma linha</b> aqui.</p>
+<p>Uma variação famosa é o <b>MVC</b> (_Model-View-Controller_, modelo, visão e controlador), muito usado em sites e aplicativos.</p></div><div class="col"><pre class=""><span class="c">// dados</span>
+<span class="k">const</span> repo =
+  <span class="k">new</span> RepositorioMemoria();
+<span class="c">// negócio</span>
+<span class="k">const</span> servico =
+  <span class="k">new</span> ServicoContas(repo);
+<span class="c">// apresentação</span>
+<span class="k">const</span> tela = <span class="k">new</span> Tela(servico);
+
+tela.transferir(<span class="n">1</span>, <span class="n">2</span>, <span class="n">50</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">9 / 30</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 23</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Camada</b></td><td>grupo de classes com uma responsabilidade no programa</td></tr><tr><td><b>Apresentação</b></td><td>conversa com o usuário: mostra e recebe</td></tr><tr><td><b>Negócio</b></td><td>as regras do sistema</td></tr><tr><td><b>Dados</b></td><td>guarda e busca os objetos</td></tr><tr><td><b>Repositório</b></td><td>classe que só guarda e busca, sem regras</td></tr><tr><td><b>Serviço</b></td><td>classe que reúne as regras de um assunto</td></tr><tr><td><b>MVC</b></td><td>modelo, visão e controlador: uma variação das camadas</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">10 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 23</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Camadas</h4> <p>· cada uma com uma responsabilidade</p></div></div><div class="srow"><div class="node"><h4>Apresentação</h4><p><code>Tela</code></p><p>mostra, recebe e trata erros</p></div><div class="node"><h4>Negócio</h4><p><code>ServicoContas</code></p><p>regras e <code>throw</code></p></div><div class="node"><h4>Dados</h4><p><code>Repositorio</code></p><p>guarda e busca</p></div></div><div class="srow"><div class="node"><h4>Direção</h4><p>só a de baixo</p><p>nunca o contrário</p></div><div class="node"><h4>Montar</h4><p><code>main.ts</code></p><p>de baixo para cima</p></div><div class="node"><h4>Trocar</h4><p>uma linha no <code>main.ts</code></p><p>o resto não muda</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">11 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 23</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4><code>console.log</code> no negócio</h4><p>prende à tela</p><p>lance um erro</p></div><div class="node"><h4>Regra no repositório</h4><p>espalha as regras</p><p>só guarde e busque</p></div><div class="node"><h4>Tela usando dados</h4><p>pula o negócio</p><p>passe pelo serviço</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">12 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 23</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula23</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Transferência de R$ 50.00: ok
+Ana: R$ 50.00 · Leo: R$ 70.00
+Erro: saldo insuficiente
+Erro: conta 9 não existe</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">13 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (1/14)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O modelo é a conta, usada pelas três camadas.</p></div><div class="col"><pre><span class="c">// negocio/conta.ts: o modelo</span>
+
+<span class="k">export</span> <span class="k">class</span> Conta {
+  constructor(
+    <span class="k">readonly</span> numero: <span class="t">number</span>,
+    <span class="k">readonly</span> titular: <span class="t">string</span>,
+    <span class="k">public</span> saldo: <span class="t">number</span>,
+  ) {}
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">14 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (2/14)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Dados</b>: o contrato do repositório.</p></div><div class="col"><pre><span class="k">export</span> <span class="k">interface</span> Repositorio {
+  buscar(n: <span class="t">number</span>): Conta | <span class="n">undefined</span>;
+  salvar(c: Conta): <span class="t">void</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">15 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (3/14)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Hoje, os dados ficam num <code>Map</code>.</p></div><div class="col"><pre><span class="c">// hoje na memória; amanhã, num banco</span>
+<span class="k">export</span> <span class="k">class</span> RepositorioMemoria
+  <span class="k">implements</span> Repositorio {
+  <span class="k">private</span> contas =
+    <span class="k">new</span> Map&lt;<span class="t">number</span>, Conta&gt;();
+
+  buscar(n: <span class="t">number</span>) {
+    <span class="k">return</span> <span class="k">this</span>.contas.<span class="k">get</span>(n);
+  }
+  salvar(c: Conta) {
+    <span class="k">this</span>.contas.<span class="k">set</span>(c.numero, c);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">16 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (4/14)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Negócio</b>: o serviço recebe o repositório pela interface.</p></div><div class="col"><pre><span class="c">// negocio/servico-contas.ts: as regras</span>
+
+<span class="k">import</span> { Conta } <span class="k">from</span> <span class="s">"./conta"</span>;
+<span class="k">import</span> { Repositorio }
+  <span class="k">from</span> <span class="s">"../dados/repositorio"</span>;
+
+<span class="k">export</span> <span class="k">class</span> ServicoContas {
+  <span class="c">// recebe a camada de dados de fora</span>
+  constructor(
+    <span class="k">private</span> repo: Repositorio,
+  ) {}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">17 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (5/14)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Achar a conta, ou lançar um erro.</p></div><div class="col"><pre><span class="k">private</span> conta(n: <span class="t">number</span>): Conta {
+  <span class="k">const</span> c = <span class="k">this</span>.repo.buscar(n);
+  <span class="k">if</span> (!c) {
+    <span class="k">const</span> t = <span class="s">`conta ${n} não existe`</span>;
+    <span class="k">throw</span> <span class="k">new</span> Error(t);
+  }
+  <span class="k">return</span> c;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">18 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (6/14)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As regras da transferência, sem nenhum <code>console.log</code>.</p></div><div class="col"><pre>transferir(
+  de: <span class="t">number</span>, para: <span class="t">number</span>, v: <span class="t">number</span>,
+): <span class="t">void</span> {
+  <span class="k">const</span> a = <span class="k">this</span>.conta(de);
+  <span class="k">const</span> b = <span class="k">this</span>.conta(para);
+  <span class="k">if</span> (v &gt; a.saldo) {
+    <span class="k">const</span> t = <span class="s">"saldo insuficiente"</span>;
+    <span class="k">throw</span> <span class="k">new</span> Error(t);
+  }</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">19 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (7/14)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Só depois das regras os saldos mudam e são salvos.</p></div><div class="col"><pre>  a.saldo -= v;
+  b.saldo += v;
+  <span class="k">this</span>.repo.salvar(a);
+  <span class="k">this</span>.repo.salvar(b);
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">20 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (8/14)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O saldo de uma conta.</p></div><div class="col"><pre>  saldo(n: <span class="t">number</span>): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.conta(n).saldo;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">21 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (9/14)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Apresentação</b>: a tela recebe o serviço e formata o dinheiro.</p></div><div class="col"><pre><span class="c">// apresentacao/tela.ts: o que se vê</span>
+
+<span class="k">import</span> { ServicoContas }
+  <span class="k">from</span> <span class="s">"../negocio/servico-contas"</span>;
+
+<span class="k">const</span> reais = (v: <span class="t">number</span>) =&gt;
+  <span class="s">`R$ ${v.toFixed(2)}`</span>;
+
+<span class="k">export</span> <span class="k">class</span> Tela {
+  constructor(
+    <span class="k">private</span> servico: ServicoContas,
+  ) {}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">22 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (10/14)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A tela chama o serviço e mostra o "ok".</p></div><div class="col"><pre>transferir(
+  de: <span class="t">number</span>, para: <span class="t">number</span>, v: <span class="t">number</span>,
+): <span class="t">void</span> {
+  <span class="k">const</span> s = <span class="k">this</span>.servico;
+  <span class="k">try</span> {
+    s.transferir(de, para, v);
+    <span class="k">const</span> t = <span class="s">`de ${reais(v)}: ok`</span>;
+    console.log(<span class="s">"Transferência"</span>, t);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">23 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (11/14)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>catch</code> fica aqui: a tela decide como mostrar o erro.</p></div><div class="col"><pre>  } <span class="k">catch</span> (e) {
+    <span class="k">if</span> (!(e <span class="k">instanceof</span> Error)) {
+      <span class="k">throw</span> e;
+    }
+    console.log(<span class="s">"Erro:"</span>, e.message);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">24 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (12/14)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os saldos, formatados.</p></div><div class="col"><pre>  saldos(): <span class="t">void</span> {
+    <span class="k">const</span> s = <span class="k">this</span>.servico;
+    <span class="k">const</span> a = reais(s.saldo(<span class="n">1</span>));
+    <span class="k">const</span> b = reais(s.saldo(<span class="n">2</span>));
+    console.log(<span class="s">`Ana: ${a} · Leo: ${b}`</span>);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">25 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (13/14)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>main.ts</code> importa as três camadas.</p></div><div class="col"><pre><span class="c">// Aula 23 · Camadas</span>
+<span class="c">// main.ts: monta as três camadas</span>
+
+<span class="k">import</span> { Conta } <span class="k">from</span> <span class="s">"./negocio/conta"</span>;
+<span class="k">import</span> { RepositorioMemoria }
+  <span class="k">from</span> <span class="s">"./dados/repositorio"</span>;
+<span class="k">import</span> { ServicoContas }
+  <span class="k">from</span> <span class="s">"./negocio/servico-contas"</span>;
+<span class="k">import</span> { Tela }
+  <span class="k">from</span> <span class="s">"./apresentacao/tela"</span>;</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">26 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 23</span></div>
+  <h2>O coração do exemplo (14/14)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Monta de baixo para cima e usa só a tela.</p></div><div class="col"><pre><span class="c">// de baixo para cima</span>
+<span class="k">const</span> repo = <span class="k">new</span> RepositorioMemoria();
+repo.salvar(<span class="k">new</span> Conta(<span class="n">1</span>, <span class="s">"Ana"</span>, <span class="n">100</span>));
+repo.salvar(<span class="k">new</span> Conta(<span class="n">2</span>, <span class="s">"Leo"</span>, <span class="n">20</span>));
+<span class="k">const</span> servico = <span class="k">new</span> ServicoContas(repo);
+<span class="k">const</span> tela = <span class="k">new</span> Tela(servico);
+
+tela.transferir(<span class="n">1</span>, <span class="n">2</span>, <span class="n">50</span>);
+tela.saldos();
+tela.transferir(<span class="n">1</span>, <span class="n">2</span>, <span class="n">80</span>);
+tela.transferir(<span class="n">1</span>, <span class="n">9</span>, <span class="n">10</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">27 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 23</span></div>
+  <h2>Parte 1 · Qual camada?</h2>
+  <div class="body"><p>Diga em qual camada cada trecho deve ficar.</p>
+<div class="fill"><div>a) <code>if (idade &lt; 18) throw new Error("menor de idade")</code></div><div class="blank"></div><div>b) <code>console.log(\</code>Bem-vindo, ${nome}!\<code>)</code></div><div class="blank"></div><div>c) <code>this.alunos.set(a.matricula, a)</code></div><div class="blank"></div><div>d) <code>const n = Number(entrada.value)</code> (ler o que o usuário digitou)</div><div class="blank"></div><div>e) <code>valor.toFixed(2).replace(".", ",")</code></div><div class="blank"></div><div>f) Calcular a multa de um atraso</div><div class="blank"></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">28 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 23</span></div>
+  <h2>Parte 2 · Estoque em camadas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx a pasta <code>estoque</code> com <code>dados/repositorio.ts</code>, <code>negocio/servico-estoque.ts</code>, <code>apresentacao/tela.ts</code> e <code>main.ts</code>.</p>
+<ol><li>O serviço tem <code>entrada(nome, qtd)</code> e <code>saida(nome, qtd)</code>, que lança um erro se faltar.</li><li>A tela mostra cada operação e trata os erros.</li></ol></div><div class="col"><pre class="term">Entrada: 10 Caneta
+Saída: 4 Caneta
+Erro: só há 6 Caneta
+Estoque: Caneta 6</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">29 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 23</span></div>
+  <h2>Trocar as pontas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Use o <code>ServicoContas</code> do exemplo <b>sem mudar nada nele</b>. Crie um <code>RepositorioContado</code> (conta as gravações) e uma <code>TelaCsv</code> (mostra as contas em CSV: <code>número;titular;saldo</code>).</p>
+<p>Monte as camadas novas no <code>main.ts</code> e faça uma transferência.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O <code>servico-contas.ts</code> ficou igual ao do exemplo?</li><li>Só o <code>main.ts</code> sabe quais classes concretas foram usadas?</li></ul></div><div class="col"><pre class="term">1;Ana;50.00
+2;Leo;70.00
+Gravações: 2</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 24 · Persistência de objetos</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 23</span><span class="pg">30 / 30</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

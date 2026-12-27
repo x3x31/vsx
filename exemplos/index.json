@@ -1370,51 +1370,354 @@
     },
     {
       "id": "typescript",
-      "name": "TypeScript e React",
+      "name": "TypeScript",
       "ext": "ts",
+      "discipline": "Programação Orientada a Objetos",
       "items": [
         {
-          "name": "Condicionais",
-          "about": "if, switch, ternário, ?? e typeof",
-          "path": "typescript/condicionais",
-          "folder": "ProjetoExemploTypeScriptCondicionais",
-          "open": "condicionais.ts",
+          "name": "Aula 01 · Classes, objetos e instanciação",
+          "about": "O que é a Orientação a Objetos, o TypeScript e como criar objetos a partir de uma classe.",
+          "path": "aulas/poo/01-classes-objetos",
+          "folder": "POOAula01",
+          "open": "personagens.ts",
           "files": [
-            "condicionais.ts"
-          ]
+            "personagens.ts"
+          ],
+          "aula": 1,
+          "roda": "sim",
+          "page": "aulas/poo/01-classes-objetos.html",
+          "pdf": "aulas/poo/01-classes-objetos.pdf"
         },
         {
-          "name": "Laços de repetição",
-          "about": "for, for...of, for...in, while, do...while, break e continue",
-          "path": "typescript/lacos",
-          "folder": "ProjetoExemploTypeScriptLacos",
-          "open": "lacos.ts",
+          "name": "Aula 02 · Atributos, métodos e propriedades",
+          "about": "O que cada objeto guarda (o estado), o que ele faz (as ações) e como acessar tudo com o ponto.",
+          "path": "aulas/poo/02-atributos-metodos",
+          "folder": "POOAula02",
+          "open": "celular.ts",
           "files": [
-            "lacos.ts"
-          ]
+            "celular.ts"
+          ],
+          "aula": 2,
+          "roda": "sim",
+          "page": "aulas/poo/02-atributos-metodos.html",
+          "pdf": "aulas/poo/02-atributos-metodos.pdf"
         },
         {
-          "name": "Projeto completo",
-          "about": "Uma cantina com carrinho de compras, em React",
-          "path": "typescript/projeto",
-          "folder": "ProjetoExemploTypeScriptCompleto",
-          "open": "app.tsx",
+          "name": "Aula 03 · Construtores e inicialização de objetos",
+          "about": "Deixar cada objeto pronto e correto desde o new, com valores padrão, opcionais e validação.",
+          "path": "aulas/poo/03-construtores",
+          "folder": "POOAula03",
+          "open": "pedido.ts",
           "files": [
-            "app.tsx",
-            "produtos.ts",
-            "style.css"
-          ]
+            "pedido.ts"
+          ],
+          "aula": 3,
+          "roda": "sim",
+          "page": "aulas/poo/03-construtores.html",
+          "pdf": "aulas/poo/03-construtores.pdf"
         },
         {
-          "name": "Banco de dados",
-          "about": "Controle de gastos num banco SQLite, em banco/gastos.db. Precisa de internet",
-          "path": "typescript/banco",
-          "folder": "ProjetoExemploTypeScriptBanco",
-          "open": "gastos.ts",
+          "name": "Aula 04 · Parâmetros, argumentos e retorno de métodos",
+          "about": "Como os métodos recebem dados, devolvem respostas e trabalham com outros objetos.",
+          "path": "aulas/poo/04-parametros-retorno",
+          "folder": "POOAula04",
+          "open": "carrinho.ts",
           "files": [
-            "banco.ts",
-            "gastos.ts"
-          ]
+            "carrinho.ts"
+          ],
+          "aula": 4,
+          "roda": "sim",
+          "page": "aulas/poo/04-parametros-retorno.html",
+          "pdf": "aulas/poo/04-parametros-retorno.pdf"
+        },
+        {
+          "name": "Aula 05 · Encapsulamento e modificadores de acesso",
+          "about": "Esconder os dados do objeto e deixar de fora só as operações que respeitam as regras.",
+          "path": "aulas/poo/05-encapsulamento",
+          "folder": "POOAula05",
+          "open": "conta.ts",
+          "files": [
+            "conta.ts"
+          ],
+          "aula": 5,
+          "roda": "sim",
+          "page": "aulas/poo/05-encapsulamento.html",
+          "pdf": "aulas/poo/05-encapsulamento.pdf"
+        },
+        {
+          "name": "Aula 06 · Getters, setters e atributos privados",
+          "about": "Ler e mudar dados privados como se fossem atributos, com a classe conferindo cada mudança.",
+          "path": "aulas/poo/06-getters-setters",
+          "folder": "POOAula06",
+          "open": "termostato.ts",
+          "files": [
+            "termostato.ts"
+          ],
+          "aula": 6,
+          "roda": "sim",
+          "page": "aulas/poo/06-getters-setters.html",
+          "pdf": "aulas/poo/06-getters-setters.pdf"
+        },
+        {
+          "name": "Aula 07 · Atributos e métodos estáticos",
+          "about": "Dados e ações que pertencem à classe inteira, e não a cada objeto.",
+          "path": "aulas/poo/07-estaticos",
+          "folder": "POOAula07",
+          "open": "ingresso.ts",
+          "files": [
+            "ingresso.ts"
+          ],
+          "aula": 7,
+          "roda": "sim",
+          "page": "aulas/poo/07-estaticos.html",
+          "pdf": "aulas/poo/07-estaticos.pdf"
+        },
+        {
+          "name": "Aula 08 · Herança e reutilização de código",
+          "about": "Criar classes a partir de outras, aproveitando o que já existe e acrescentando o que é novo.",
+          "path": "aulas/poo/08-heranca",
+          "folder": "POOAula08",
+          "open": "funcionarios.ts",
+          "files": [
+            "funcionarios.ts"
+          ],
+          "aula": 8,
+          "roda": "sim",
+          "page": "aulas/poo/08-heranca.html",
+          "pdf": "aulas/poo/08-heranca.pdf"
+        },
+        {
+          "name": "Aula 09 · Sobrecarga e sobrescrita de métodos",
+          "about": "Um método com várias formas de chamar, e a filha trocando o comportamento que herdou da mãe.",
+          "path": "aulas/poo/09-sobrecarga-sobrescrita",
+          "folder": "POOAula09",
+          "open": "notificacao.ts",
+          "files": [
+            "notificacao.ts"
+          ],
+          "aula": 9,
+          "roda": "sim",
+          "page": "aulas/poo/09-sobrecarga-sobrescrita.html",
+          "pdf": "aulas/poo/09-sobrecarga-sobrescrita.pdf"
+        },
+        {
+          "name": "Aula 10 · Polimorfismo",
+          "about": "A mesma chamada, com o comportamento certo para cada tipo de objeto, sem if para cada caso.",
+          "path": "aulas/poo/10-polimorfismo",
+          "folder": "POOAula10",
+          "open": "pagamentos.ts",
+          "files": [
+            "pagamentos.ts"
+          ],
+          "aula": 10,
+          "roda": "sim",
+          "page": "aulas/poo/10-polimorfismo.html",
+          "pdf": "aulas/poo/10-polimorfismo.pdf"
+        },
+        {
+          "name": "Aula 11 · Abstração e classes abstratas",
+          "about": "Modelar só o essencial e criar moldes gerais que obrigam as filhas a completar o que falta.",
+          "path": "aulas/poo/11-abstracao",
+          "folder": "POOAula11",
+          "open": "formas.ts",
+          "files": [
+            "formas.ts"
+          ],
+          "aula": 11,
+          "roda": "sim",
+          "page": "aulas/poo/11-abstracao.html",
+          "pdf": "aulas/poo/11-abstracao.pdf"
+        },
+        {
+          "name": "Aula 12 · Interfaces e implementação de interfaces",
+          "about": "Contratos que dizem o que um objeto precisa ter, para classes sem parentesco serem usadas do mesmo jeito.",
+          "path": "aulas/poo/12-interfaces",
+          "folder": "POOAula12",
+          "open": "dispositivos.ts",
+          "files": [
+            "dispositivos.ts"
+          ],
+          "aula": 12,
+          "roda": "sim",
+          "page": "aulas/poo/12-interfaces.html",
+          "pdf": "aulas/poo/12-interfaces.pdf"
+        },
+        {
+          "name": "Aula 13 · Associação entre objetos",
+          "about": "Objetos que conhecem outros objetos: professor, aluno e disciplina ligados entre si.",
+          "path": "aulas/poo/13-associacao",
+          "folder": "POOAula13",
+          "open": "escola.ts",
+          "files": [
+            "escola.ts"
+          ],
+          "aula": 13,
+          "roda": "sim",
+          "page": "aulas/poo/13-associacao.html",
+          "pdf": "aulas/poo/13-associacao.pdf"
+        },
+        {
+          "name": "Aula 14 · Agregação e composição",
+          "about": "Objetos feitos de outros objetos: quando a parte vive sozinha e quando ela pertence ao todo.",
+          "path": "aulas/poo/14-agregacao-composicao",
+          "folder": "POOAula14",
+          "open": "clube.ts",
+          "files": [
+            "clube.ts"
+          ],
+          "aula": 14,
+          "roda": "sim",
+          "page": "aulas/poo/14-agregacao-composicao.html",
+          "pdf": "aulas/poo/14-agregacao-composicao.pdf"
+        },
+        {
+          "name": "Aula 15 · Coleções de objetos",
+          "about": "Arrays, Map e Set para guardar, buscar, filtrar e ordenar muitos objetos.",
+          "path": "aulas/poo/15-colecoes",
+          "folder": "POOAula15",
+          "open": "biblioteca.ts",
+          "files": [
+            "biblioteca.ts"
+          ],
+          "aula": 15,
+          "roda": "sim",
+          "page": "aulas/poo/15-colecoes.html",
+          "pdf": "aulas/poo/15-colecoes.pdf"
+        },
+        {
+          "name": "Aula 16 · Tratamento de exceções",
+          "about": "Avisar que algo deu errado com throw e tratar o problema com try, catch e finally, sem derrubar o programa.",
+          "path": "aulas/poo/16-excecoes",
+          "folder": "POOAula16",
+          "open": "saque.ts",
+          "files": [
+            "saque.ts"
+          ],
+          "aula": 16,
+          "roda": "sim",
+          "page": "aulas/poo/16-excecoes.html",
+          "pdf": "aulas/poo/16-excecoes.pdf"
+        },
+        {
+          "name": "Aula 17 · Generics e enum",
+          "about": "Classes e funções que servem para qualquer tipo, e listas fixas de valores com nome.",
+          "path": "aulas/poo/17-generics-enum",
+          "folder": "POOAula17",
+          "open": "chamados.ts",
+          "files": [
+            "chamados.ts"
+          ],
+          "aula": 17,
+          "roda": "sim",
+          "page": "aulas/poo/17-generics-enum.html",
+          "pdf": "aulas/poo/17-generics-enum.pdf"
+        },
+        {
+          "name": "Aula 18 · Membros e classes finais",
+          "about": "O que não pode mudar depois de criado, e classes que ninguém estende nem cria de fora.",
+          "path": "aulas/poo/18-finais",
+          "folder": "POOAula18",
+          "open": "configuracao.ts",
+          "files": [
+            "configuracao.ts"
+          ],
+          "aula": 18,
+          "roda": "sim",
+          "page": "aulas/poo/18-finais.html",
+          "pdf": "aulas/poo/18-finais.pdf"
+        },
+        {
+          "name": "Aula 19 · UML e diagramas de classes",
+          "about": "Desenhar as classes e as ligações entre elas antes de programar, e ler o desenho para escrever o código.",
+          "path": "aulas/poo/19-uml",
+          "folder": "POOAula19",
+          "open": "emprestimo.ts",
+          "files": [
+            "emprestimo.ts"
+          ],
+          "aula": 19,
+          "roda": "sim",
+          "page": "aulas/poo/19-uml.html",
+          "pdf": "aulas/poo/19-uml.pdf"
+        },
+        {
+          "name": "Aula 20 · Princípios SOLID",
+          "about": "Cinco conselhos para classes fáceis de mudar, de testar e de reaproveitar.",
+          "path": "aulas/poo/20-solid",
+          "folder": "POOAula20",
+          "open": "relatorios.ts",
+          "files": [
+            "relatorios.ts"
+          ],
+          "aula": 20,
+          "roda": "sim",
+          "page": "aulas/poo/20-solid.html",
+          "pdf": "aulas/poo/20-solid.pdf"
+        },
+        {
+          "name": "Aula 21 · Padrões de projeto",
+          "about": "Soluções conhecidas para problemas que se repetem: Singleton, Factory, Strategy e Observer.",
+          "path": "aulas/poo/21-padroes",
+          "folder": "POOAula21",
+          "open": "loja.ts",
+          "files": [
+            "loja.ts"
+          ],
+          "aula": 21,
+          "roda": "sim",
+          "page": "aulas/poo/21-padroes.html",
+          "pdf": "aulas/poo/21-padroes.pdf"
+        },
+        {
+          "name": "Aula 22 · Pacotes, módulos e organização",
+          "about": "Um programa em vários arquivos e pastas, ligados por export e import.",
+          "path": "aulas/poo/22-modulos",
+          "folder": "POOAula22",
+          "open": "main.ts",
+          "files": [
+            "main.ts",
+            "modelos/cliente.ts",
+            "modelos/index.ts",
+            "modelos/produto.ts",
+            "servicos/carrinho.ts",
+            "util/moeda.ts"
+          ],
+          "aula": 22,
+          "roda": "sim",
+          "page": "aulas/poo/22-modulos.html",
+          "pdf": "aulas/poo/22-modulos.pdf"
+        },
+        {
+          "name": "Aula 23 · Camadas e responsabilidades",
+          "about": "Separar o programa em apresentação, negócio e dados, para mudar uma parte sem mexer nas outras.",
+          "path": "aulas/poo/23-camadas",
+          "folder": "POOAula23",
+          "open": "main.ts",
+          "files": [
+            "apresentacao/tela.ts",
+            "dados/repositorio.ts",
+            "main.ts",
+            "negocio/conta.ts",
+            "negocio/servico-contas.ts"
+          ],
+          "aula": 23,
+          "roda": "sim",
+          "page": "aulas/poo/23-camadas.html",
+          "pdf": "aulas/poo/23-camadas.pdf"
+        },
+        {
+          "name": "Aula 24 · Persistência de objetos",
+          "about": "Guardar os objetos num arquivo para eles continuarem lá na próxima vez que o programa rodar.",
+          "path": "aulas/poo/24-persistencia",
+          "folder": "POOAula24",
+          "open": "tarefas.ts",
+          "files": [
+            "tarefas.ts"
+          ],
+          "aula": 24,
+          "roda": "sim",
+          "page": "aulas/poo/24-persistencia.html",
+          "pdf": "aulas/poo/24-persistencia.pdf"
         }
       ]
     },

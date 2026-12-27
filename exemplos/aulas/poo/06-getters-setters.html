@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 06 · Getters, setters e atributos privados · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 06 · Getters, setters e atributos privados</span>
+  <div class="bar-actions">
+    <a href="06-getters-setters.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 06</p>
+    <h1>Getters, setters e atributos privados</h1>
+    <div class="rule"></div>
+    <p class="sub">Ler e mudar dados privados como se fossem atributos, com a classe conferindo cada mudança.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>termostato.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 06</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Escrever um <b>getter</b> (<code>get</code>) e um <b>setter</b> (<code>set</code>).</li><li>Proteger um atributo <b>privado</b> com get e set que <b>validam</b>.</li><li>Criar propriedades <b>só de leitura</b> e <b>calculadas</b>.</li><li>Escolher entre get/set e métodos comuns.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">2 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>O problema dos métodos verX e mudarX</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na Aula 05, o saldo ficou privado e ganhou o método <code>verSaldo()</code>. Com muitos atributos, a classe enche de pares de métodos: <code>verTemp()</code>, <code>mudarTemp(v)</code>, <code>verNome()</code>...</p>
+<p>Em linguagens como o Java, esse é o padrão: métodos <b>getX</b> (pegar) e <b>setX</b> (definir).</p>
+<p>O TypeScript tem um jeito mais limpo: <b>acessores</b>, que parecem atributos para quem usa, mas rodam um método por baixo.</p></div><div class="col"><pre class=""><span class="c">// com métodos comuns</span>
+t.mudarTemp(<span class="n">25</span>);
+console.log(t.verTemp());
+
+<span class="c">// com get e set</span>
+t.temperatura = <span class="n">25</span>;
+console.log(t.temperatura);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">3 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>get: o getter</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Getter</b> é um método marcado com <b><code>get</code></b> que roda quando alguém <b>lê</b> a propriedade. Quem usa escreve <code>t.temperatura</code>, <b>sem parênteses</b>.</p>
+<p>O getter não recebe parâmetros e precisa devolver um valor com <code>return</code>.</p>
+<p>Por baixo, ele lê o atributo privado, que guarda o valor de verdade.</p></div><div class="col"><pre class=""><span class="k">class</span> Termostato {
+  #temp: <span class="t">number</span> = <span class="n">22</span>;
+
+  <span class="k">get</span> temperatura(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.#temp;
+  }
+}
+
+<span class="k">const</span> t = <span class="k">new</span> Termostato();
+console.log(t.temperatura); <span class="c">// 22</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">4 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>set: o setter</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Setter</b> é um método marcado com <b><code>set</code></b> que roda quando alguém <b>atribui</b> um valor: <code>t.temperatura = 25</code>.</p>
+<p>Ele recebe <b>um</b> parâmetro, o valor novo, e não tem tipo de retorno. É o lugar certo para <b>validar</b>: se o valor não serve, o setter recusa e o atributo não muda.</p>
+<p>Assim, o objeto continua encapsulado, mas é usado como se o atributo fosse público.</p></div><div class="col"><pre class=""><span class="k">class</span> Termostato {
+  #temp: <span class="t">number</span> = <span class="n">22</span>;
+
+  <span class="k">set</span> temperatura(v: <span class="t">number</span>) {
+    <span class="k">if</span> (v &lt; <span class="n">16</span> || v &gt; <span class="n">30</span>) {
+      console.log(v, <span class="s">"recusado"</span>);
+      <span class="k">return</span>;
+    }
+    <span class="k">this</span>.#temp = v;
+  }
+}
+t.temperatura = <span class="n">40</span>;  <span class="c">// recusado</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">5 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>O atributo por trás</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O get, o set e o atributo guardado <b>não podem ter o mesmo nome</b>. Por isso, o valor de verdade fica num nome parecido.</p>
+<p>Há dois costumes: o <b><code>#temp</code></b> (privado também ao rodar) ou <b><code>private _temp</code></b>, com um sublinhado na frente, muito comum em códigos mais antigos.</p>
+<p>O get e o set de uma mesma propriedade usam o <b>mesmo</b> nome e o <b>mesmo</b> tipo.</p></div><div class="col"><pre class=""><span class="k">class</span> Termostato {
+  <span class="k">private</span> _temp: <span class="t">number</span> = <span class="n">22</span>;
+
+  <span class="k">get</span> temp(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>._temp;
+  }
+  <span class="k">set</span> temp(v: <span class="t">number</span>) {
+    <span class="k">if</span> (v &gt;= <span class="n">16</span>) <span class="k">this</span>._temp = v;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">6 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>Só leitura</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma propriedade com <b>get e sem set</b> é <b>só de leitura</b>: de fora, dá para ler, mas não para mudar.</p>
+<p>O compilador recusa a atribuição. No vsx, a linha roda e para o programa com um erro, porque não há setter para chamar.</p>
+<p>Use para dados que só a classe pode mudar, como um contador de mudanças.</p></div><div class="col"><pre class=""><span class="k">class</span> Termostato {
+  #mudancas = <span class="n">0</span>;
+  <span class="k">get</span> mudancas(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.#mudancas;
+  }
+}
+t.mudancas = <span class="n">100</span>;</pre>
+<pre class="term">error TS2540: Cannot assign to
+'mudancas' because it is a
+read-only property.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">7 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>Propriedade calculada</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>propriedade calculada</b> não é guardada: o getter <b>calcula</b> o valor toda vez que alguém lê.</p>
+<p>A temperatura em Fahrenheit sai da temperatura em Celsius: <code>°F = °C × 1,8 + 32</code>. Guardar as duas seria arriscado, porque uma poderia mudar sem a outra.</p>
+<p>Com o getter, o valor está <b>sempre certo</b>, e quem usa nem sabe que foi calculado.</p></div><div class="col"><pre class=""><span class="k">class</span> Termostato {
+  #temp: <span class="t">number</span> = <span class="n">25</span>;
+
+  <span class="k">get</span> fahrenheit(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.#temp * <span class="n">1.8</span> + <span class="n">32</span>;
+  }
+}
+
+console.log(t.fahrenheit);  <span class="c">// 77</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">8 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>Get e set ou métodos?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Os acessores servem para o que <b>parece um dado</b>: a temperatura, o nome, o total. Eles devem ser <b>rápidos</b> e sem surpresas.</p>
+<p>Para uma <b>ação</b> ou algo demorado, use um <b>método</b> com nome de verbo: <code>ligar()</code>, <code>carregarDados()</code>.</p>
+<p>Um setter que faz muito mais do que guardar o valor confunde quem lê <code>t.temperatura = 25</code>.</p></div><div class="col"><table><tr><th>Use</th><th>Quando</th></tr><tr><td><code>get</code></td><td>ler um dado ou um valor calculado</td></tr><tr><td><code>set</code></td><td>mudar um dado, com validação</td></tr><tr><td>método</td><td>uma ação: <code>ligar()</code>, <code>sacar(v)</code></td></tr><tr><td>só <code>get</code></td><td>um dado que só a classe muda</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">9 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 06</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Acessor</b></td><td>um get ou um set: parece atributo, roda um método</td></tr><tr><td>**Getter (<code>get</code>)**</td><td>roda quando a propriedade é lida</td></tr><tr><td>**Setter (<code>set</code>)**</td><td>roda quando a propriedade recebe um valor</td></tr><tr><td><b>Só de leitura</b></td><td>tem get e não tem set: não muda de fora</td></tr><tr><td><b>Propriedade calculada</b></td><td>o get calcula o valor; nada é guardado</td></tr><tr><td><b><code>_nome</code></b></td><td>costume antigo para o atributo privado por trás do get</td></tr><tr><td><b>Validar no set</b></td><td>conferir o valor novo antes de guardar</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">10 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 06</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Acessores</h4> <p>· parecem atributos</p></div></div><div class="srow"><div class="node"><h4>Guardado</h4><p><code>#temp: number = 22</code></p><p>privado</p></div><div class="node"><h4>Ler</h4><p><code>get temperatura()</code></p><p><code>t.temperatura</code></p></div><div class="node"><h4>Mudar</h4><p><code>set temperatura(v)</code></p><p><code>t.temperatura = 25</code></p></div></div><div class="srow"><div class="node"><h4>Validar</h4><p>no <code>set</code></p><p>recusa o inválido</p></div><div class="node"><h4>Só leitura</h4><p>só o <code>get</code></p><p>não muda de fora</p></div><div class="node"><h4>Calculada</h4><p><code>get fahrenheit()</code></p><p>nada guardado</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">11 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 06</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Mesmo nome</h4><p>get e atributo iguais</p><p>use <code>#temp</code> ou <code>_temp</code></p></div><div class="node"><h4>Parênteses</h4><p><code>t.temperatura()</code></p><p>lê sem <code>( )</code></p></div><div class="node"><h4>Set pesado</h4><p>faz muito escondido</p><p>use um método</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">12 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 06</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula06</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">40 °C: recusado
+25
+77
+Sala: 18 °C
+Mudanças: 2</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">13 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os valores de verdade ficam em dois <code>#campos</code>. O cômodo é público.</p></div><div class="col"><pre><span class="k">class</span> Termostato {
+  #temp: <span class="t">number</span> = <span class="n">22</span>;  <span class="c">// guardado</span>
+  #mudancas: <span class="t">number</span> = <span class="n">0</span>;
+
+  constructor(<span class="k">public</span> comodo: <span class="t">string</span>) {}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">14 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O getter devolve a temperatura guardada; quem usa lê <code>t.temperatura</code>.</p></div><div class="col"><pre><span class="c">// get: lê como se fosse um atributo</span>
+<span class="k">get</span> temperatura(): <span class="t">number</span> {
+  <span class="k">return</span> <span class="k">this</span>.#temp;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">15 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O setter recusa valores fora de 16 a 30. Quando aceita, guarda e conta a mudança.</p></div><div class="col"><pre><span class="c">// set: confere antes de guardar</span>
+<span class="k">set</span> temperatura(valor: <span class="t">number</span>) {
+  <span class="k">if</span> (valor &lt; <span class="n">16</span> || valor &gt; <span class="n">30</span>) {
+    console.log(valor, <span class="s">"°C: recusado"</span>);
+    <span class="k">return</span>;
+  }
+  <span class="k">this</span>.#temp = valor;
+  <span class="k">this</span>.#mudancas++;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">16 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Duas propriedades só com get: <code>fahrenheit</code> é calculada; <code>mudancas</code> é só de leitura.</p></div><div class="col"><pre>  <span class="c">// calculadas: só têm get</span>
+  <span class="k">get</span> fahrenheit(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.#temp * <span class="n">1.8</span> + <span class="n">32</span>;
+  }
+  <span class="k">get</span> mudancas(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.#mudancas;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">17 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As atribuições chamam o set: 25 passa, 40 é recusado. As leituras chamam o get.</p></div><div class="col"><pre><span class="k">const</span> t = <span class="k">new</span> Termostato(<span class="s">"Sala"</span>);
+t.temperatura = <span class="n">25</span>;   <span class="c">// chama o set</span>
+t.temperatura = <span class="n">40</span>;   <span class="c">// recusado</span>
+console.log(t.temperatura);  <span class="c">// o get</span>
+console.log(t.fahrenheit);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">18 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Duas mudanças aceitas. A última linha está comentada: ela para o programa, porque <code>fahrenheit</code> não tem set.</p></div><div class="col"><pre>t.temperatura = <span class="n">18</span>;
+<span class="k">const</span> graus = <span class="s">`${t.temperatura} °C`</span>;
+console.log(<span class="s">`${t.comodo}: ${graus}`</span>);
+console.log(<span class="s">"Mudanças:"</span>, t.mudancas);
+<span class="c">// t.fahrenheit = 100;  erro: só tem get</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 06</span></div>
+  <h2>Parte 1 · O que aparece? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com a classe ao lado e <code>const p = new Produto()</code>, responda.</p>
+<div class="fill"><div>a) <code>p.preco</code></div><div class="blank"></div><div>b) <code>p.preco = 50</code> e <code>p.preco</code></div><div class="blank"></div><div>c) <code>p.preco = -10</code> e <code>p.preco</code></div><div class="blank"></div><div>d) <code>p.dobro</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Produto {
+  #preco = <span class="n">0</span>;
+  <span class="k">get</span> preco(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.#preco;
+  }
+  <span class="k">set</span> preco(v: <span class="t">number</span>) {
+    <span class="k">if</span> (v &gt;= <span class="n">0</span>) <span class="k">this</span>.#preco = v;
+  }
+  <span class="k">get</span> dobro(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.#preco * <span class="n">2</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">20 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 06</span></div>
+  <h2>Parte 1 · O que aparece? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue, com o mesmo objeto <code>p</code>.</p>
+<div class="fill"><div>e) <code>p.dobro = 1</code> no <code>tsc</code></div><div class="blank"></div><div>f) <code>p.preco()</code>, com parênteses</div><div class="blank"></div><div>g) <code>Object.keys(p)</code></div><div class="blank"></div><div>h) qual propriedade é calculada?</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Produto {
+  #preco = <span class="n">0</span>;
+  <span class="k">get</span> preco(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.#preco;
+  }
+  <span class="k">set</span> preco(v: <span class="t">number</span>) {
+    <span class="k">if</span> (v &gt;= <span class="n">0</span>) <span class="k">this</span>.#preco = v;
+  }
+  <span class="k">get</span> dobro(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.#preco * <span class="n">2</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">21 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 06</span></div>
+  <h2>Parte 2 · Nota do aluno</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>aluno.ts</code> com a classe <code>Aluno</code>: <code>nome</code> público e a nota num <code>#campo</code>.</p>
+<ol><li><code>get nota</code> e <code>set nota</code>: o set só aceita de 0 a 10; fora disso, mostra o aviso e não muda.</li><li><code>get situacao</code> (calculada): Aprovado com 6 ou mais, Recuperação com 4 ou mais, senão Reprovado.</li><li><code>get conceito</code> (calculada): A (9+), B (7+), C (5+) ou D.</li></ol></div><div class="col"><pre class="term">Nota 11 recusada
+Ana: 8.5 · Aprovado · B
+Caio: 4.5 · Recuperação · D</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">22 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 06</span></div>
+  <h2>Cronômetro</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie a classe <code>Cronometro</code>, que guarda só os segundos num <code>#campo</code>.</p>
+<ul><li>Método <code>passar(s)</code> soma segundos.</li><li><code>get minutos</code> devolve os minutos (com fração); <code>set minutos</code> troca o tempo e recusa valores negativos.</li><li><code>get texto</code> (calculada) devolve <code>mm:ss</code>, com zero à esquerda.</li></ul>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Só os segundos são guardados?</li><li><code>set minutos</code> recusa <code>-5</code>?</li></ul></div><div class="col"><pre class="term">00:00
+02:30
+Minutos: 2.5
+10:00
+-5 minutos: recusado
+10:00</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 07 · Atributos e métodos estáticos</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 06</span><span class="pg">23 / 23</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

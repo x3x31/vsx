@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 10 · Polimorfismo · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 10 · Polimorfismo</span>
+  <div class="bar-actions">
+    <a href="10-polimorfismo.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 10</p>
+    <h1>Polimorfismo</h1>
+    <div class="rule"></div>
+    <p class="sub">A mesma chamada, com o comportamento certo para cada tipo de objeto, sem if para cada caso.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>pagamentos.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 10</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é <b>polimorfismo</b>.</li><li>Diferenciar o <b>tipo da variável</b> do <b>tipo do objeto</b>.</li><li>Escrever funções e arrays que aceitam <b>qualquer filha</b> de uma classe.</li><li>Usar <code>instanceof</code> para chegar a um método que só a filha tem.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">2 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Muitas formas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Polimorfismo</b> vem do grego: "muitas formas". Na POO, é quando <b>a mesma chamada</b> faz coisas diferentes, conforme o <b>objeto</b> que a recebe.</p>
+<p>No caixa da loja, todo pagamento responde a <code>total()</code>. O Pix não cobra taxa, o boleto cobra R$ 3,50 e o cartão cobra por parcela.</p>
+<p>Quem soma o caixa só escreve <code>p.total()</code>. Cada objeto sabe calcular o seu.</p></div><div class="col"><pre class="term">p.total()
+   │
+   ├─ Pix     → 100.00
+   ├─ Boleto  → 103.50
+   └─ Cartão  → 106.00
+
+a mesma chamada,
+três comportamentos</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">3 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Sem polimorfismo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Sem polimorfismo, o código precisa perguntar <b>o tipo</b> de cada pagamento e ter um <code>if</code> para cada caso.</p>
+<p>Cada forma nova de pagamento obriga a mexer nesse <code>if</code>, e em todos os outros lugares que fazem a mesma pergunta. Esquecer um deles é erro na certa.</p>
+<p>Com polimorfismo, a regra de cada tipo fica <b>dentro da classe dele</b>.</p></div><div class="col"><pre class=""><span class="c">// sem polimorfismo</span>
+<span class="k">function</span> total(p: <span class="t">any</span>): <span class="t">number</span> {
+  <span class="k">if</span> (p.tipo === <span class="s">"pix"</span>) {
+    <span class="k">return</span> p.valor;
+  } <span class="k">else</span> <span class="k">if</span> (p.tipo === <span class="s">"boleto"</span>) {
+    <span class="k">return</span> p.valor + <span class="n">3.5</span>;
+  } <span class="k">else</span> <span class="k">if</span> (p.tipo === <span class="s">"cartao"</span>) {
+    <span class="k">return</span> p.valor * <span class="n">1.06</span>;
+  }
+  <span class="k">return</span> <span class="n">0</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">4 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Tipo da variável e tipo do objeto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma variável do tipo da <b>mãe</b> pode guardar um objeto da <b>filha</b>: <code>const p: Pagamento = new Cartao(100, 3)</code>.</p>
+<p>Na chamada <code>p.total()</code>, quem decide qual código roda é o <b>objeto</b> (um cartão), e não o tipo da variável. Isso se chama <b>ligação dinâmica</b>: a escolha acontece na hora de rodar.</p>
+<p>Por isso, o <code>total()</code> da mãe chama o <code>taxa()</code> <b>do cartão</b>.</p></div><div class="col"><pre class=""><span class="k">const</span> p: Pagamento =
+  <span class="k">new</span> Cartao(<span class="n">100</span>, <span class="n">3</span>);
+
+p.taxa();    <span class="c">// 6: a do Cartao</span>
+p.total();   <span class="c">// 106</span></pre>
+<pre class="term">variável p: tipo Pagamento
+objeto:     um Cartao
+quem roda:  o método do Cartao</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">5 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Funções e arrays com o tipo da mãe</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com o parâmetro do tipo da mãe, a função aceita <b>qualquer filha</b>: <code>recibo(p: Pagamento)</code> serve para Pix, boleto e cartão.</p>
+<p>O mesmo vale para arrays: um <code>Pagamento[]</code> guarda pagamentos de todos os tipos, e um único <code>for</code> trata todos.</p>
+<p>E o melhor: uma classe <b>nova</b> (<code>Vale</code>, por exemplo) funciona com essa função <b>sem mudar uma linha</b> dela.</p></div><div class="col"><pre class=""><span class="k">function</span> recibo(p: Pagamento) {
+  <span class="k">const</span> t = p.total().toFixed(<span class="n">2</span>);
+  <span class="k">return</span> <span class="s">`${p.nome()}: R$ ${t}`</span>;
+}
+
+<span class="k">const</span> caixa: Pagamento[] = [
+  <span class="k">new</span> Pix(<span class="n">100</span>),
+  <span class="k">new</span> Cartao(<span class="n">100</span>, <span class="n">3</span>),
+];
+<span class="k">for</span> (<span class="k">const</span> p <span class="k">of</span> caixa) {
+  console.log(recibo(p));
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">6 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Só o que a mãe tem</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Pela variável do tipo da mãe, o compilador só deixa usar o que <b>a mãe</b> tem. <code>parcela()</code> é só do cartão: <code>p.parcela()</code> é recusado.</p>
+<p>Para usar, confira antes com <b><code>instanceof</code></b>. Dentro do <code>if</code>, o TypeScript sabe que <code>p</code> é um <code>Cartao</code> e libera o método. Isso se chama <b>estreitamento de tipo</b>.</p>
+<p>Se o programa precisa de muitos <code>instanceof</code>, é sinal de que o método deveria estar na mãe.</p></div><div class="col"><pre class=""><span class="k">const</span> p: Pagamento = caixa[<span class="n">2</span>];
+p.parcela();          <span class="c">// recusado</span>
+
+<span class="k">if</span> (p <span class="k">instanceof</span> Cartao) {
+  p.parcela();        <span class="c">// ok</span>
+}</pre>
+<pre class="term">error TS2339: Property 'parcela'
+does not exist on type 'Pagamento'.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">7 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>As formas de polimorfismo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O que você viu nesta aula é o <b>polimorfismo de subtipo</b>: filhas que sobrescrevem métodos da mãe. É o mais comum na POO.</p>
+<p>Há outras formas: a <b>sobrecarga</b> (Aula 09), um método com várias formas de chamar, e os <b>generics</b> (Aula 17), um código que serve para vários tipos.</p>
+<p>E com <b>interfaces</b> (Aula 12), classes sem parentesco também podem responder à mesma chamada.</p></div><div class="col"><table><tr><th>Forma</th><th>Como</th><th>Aula</th></tr><tr><td>de subtipo</td><td>filhas sobrescrevem a mãe</td><td>10</td></tr><tr><td>sobrecarga</td><td>várias assinaturas</td><td>09</td></tr><tr><td>paramétrico</td><td>generics: <code>Caixa&lt;T&gt;</code></td><td>17</td></tr><tr><td>por interface</td><td>classes sem parentesco</td><td>12</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">8 / 25</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 10</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Polimorfismo</b></td><td>a mesma chamada, comportamentos diferentes</td></tr><tr><td><b>Tipo da variável</b></td><td>o que está declarado: <code>p: Pagamento</code></td></tr><tr><td><b>Tipo do objeto</b></td><td>o que foi criado: <code>new Cartao(...)</code></td></tr><tr><td><b>Ligação dinâmica</b></td><td>o método que roda é escolhido pelo objeto, ao rodar</td></tr><tr><td><b>Estreitamento de tipo</b></td><td>depois do <code>instanceof</code>, o TS sabe o tipo exato</td></tr><tr><td><b>Polimorfismo de subtipo</b></td><td>filhas sobrescrevem os métodos da mãe</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">9 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 10</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Polimorfismo</h4> <p>· a mesma chamada, muitas formas</p></div></div><div class="srow"><div class="node"><h4>Variável da mãe</h4><p><code>p: Pagamento</code></p><p>guarda qualquer filha</p></div><div class="node"><h4>Quem roda</h4><p>o método do objeto</p><p>ligação dinâmica</p></div><div class="node"><h4>Função</h4><p><code>recibo(p: Pagamento)</code></p><p>serve para todas</p></div></div><div class="srow"><div class="node"><h4>Array</h4><p><code>Pagamento[]</code></p><p>um <code>for</code> para todos</p></div><div class="node"><h4>Só da filha</h4><p><code>p.parcela()</code></p><p>recusado</p></div><div class="node"><h4>Estreitar</h4><p><code>if (p instanceof Cartao)</code></p><p>libera</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">10 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 10</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>if para cada tipo</h4><p>cresce a cada classe</p><p>use sobrescrita</p></div><div class="node"><h4>Método da filha</h4><p>pela variável da mãe</p><p>confira com <code>instanceof</code></p></div><div class="node"><h4>Muito instanceof</h4><p>regra fora do lugar</p><p>ponha o método na mãe</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">11 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 10</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula10</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Pix: R$ 100.00
+Boleto: R$ 103.50
+Cartão 3x: R$ 106.00
+Total: 309.50
+Parcela: 35.33</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">12 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (1/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A mãe <code>Pagamento</code> tem o valor e o <code>nome</code>, que as filhas vão trocar.</p></div><div class="col"><pre><span class="k">class</span> Pagamento {
+  constructor(<span class="k">public</span> valor: <span class="t">number</span>) {}
+
+  nome(): <span class="t">string</span> {
+    <span class="k">return</span> <span class="s">"Pagamento"</span>;
+  }</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">13 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (2/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>total</code> soma o valor e a taxa. Ele chama <code>this.taxa()</code>: em cada objeto, a taxa <b>dele</b>.</p></div><div class="col"><pre>  taxa(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="n">0</span>;
+  }
+  total(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.valor + <span class="k">this</span>.taxa();
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">14 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (3/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O Pix só troca o nome: a taxa continua a da mãe, 0.</p></div><div class="col"><pre><span class="k">class</span> Pix <span class="k">extends</span> Pagamento {
+  override nome(): <span class="t">string</span> {
+    <span class="k">return</span> <span class="s">"Pix"</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">15 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (4/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O boleto troca o nome e a taxa: R$ 3,50 fixos.</p></div><div class="col"><pre><span class="k">class</span> Boleto <span class="k">extends</span> Pagamento {
+  override nome(): <span class="t">string</span> {
+    <span class="k">return</span> <span class="s">"Boleto"</span>;
+  }
+  override taxa(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="n">3.5</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">16 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (5/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O cartão recebe o número de vezes.</p></div><div class="col"><pre><span class="k">class</span> Cartao <span class="k">extends</span> Pagamento {
+  constructor(
+    v: <span class="t">number</span>,
+    <span class="k">public</span> vezes: <span class="t">number</span>,
+  ) {
+    <span class="k">super</span>(v);
+  }</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">17 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (6/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A taxa do cartão é 2% por parcela, e só ele tem o método <code>parcela</code>.</p></div><div class="col"><pre>  override nome(): <span class="t">string</span> {
+    <span class="k">return</span> <span class="s">`Cartão ${this.vezes}x`</span>;
+  }
+  override taxa(): <span class="t">number</span> {
+    <span class="k">const</span> pct = <span class="n">0.02</span> * <span class="k">this</span>.vezes;
+    <span class="k">return</span> <span class="k">this</span>.valor * pct;
+  }
+  parcela(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.total() / <span class="k">this</span>.vezes;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">18 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (7/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>recibo</code> aceita qualquer <code>Pagamento</code>. O caixa é um array de pagamentos de três tipos.</p></div><div class="col"><pre><span class="c">// aceita qualquer Pagamento</span>
+<span class="k">function</span> recibo(p: Pagamento): <span class="t">string</span> {
+  <span class="k">const</span> t = p.total().toFixed(<span class="n">2</span>);
+  <span class="k">return</span> <span class="s">`${p.nome()}: R$ ${t}`</span>;
+}
+
+<span class="k">const</span> caixa: Pagamento[] = [
+  <span class="k">new</span> Pix(<span class="n">100</span>),
+  <span class="k">new</span> Boleto(<span class="n">100</span>),
+  <span class="k">new</span> Cartao(<span class="n">100</span>, <span class="n">3</span>),
+];</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">19 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (8/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um <code>for</code> só: cada pagamento calcula o seu total.</p></div><div class="col"><pre><span class="k">let</span> soma = <span class="n">0</span>;
+<span class="k">for</span> (<span class="k">const</span> p <span class="k">of</span> caixa) {
+  console.log(recibo(p)); <span class="c">// o de cada</span>
+  soma += p.total();
+}
+console.log(<span class="s">"Total:"</span>, soma.toFixed(<span class="n">2</span>));</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">20 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (9/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para usar <code>parcela</code>, o <code>instanceof</code> confere que é um cartão.</p></div><div class="col"><pre><span class="k">const</span> c = caixa[<span class="n">2</span>];
+<span class="k">if</span> (c <span class="k">instanceof</span> Cartao) {
+  <span class="k">const</span> v = c.parcela().toFixed(<span class="n">2</span>);
+  console.log(<span class="s">"Parcela:"</span>, v);
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">21 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 10</span></div>
+  <h2>Parte 1 · O que aparece? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com as classes ao lado e <code>bichos: Animal[] = [new Gato(), new Vaca(), new Animal()]</code>:</p>
+<div class="fill"><div>a) `bichos.map((b)</div><div class="answer">b.falar())` ___</div><div>b) <code>const a: Animal = new Vaca()</code> e <code>a.som()</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Animal {
+  som(): <span class="t">string</span> { <span class="k">return</span> <span class="s">"..."</span>; }
+  falar(): <span class="t">string</span> {
+    <span class="k">return</span> <span class="s">`Faz ${this.som()}`</span>;
+  }
+}
+<span class="k">class</span> Gato <span class="k">extends</span> Animal {
+  override som() { <span class="k">return</span> <span class="s">"miau"</span>; }
+}
+<span class="k">class</span> Vaca <span class="k">extends</span> Animal {
+  override som() { <span class="k">return</span> <span class="s">"muu"</span>; }
+  leite(): <span class="t">number</span> { <span class="k">return</span> <span class="n">20</span>; }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">22 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 10</span></div>
+  <h2>Parte 1 · O que aparece? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue, com a mesma variável <code>a</code>.</p>
+<div class="fill"><div>c) <code>a.leite()</code> no <code>tsc</code></div><div class="blank"></div><div>d) <code>if (a instanceof Vaca) a.leite()</code></div><div class="blank"></div><div>e) uma classe <code>Pato</code> nova precisa mudar <code>falar</code>?</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Animal {
+  som(): <span class="t">string</span> { <span class="k">return</span> <span class="s">"..."</span>; }
+  falar(): <span class="t">string</span> {
+    <span class="k">return</span> <span class="s">`Faz ${this.som()}`</span>;
+  }
+}
+<span class="k">class</span> Gato <span class="k">extends</span> Animal {
+  override som() { <span class="k">return</span> <span class="s">"miau"</span>; }
+}
+<span class="k">class</span> Vaca <span class="k">extends</span> Animal {
+  override som() { <span class="k">return</span> <span class="s">"muu"</span>; }
+  leite(): <span class="t">number</span> { <span class="k">return</span> <span class="n">20</span>; }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">23 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 10</span></div>
+  <h2>Parte 2 · Os animais</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>animais.ts</code> com a mãe <code>Animal</code> (<code>nome</code>, <code>som()</code> e <code>mover()</code>) e as filhas <code>Cachorro</code>, <code>Passaro</code> e <code>Peixe</code>, que sobrescrevem os dois métodos.</p>
+<p>Escreva a função <code>apresentar(a: Animal)</code>, que monta a frase, e chame-a para cada animal de um <code>Animal[]</code>.</p></div><div class="col"><pre class="term">Rex late e corre
+Piu canta e voa
+Nemo faz glub e nada</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">24 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 10</span></div>
+  <h2>Folha de pagamento</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie a mãe <code>Funcionario</code> (<code>nome</code>, <code>tipo()</code> e <code>salario()</code>) e as filhas:</p>
+<ul><li><code>Mensalista</code>: salário fixo.</li><li><code>Horista</code>: horas × valor da hora.</li><li><code>Comissionado</code>: um fixo mais uma porcentagem das vendas.</li></ul>
+<p>Num <code>Funcionario[]</code>, mostre cada um, o total da folha e quem ganha mais.</p></div><div class="col"><pre class="term">Ana (mensalista): R$ 3000.00
+Bia (horista): R$ 1600.00
+Caio (comissionado): R$ 2500.00
+Folha: R$ 7100.00
+Maior: Ana</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 11 · Abstração e classes abstratas</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 10</span><span class="pg">25 / 25</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

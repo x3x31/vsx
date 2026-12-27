@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 03 · Construtores e inicialização de objetos · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 03 · Construtores e inicialização de objetos</span>
+  <div class="bar-actions">
+    <a href="03-construtores.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 03</p>
+    <h1>Construtores e inicialização de objetos</h1>
+    <div class="rule"></div>
+    <p class="sub">Deixar cada objeto pronto e correto desde o new, com valores padrão, opcionais e validação.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>pedido.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 03</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar para que serve o <b>construtor</b> e quando ele roda.</li><li>Usar parâmetros com <b>valor padrão</b> e <b>opcionais</b> no construtor.</li><li>Escrever <b>propriedades de parâmetro</b> (<code>public nome: string</code> no construtor).</li><li><b>Validar</b> os dados e saber a <b>ordem</b> em que o objeto é inicializado.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">2 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>O papel do construtor</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Inicializar</b> é dar os primeiros valores. O <b>construtor</b> inicializa o objeto: ele roda <b>uma vez</b>, dentro do <code>new</code>, e deixa o objeto <b>pronto para usar</b>.</p>
+<p>Um objeto bem construído já nasce <b>válido</b>: um pedido sempre tem cliente, um retângulo nunca tem lado negativo.</p>
+<p>O construtor não tem tipo de retorno, porque quem devolve o objeto é o <code>new</code>. E cada classe tem <b>um</b> construtor só.</p></div><div class="col"><pre class="term">new Pedido("Ana", 4)
+  │
+  ├─ 1. cria o objeto vazio
+  ├─ 2. propriedades de parâmetro
+  │     cliente = "Ana", mesa = 4
+  ├─ 3. valores da declaração
+  │     itens = [], total = 0
+  ├─ 4. corpo do constructor
+  └─ 5. devolve o objeto pronto</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">3 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Construtor padrão</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma classe <b>sem</b> construtor ganha um vazio, o <b>construtor padrão</b>: <code>new Caixa()</code> cria o objeto só com os valores da declaração.</p>
+<p>Quando todo objeto precisa de algum dado para existir, escreva o construtor com esse parâmetro: aí o <code>new</code> sem ele não passa no compilador.</p></div><div class="col"><pre class=""><span class="k">class</span> Caixa {
+  itens: <span class="t">string</span>[] = [];
+}
+<span class="k">const</span> c = <span class="k">new</span> Caixa();   <span class="c">// ok</span>
+
+<span class="k">class</span> Aluno {
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>) {}
+}
+<span class="k">const</span> a = <span class="k">new</span> Aluno();   <span class="c">// erro</span></pre>
+<pre class="term">error TS2554: Expected 1 arguments,
+but got 0.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">4 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Valor padrão e parâmetro opcional</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Valor padrão</b> (<code>mesa: number = 0</code>) é usado quando o argumento não vem ou vem <code>undefined</code>.</p>
+<p><b>Parâmetro opcional</b> (<code>obs?: string</code>) pode faltar; aí vale <code>undefined</code>. Os opcionais e os com valor padrão vão <b>no fim</b> da lista.</p>
+<p>Para pular um do meio e informar o seguinte, passe <code>undefined</code> no lugar dele.</p></div><div class="col"><pre class=""><span class="k">class</span> Pedido {
+  constructor(
+    <span class="k">public</span> cliente: <span class="t">string</span>,
+    <span class="k">public</span> mesa: <span class="t">number</span> = <span class="n">0</span>,
+    <span class="k">public</span> obs?: <span class="t">string</span>,
+  ) {}
+}
+<span class="k">new</span> Pedido(<span class="s">"Ana"</span>);        <span class="c">// mesa 0</span>
+<span class="k">new</span> Pedido(<span class="s">"Ana"</span>, <span class="n">4</span>);     <span class="c">// mesa 4</span>
+<span class="k">new</span> Pedido(<span class="s">"Bia"</span>, <span class="n">undefined</span>,
+  <span class="s">"sem cebola"</span>);          <span class="c">// mesa 0</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">5 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Propriedades de parâmetro</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No TypeScript, um parâmetro do construtor com <b><code>public</code></b> na frente vira <b>atributo</b> sozinho. Isso se chama <b>propriedade de parâmetro</b>.</p>
+<p>As duas classes ao lado são <b>iguais</b>: a segunda só escreve menos. O compilador declara o atributo e faz o <code>this.nome = nome</code> por você.</p>
+<p>Além de <code>public</code>, servem <code>private</code>, <code>protected</code> e <code>readonly</code>, que você vai ver nas Aulas 05, 08 e 18.</p></div><div class="col"><pre class=""><span class="c">// o jeito longo</span>
+<span class="k">class</span> Aluno {
+  nome: <span class="t">string</span>;
+  constructor(nome: <span class="t">string</span>) {
+    <span class="k">this</span>.nome = nome;
+  }
+}
+
+<span class="c">// o mesmo, com public</span>
+<span class="k">class</span> Aluno2 {
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>) {}
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">6 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Validar no construtor</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Validar</b> é conferir se os dados fazem sentido antes de guardar. O construtor é o melhor lugar: o objeto <b>não chega a existir</b> com dados errados.</p>
+<p>Há dois caminhos: <b>corrigir</b> o valor (um nome vazio vira "Cliente") ou <b>recusar</b> o objeto com um erro, que você vai ver na Aula 16.</p>
+<p>O método <b><code>trim()</code></b> tira os espaços do começo e do fim do texto: <code>" ".trim()</code> dá <code>""</code>.</p></div><div class="col"><pre class=""><span class="k">class</span> Retangulo {
+  constructor(
+    <span class="k">public</span> largura: <span class="t">number</span>,
+    <span class="k">public</span> altura: <span class="t">number</span>,
+  ) {
+    <span class="k">if</span> (largura &lt;= <span class="n">0</span>) {
+      <span class="k">this</span>.largura = <span class="n">1</span>;   <span class="c">// corrige</span>
+    }
+    <span class="k">if</span> (altura &lt;= <span class="n">0</span>) {
+      <span class="k">this</span>.altura = <span class="n">1</span>;
+    }
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">7 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>A ordem da inicialização</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Primeiro, as <b>propriedades de parâmetro</b>; depois, os <b>valores da declaração</b> (<code>a: number = 1</code>); por último, o <b>corpo</b> do construtor.</p>
+<p>Por isso, dentro do corpo do construtor, todos esses atributos <b>já existem</b> e podem ser usados.</p>
+<p>O exemplo ao lado mostra a ordem com <code>console.log</code>.</p></div><div class="col"><pre class=""><span class="k">class</span> Teste {
+  a: <span class="t">number</span> = <span class="n">1</span>;
+  constructor(<span class="k">public</span> b: <span class="t">number</span>) {
+    console.log(<span class="s">"a ="</span>, <span class="k">this</span>.a);
+    console.log(<span class="s">"b ="</span>, <span class="k">this</span>.b);
+  }
+}
+<span class="k">new</span> Teste(<span class="n">2</span>);</pre>
+<pre class="term">a = 1
+b = 2</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">8 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Inicializar com um objeto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com muitos dados, os argumentos em fila confundem: <code>new Aluno("Ana", 16, "2A", true)</code>. Qual é qual?</p>
+<p>Uma saída é o construtor receber <b>um objeto</b> com nomes. O tipo desse objeto é escrito entre chaves: <code>{ nome: string; idade: number }</code>.</p>
+<p>Os nomes deixam o <code>new</code> fácil de ler, e a ordem não importa mais.</p></div><div class="col"><pre class=""><span class="k">class</span> Aluno {
+  nome: <span class="t">string</span>;
+  turma: <span class="t">string</span>;
+  constructor(d: {
+    nome: <span class="t">string</span>;
+    turma: <span class="t">string</span>;
+  }) {
+    <span class="k">this</span>.nome = d.nome;
+    <span class="k">this</span>.turma = d.turma;
+  }
+}
+<span class="k">new</span> Aluno({
+  turma: <span class="s">"2A"</span>, nome: <span class="s">"Ana"</span> });</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">9 / 22</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 03</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Inicializar</b></td><td>dar os primeiros valores aos atributos</td></tr><tr><td><b>Construtor</b></td><td>o método que roda no <code>new</code> e prepara o objeto</td></tr><tr><td><b>Construtor padrão</b></td><td>o construtor vazio de uma classe que não escreveu o seu</td></tr><tr><td><b>Valor padrão</b></td><td>o valor usado quando o argumento não vem: <code>mesa = 0</code></td></tr><tr><td><b>Parâmetro opcional</b></td><td>pode faltar (<code>obs?</code>): vale <code>undefined</code></td></tr><tr><td><b>Propriedade de parâmetro</b></td><td><code>public nome: string</code> no construtor vira atributo</td></tr><tr><td><b>Validar</b></td><td>conferir se os dados fazem sentido antes de guardar</td></tr><tr><td><b><code>trim()</code></b></td><td>tira os espaços do começo e do fim de um texto</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">10 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 03</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Construtor</h4> <p>· o objeto pronto desde o new</p></div></div><div class="srow"><div class="node"><h4>Roda</h4><p>uma vez, no <code>new</code></p><p>sem tipo de retorno</p></div><div class="node"><h4>Padrão</h4><p><code>mesa: number = 0</code></p><p>se não vier</p></div><div class="node"><h4>Opcional</h4><p><code>obs?: string</code></p><p>vale <code>undefined</code></p></div></div><div class="srow"><div class="node"><h4>Atalho</h4><p><code>constructor(public nome: string)</code></p><p>vira atributo</p></div><div class="node"><h4>Validar</h4><p>corrige ou recusa</p><p>nasce válido</p></div><div class="node"><h4>Ordem</h4><p>declaração, depois o corpo</p><p>do construtor</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">11 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 03</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Opcional no meio</h4><p>vai no fim da lista</p><p>ou passe <code>undefined</code></p></div><div class="node"><h4>Sem o public</h4><p><code>constructor(nome: string)</code></p><p>não vira atributo</p></div><div class="node"><h4>Dois construtores</h4><p>só um por classe</p><p>use padrão e opcional</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">12 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 03</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula03</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Ana · mesa 4 · R$ 31.00
+Cliente · balcão · R$ 6.50 · sem sal
+X-burger + Suco</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">13 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os atributos com valor na declaração: rodam depois das propriedades de parâmetro e <b>antes</b> do corpo do construtor.</p></div><div class="col"><pre><span class="k">class</span> Pedido {
+  <span class="c">// rodam antes do corpo do construtor</span>
+  itens: <span class="t">string</span>[] = [];
+  total: <span class="t">number</span> = <span class="n">0</span>;</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">14 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Três propriedades de parâmetro: <code>cliente</code> obrigatório, <code>mesa</code> com padrão 0 (balcão) e <code>obs</code> opcional. O corpo valida o nome com o <code>trim()</code>.</p></div><div class="col"><pre><span class="c">// public: cada um vira atributo</span>
+constructor(
+  <span class="k">public</span> cliente: <span class="t">string</span>,
+  <span class="k">public</span> mesa: <span class="t">number</span> = <span class="n">0</span>, <span class="c">// padrão</span>
+  <span class="k">public</span> obs?: <span class="t">string</span>,    <span class="c">// opcional</span>
+) {
+  <span class="c">// validação: nunca sem nome</span>
+  <span class="k">if</span> (cliente.trim() === <span class="s">""</span>) {
+    <span class="k">this</span>.cliente = <span class="s">"Cliente"</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">15 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O método <code>pedir</code> guarda o item e soma o valor no total do pedido.</p></div><div class="col"><pre>pedir(nome: <span class="t">string</span>, v: <span class="t">number</span>): <span class="t">void</span> {
+  <span class="k">this</span>.itens.push(nome);
+  <span class="k">this</span>.total += v;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">16 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>resumo</code> troca a mesa 0 por "balcão" e só põe a observação quando ela existe.</p></div><div class="col"><pre>resumo(): <span class="t">string</span> {
+  <span class="k">let</span> onde = <span class="s">"balcão"</span>;
+  <span class="k">if</span> (<span class="k">this</span>.mesa &gt; <span class="n">0</span>) {
+    onde = <span class="s">`mesa ${this.mesa}`</span>;
+  }
+  <span class="k">const</span> v = <span class="k">this</span>.total.toFixed(<span class="n">2</span>);
+  <span class="k">const</span> c = <span class="k">this</span>.cliente;
+  <span class="k">let</span> txt = <span class="s">`${c} · ${onde} · R$ ${v}`</span>;
+  <span class="k">if</span> (<span class="k">this</span>.obs) {
+    txt += <span class="s">` · ${this.obs}`</span>;
+  }
+  <span class="k">return</span> txt;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">17 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O primeiro pedido informa a mesa; o segundo pula a mesa com <code>undefined</code>, e o nome em branco vira "Cliente".</p></div><div class="col"><pre><span class="k">const</span> p1 = <span class="k">new</span> Pedido(<span class="s">"Ana"</span>, <span class="n">4</span>);
+p1.pedir(<span class="s">"X-burger"</span>, <span class="n">22</span>);
+p1.pedir(<span class="s">"Suco"</span>, <span class="n">9</span>);
+
+<span class="k">const</span> p2 = <span class="k">new</span> Pedido(
+  <span class="s">" "</span>, <span class="n">undefined</span>, <span class="s">"sem sal"</span>);
+p2.pedir(<span class="s">"Pastel"</span>, <span class="n">6.5</span>);
+
+console.log(p1.resumo());
+console.log(p2.resumo());
+console.log(p1.itens.join(<span class="s">" + "</span>));</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">18 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 03</span></div>
+  <h2>Parte 1 · O que aparece? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com a classe ao lado, diga o valor pedido em cada linha.</p>
+<div class="fill"><div>a) <code>new Ingresso("Duna").sala</code></div><div class="blank"></div><div>b) <code>new Ingresso("Duna", 3).sala</code></div><div class="blank"></div><div>c) <code>new Ingresso("Duna", -2).sala</code></div><div class="blank"></div><div>d) <code>new Ingresso("Duna").meia</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Ingresso {
+  pago: <span class="t">boolean</span> = <span class="n">false</span>;
+  constructor(
+    <span class="k">public</span> filme: <span class="t">string</span>,
+    <span class="k">public</span> sala: <span class="t">number</span> = <span class="n">1</span>,
+    <span class="k">public</span> meia?: <span class="t">boolean</span>,
+  ) {
+    <span class="k">if</span> (sala &lt; <span class="n">1</span>) <span class="k">this</span>.sala = <span class="n">1</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">19 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 03</span></div>
+  <h2>Parte 1 · O que aparece? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue:</p>
+<div class="fill"><div>e) <code>new Ingresso("Duna").pago</code></div><div class="blank"></div><div>f) <code>new Ingresso("Up", undefined, true).sala</code></div><div class="blank"></div><div>g) <code>Object.keys(new Ingresso("Up"))</code></div><div class="blank"></div><div>h) <code>new Ingresso()</code> no <code>tsc</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Ingresso {
+  pago: <span class="t">boolean</span> = <span class="n">false</span>;
+  constructor(
+    <span class="k">public</span> filme: <span class="t">string</span>,
+    <span class="k">public</span> sala: <span class="t">number</span> = <span class="n">1</span>,
+    <span class="k">public</span> meia?: <span class="t">boolean</span>,
+  ) {
+    <span class="k">if</span> (sala &lt; <span class="n">1</span>) <span class="k">this</span>.sala = <span class="n">1</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">20 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 03</span></div>
+  <h2>Parte 2 · Classe Retangulo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>retangulo.ts</code> com a classe <code>Retangulo</code>.</p>
+<ol><li>Propriedades de parâmetro <code>largura</code> e <code>altura</code>; a altura tem como padrão a própria largura (<code>altura: number = largura</code>).</li><li>Validação: medida menor ou igual a 0 vira 1.</li><li>Métodos <code>area()</code>, <code>perimetro()</code> e <code>ficha()</code>, com "quadrado" no fim quando os lados são iguais.</li></ol>
+<p>Teste com <code>(5, 3)</code>, <code>(4)</code> e <code>(-5, 2)</code>.</p></div><div class="col"><pre class="term">5 x 3: área 15, perímetro 16
+4 x 4: área 16, perímetro 16, quadrado
+1 x 2: área 2, perímetro 6</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">21 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 03</span></div>
+  <h2>Matrícula</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie a classe <code>Matricula</code> com um construtor que recebe <b>um objeto</b> <code>{ aluno, curso, ano? }</code>; o ano tem padrão 2026.</p>
+<p>O construtor monta o <code>codigo</code>: 3 letras do curso, o ano e 3 letras do aluno, em maiúsculas. <code>ativa</code> começa <code>true</code>; <code>cancelar()</code> a muda.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O <code>new</code> usa nomes: <code>{ aluno: "Ana Souza", ... }</code>?</li><li>O código sai em maiúsculas?</li></ul></div><div class="col"><pre class="term">INF-2026-ANA · Ana Souza · ativa
+ADM-2025-CAI · Caio Lima · cancelada</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 04 · Parâmetros, argumentos e retorno de métodos</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 03</span><span class="pg">22 / 22</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

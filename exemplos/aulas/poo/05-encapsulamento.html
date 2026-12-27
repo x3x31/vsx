@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 05 · Encapsulamento e modificadores de acesso · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 05 · Encapsulamento e modificadores de acesso</span>
+  <div class="bar-actions">
+    <a href="05-encapsulamento.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 05</p>
+    <h1>Encapsulamento e modificadores de acesso</h1>
+    <div class="rule"></div>
+    <p class="sub">Esconder os dados do objeto e deixar de fora só as operações que respeitam as regras.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>conta.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 05</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é <b>encapsulamento</b> e por que ele protege o objeto.</li><li>Usar os modificadores <b><code>public</code></b>, <b><code>private</code></b> e <b><code>protected</code></b>.</li><li>Diferenciar <code>private</code> (só no compilador) de <b><code>#campo</code></b> (vale também ao rodar).</li><li>Criar <b>métodos privados</b> e expor só as operações certas.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">2 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>O que é encapsulamento</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Encapsular</b> é guardar os dados <b>dentro</b> do objeto, como numa cápsula, e deixar de fora só as <b>operações</b> que podem mexer neles.</p>
+<p>Pense no caixa eletrônico: você não abre a gaveta do dinheiro. Você usa os botões (depositar, sacar), e o caixa confere as regras antes de mexer no saldo.</p>
+<p>Assim, nenhum código de fora consegue deixar o objeto num estado errado, como um saldo negativo.</p></div><div class="col"><pre class="term">        ┌──────── Conta ────────┐
+ fora   │  dentro (escondido)   │
+        │    saldo              │
+ ──────►│    extrato            │
+depositar│    senha             │
+ ──────►│                       │
+ sacar  │  confere as regras    │
+        └───────────────────────┘</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">3 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Por que esconder</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com os dados <b>públicos</b>, qualquer linha do programa pode fazer <code>conta.saldo = -500</code>. A regra "o saldo nunca fica negativo" teria que ser lembrada em todo lugar.</p>
+<p>Com os dados <b>escondidos</b>, a regra fica num lugar só: no método. Outra vantagem: dá para mudar o jeito de guardar (um array, um número) sem quebrar quem usa a classe.</p>
+<p>O conjunto do que é público (os métodos de fora) é a <b>interface pública</b> da classe.</p></div><div class="col"><pre class=""><span class="c">// sem encapsulamento</span>
+<span class="k">class</span> Conta1 {
+  saldo: <span class="t">number</span> = <span class="n">0</span>;
+}
+<span class="k">const</span> a = <span class="k">new</span> Conta1();
+a.saldo = -<span class="n">500</span>;   <span class="c">// ninguém impede</span>
+<span class="c">// com encapsulamento</span>
+<span class="k">class</span> Conta2 {
+  <span class="k">private</span> saldo: <span class="t">number</span> = <span class="n">0</span>;
+  depositar(v: <span class="t">number</span>): <span class="t">void</span> {
+    <span class="k">if</span> (v &gt; <span class="n">0</span>) <span class="k">this</span>.saldo += v;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">4 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Os modificadores de acesso</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Modificador de acesso</b> é a palavra antes do atributo ou do método que diz <b>quem</b> pode usá-lo.</p>
+<p>Sem modificador, o membro é <b><code>public</code></b>. <b>Membro</b> é qualquer atributo ou método da classe.</p>
+<p>O <code>protected</code> aparece de verdade na Aula 08, com a herança.</p></div><div class="col"><table><tr><th>Modificador</th><th>Quem pode usar</th></tr><tr><td><code>public</code></td><td>todo mundo (o padrão)</td></tr><tr><td><code>private</code></td><td>só a própria classe</td></tr><tr><td><code>protected</code></td><td>a classe e as filhas dela</td></tr><tr><td><code>#nome</code></td><td>só a classe, também ao rodar</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">5 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>private</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com <b><code>private</code></b>, o membro só pode ser usado <b>dentro</b> da classe, pelos métodos dela.</p>
+<p>De fora, o compilador recusa tanto ler quanto mudar. Para consultar o valor, a classe oferece um método público, como <code>verSaldo()</code>.</p>
+<p>Um atributo privado pode aparecer como propriedade de parâmetro: <code>constructor(private senha: string)</code>.</p></div><div class="col"><pre class=""><span class="k">class</span> Conta {
+  <span class="k">private</span> saldo: <span class="t">number</span> = <span class="n">0</span>;
+  verSaldo(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.saldo;   <span class="c">// ok</span>
+  }
+}
+<span class="k">const</span> c = <span class="k">new</span> Conta();
+c.saldo = <span class="n">1000000</span>;</pre>
+<pre class="term">error TS2341: Property 'saldo' is
+private and only accessible within
+class 'Conta'.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">6 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>private no vsx e o #campo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <code>private</code> é conferido <b>só pelo compilador</b>. Como o vsx não confere os tipos, <code>c.saldo = 1000000</code> <b>roda</b> no vsx. O erro aparece no VS Code e no <code>tsc</code>.</p>
+<p>Para esconder <b>também ao rodar</b>, o JavaScript tem o <b><code>#campo</code></b> (campo privado de verdade). Usar <code>c.#senha</code> fora da classe para o programa, até no vsx.</p>
+<p>O <code>#campo</code> também não aparece no <code>Object.keys</code> nem no <code>JSON.stringify</code>.</p></div><div class="col"><pre class=""><span class="k">class</span> Conta {
+  #senha: <span class="t">string</span>;
+  constructor(senha: <span class="t">string</span>) {
+    <span class="k">this</span>.#senha = senha;
+  }
+}
+<span class="k">const</span> c = <span class="k">new</span> Conta(<span class="s">"1234"</span>);
+console.log(c.#senha);</pre>
+<pre class="term">Erro: Private field '#senha' must
+be declared in an enclosing class</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">7 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Métodos privados</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>método</b> também pode ser <code>private</code>: é um <b>ajudante</b> interno, que só a classe chama.</p>
+<p>No exemplo da aula, <code>registrar</code> anota cada operação no extrato. Quem usa a conta não precisa (nem deve) chamá-lo: ele acontece sozinho dentro de <code>depositar</code> e <code>sacar</code>.</p>
+<p>Assim, a interface pública fica pequena e fácil de entender.</p></div><div class="col"><pre class=""><span class="k">class</span> Conta {
+  <span class="k">private</span> extrato: <span class="t">string</span>[] = [];
+
+  depositar(v: <span class="t">number</span>): <span class="t">void</span> {
+    <span class="k">this</span>.registrar(<span class="s">`+${v}`</span>);
+  }
+
+  <span class="k">private</span> registrar(t: <span class="t">string</span>) {
+    <span class="k">this</span>.extrato.push(t);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">8 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>protected</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>protected</code></b> fica no meio: de fora, ninguém usa; mas as <b>classes filhas</b> (as que herdam, na Aula 08) podem usar.</p>
+<p>Use <code>protected</code> quando o dado é interno, mas uma versão especial da classe vai precisar dele, como uma poupança que calcula juros sobre o saldo.</p></div><div class="col"><pre class=""><span class="k">class</span> Conta {
+  <span class="k">protected</span> saldo: <span class="t">number</span> = <span class="n">0</span>;
+}
+<span class="k">const</span> c = <span class="k">new</span> Conta();
+console.log(c.saldo);</pre>
+<pre class="term">error TS2445: Property 'saldo' is
+protected and only accessible
+within class 'Conta' and its
+subclasses.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">9 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 05</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Encapsular</b></td><td>esconder os dados e expor só as operações</td></tr><tr><td><b>Membro</b></td><td>qualquer atributo ou método da classe</td></tr><tr><td><b>Modificador de acesso</b></td><td>diz quem pode usar o membro</td></tr><tr><td><b><code>public</code></b></td><td>todo mundo pode usar (o padrão)</td></tr><tr><td><b><code>private</code></b></td><td>só a classe; conferido pelo compilador</td></tr><tr><td><b><code>protected</code></b></td><td>a classe e as filhas dela</td></tr><tr><td><b><code>#campo</code></b></td><td>campo privado que vale também ao rodar</td></tr><tr><td><b>Interface pública</b></td><td>o que a classe deixa usar de fora</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">10 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 05</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Encapsulamento</h4> <p>· dados dentro, operações fora</p></div></div><div class="srow"><div class="node"><h4>Público</h4><p><code>titular: string</code></p><p>todo mundo</p></div><div class="node"><h4>Privado</h4><p><code>private saldo</code></p><p>só a classe</p></div><div class="node"><h4>Protegido</h4><p><code>protected saldo</code></p><p>classe e filhas</p></div></div><div class="srow"><div class="node"><h4>Ao rodar</h4><p><code>#senha</code></p><p>barra até no vsx</p></div><div class="node"><h4>Método ajudante</h4><p><code>private registrar()</code></p><p>uso interno</p></div><div class="node"><h4>Consultar</h4><p><code>verSaldo()</code></p><p>método público</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">11 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 05</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Tudo público</h4><p>qualquer um muda</p><p>esconda os dados</p></div><div class="node"><h4>private no vsx</h4><p>roda mesmo assim</p><p>confira no <code>tsc</code></p></div><div class="node"><h4>Esconder demais</h4><p>sem método, ninguém usa</p><p>exponha as operações</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">12 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 05</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula05</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Depósito: true
+Depósito -50: false
+Senha errada: false
+Saque: true
+Saldo: 70
+Extrato: +100, -30
+titular, saldo, extrato</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">13 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Saldo e extrato privados; a senha num <code>#campo</code>. O titular é público, como propriedade de parâmetro.</p></div><div class="col"><pre><span class="k">class</span> Conta {
+  <span class="k">private</span> saldo: <span class="t">number</span> = <span class="n">0</span>;
+  <span class="k">private</span> extrato: <span class="t">string</span>[] = [];
+  #senha: <span class="t">string</span>;   <span class="c">// privado ao rodar</span>
+
+  constructor(
+    <span class="k">public</span> titular: <span class="t">string</span>,
+    senha: <span class="t">string</span>,
+  ) {
+    <span class="k">this</span>.#senha = senha;
+  }</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">14 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>depositar</code> é a porta de entrada: recusa valores negativos antes de mexer no saldo.</p></div><div class="col"><pre><span class="c">// a única porta de entrada</span>
+depositar(v: <span class="t">number</span>): <span class="t">boolean</span> {
+  <span class="k">if</span> (v &lt;= <span class="n">0</span>) <span class="k">return</span> <span class="n">false</span>;
+  <span class="k">this</span>.saldo += v;
+  <span class="k">this</span>.registrar(<span class="s">`+${v}`</span>);
+  <span class="k">return</span> <span class="n">true</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">15 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>sacar</code> confere a senha e o saldo. O tipo de retorno não foi escrito: o TypeScript deduz <code>boolean</code>.</p></div><div class="col"><pre>sacar(v: <span class="t">number</span>, senha: <span class="t">string</span>) {
+  <span class="k">if</span> (senha !== <span class="k">this</span>.#senha) {
+    <span class="k">return</span> <span class="n">false</span>;
+  }
+  <span class="k">if</span> (v &gt; <span class="k">this</span>.saldo) <span class="k">return</span> <span class="n">false</span>;
+  <span class="k">this</span>.saldo -= v;
+  <span class="k">this</span>.registrar(<span class="s">`-${v}`</span>);
+  <span class="k">return</span> <span class="n">true</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">16 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os métodos públicos de consulta e o ajudante privado <code>registrar</code>.</p></div><div class="col"><pre>  verSaldo(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.saldo;
+  }
+  verExtrato(): <span class="t">string</span> {
+    <span class="k">return</span> <span class="k">this</span>.extrato.join(<span class="s">", "</span>);
+  }
+
+  <span class="c">// só a própria classe usa</span>
+  <span class="k">private</span> registrar(t: <span class="t">string</span>): <span class="t">void</span> {
+    <span class="k">this</span>.extrato.push(t);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">17 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Quatro operações: duas passam nas regras, duas são recusadas.</p></div><div class="col"><pre><span class="k">const</span> c = <span class="k">new</span> Conta(<span class="s">"Ana"</span>, <span class="s">"1234"</span>);
+<span class="k">const</span> ok1 = c.depositar(<span class="n">100</span>);
+<span class="k">const</span> ok2 = c.depositar(-<span class="n">50</span>);
+<span class="k">const</span> ok3 = c.sacar(<span class="n">30</span>, <span class="s">"0000"</span>);
+<span class="k">const</span> ok4 = c.sacar(<span class="n">30</span>, <span class="s">"1234"</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">18 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O saldo só muda pelos métodos. O <code>Object.keys</code> mostra os atributos com <code>private</code>, mas <b>não</b> o <code>#senha</code>.</p></div><div class="col"><pre>console.log(<span class="s">"Depósito:"</span>, ok1);
+console.log(<span class="s">"Depósito -50:"</span>, ok2);
+console.log(<span class="s">"Senha errada:"</span>, ok3);
+console.log(<span class="s">"Saque:"</span>, ok4);
+console.log(<span class="s">"Saldo:"</span>, c.verSaldo());
+console.log(<span class="s">"Extrato:"</span>, c.verExtrato());
+
+<span class="c">// c.saldo = 1000000;  o tsc recusa</span>
+console.log(Object.keys(c).join(<span class="s">", "</span>));</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 05</span></div>
+  <h2>Parte 1 · Passa ou não passa? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Para cada linha, de fora da classe, diga: <b>passa</b>, **erro só no <code>tsc</code><b> ou </b>erro também ao rodar**.</p>
+<div class="fill"><div>a) <code>c.dono = "Bia"</code></div><div class="blank"></div><div>b) <code>c.moedas = 10</code></div><div class="blank"></div><div>c) <code>c.guardar(5)</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Cofre {
+  <span class="k">private</span> moedas: <span class="t">number</span> = <span class="n">0</span>;
+  #codigo: <span class="t">string</span>;
+  constructor(
+    <span class="k">public</span> dono: <span class="t">string</span>,
+    codigo: <span class="t">string</span>,
+  ) {
+    <span class="k">this</span>.#codigo = codigo;
+  }
+  guardar(n: <span class="t">number</span>): <span class="t">void</span> {
+    <span class="k">this</span>.moedas += n;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">20 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 05</span></div>
+  <h2>Parte 1 · Passa ou não passa? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue, com o mesmo objeto <code>c</code>.</p>
+<div class="fill"><div>d) <code>console.log(c.#codigo)</code></div><div class="blank"></div><div>e) <code>Object.keys(c)</code></div><div class="blank"></div><div>f) por que <code>moedas</code> deveria ser privado?</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Cofre {
+  <span class="k">private</span> moedas: <span class="t">number</span> = <span class="n">0</span>;
+  #codigo: <span class="t">string</span>;
+  constructor(
+    <span class="k">public</span> dono: <span class="t">string</span>,
+    codigo: <span class="t">string</span>,
+  ) {
+    <span class="k">this</span>.#codigo = codigo;
+  }
+  guardar(n: <span class="t">number</span>): <span class="t">void</span> {
+    <span class="k">this</span>.moedas += n;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">21 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 05</span></div>
+  <h2>Parte 2 · Cofre com código</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>cofre.ts</code> com a classe <code>Cofre</code>: <code>dono</code> público, <code>moedas</code> e <code>erros</code> privados, código num <code>#campo</code>.</p>
+<ol><li><code>guardar(v)</code>: soma só valores positivos.</li><li><code>abrir(codigo)</code>: com o código certo, devolve o total e zera; errado, devolve 0 e conta o erro.</li><li>Com 3 erros, o cofre <b>bloqueia</b>: nunca mais abre.</li></ol></div><div class="col"><pre class="term">Cofre da Ana: abriu com R$ 40
+Cofre do Caio: 3 erros, bloqueado
+Código certo agora: R$ 0</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">22 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 05</span></div>
+  <h2>Usuário com senha</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie a classe <code>Usuario</code> com <code>login</code> público e a senha num <code>#campo</code>.</p>
+<p>Métodos: <code>entrar(senha)</code> devolve <code>true</code> ou <code>false</code>; <code>trocar(atual, nova)</code> só troca se a atual estiver certa <b>e</b> a nova for forte; o método <b>privado</b> <code>forte(s)</code> exige 6 letras ou mais e pelo menos um número.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>A senha nunca aparece no <code>Object.keys</code>?</li><li><code>forte</code> é privado?</li></ul></div><div class="col"><pre class="term">Entrar com 1234: true
+Trocar para abc: false
+Trocar para abc123: true
+Entrar com 1234: false
+Entrar com abc123: true</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 06 · Getters, setters e atributos privados</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 05</span><span class="pg">23 / 23</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

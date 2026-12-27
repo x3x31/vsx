@@ -43,6 +43,7 @@ export async function runExample({ lang, files, open, answers = [], size, styles
   }
   if (lang === "html" || lang === "css") return runPage({ files, open, size, styles, net });
   if (lang === "javascript") return runPage({ files, open, size, styles, net, answers, clicks, wait, script: !/\.html?$/i.test(open) });
+  if (lang === "typescript") return runPage({ files, open, size, styles, net, answers, clicks, wait, typescript: true });
   return null; // as outras linguagens entram com as próximas disciplinas
 }
 
@@ -73,7 +74,7 @@ export async function closeRunners() {
  * páginas), como o Executar do vsx, e devolve o texto que aparece na tela e
  * uma foto dela. Nada de fora da aula carrega: a foto sai sempre igual.
  */
-async function runPage({ files, open, size = "520x325", styles = "", net = false, answers = [], clicks = "", wait = 0, script = false }) {
+async function runPage({ files, open, size = "520x325", styles = "", net = false, answers = [], clicks = "", wait = 0, script = false, typescript = false }) {
   const { launchBrowser } = await import(pathToFileURL(resolve(root, "test/helpers.mjs")).href);
   browser ||= await launchBrowser();
   const [width, height] = size.split("x").map(Number);
@@ -123,6 +124,33 @@ async function runPage({ files, open, size = "520x325", styles = "", net = false
         return Runner.prototype.buildScript.call({ readText }, path);
       }, [open, files]);
       await visit(tab, SITE + "__run.html");
+    } else if (typescript) {
+      // a mesma página do Executar do vsx (js/lang-runtime.js); o programa chega por mensagem
+      await visit(tab, SITE + "__vsx/");
+      page = await tab.evaluate(async (path) => {
+        const { languagePage } = await import("/__vsx/js/lang-runtime.js");
+        return languagePage({ id: "typescript", name: "TypeScript e React" }, path);
+      }, open);
+      await visit(tab, SITE + "__run.html");
+      await tab.evaluate(async ([path, all]) => {
+        // vsx.lerArquivo e vsx.salvarArquivo: os arquivos da aula, como o vsx responde (js/run.js)
+        const disk = { ...all };
+        addEventListener("message", ({ data }) => {
+          if (!data?.vsxRun || !data.id) return;
+          const name = data.read ?? data.write;
+          if (data.read !== undefined) postMessage({ vsxFile: data.id, content: name in disk ? new TextEncoder().encode(disk[name]) : null }, "*");
+          else {
+            disk[name] = typeof data.content === "string" ? data.content : new TextDecoder().decode(data.content);
+            postMessage({ vsxFile: data.id }, "*");
+          }
+        });
+        const files = {};
+        for (const name of ["react.js", "react-dom.js", "typescript.js"]) {
+          files[name] = await (await fetch("/__vsx/vendor/langs/" + name)).arrayBuffer();
+        }
+        postMessage({ vsxLang: { files, path, code: all[path], project: all } }, "*");
+        await new Promise((done) => setTimeout(done, 300));
+      }, [open, files]);
     } else await visit(tab, SITE + open);
     // cliques e teclas da aula: "#botao; #botao; input#nome=Ana; #nome Enter"
     for (const step of clicks.split(";").map((c) => c.trim()).filter(Boolean)) {
@@ -135,7 +163,9 @@ async function runPage({ files, open, size = "520x325", styles = "", net = false
     }
     if (wait) await tab.waitForTimeout(Number(wait));
     await tab.evaluate(() => document.fonts.ready);
-    const out = await tab.evaluate((console) => (console ? [...document.querySelectorAll("#out .line")].map((l) => (l.classList.contains("ask") ? `${l.dataset.question} ⟦${l.dataset.answer}⟧` : l.classList.contains("error") && l.textContent.startsWith("Erro: ") ? `⟪${l.textContent}⟫` : l.textContent)).join("\n") : document.body.innerText), script);
+    const out = typescript
+      ? await tab.evaluate(() => [...document.querySelectorAll("#out span")].filter((l) => !l.classList.contains("end")).map((l) => (l.classList.contains("error") && l.textContent.startsWith("Erro") ? `⟪${l.textContent.trimEnd()}⟫` : l.textContent.replace(/\n$/, ""))).join("\n"))
+      : await tab.evaluate((console) => (console ? [...document.querySelectorAll("#out .line")].map((l) => (l.classList.contains("ask") ? `${l.dataset.question} ⟦${l.dataset.answer}⟧` : l.classList.contains("error") && l.textContent.startsWith("Erro: ") ? `⟪${l.textContent}⟫` : l.textContent)).join("\n") : document.body.innerText), script);
     if (queue.length) errors.push(`Sobraram respostas: ${queue.join(", ")}`);
     // o estilo que o CSS tem de dar: "h1 color rgb(46, 52, 119); p.aviso font-size 18px"
     // seletor com espaço vai antes de uma barra: "nav a | color rgb(255, 255, 255)"

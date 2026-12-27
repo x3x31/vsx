@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 07 · Atributos e métodos estáticos · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 07 · Atributos e métodos estáticos</span>
+  <div class="bar-actions">
+    <a href="07-estaticos.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 07</p>
+    <h1>Atributos e métodos estáticos</h1>
+    <div class="rule"></div>
+    <p class="sub">Dados e ações que pertencem à classe inteira, e não a cada objeto.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>ingresso.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 07</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Diferenciar membros <b>de instância</b> de membros <b>estáticos</b> (da classe).</li><li>Criar <b>atributos estáticos</b> para contar e compartilhar dados.</li><li>Escrever <b>métodos estáticos</b>, inclusive <b>fábricas</b> e classes utilitárias.</li><li>Usar <b><code>static readonly</code></b> para constantes.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">2 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Da instância ou da classe?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Até agora, cada atributo era <b>de instância</b>: cada objeto tem o seu. Cada ingresso tem o seu filme e o seu número.</p>
+<p>Alguns dados são da <b>classe inteira</b>: quantos ingressos foram vendidos, o preço da entrada. Guardar isso em cada objeto seria repetir e arriscar valores diferentes.</p>
+<p>Para isso existe <b><code>static</code></b>: o membro pertence à <b>classe</b>, e existe uma vez só, por mais objetos que sejam criados.</p></div><div class="col"><pre class="term">classe Ingresso
+  static vendidos = 3    (um só)
+  static PRECO   = 30    (um só)
+        │
+  ┌─────┼──────────┐
+  #1 Duna  #2 Duna  #3 Up
+  (filme e numero de cada um)</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">3 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Atributo estático</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Declare com <b><code>static</code></b> na frente: <code>static vendidos: number = 0</code>.</p>
+<p>Ele é usado pelo <b>nome da classe</b>, e não pelo <code>this</code>: <code>Ingresso.vendidos</code>. Dentro e fora da classe, é sempre assim.</p>
+<p>O exemplo clássico é o <b>contador de instâncias</b>: o construtor soma 1 a cada <code>new</code>, e o número de cada ingresso sai desse contador.</p></div><div class="col"><pre class=""><span class="k">class</span> Ingresso {
+  <span class="k">static</span> vendidos: <span class="t">number</span> = <span class="n">0</span>;
+  numero: <span class="t">number</span>;
+
+  constructor() {
+    Ingresso.vendidos++;
+    <span class="k">this</span>.numero = Ingresso.vendidos;
+  }
+}
+<span class="k">new</span> Ingresso();
+<span class="k">new</span> Ingresso();
+console.log(Ingresso.vendidos); <span class="c">// 2</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">4 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Não é do objeto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um membro estático <b>não existe no objeto</b>. Escrever <code>a.vendidos</code> é um engano: o compilador recusa e já sugere o jeito certo.</p>
+<p>No vsx, que não confere os tipos, <code>a.vendidos</code> roda e dá <code>undefined</code>, porque o objeto não tem esse atributo.</p></div><div class="col"><pre class=""><span class="k">const</span> a = <span class="k">new</span> Ingresso();
+console.log(a.vendidos);</pre>
+<pre class="term">error TS2576: Property 'vendidos'
+does not exist on type 'Ingresso'.
+Did you mean to access the static
+member 'Ingresso.vendidos' instead?</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">5 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Método estático</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>método estático</b> também é da classe: <code>Ingresso.precoDe(true)</code>. Ele é chamado <b>sem criar objeto nenhum</b>.</p>
+<p>Por isso, ele **não tem <code>this</code>** de objeto: só pode usar o que recebe nos parâmetros e os outros membros estáticos.</p>
+<p>Use para ações que não dependem de um objeto, como calcular um preço a partir de uma regra.</p></div><div class="col"><pre class=""><span class="k">class</span> Ingresso {
+  <span class="k">static</span> <span class="k">readonly</span> PRECO = <span class="n">30</span>;
+
+  <span class="k">static</span> precoDe(m: <span class="t">boolean</span>): <span class="t">number</span> {
+    <span class="k">const</span> p = Ingresso.PRECO;
+    <span class="k">return</span> m ? p / <span class="n">2</span> : p;
+  }
+}
+
+Ingresso.precoDe(<span class="n">true</span>);   <span class="c">// 15</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">6 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Constantes com static readonly</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b><code>readonly</code></b> quer dizer <b>só de leitura</b>: depois de receber o valor, o atributo não muda mais.</p>
+<p>Junto com <code>static</code>, vira uma <b>constante da classe</b>: <code>static readonly PRECO = 30</code>. Por costume, o nome das constantes vai <b>em maiúsculas</b>.</p>
+<p>O compilador recusa qualquer tentativa de mudar o valor.</p></div><div class="col"><pre class=""><span class="k">class</span> Ingresso {
+  <span class="k">static</span> <span class="k">readonly</span> PRECO = <span class="n">30</span>;
+}
+Ingresso.PRECO = <span class="n">10</span>;</pre>
+<pre class="term">error TS2540: Cannot assign to
+'PRECO' because it is a read-only
+property.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">7 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Fábrica estática</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>fábrica</b> é um método estático que <b>cria e devolve</b> um objeto já configurado. O nome conta qual tipo de objeto sai.</p>
+<p><code>Ingresso.deMeia("Duna")</code> é mais claro que <code>new Ingresso("Duna", true)</code>: quem lê não precisa saber o que é aquele <code>true</code>.</p>
+<p>A fábrica chama o <code>new</code> por dentro.</p></div><div class="col"><pre class=""><span class="k">class</span> Ingresso {
+  constructor(
+    <span class="k">public</span> filme: <span class="t">string</span>,
+    <span class="k">public</span> meia: <span class="t">boolean</span> = <span class="n">false</span>,
+  ) {}
+
+  <span class="k">static</span> deMeia(f: <span class="t">string</span>): Ingresso {
+    <span class="k">return</span> <span class="k">new</span> Ingresso(f, <span class="n">true</span>);
+  }
+}
+<span class="k">const</span> b = Ingresso.deMeia(<span class="s">"Duna"</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">8 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Classe utilitária</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>classe utilitária</b> só tem membros estáticos: é um lugar para guardar funções parecidas, sem nunca criar objeto.</p>
+<p>Você já usa uma: <b><code>Math</code></b>. Ninguém escreve <code>new Math()</code>; usa <code>Math.max(...)</code>, <code>Math.round(...)</code> e a constante <code>Math.PI</code>.</p>
+<p>Cuidado para não abusar: se a classe guarda <b>estado de cada coisa</b>, ela deve ter instâncias.</p></div><div class="col"><pre class=""><span class="k">class</span> Temperatura {
+  <span class="k">static</span> paraF(c: <span class="t">number</span>): <span class="t">number</span> {
+    <span class="k">return</span> c * <span class="n">1.8</span> + <span class="n">32</span>;
+  }
+  <span class="k">static</span> paraC(f: <span class="t">number</span>): <span class="t">number</span> {
+    <span class="k">return</span> (f - <span class="n">32</span>) / <span class="n">1.8</span>;
+  }
+}
+
+Temperatura.paraF(<span class="n">25</span>);   <span class="c">// 77</span>
+Math.max(<span class="n">3</span>, <span class="n">9</span>, <span class="n">4</span>);       <span class="c">// 9</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">9 / 23</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 07</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Membro de instância</b></td><td>cada objeto tem o seu: <code>this.filme</code></td></tr><tr><td><b><code>static</code></b></td><td>o membro é da classe: um só para todos</td></tr><tr><td><b>Atributo estático</b></td><td>dado da classe: <code>Ingresso.vendidos</code></td></tr><tr><td><b>Método estático</b></td><td>ação da classe, sem objeto e sem <code>this</code></td></tr><tr><td><b><code>readonly</code></b></td><td>só de leitura: não muda depois do valor inicial</td></tr><tr><td><b>Constante da classe</b></td><td><code>static readonly PRECO = 30</code></td></tr><tr><td><b>Fábrica</b></td><td>método estático que cria e devolve um objeto</td></tr><tr><td><b>Classe utilitária</b></td><td>só membros estáticos, como <code>Math</code></td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">10 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 07</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>static</h4> <p>· da classe, não do objeto</p></div></div><div class="srow"><div class="node"><h4>Atributo</h4><p><code>static vendidos = 0</code></p><p>um só</p></div><div class="node"><h4>Usar</h4><p><code>Ingresso.vendidos</code></p><p>pelo nome da classe</p></div><div class="node"><h4>Constante</h4><p><code>static readonly PRECO</code></p><p>não muda</p></div></div><div class="srow"><div class="node"><h4>Método</h4><p><code>static precoDe(m)</code></p><p>sem <code>this</code></p></div><div class="node"><h4>Fábrica</h4><p><code>Ingresso.deMeia("Duna")</code></p><p>cria o objeto</p></div><div class="node"><h4>Utilitária</h4><p><code>Math.max(...)</code></p><p>sem <code>new</code></p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">11 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 07</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Pelo objeto</h4><p><code>a.vendidos</code></p><p>use <code>Ingresso.vendidos</code></p></div><div class="node"><h4>this no estático</h4><p>não há objeto</p><p>use parâmetros</p></div><div class="node"><h4>Tudo estático</h4><p>perde os objetos</p><p>só para utilitárias</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">12 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 07</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula07</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">#1 Duna: R$ 30
+#2 Duna: R$ 15
+#3 Up: R$ 30
+Vendidos: 3
+Meia: 15</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">13 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Dois membros estáticos, o contador e a constante do preço, e um atributo de instância, o número.</p></div><div class="col"><pre><span class="k">class</span> Ingresso {
+  <span class="c">// da classe: um valor só, para todos</span>
+  <span class="k">static</span> vendidos: <span class="t">number</span> = <span class="n">0</span>;
+  <span class="k">static</span> <span class="k">readonly</span> PRECO = <span class="n">30</span>;
+
+  numero: <span class="t">number</span>;   <span class="c">// de cada objeto</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">14 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Cada <code>new</code> soma 1 no contador da classe, e o ingresso guarda esse valor como o seu número.</p></div><div class="col"><pre>constructor(
+  <span class="k">public</span> filme: <span class="t">string</span>,
+  <span class="k">public</span> meia: <span class="t">boolean</span> = <span class="n">false</span>,
+) {
+  Ingresso.vendidos++;
+  <span class="k">this</span>.numero = Ingresso.vendidos;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">15 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>valor</code> é de instância e chama o método estático <code>precoDe</code>, que só usa o parâmetro e a constante.</p></div><div class="col"><pre>valor(): <span class="t">number</span> {
+  <span class="k">return</span> Ingresso.precoDe(<span class="k">this</span>.meia);
+}
+
+<span class="c">// método da classe: não usa this</span>
+<span class="k">static</span> precoDe(m: <span class="t">boolean</span>): <span class="t">number</span> {
+  <span class="k">const</span> p = Ingresso.PRECO;
+  <span class="k">return</span> m ? p / <span class="n">2</span> : p;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">16 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A fábrica <code>deMeia</code> cria um ingresso de meia-entrada.</p></div><div class="col"><pre>  <span class="c">// fábrica: outro jeito de criar</span>
+  <span class="k">static</span> deMeia(f: <span class="t">string</span>): Ingresso {
+    <span class="k">return</span> <span class="k">new</span> Ingresso(f, <span class="n">true</span>);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">17 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Três ingressos, um deles pela fábrica. Os números saem 1, 2 e 3.</p></div><div class="col"><pre><span class="k">const</span> a = <span class="k">new</span> Ingresso(<span class="s">"Duna"</span>);
+<span class="k">const</span> b = Ingresso.deMeia(<span class="s">"Duna"</span>);
+<span class="k">const</span> c = <span class="k">new</span> Ingresso(<span class="s">"Up"</span>);
+
+<span class="k">for</span> (<span class="k">const</span> i <span class="k">of</span> [a, b, c]) {
+  <span class="k">const</span> n = <span class="s">`#${i.numero} ${i.filme}`</span>;
+  console.log(<span class="s">`${n}: R$ ${i.valor()}`</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">18 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O total e o preço da meia, lidos pela classe, sem objeto nenhum.</p></div><div class="col"><pre><span class="k">const</span> total = Ingresso.vendidos;
+<span class="k">const</span> meia = Ingresso.precoDe(<span class="n">true</span>);
+console.log(<span class="s">"Vendidos:"</span>, total);
+console.log(<span class="s">"Meia:"</span>, meia);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">19 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 07</span></div>
+  <h2>Parte 1 · O que aparece? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com a classe ao lado, rode: <code>a</code> e <code>b</code> novos; <code>a.somar()</code> duas vezes e <code>b.somar()</code> uma vez.</p>
+<div class="fill"><div>a) <code>a.valor</code></div><div class="blank"></div><div>b) <code>b.valor</code></div><div class="blank"></div><div>c) <code>Contador.total</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Contador {
+  <span class="k">static</span> total = <span class="n">0</span>;
+  valor = <span class="n">0</span>;
+
+  somar(): <span class="t">void</span> {
+    <span class="k">this</span>.valor++;
+    Contador.total++;
+  }
+  <span class="k">static</span> zerar(): <span class="t">void</span> {
+    Contador.total = <span class="n">0</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">20 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 07</span></div>
+  <h2>Parte 1 · O que aparece? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue: agora rode <code>Contador.zerar()</code>.</p>
+<div class="fill"><div>d) <code>Contador.total</code></div><div class="blank"></div><div>e) <code>a.valor</code></div><div class="blank"></div><div>f) <code>a.total</code> no <code>tsc</code> e no vsx</div><div class="blank"></div><div>g) <code>zerar</code> poderia usar <code>this.valor</code>?</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Contador {
+  <span class="k">static</span> total = <span class="n">0</span>;
+  valor = <span class="n">0</span>;
+
+  somar(): <span class="t">void</span> {
+    <span class="k">this</span>.valor++;
+    Contador.total++;
+  }
+  <span class="k">static</span> zerar(): <span class="t">void</span> {
+    Contador.total = <span class="n">0</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">21 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 07</span></div>
+  <h2>Parte 2 · Classe utilitária Conversor</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>conversor.ts</code> com a classe <code>Conversor</code>, só com membros estáticos.</p>
+<ol><li><code>paraF(c)</code> e <code>paraMilhas(km)</code> (1 km = 0,621371 milha).</li><li><code>cotacao</code> (começa 5) e <code>paraDolar(reais)</code>.</li><li><code>usos</code>: quantas conversões já foram feitas.</li></ol>
+<p>Mude a cotação para 5,5 e converta de novo.</p></div><div class="col"><pre class="term">25 °C = 77 °F
+10 km = 6.21 milhas
+R$ 100 = US$ 20.00
+Cotação 5.5: US$ 18.18
+Conversões: 4</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">22 / 23</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 07</span></div>
+  <h2>Senhas de atendimento</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Classe <code>Senha</code> com o <code>codigo</code> (<code>N001</code>, <code>P001</code>) e, estáticos, dois contadores (normal e prioritária) e a <code>fila</code>.</p>
+<p><code>Senha.gerar(prioritaria)</code> cria e põe na fila. <code>Senha.chamar()</code> tira a primeira <b>prioritária</b>, ou a primeira normal.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Os contadores são estáticos?</li><li>Ninguém usa <code>new Senha</code> fora da classe?</li></ul></div><div class="col"><pre class="term">Geradas: N001, N002, P001, N003
+Chamando: P001
+Chamando: N001
+Na fila: 2</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 08 · Herança e reutilização de código</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 07</span><span class="pg">23 / 23</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

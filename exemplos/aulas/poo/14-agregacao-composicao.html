@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 14 · Agregação e composição · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 14 · Agregação e composição</span>
+  <div class="bar-actions">
+    <a href="14-agregacao-composicao.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 14</p>
+    <h1>Agregação e composição</h1>
+    <div class="rule"></div>
+    <p class="sub">Objetos feitos de outros objetos: quando a parte vive sozinha e quando ela pertence ao todo.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>clube.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 14</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Reconhecer a relação <b>todo e parte</b> ("tem um").</li><li>Diferenciar <b>agregação</b> de <b>composição</b>.</li><li>Escrever cada uma em TypeScript: a parte <b>vem de fora</b> ou é <b>criada dentro</b>.</li><li>Preferir <b>composição a herança</b> quando a relação é "tem um".</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">2 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>O todo e as partes</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na aula passada, objetos se <b>conheciam</b>. Agora, um objeto é <b>feito de</b> outros: o clube <b>tem</b> quadras, o time <b>tem</b> jogadores, o pedido <b>tem</b> itens.</p>
+<p>É a relação <b>todo e parte</b> ("tem um"), um tipo especial de associação, com duas formas:</p>
+<ul><li><b>Agregação</b>: a parte existe <b>por conta própria</b> e pode estar em vários todos.</li><li><b>Composição</b>: a parte <b>pertence</b> ao todo e acaba junto com ele.</li></ul></div><div class="col"><pre class="term">  Agregação (a parte vive sozinha)
+  Time ◇──── Jogador
+  o jogador troca de time
+
+  Composição (a parte é do todo)
+  Pedido ◆──── Item
+  o item não existe sem o pedido</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">3 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Agregação: a parte vem de fora</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na <b>agregação</b> (de agregar, juntar), o todo <b>recebe</b> partes que já existiam. Quem cria o jogador é o programa, e o time só guarda a <b>referência</b>.</p>
+<p>O mesmo jogador pode estar no time e na seleção ao mesmo tempo. Se o time acabar, o jogador <b>continua existindo</b>.</p></div><div class="col"><pre class=""><span class="k">class</span> Jogador {
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>) {}
+}
+<span class="k">class</span> Time {
+  jogadores: Jogador[] = [];
+  contratar(j: Jogador): <span class="t">void</span> {
+    <span class="k">this</span>.jogadores.push(j);
+  }
+}
+<span class="k">const</span> ze = <span class="k">new</span> Jogador(<span class="s">"Zé"</span>);
+time.contratar(ze);
+selecao.contratar(ze);  <span class="c">// o mesmo Zé</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">4 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Composição: o todo cria as partes</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na <b>composição</b> (de compor, formar), o todo <b>cria</b> as próprias partes, com <code>new</code> dentro dele. Ninguém de fora tem a referência.</p>
+<p>A parte não tem vida própria: quando o pedido some, os itens <b>somem junto</b>.</p>
+<p>O método recebe só os <b>dados</b> (<code>nome</code>, <code>preco</code>), não o objeto pronto.</p></div><div class="col"><pre class=""><span class="k">class</span> Item {
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>,
+              <span class="k">public</span> preco: <span class="t">number</span>) {}
+}
+<span class="k">class</span> Pedido {
+  <span class="k">private</span> itens: Item[] = [];
+  adicionar(nome: <span class="t">string</span>,
+            preco: <span class="t">number</span>): <span class="t">void</span> {
+    <span class="k">const</span> i = <span class="k">new</span> Item(nome, preco);
+    <span class="k">this</span>.itens.push(i);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">5 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Como saber qual é</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Faça duas perguntas sobre a parte:</p>
+<ol><li>Ela <b>faz sentido sozinha</b>, fora do todo?</li><li>Ela pode estar em <b>dois todos</b> ao mesmo tempo?</li></ol>
+<p>Se a resposta for <b>sim</b>, é agregação. Se for <b>não</b>, é composição. Na dúvida, pense no que acontece com a parte quando o todo é apagado.</p></div><div class="col"><table><tr><th>Todo · parte</th><th>Sozinha?</th><th>Relação</th></tr><tr><td>Time · jogador</td><td>sim</td><td>agregação</td></tr><tr><td>Turma · aluno</td><td>sim</td><td>agregação</td></tr><tr><td>Pedido · item</td><td>não</td><td>composição</td></tr><tr><td>Casa · cômodo</td><td>não</td><td>composição</td></tr><tr><td>Livro · capítulo</td><td>não</td><td>composição</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">6 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Proteger as partes</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na composição, o todo é o <b>dono</b> das partes. Por isso elas ficam <code>private</code>, e o todo não entrega a lista original.</p>
+<p>Para mostrar as partes, devolva uma <b>cópia</b>: <code>[...this.itens]</code> usa o <b>espalhamento</b> (<code>...</code>) para criar um array novo com os mesmos elementos.</p>
+<p>Quem recebe a cópia pode mexer nela à vontade: o pedido não muda.</p></div><div class="col"><pre class=""><span class="k">class</span> Pedido {
+  <span class="k">private</span> itens: Item[] = [];
+  <span class="k">get</span> lista(): Item[] {
+    <span class="k">return</span> [...<span class="k">this</span>.itens];  <span class="c">// cópia</span>
+  }
+}
+<span class="k">const</span> l = pedido.lista;
+l.push(<span class="k">new</span> Item(<span class="s">"Bolo"</span>, <span class="n">9</span>));
+console.log(pedido.lista.length);</pre>
+<pre class="term">2</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">7 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Nos diagramas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na <b>UML</b> (a linguagem dos diagramas de classes), as duas aparecem como uma linha com um <b>losango</b> do lado do todo.</p>
+<ul><li>Losango <b>vazio</b> ◇: agregação.</li><li>Losango <b>cheio</b> ◆: composição.</li></ul>
+<p>O losango fica sempre encostado no <b>todo</b>, e a multiplicidade vai na ponta da parte.</p></div><div class="col"><pre class="term">  ┌────────┐      ┌─────────┐
+  │ Clube  │◆────*│ Quadra  │
+  └────────┘      └─────────┘
+       ◇
+       │ *
+  ┌────────┐
+  │ Socio  │
+  └────────┘</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">8 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Composição em vez de herança</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Herança é a relação <b>"é um"</b>: o gerente <b>é um</b> funcionário. Composição é <b>"tem um"</b>: o carro <b>tem um</b> motor.</p>
+<p><code>class Carro extends Motor</code> seria errado: carro não é motor. O carro <b>tem</b> um motor e <b>pede</b> a ele o trabalho: é <b>delegar</b>.</p>
+<p>Regra prática: <b>prefira composição a herança</b>. Trocar uma parte é mais fácil do que trocar a mãe.</p></div><div class="col"><pre class=""><span class="k">class</span> Motor {
+  ligar() { <span class="k">return</span> <span class="s">"vrum"</span>; }
+}
+<span class="k">class</span> Carro {
+  <span class="k">private</span> motor = <span class="k">new</span> Motor();
+  ligar(): <span class="t">string</span> {
+    <span class="c">// delega o trabalho ao motor</span>
+    <span class="k">return</span> <span class="k">this</span>.motor.ligar();
+  }
+}
+<span class="k">const</span> c = <span class="k">new</span> Carro();
+console.log(c.ligar());   <span class="c">// vrum</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">9 / 25</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 14</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Todo e parte</b></td><td>um objeto feito de outros; a relação "tem um"</td></tr><tr><td><b>Agregação</b></td><td>a parte vem de fora e vive sozinha (◇)</td></tr><tr><td><b>Composição</b></td><td>o todo cria a parte, que acaba junto com ele (◆)</td></tr><tr><td>**Espalhamento <code>...</code>**</td><td><code>[...lista]</code>: um array novo com os mesmos elementos</td></tr><tr><td><b>Delegar</b></td><td>passar o trabalho para a parte: <code>this.motor.ligar()</code></td></tr><tr><td><b>"É um" e "tem um"</b></td><td>herança e composição</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">10 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 14</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Todo e parte</h4> <p>· a relação "tem um"</p></div></div><div class="srow"><div class="node"><h4>Agregação</h4><p>a parte vem de fora</p><p><code>contratar(j: Jogador)</code></p></div><div class="node"><h4>Vive sozinha</h4><p>pode estar em dois todos</p><p>losango vazio ◇</p></div></div><div class="srow"><div class="node"><h4>Composição</h4><p>o todo cria a parte</p><p><code>new Item(...)</code> dentro</p></div><div class="node"><h4>Acaba junto</h4><p><code>private</code> e cópia</p><p>losango cheio ◆</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">11 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 14</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Escolher</h4> <p>· perguntas sobre a parte</p></div></div><div class="srow"><div class="node"><h4>Faz sentido sozinha?</h4><p>sim: agregação</p><p>não: composição</p></div><div class="node"><h4>"É um" ou "tem um"?</h4><p>é um: herança</p><p>tem um: composição</p></div><div class="node"><h4>Na dúvida</h4><p>prefira composição</p><p>e delegue</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">12 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 14</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula14</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Quadra 1: Ana
+Quadra inexistente
+Azul: 2 quadras, 2 sócios
+Verde: 3 quadras, 2 sócios
+Azul: 0 quadras, 0 sócios
+Continuam: Ana, Leo</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">13 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (1/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O sócio e a quadra são as partes. A quadra guarda quem a reservou.</p></div><div class="col"><pre><span class="k">class</span> Socio {
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>) {}
+}
+
+<span class="k">class</span> Quadra {
+  reservas: <span class="t">string</span>[] = [];
+  constructor(<span class="k">public</span> numero: <span class="t">number</span>) {}
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">14 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (2/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O clube tem as duas relações: quadras por <b>composição</b> (<code>private</code>) e sócios por <b>agregação</b>.</p></div><div class="col"><pre><span class="k">class</span> Clube {
+  <span class="c">// composição: o clube cria as quadras</span>
+  <span class="k">private</span> quadras: Quadra[] = [];
+  <span class="c">// agregação: os sócios vêm de fora</span>
+  socios: Socio[] = [];</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">15 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (3/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Composição: o próprio clube <b>cria</b> as quadras, com <code>new</code>, no construtor.</p></div><div class="col"><pre>constructor(
+  <span class="k">public</span> nome: <span class="t">string</span>,
+  total: <span class="t">number</span>,
+) {
+  <span class="k">for</span> (<span class="k">let</span> i = <span class="n">1</span>; i &lt;= total; i++) {
+    <span class="k">this</span>.quadras.push(<span class="k">new</span> Quadra(i));
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">16 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (4/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Agregação: <code>associar</code> recebe um sócio que já existe. <code>reservar</code> usa uma quadra do clube.</p></div><div class="col"><pre>associar(s: Socio): <span class="t">void</span> {
+  <span class="k">this</span>.socios.push(s);
+}
+
+reservar(
+  n: <span class="t">number</span>, s: Socio,
+): <span class="t">string</span> {
+  <span class="k">const</span> q = <span class="k">this</span>.quadras[n - <span class="n">1</span>];
+  <span class="k">if</span> (!q) <span class="k">return</span> <span class="s">"Quadra inexistente"</span>;
+  q.reservas.push(s.nome);
+  <span class="k">return</span> <span class="s">`Quadra ${n}: ${s.nome}`</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">17 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (5/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O resumo conta as partes de cada tipo.</p></div><div class="col"><pre>resumo(): <span class="t">string</span> {
+  <span class="k">const</span> n = <span class="k">this</span>.nome;
+  <span class="k">const</span> q = <span class="k">this</span>.quadras.length;
+  <span class="k">const</span> s = <span class="k">this</span>.socios.length;
+  <span class="k">return</span> <span class="s">`${n}: ${q} quadras, `</span>
+    + <span class="s">`${s} sócios`</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">18 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (6/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Fechar o clube: as quadras somem junto; os sócios são devolvidos, porque continuam existindo.</p></div><div class="col"><pre>  fechar(): Socio[] {
+    <span class="k">this</span>.quadras = [];   <span class="c">// somem junto</span>
+    <span class="k">const</span> livres = <span class="k">this</span>.socios;
+    <span class="k">this</span>.socios = [];
+    <span class="k">return</span> livres;       <span class="c">// continuam</span>
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">19 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (7/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os sócios são criados <b>fora</b> dos clubes, e os mesmos dois estão nos dois.</p></div><div class="col"><pre><span class="k">const</span> ana = <span class="k">new</span> Socio(<span class="s">"Ana"</span>);
+<span class="k">const</span> leo = <span class="k">new</span> Socio(<span class="s">"Leo"</span>);
+
+<span class="k">const</span> azul = <span class="k">new</span> Clube(<span class="s">"Azul"</span>, <span class="n">2</span>);
+<span class="k">const</span> verde = <span class="k">new</span> Clube(<span class="s">"Verde"</span>, <span class="n">3</span>);
+azul.associar(ana);
+azul.associar(leo);
+verde.associar(ana); <span class="c">// a mesma Ana</span>
+verde.associar(leo);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">20 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (8/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A quadra 3 do Azul não existe: ele só criou duas.</p></div><div class="col"><pre>console.log(azul.reservar(<span class="n">1</span>, ana));
+console.log(azul.reservar(<span class="n">3</span>, leo));
+console.log(azul.resumo());
+console.log(verde.resumo());</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">21 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (9/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O Azul ficou vazio, mas Ana e Leo continuam: ainda estão no Verde.</p></div><div class="col"><pre><span class="k">const</span> livres = azul.fechar();
+console.log(azul.resumo());
+<span class="k">const</span> nomes = livres.map((s) =&gt; s.nome);
+<span class="k">const</span> txt = nomes.join(<span class="s">", "</span>);
+console.log(<span class="s">"Continuam: "</span> + txt);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">22 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 14</span></div>
+  <h2>Parte 1 · Agregação ou composição?</h2>
+  <div class="body"><p>Para cada par <b>todo · parte</b>, diga se é agregação ou composição, e por quê.</p>
+<div class="fill"><div>a) Playlist · música</div><div class="blank"></div><div>b) Prédio · apartamento</div><div class="blank"></div><div>c) Empresa · funcionário</div><div class="blank"></div><div>d) Nota fiscal · linha da nota</div><div class="blank"></div><div>e) Corpo · coração</div><div class="blank"></div><div>f) Biblioteca · livro</div><div class="blank"></div><div>g) <code>class Bolo extends Forno</code>: está certo?</div><div class="blank"></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">23 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 14</span></div>
+  <h2>Parte 2 · Álbum de fotos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>album.ts</code>. Uma <code>Foto</code> (nome do arquivo) pode estar em vários <code>Album</code>: é <b>agregação</b>.</p>
+<ol><li>O álbum tem <code>adicionar(f)</code>, <code>remover(f)</code> e <code>total()</code>. Crie três fotos e dois álbuns que dividem a <code>praia.jpg</code>.</li><li>Conte em quantos álbuns a <code>praia.jpg</code> está e remova-a da Viagem.</li></ol></div><div class="col"><pre class="term">Viagem: 3 fotos
+Família: 2 fotos
+praia.jpg está em 2 álbuns
+Viagem sem praia.jpg: 2 fotos</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">24 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 14</span></div>
+  <h2>Montar um computador</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <code>Computador</code> <b>cria</b> seu <code>Processador</code>, <code>Memoria</code> e <code>Disco</code> a partir de números (<b>composição</b>) e <b>recebe</b> periféricos prontos (<b>agregação</b>).</p>
+<p><code>ficha()</code> delega a cada peça o seu texto. O mesmo mouse fica nos dois.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>As peças internas são <code>private</code> e criadas com <code>new</code> dentro?</li><li>O mouse foi criado fora dos dois computadores?</li></ul></div><div class="col"><pre class="term">Gamer: 8 núcleos, 32 GB, 1000 GB
+Periféricos: Mouse, Teclado
+Escritório: 4 núcleos, 8 GB, 256 GB
+Periféricos: Mouse</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 15 · Coleções de objetos</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 14</span><span class="pg">25 / 25</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

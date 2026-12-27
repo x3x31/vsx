@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 02 · Atributos, métodos e propriedades · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 02 · Atributos, métodos e propriedades</span>
+  <div class="bar-actions">
+    <a href="02-atributos-metodos.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 02</p>
+    <h1>Atributos, métodos e propriedades</h1>
+    <div class="rule"></div>
+    <p class="sub">O que cada objeto guarda (o estado), o que ele faz (as ações) e como acessar tudo com o ponto.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>celular.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 02</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Declarar <b>atributos</b> com tipo, valor inicial e como <b>opcionais</b>.</li><li>Explicar o que é o <b>estado</b> de um objeto.</li><li>Escrever <b>métodos</b> que mudam o estado e métodos que só consultam.</li><li>Acessar as <b>propriedades</b> de um objeto com o ponto.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">2 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Atributos: o estado do objeto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Atributo</b> é um dado que <b>cada objeto</b> guarda: o modelo do celular, a bateria, os apps abertos. Também se diz <b>campo</b>.</p>
+<p>O conjunto dos valores dos atributos num momento é o <b>estado</b> do objeto. Quando a bateria cai de 100 para 70, o estado do celular mudou.</p>
+<p>Dois celulares da mesma classe têm os <b>mesmos</b> atributos, mas cada um com os <b>seus</b> valores.</p></div><div class="col"><pre class="term">classe Celular
+  modelo, bateria, apps
+
+cel1 (estado agora)
+  modelo  = "Moto G"
+  bateria = 70
+  apps    = ["WhatsApp"]
+
+cel2 (estado agora)
+  modelo  = "iPhone"
+  bateria = 100
+  apps    = []</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">3 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Declarar com tipo e valor inicial</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No TypeScript, cada atributo é <b>declarado</b> no corpo da classe, com o <b>tipo</b> depois dos dois-pontos.</p>
+<p>O atributo pode já começar com um <b>valor inicial</b> na declaração: <code>bateria: number = 100</code>. Assim, o construtor não precisa repetir esse valor.</p>
+<p>Um array vazio também é um valor inicial: <code>apps: string[] = []</code> (um array de textos que começa sem nada).</p></div><div class="col"><pre class=""><span class="k">class</span> Celular {
+  modelo: <span class="t">string</span>;
+  bateria: <span class="t">number</span> = <span class="n">100</span>;
+  apps: <span class="t">string</span>[] = [];
+
+  constructor(modelo: <span class="t">string</span>) {
+    <span class="k">this</span>.modelo = modelo;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">4 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Atributo opcional</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com o <b><code>?</code></b> depois do nome, o atributo é <b>opcional</b>: pode ficar sem valor, e aí vale <b><code>undefined</code></b> (indefinido, sem valor).</p>
+<p>Sem o <code>?</code> e sem valor inicial nem no construtor, o compilador reclama: ele exige que todo atributo comece com um valor.</p>
+<p>O tipo de um atributo opcional é, na prática, <code>string | undefined</code>: o texto <b>ou</b> nada.</p></div><div class="col"><pre class=""><span class="k">class</span> Celular {
+  modelo: <span class="t">string</span>;
+  dono?: <span class="t">string</span>;   <span class="c">// opcional</span>
+  cor: <span class="t">string</span>;     <span class="c">// sem valor</span>
+}</pre>
+<pre class="term">$ tsc celular.ts
+error TS2564: Property 'cor' has no
+initializer and is not definitely
+assigned in the constructor.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">5 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Métodos: as ações</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Método</b> é uma função que fica dentro da classe: é o que o objeto <b>sabe fazer</b>. Escreve-se sem a palavra <code>function</code>.</p>
+<p>Os métodos costumam ser de dois tipos:</p>
+<ul><li><b>Comandos</b>: mudam o estado e não devolvem nada (tipo de retorno <b><code>void</code></b>, vazio).</li><li><b>Consultas</b>: não mudam nada e devolvem uma resposta.</li></ul></div><div class="col"><pre class=""><span class="k">class</span> Lampada {
+  ligada: <span class="t">boolean</span> = <span class="n">false</span>;
+
+  <span class="c">// comando: muda o estado</span>
+  ligar(): <span class="t">void</span> {
+    <span class="k">this</span>.ligada = <span class="n">true</span>;
+  }
+
+  <span class="c">// consulta: só responde</span>
+  estaLigada(): <span class="t">boolean</span> {
+    <span class="k">return</span> <span class="k">this</span>.ligada;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">6 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Um método chama outro</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Dentro de um método, <b><code>this.outro()</code></b> chama outro método do <b>mesmo</b> objeto. Assim, uma regra fica escrita em um lugar só.</p>
+<p>No exemplo da aula, <code>abrir</code> registra o app e chama <code>gastar(15)</code>; <code>status</code> pergunta a <code>fraco()</code> antes de montar o texto.</p>
+<p>O tipo de retorno é conferido pelo compilador: um método <code>: boolean</code> que devolve um texto dá erro.</p></div><div class="col"><pre class="">abrir(app: <span class="t">string</span>): <span class="t">void</span> {
+  <span class="k">this</span>.apps.push(app);
+  <span class="k">this</span>.gastar(<span class="n">15</span>);
+}
+
+fraco(): <span class="t">boolean</span> {
+  <span class="k">return</span> <span class="s">"sim"</span>;   <span class="c">// erro de tipo</span>
+}</pre>
+<pre class="term">error TS2322: Type 'string' is not
+assignable to type 'boolean'.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">7 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Propriedades e o ponto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Propriedade</b> é o que se acessa com o <b>ponto</b>: atributos (<code>cel.bateria</code>) e métodos (<code>cel.status()</code>). Muitas vezes, é sinônimo de atributo.</p>
+<p>Um atributo <b>público</b> (o padrão) pode ser lido e mudado de fora da classe. Na Aula 05, você vai protegê-los.</p>
+<p><b><code>Object.keys(obj)</code></b> lista só os atributos: os métodos ficam <b>na classe</b>, uma vez só.</p></div><div class="col"><pre class=""><span class="k">const</span> cel = <span class="k">new</span> Celular(<span class="s">"Moto G"</span>);
+
+cel.bateria = <span class="n">50</span>;          <span class="c">// muda</span>
+console.log(cel.bateria);  <span class="c">// 50</span>
+console.log(cel.status()); <span class="c">// chama</span>
+
+<span class="k">const</span> chaves = Object.keys(cel);
+<span class="c">// ["bateria", "apps", "modelo"]</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">8 / 22</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 02</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Atributo (campo)</b></td><td>um dado guardado em cada objeto</td></tr><tr><td><b>Estado</b></td><td>os valores dos atributos num momento</td></tr><tr><td><b>Valor inicial</b></td><td>o valor com que o atributo começa: <code>bateria: number = 100</code></td></tr><tr><td>**Opcional (<code>?</code>)**</td><td>o atributo pode ficar sem valor (<code>undefined</code>)</td></tr><tr><td><b>Método</b></td><td>uma ação do objeto: função dentro da classe</td></tr><tr><td><b><code>void</code></b></td><td>o método não devolve nada</td></tr><tr><td><b>Propriedade</b></td><td>o que se acessa com o ponto: atributos e métodos</td></tr><tr><td><b>Público</b></td><td>pode ser lido e mudado de fora da classe (o padrão)</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">9 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 02</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Objeto</h4> <p>· dados + ações</p></div></div><div class="srow"><div class="node"><h4>Atributo</h4><p><code>bateria: number = 100;</code></p><p>o estado</p></div><div class="node"><h4>Opcional</h4><p><code>dono?: string;</code></p><p>pode ser <code>undefined</code></p></div><div class="node"><h4>Array</h4><p><code>apps: string[] = [];</code></p><p>começa vazio</p></div></div><div class="srow"><div class="node"><h4>Comando</h4><p><code>gastar(p: number): void</code></p><p>muda o estado</p></div><div class="node"><h4>Consulta</h4><p><code>fraco(): boolean</code></p><p>só responde</p></div><div class="node"><h4>Acesso</h4><p><code>cel.bateria</code>, <code>cel.status()</code></p><p>com o ponto</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">10 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 02</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>Sem valor inicial</h4><p>o <code>tsc</code> reclama</p><p>inicie ou use <code>?</code></p></div><div class="node"><h4>Esqueceu o this</h4><p><code>bateria -= 10</code> não acha</p><p><code>this.bateria</code></p></div><div class="node"><h4>Esqueceu os ( )</h4><p><code>cel.status</code> não chama</p><p><code>cel.status()</code></p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">11 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 02</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula02</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Moto G: 70%
+Moto G: 10% (carregue)
+WhatsApp, TikTok
+Moto G: 100% Bia
+bateria, apps, modelo, dono</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">12 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os atributos com tipo: <code>bateria</code> e <code>apps</code> já começam com valor; <code>dono</code> é opcional. O construtor só precisa guardar o modelo.</p></div><div class="col"><pre><span class="k">class</span> Celular {
+  <span class="c">// atributos: o estado do objeto</span>
+  modelo: <span class="t">string</span>;
+  bateria: <span class="t">number</span> = <span class="n">100</span>;
+  apps: <span class="t">string</span>[] = [];
+  dono?: <span class="t">string</span>;   <span class="c">// opcional</span>
+
+  constructor(modelo: <span class="t">string</span>) {
+    <span class="k">this</span>.modelo = modelo;
+  }</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">13 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Dois <b>comandos</b>: <code>abrir</code> guarda o app e chama <code>gastar</code>, que diminui a bateria sem deixar passar de 0.</p></div><div class="col"><pre><span class="c">// métodos que mudam o estado</span>
+abrir(app: <span class="t">string</span>): <span class="t">void</span> {
+  <span class="k">this</span>.apps.push(app);
+  <span class="k">this</span>.gastar(<span class="n">15</span>);
+}
+
+gastar(pct: <span class="t">number</span>): <span class="t">void</span> {
+  <span class="k">this</span>.bateria -= pct;
+  <span class="k">if</span> (<span class="k">this</span>.bateria &lt; <span class="n">0</span>) {
+    <span class="k">this</span>.bateria = <span class="n">0</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">14 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A primeira <b>consulta</b>: <code>fraco</code> só responde se a bateria está abaixo de 20, sem mudar nada.</p></div><div class="col"><pre><span class="c">// métodos que só consultam</span>
+fraco(): <span class="t">boolean</span> {
+  <span class="k">return</span> <span class="k">this</span>.bateria &lt; <span class="n">20</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">15 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A segunda consulta: <code>status</code> pergunta a <code>fraco()</code> e monta o texto com o aviso quando precisa.</p></div><div class="col"><pre>  status(): <span class="t">string</span> {
+    <span class="k">const</span> m = <span class="k">this</span>.modelo;
+    <span class="k">const</span> b = <span class="k">this</span>.bateria;
+    <span class="k">if</span> (<span class="k">this</span>.fraco()) {
+      <span class="k">return</span> <span class="s">`${m}: ${b}% (carregue)`</span>;
+    }
+    <span class="k">return</span> <span class="s">`${m}: ${b}%`</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">16 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O estado muda a cada chamada: dois apps gastam 30%, e o <code>gastar(60)</code> deixa a bateria em 10%.</p></div><div class="col"><pre><span class="k">const</span> cel = <span class="k">new</span> Celular(<span class="s">"Moto G"</span>);
+cel.abrir(<span class="s">"WhatsApp"</span>);
+cel.abrir(<span class="s">"TikTok"</span>);
+console.log(cel.status());
+
+cel.gastar(<span class="n">60</span>);
+console.log(cel.status());
+console.log(cel.apps.join(<span class="s">", "</span>));</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">17 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os atributos públicos são mudados de fora, e o <code>Object.keys</code> mostra só os atributos, sem os métodos.</p></div><div class="col"><pre>cel.dono = <span class="s">"Bia"</span>;  <span class="c">// acesso de fora</span>
+cel.bateria = <span class="n">100</span>;
+console.log(cel.status(), cel.dono);
+<span class="k">const</span> chaves = Object.keys(cel);
+console.log(chaves.join(<span class="s">", "</span>));</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">18 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 02</span></div>
+  <h2>Parte 1 · O que aparece? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com a classe ao lado, escreva o resultado de cada linha, em ordem.</p>
+<div class="fill"><div>a) <code>const p = new Placar()</code> e <code>p.resultado()</code></div><div class="blank"></div><div>b) <code>p.golCasa(); p.golCasa();</code> e <code>p.resultado()</code></div><div class="blank"></div><div>c) <code>p.golFora()</code> e <code>p.empate()</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Placar {
+  casa: <span class="t">number</span> = <span class="n">0</span>;
+  fora: <span class="t">number</span> = <span class="n">0</span>;
+  golCasa(): <span class="t">void</span> { <span class="k">this</span>.casa++; }
+  golFora(): <span class="t">void</span> { <span class="k">this</span>.fora++; }
+  empate(): <span class="t">boolean</span> {
+    <span class="k">return</span> <span class="k">this</span>.casa === <span class="k">this</span>.fora;
+  }
+  resultado(): <span class="t">string</span> {
+    <span class="k">const</span> c = <span class="k">this</span>.casa;
+    <span class="k">return</span> <span class="s">`${c} x ${this.fora}`</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">19 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 02</span></div>
+  <h2>Parte 1 · O que aparece? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue, com o mesmo objeto <code>p</code>.</p>
+<div class="fill"><div>d) <code>p.fora = 2</code> e <code>p.empate()</code></div><div class="blank"></div><div>e) <code>Object.keys(p).length</code></div><div class="blank"></div><div>f) <code>p.resultado</code> sem os parênteses: o que é?</div><div class="blank"></div><div>g) qual método é comando e qual é consulta?</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">class</span> Placar {
+  casa: <span class="t">number</span> = <span class="n">0</span>;
+  fora: <span class="t">number</span> = <span class="n">0</span>;
+  golCasa(): <span class="t">void</span> { <span class="k">this</span>.casa++; }
+  golFora(): <span class="t">void</span> { <span class="k">this</span>.fora++; }
+  empate(): <span class="t">boolean</span> {
+    <span class="k">return</span> <span class="k">this</span>.casa === <span class="k">this</span>.fora;
+  }
+  resultado(): <span class="t">string</span> {
+    <span class="k">const</span> c = <span class="k">this</span>.casa;
+    <span class="k">return</span> <span class="s">`${c} x ${this.fora}`</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">20 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 02</span></div>
+  <h2>Parte 2 · Classe Lampada</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>lampada.ts</code> com a classe <code>Lampada</code>.</p>
+<ol><li>Atributos: <code>comodo</code> (texto), <code>watts</code> (número), <code>ligada</code> (começa <code>false</code>) e <code>horas</code> (começa 0).</li><li>Comandos <code>ligar()</code>, <code>desligar()</code> e <code>usar(h)</code>, que só soma as horas se estiver ligada.</li><li>Consulta <code>consumo()</code>, em kWh: <code>watts * horas / 1000</code>.</li><li>Consulta <code>ficha()</code>, com o texto ao lado (consumo com 2 casas).</li></ol></div><div class="col"><pre class="term">Sala (60 W): ligada, 3 h, 0.18 kWh
+Quarto (9 W): desligada, 0 h, 0.00 kWh</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">21 / 22</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 02</span></div>
+  <h2>Playlist</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie a classe <code>Playlist</code> com <code>nome</code> e dois arrays que começam vazios: <code>musicas</code> (títulos) e <code>segundos</code> (durações).</p>
+<p>Métodos: <code>adicionar(titulo, seg)</code>, <code>total()</code> em segundos, <code>tempo(seg)</code> no formato <code>m:ss</code> e <code>maisLonga()</code>, com o título da maior. Use três músicas: 3:05, 5:02 e 2:58.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Os arrays têm tipo e valor inicial?</li><li><code>tempo</code> mostra <code>5:02</code>, e não <code>5:2</code>?</li></ul></div><div class="col"><pre class="term">Estudo: 3 músicas, 11:05
+Mais longa: Clair de Lune (5:02)</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 03 · Construtores e inicialização de objetos</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 02</span><span class="pg">22 / 22</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

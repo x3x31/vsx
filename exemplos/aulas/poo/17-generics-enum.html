@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 17 · Generics e enum · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 17 · Generics e enum</span>
+  <div class="bar-actions">
+    <a href="17-generics-enum.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 17</p>
+    <h1>Generics e enum</h1>
+    <div class="rule"></div>
+    <p class="sub">Classes e funções que servem para qualquer tipo, e listas fixas de valores com nome.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>chamados.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 17</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Criar <b>classes</b> e <b>funções genéricas</b> com <code>&lt;T&gt;</code>.</li><li><b>Restringir</b> o tipo genérico com <code>extends</code>.</li><li>Reconhecer os genéricos que você já usa: <code>Array</code>, <code>Map</code>, <code>Set</code>.</li><li>Criar <b>enums</b> de número e de texto, e usá-los com <code>switch</code>.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">2 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Uma fila para cada tipo?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma fila de chamados, uma fila de nomes, uma fila de pedidos: o código é <b>o mesmo</b>, só muda o tipo do que entra.</p>
+<p>Copiar a classe para cada tipo repete código. Usar <b><code>any</code></b> (qualquer coisa) aceita tudo, mas o compilador <b>para de conferir</b>: um número entra na fila de nomes e ninguém avisa.</p>
+<p>A saída é deixar o <b>tipo</b> ser um <b>parâmetro</b>.</p></div><div class="col"><pre class=""><span class="k">class</span> FilaDeNomes {
+  itens: <span class="t">string</span>[] = [];
+}
+<span class="k">class</span> FilaDeChamados {
+  itens: Chamado[] = [];
+}
+
+<span class="c">// aceita tudo, confere nada</span>
+<span class="k">class</span> FilaQualquer {
+  itens: <span class="t">any</span>[] = [];
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">3 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Generics: o tipo como parâmetro</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Generics</b> (genéricos) são classes e funções com um <b>parâmetro de tipo</b>, escrito entre <code>&lt; &gt;</code>. Por costume, ele se chama <b><code>T</code></b> (de _type_, tipo).</p>
+<p>Dentro da classe, <code>T</code> é usado como qualquer tipo. Quem cria o objeto <b>escolhe</b> o <code>T</code>: <code>new Fila&lt;string&gt;()</code> é uma fila só de textos.</p>
+<p>O compilador confere tudo: na fila de textos, um número é recusado.</p></div><div class="col"><pre class=""><span class="k">class</span> Fila&lt;T&gt; {
+  <span class="k">private</span> itens: T[] = [];
+  entrar(item: T): <span class="t">void</span> {
+    <span class="k">this</span>.itens.push(item);
+  }
+}
+
+<span class="k">const</span> nomes = <span class="k">new</span> Fila&lt;<span class="t">string</span>&gt;();
+nomes.entrar(<span class="s">"Ana"</span>);     <span class="c">// ok</span>
+nomes.entrar(<span class="n">42</span>);        <span class="c">// recusado</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">4 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Funções genéricas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma função também pode ter um parâmetro de tipo: <code>primeiro&lt;T&gt;</code> devolve o primeiro item de uma lista de <b>qualquer</b> tipo, com o tipo certo.</p>
+<p>Na chamada, quase nunca é preciso escrever o <code>&lt;T&gt;</code>: o compilador <b>deduz</b> pelo argumento. Isso se chama <b>inferência de tipo</b>.</p></div><div class="col"><pre class=""><span class="k">function</span> primeiro&lt;T&gt;(lista: T[]): T {
+  <span class="k">return</span> lista[<span class="n">0</span>];
+}
+
+<span class="k">const</span> n = primeiro([<span class="n">10</span>, <span class="n">20</span>]);
+<span class="k">const</span> s = primeiro([<span class="s">"a"</span>, <span class="s">"b"</span>]);
+<span class="c">// n é number; s é string</span>
+
+n.toFixed(<span class="n">1</span>);       <span class="c">// ok</span>
+s.toUpperCase();    <span class="c">// ok</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">5 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Restringir o tipo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Às vezes a função precisa de algo do <code>T</code>. Escrever <code>x.prioridade</code> com um <code>T</code> qualquer é recusado: nem todo tipo tem prioridade.</p>
+<p><b><code>T extends ComPrioridade</code></b> (restrição) diz que <code>T</code> pode ser qualquer tipo <b>que tenha</b> prioridade. Chamados, tarefas e pedidos servem; textos, não.</p></div><div class="col"><pre class=""><span class="k">interface</span> ComPrioridade {
+  prioridade: <span class="t">number</span>;
+}
+<span class="k">function</span> urgente&lt;
+  T <span class="k">extends</span> ComPrioridade,
+&gt;(x: T): <span class="t">boolean</span> {
+  <span class="k">return</span> x.prioridade &gt; <span class="n">2</span>;
+}
+urgente(chamado);   <span class="c">// ok</span>
+urgente(<span class="s">"Ana"</span>);     <span class="c">// recusado</span></pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">6 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Genéricos que você já usa</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><code>string[]</code> é um jeito curto de escrever <b><code>Array&lt;string&gt;</code></b>: o array é uma classe genérica. Na aula passada, <code>Map&lt;string, Livro&gt;</code> e <code>Set&lt;string&gt;</code> também eram.</p>
+<p>Uma classe pode ter <b>mais de um</b> parâmetro de tipo, separados por vírgula: o <code>Map</code> tem <code>K</code> (de _key_, chave) e <code>V</code> (de _value_, valor).</p></div><div class="col"><pre class=""><span class="k">const</span> a: Array&lt;<span class="t">number</span>&gt; = [<span class="n">1</span>, <span class="n">2</span>];
+<span class="k">const</span> b: <span class="t">number</span>[] = [<span class="n">1</span>, <span class="n">2</span>];  <span class="c">// igual</span>
+
+<span class="k">class</span> Par&lt;A, B&gt; {
+  constructor(
+    <span class="k">public</span> primeiro: A,
+    <span class="k">public</span> segundo: B,
+  ) {}
+}
+<span class="k">const</span> p = <span class="k">new</span> Par(<span class="s">"Ana"</span>, <span class="n">19</span>);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">7 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Enum: valores com nome</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>enum</b> (enumeração) é uma lista <b>fixa</b> de valores, cada um com um <b>nome</b>: as prioridades Baixa, Média e Alta.</p>
+<p>Sem enum, o código fica cheio de <b>números mágicos</b>: o que quer dizer prioridade <code>3</code>? Com enum, <code>Prioridade.Alta</code> se explica sozinha.</p>
+<p>O enum de número também faz o caminho de volta: <code>Prioridade[3]</code> dá o <b>nome</b> <code>"Alta"</code>.</p></div><div class="col"><pre class=""><span class="k">enum</span> Prioridade {
+  Baixa = <span class="n">1</span>,
+  Media = <span class="n">2</span>,
+  Alta = <span class="n">3</span>,
+}
+
+<span class="k">const</span> p = Prioridade.Alta;
+console.log(p);
+console.log(Prioridade[p]);</pre>
+<pre class="term">3
+Alta</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">8 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Enum de texto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Cada valor do enum também pode ser um <b>texto</b>. Fica mais claro ao mostrar no console ou ao salvar num arquivo.</p>
+<p>Uma variável do tipo <code>Status</code> só aceita os valores do enum: um texto qualquer, mesmo igual, é recusado. Assim, um erro de digitação como <code>"fechdo"</code> nunca entra.</p></div><div class="col"><pre class=""><span class="k">enum</span> Status {
+  Aberto = <span class="s">"aberto"</span>,
+  Fechado = <span class="s">"fechado"</span>,
+}
+
+<span class="k">let</span> s: Status = Status.Aberto;
+console.log(s);
+s = <span class="s">"fechado"</span>;    <span class="c">// recusado</span></pre>
+<pre class="term">aberto</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">9 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Enum com switch</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b><code>switch</code></b> (escolha) combina bem com enum: um <code>case</code> para cada valor.</p>
+<p>Como o enum tem um conjunto fixo de valores, fica fácil conferir se <b>todos</b> foram tratados.</p></div><div class="col"><pre class=""><span class="k">function</span> prazo(p: Prioridade): <span class="t">string</span> {
+  <span class="k">switch</span> (p) {
+    <span class="k">case</span> Prioridade.Alta:
+      <span class="k">return</span> <span class="s">"hoje"</span>;
+    <span class="k">case</span> Prioridade.Media:
+      <span class="k">return</span> <span class="s">"3 dias"</span>;
+    <span class="k">case</span> Prioridade.Baixa:
+      <span class="k">return</span> <span class="s">"1 semana"</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">10 / 28</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 17</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Generics</b></td><td>classes e funções com um parâmetro de tipo</td></tr><tr><td><b>Parâmetro de tipo</b></td><td>o <code>T</code> de <code>Fila&lt;T&gt;</code>: quem usa escolhe o tipo</td></tr><tr><td><b>Inferência de tipo</b></td><td>o compilador deduz o tipo pelo valor</td></tr><tr><td><b>Restrição</b></td><td><code>T extends X</code>: só tipos que têm o que <code>X</code> pede</td></tr><tr><td><b><code>any</code></b></td><td>qualquer tipo: o compilador para de conferir</td></tr><tr><td><b>Enum</b></td><td>lista fixa de valores, cada um com nome</td></tr><tr><td><b>Número mágico</b></td><td>número solto no código, sem dizer o que é</td></tr><tr><td><b><code>switch</code></b></td><td>escolhe um caminho para cada valor</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">11 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 17</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Generics</h4> <p>· o tipo como parâmetro</p></div></div><div class="srow"><div class="node"><h4>Classe</h4><p><code>class Fila&lt;T&gt;</code></p><p><code>new Fila&lt;string&gt;()</code></p></div><div class="node"><h4>Função</h4><p><code>function primeiro&lt;T&gt;(l: T[])</code></p><p>o tipo é deduzido</p></div><div class="node"><h4>Restrição</h4><p><code>T extends ComPrioridade</code></p><p>só quem tem</p></div></div><div class="srow"><div class="node"><h4>Já usados</h4><p><code>Array&lt;T&gt;</code>, <code>Map&lt;K, V&gt;</code>, <code>Set&lt;T&gt;</code></p><p>genéricos prontos</p></div><div class="node"><h4>Vários</h4><p><code>Par&lt;A, B&gt;</code></p><p>separados por vírgula</p></div><div class="node"><h4>Evite</h4><p><code>any</code></p><p>não confere nada</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">12 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 17</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Enum</h4> <p>· valores fixos com nome</p></div></div><div class="srow"><div class="node"><h4>Número</h4><p><code>Alta = 3</code></p><p><code>Prioridade[3]</code> dá "Alta"</p></div><div class="node"><h4>Texto</h4><p><code>Aberto = "aberto"</code></p><p>mais claro no console</p></div><div class="node"><h4>Uso</h4><p><code>switch</code> com um <code>case</code> por valor</p><p>sem números mágicos</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">13 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 17</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula17</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Fila: 3
+Urgente: #2 (Alta)
+#1: fechado
+Atende: Ana</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">14 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (1/10)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Dois enums: um de número, para a prioridade; um de texto, para o status.</p></div><div class="col"><pre><span class="k">enum</span> Prioridade {
+  Baixa = <span class="n">1</span>,
+  Media = <span class="n">2</span>,
+  Alta = <span class="n">3</span>,
+}
+
+<span class="k">enum</span> Status {
+  Aberto = <span class="s">"aberto"</span>,
+  Fechado = <span class="s">"fechado"</span>,
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">15 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (2/10)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Todo chamado começa aberto. A prioridade só aceita valores do enum.</p></div><div class="col"><pre><span class="k">class</span> Chamado {
+  status = Status.Aberto;
+  constructor(
+    <span class="k">public</span> id: <span class="t">number</span>,
+    <span class="k">public</span> assunto: <span class="t">string</span>,
+    <span class="k">public</span> prioridade: Prioridade,
+  ) {}
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">16 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (3/10)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A fila genérica: <code>T</code> é o tipo do que entra.</p></div><div class="col"><pre><span class="c">// uma fila de qualquer tipo T</span>
+<span class="k">class</span> Fila&lt;T&gt; {
+  <span class="k">private</span> itens: T[] = [];
+
+  entrar(item: T): <span class="t">void</span> {
+    <span class="k">this</span>.itens.push(item);
+  }</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">17 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (4/10)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>sair</code> devolve um <code>T</code>, ou <code>undefined</code> se a fila estiver vazia. <code>shift</code> tira o primeiro.</p></div><div class="col"><pre>  sair(): T | <span class="n">undefined</span> {
+    <span class="k">return</span> <span class="k">this</span>.itens.shift();
+  }
+  <span class="k">get</span> tamanho(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.itens.length;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">18 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (5/10)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A restrição: <code>T</code> pode ser qualquer tipo que tenha prioridade.</p></div><div class="col"><pre><span class="c">// T precisa ter uma prioridade</span>
+<span class="k">interface</span> ComPrioridade {
+  prioridade: <span class="t">number</span>;
+}
+<span class="k">function</span> maisUrgente&lt;
+  T <span class="k">extends</span> ComPrioridade,
+&gt;(lista: T[]): T {</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">19 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (6/10)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Procura o de maior prioridade, sem saber se é chamado ou outra coisa.</p></div><div class="col"><pre>  <span class="k">let</span> m = lista[<span class="n">0</span>];   <span class="c">// o maior até aqui</span>
+  <span class="k">for</span> (<span class="k">const</span> c <span class="k">of</span> lista) {
+    <span class="k">if</span> (c.prioridade &gt; m.prioridade) {
+      m = c;
+    }
+  }
+  <span class="k">return</span> m;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">20 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (7/10)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Três chamados, com nomes no lugar de números mágicos.</p></div><div class="col"><pre><span class="k">const</span> c1 = <span class="k">new</span> Chamado(
+  <span class="n">1</span>, <span class="s">"Impressora"</span>, Prioridade.Baixa);
+<span class="k">const</span> c2 = <span class="k">new</span> Chamado(
+  <span class="n">2</span>, <span class="s">"Sem internet"</span>, Prioridade.Alta);
+<span class="k">const</span> c3 = <span class="k">new</span> Chamado(
+  <span class="n">3</span>, <span class="s">"Senha"</span>, Prioridade.Media);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">21 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (8/10)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A fila de chamados, e o mais urgente. <code>Prioridade[3]</code> dá o nome "Alta".</p></div><div class="col"><pre><span class="k">const</span> fila = <span class="k">new</span> Fila&lt;Chamado&gt;();
+<span class="k">for</span> (<span class="k">const</span> c <span class="k">of</span> [c1, c2, c3]) {
+  fila.entrar(c);
+}
+console.log(<span class="s">`Fila: ${fila.tamanho}`</span>);
+
+<span class="k">const</span> u = maisUrgente([c1, c2, c3]);
+<span class="k">const</span> nome = Prioridade[u.prioridade];
+<span class="k">const</span> t = <span class="s">`#${u.id} (${nome})`</span>;
+console.log(<span class="s">"Urgente:"</span>, t);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">22 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (9/10)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>sair</code> pode dar <code>undefined</code>: por isso o <code>if</code>.</p></div><div class="col"><pre><span class="k">const</span> p = fila.sair();
+<span class="k">if</span> (p) {
+  p.status = Status.Fechado;
+  console.log(<span class="s">`#${p.id}: ${p.status}`</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">23 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (10/10)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A mesma classe <code>Fila</code>, agora com textos.</p></div><div class="col"><pre><span class="c">// a mesma classe, agora com textos</span>
+<span class="k">const</span> turno = <span class="k">new</span> Fila&lt;<span class="t">string</span>&gt;();
+turno.entrar(<span class="s">"Ana"</span>);
+turno.entrar(<span class="s">"Leo"</span>);
+console.log(<span class="s">"Atende:"</span>, turno.sair());</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">24 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 17</span></div>
+  <h2>Parte 1 · Compila ou não? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com o código ao lado, diga se cada linha <b>compila</b> e, se compilar, o que mostra.</p>
+<div class="fill"><div>a) <code>console.log(Cor.Verde)</code></div><div class="blank"></div><div>b) <code>console.log(Tam[2])</code></div><div class="blank"></div><div>c) <code>const c: Cor = "azul"</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">enum</span> Cor {
+  Azul = <span class="s">"azul"</span>,
+  Verde = <span class="s">"verde"</span>,
+}
+<span class="k">enum</span> Tam { P = <span class="n">1</span>, M = <span class="n">2</span>, G = <span class="n">3</span> }
+
+<span class="k">function</span> ultimo&lt;T&gt;(l: T[]): T {
+  <span class="k">return</span> l[l.length - <span class="n">1</span>];
+}
+<span class="k">const</span> caixa = <span class="k">new</span> Map&lt;<span class="t">string</span>, Tam&gt;();</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">25 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 17</span></div>
+  <h2>Parte 1 · Compila ou não? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue, com o mesmo código.</p>
+<div class="fill"><div>d) <code>ultimo([1, 2, 3]).toFixed(1)</code></div><div class="blank"></div><div>e) <code>ultimo(["a", "b"]).toFixed(1)</code></div><div class="blank"></div><div>f) <code>caixa.set("Ana", Tam.G)</code></div><div class="blank"></div><div>g) <code>caixa.set("Leo", "G")</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">enum</span> Cor {
+  Azul = <span class="s">"azul"</span>,
+  Verde = <span class="s">"verde"</span>,
+}
+<span class="k">enum</span> Tam { P = <span class="n">1</span>, M = <span class="n">2</span>, G = <span class="n">3</span> }
+
+<span class="k">function</span> ultimo&lt;T&gt;(l: T[]): T {
+  <span class="k">return</span> l[l.length - <span class="n">1</span>];
+}
+<span class="k">const</span> caixa = <span class="k">new</span> Map&lt;<span class="t">string</span>, Tam&gt;();</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">26 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 17</span></div>
+  <h2>Parte 2 · Um par de qualquer coisa</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>par.ts</code> com a classe genérica <code>Par&lt;A, B&gt;</code>, que guarda dois valores de tipos diferentes.</p>
+<ol><li>O método <code>texto()</code> mostra <code>(primeiro, segundo)</code>.</li><li>O método <code>trocar()</code> devolve um <b><code>Par&lt;B, A&gt;</code></b> novo, com os dois invertidos. Teste com três pares.</li></ol></div><div class="col"><pre class="term">(Ana, 19)
+(19, Ana)
+(true, 3.5)</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">27 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 17</span></div>
+  <h2>Pedidos da loja</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um enum de texto <code>StatusPedido</code> (novo, pago, enviado, entregue) e a classe genérica <code>Repositorio&lt;T extends { id: number }&gt;</code>, com <code>salvar</code>, <code>buscar(id)</code> e <code>filtrar(teste)</code>.</p>
+<p><code>avancar(p)</code> usa <code>switch</code> para levar o pedido ao status seguinte.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O status nunca é um texto solto?</li><li><code>Repositorio</code> serviria para outro tipo com <code>id</code>?</li></ul></div><div class="col"><pre class="term">#1: pago
+#2: enviado
+#3: novo
+Enviados: 1
+Busca #2: Fone</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 18 · Membros e classes finais</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 17</span><span class="pg">28 / 28</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

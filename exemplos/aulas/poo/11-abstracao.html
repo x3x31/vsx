@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 11 · Abstração e classes abstratas · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 11 · Abstração e classes abstratas</span>
+  <div class="bar-actions">
+    <a href="11-abstracao.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 11</p>
+    <h1>Abstração e classes abstratas</h1>
+    <div class="rule"></div>
+    <p class="sub">Modelar só o essencial e criar moldes gerais que obrigam as filhas a completar o que falta.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>formas.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 11</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é <b>abstração</b> na POO.</li><li>Criar uma <b>classe abstrata</b> com <b><code>abstract</code></b>.</li><li>Declarar <b>métodos abstratos</b>, que as filhas são obrigadas a escrever.</li><li>Juntar métodos abstratos e <b>concretos</b> na mesma classe.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">2 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>Abstração: só o essencial</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Abstrair</b> é ficar só com o que <b>importa</b> para o problema e deixar o resto de fora.</p>
+<p>Num sistema de escola, um aluno tem nome, matrícula e notas. A cor dos olhos e o time do coração existem, mas não interessam ao sistema: ficam fora da classe.</p>
+<p>Abstração também é pensar numa <b>ideia geral</b>: "forma" junta círculo, retângulo e triângulo, que têm área e perímetro, cada um calculado do seu jeito.</p></div><div class="col"><pre class="term">o aluno de verdade
+  nome, matrícula, notas,
+  altura, cor dos olhos,
+  time, comida favorita...
+          │  abstrair
+          ▼
+classe Aluno (no sistema)
+  nome, matrícula, notas</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">3 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>Uma ideia sem objeto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Ninguém desenha "uma forma": desenha um <b>círculo</b> ou um <b>retângulo</b>. "Forma" é uma ideia geral, que não deveria virar objeto.</p>
+<p>Uma <b>classe abstrata</b> é exatamente isso: um <b>molde incompleto</b>, que só serve para ser herdado. Ela reúne o que as filhas têm em comum, mas não pode ser instanciada.</p>
+<p>As classes que <b>podem</b> virar objeto são chamadas de <b>concretas</b>.</p></div><div class="col"><pre class="term">       Forma  (abstrata)
+       nome, area(), perimetro(),
+       descrever()
+     ▲        ▲          ▲
+ Circulo  Retangulo  Triangulo
+        (concretas)</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">4 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>abstract class</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com <b><code>abstract</code></b> antes de <code>class</code>, a classe vira abstrata. O compilador recusa qualquer <code>new Forma(...)</code>.</p>
+<p>Ela continua sendo um <b>tipo</b>: uma variável <code>Forma</code> ou um array <code>Forma[]</code> guardam qualquer filha concreta, como no polimorfismo da Aula 10.</p>
+<p>No vsx, que não confere os tipos, o <code>new Forma(...)</code> roda. O aviso aparece no VS Code e no <code>tsc</code>.</p></div><div class="col"><pre class=""><span class="k">abstract</span> <span class="k">class</span> Forma {
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>) {}
+}
+
+<span class="k">const</span> f = <span class="k">new</span> Forma(<span class="s">"?"</span>);
+<span class="k">const</span> lista: Forma[] = [];  <span class="c">// ok</span></pre>
+<pre class="term">error TS2511: Cannot create an
+instance of an abstract class.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">5 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>Métodos abstratos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>método abstrato</b> tem só a <b>assinatura</b>, sem corpo: <code>abstract area(): number;</code>. Ele diz "toda forma tem área", sem dizer como calcular.</p>
+<p>Toda filha <b>concreta</b> é obrigada a escrever os métodos abstratos. Se esquecer um, o compilador avisa, e o erro não chega ao usuário.</p>
+<p>Métodos abstratos só existem dentro de classes abstratas.</p></div><div class="col"><pre class=""><span class="k">abstract</span> <span class="k">class</span> Forma {
+  <span class="k">abstract</span> area(): <span class="t">number</span>;
+}
+
+<span class="k">class</span> Quadrado <span class="k">extends</span> Forma {
+  <span class="c">// esqueceu a area</span>
+}</pre>
+<pre class="term">error TS2515: Non-abstract class
+'Quadrado' does not implement
+inherited abstract member 'area'
+from class 'Forma'.</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">6 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>Abstrato e concreto juntos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A classe abstrata também pode ter métodos <b>concretos</b>, com corpo, que as filhas herdam prontos.</p>
+<p>O mais útil: um método concreto que <b>chama</b> os abstratos. <code>descrever()</code> está escrito uma vez só na mãe e usa <code>this.area()</code>, que cada filha escreveu do seu jeito.</p>
+<p>Assim, a mãe define <b>o roteiro</b>, e as filhas completam <b>os detalhes</b>.</p></div><div class="col"><pre class=""><span class="k">abstract</span> <span class="k">class</span> Forma {
+  <span class="k">abstract</span> area(): <span class="t">number</span>;
+  descrever(): <span class="t">string</span> {
+    <span class="k">const</span> a = <span class="k">this</span>.area().toFixed(<span class="n">2</span>);
+    <span class="k">return</span> <span class="s">`Área: ${a}`</span>;
+  }
+}
+<span class="k">class</span> Quadrado <span class="k">extends</span> Forma {
+  constructor(<span class="k">public</span> lado: <span class="t">number</span>) {
+    <span class="k">super</span>();
+  }
+  area() { <span class="k">return</span> <span class="k">this</span>.lado ** <span class="n">2</span>; }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">7 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>Abstrata ou comum?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Use uma classe <b>comum</b> (concreta) como mãe quando ela faz sentido sozinha: um <code>Funcionario</code> comum existe.</p>
+<p>Use uma classe <b>abstrata</b> quando a mãe é só uma ideia geral, e cada filha <b>precisa</b> completar alguma parte.</p>
+<p>Na Aula 12, você vai ver as <b>interfaces</b>, que são só contrato, sem nenhum código.</p></div><div class="col"><table><tr><th></th><th>Comum</th><th>Abstrata</th></tr><tr><td><code>new</code></td><td>pode</td><td>não pode</td></tr><tr><td>métodos com corpo</td><td>sim</td><td>sim</td></tr><tr><td>métodos sem corpo</td><td>não</td><td>sim (<code>abstract</code>)</td></tr><tr><td>obriga a filha</td><td>não</td><td>sim</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">8 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>Barrar o new também ao rodar</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <code>abstract</code> só é conferido pelo compilador. Quando é importante barrar também ao rodar (no vsx, por exemplo), o construtor da mãe pode conferir quem está sendo criado.</p>
+<p><b><code>new.target</code></b> é a classe que está sendo criada no <code>new</code>. Se for a própria <code>Forma</code>, o construtor lança um erro, que você vai estudar na Aula 16.</p></div><div class="col"><pre class=""><span class="k">abstract</span> <span class="k">class</span> Forma {
+  constructor() {
+    <span class="k">if</span> (<span class="k">new</span>.target === Forma) {
+      <span class="k">throw</span> <span class="k">new</span> Error(
+        <span class="s">"Forma é abstrata"</span>);
+    }
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">9 / 25</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 11</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Abstração</b></td><td>ficar só com o essencial; pensar na ideia geral</td></tr><tr><td><b>Classe abstrata</b></td><td>um molde incompleto: só serve para herdar</td></tr><tr><td><b>Classe concreta</b></td><td>pode virar objeto com <code>new</code></td></tr><tr><td><b><code>abstract</code></b></td><td>marca a classe ou o método abstrato</td></tr><tr><td><b>Método abstrato</b></td><td>só a assinatura; a filha escreve o corpo</td></tr><tr><td><b>Método concreto</b></td><td>tem corpo e é herdado pronto</td></tr><tr><td><b><code>new.target</code></b></td><td>a classe que está sendo criada no <code>new</code></td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">10 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 11</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Abstração</h4> <p>· o essencial e a ideia geral</p></div></div><div class="srow"><div class="node"><h4>Classe</h4><p><code>abstract class Forma</code></p><p>sem <code>new</code></p></div><div class="node"><h4>Método</h4><p><code>abstract area(): number;</code></p><p>sem corpo</p></div><div class="node"><h4>Filhas</h4><p><code>class Circulo extends Forma</code></p><p>escrevem o que falta</p></div></div><div class="srow"><div class="node"><h4>Concreto</h4><p><code>descrever()</code> na mãe</p><p>herdado pronto</p></div><div class="node"><h4>Roteiro</h4><p>concreto chama abstrato</p><p><code>this.area()</code></p></div><div class="node"><h4>Tipo</h4><p><code>Forma[]</code></p><p>guarda as filhas</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">11 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 11</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Cuidados</h4> <p>· os enganos mais comuns</p></div></div><div class="srow"><div class="node"><h4>new na abstrata</h4><p>o <code>tsc</code> recusa</p><p>crie uma filha</p></div><div class="node"><h4>Esqueceu o método</h4><p>a filha não compila</p><p>escreva todos</p></div><div class="node"><h4>No vsx</h4><p><code>new Forma()</code> roda</p><p>use <code>new.target</code></p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">12 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 11</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula11</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Círculo: A = 28.27, P = 18.85
+Retângulo: A = 20.00, P = 18.00
+Triângulo: A = 15.59, P = 18.00
+Maior área: Círculo</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">13 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (1/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>Forma</code> é abstrata: tem o nome e dois métodos abstratos, só com a assinatura.</p></div><div class="col"><pre><span class="c">// abstrata: só um molde, sem objetos</span>
+<span class="k">abstract</span> <span class="k">class</span> Forma {
+  constructor(<span class="k">public</span> nome: <span class="t">string</span>) {}
+
+  <span class="c">// cada filha é obrigada a escrever</span>
+  <span class="k">abstract</span> area(): <span class="t">number</span>;
+  <span class="k">abstract</span> perimetro(): <span class="t">number</span>;</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">14 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (2/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>descrever</code> é concreto e chama os abstratos. A é a área; P, o perímetro.</p></div><div class="col"><pre>  <span class="c">// concreto: pronto para todas</span>
+  descrever(): <span class="t">string</span> {
+    <span class="k">const</span> a = <span class="k">this</span>.area().toFixed(<span class="n">2</span>);
+    <span class="k">const</span> p =
+      <span class="k">this</span>.perimetro().toFixed(<span class="n">2</span>);
+    <span class="k">const</span> n = <span class="k">this</span>.nome;
+    <span class="k">return</span> <span class="s">`${n}: A = ${a}, P = ${p}`</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">15 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (3/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O círculo passa o nome para a mãe e escreve os dois métodos com o raio.</p></div><div class="col"><pre><span class="k">class</span> Circulo <span class="k">extends</span> Forma {
+  constructor(<span class="k">public</span> raio: <span class="t">number</span>) {
+    <span class="k">super</span>(<span class="s">"Círculo"</span>);
+  }
+  area(): <span class="t">number</span> {
+    <span class="k">return</span> Math.PI * <span class="k">this</span>.raio ** <span class="n">2</span>;
+  }
+  perimetro(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="n">2</span> * Math.PI * <span class="k">this</span>.raio;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">16 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (4/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O retângulo recebe largura e altura.</p></div><div class="col"><pre><span class="k">class</span> Retangulo <span class="k">extends</span> Forma {
+  constructor(
+    <span class="k">public</span> largura: <span class="t">number</span>,
+    <span class="k">public</span> altura: <span class="t">number</span>,
+  ) {
+    <span class="k">super</span>(<span class="s">"Retângulo"</span>);
+  }</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">17 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (5/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>E escreve a área e o perímetro dele.</p></div><div class="col"><pre>  area(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.largura * <span class="k">this</span>.altura;
+  }
+  perimetro(): <span class="t">number</span> {
+    <span class="k">const</span> l = <span class="k">this</span>.largura;
+    <span class="k">return</span> <span class="n">2</span> * (l + <span class="k">this</span>.altura);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">18 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (6/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O triângulo equilátero: área = lado² × √3 ÷ 4.</p></div><div class="col"><pre><span class="k">class</span> Triangulo <span class="k">extends</span> Forma {
+  constructor(<span class="k">public</span> lado: <span class="t">number</span>) {
+    <span class="k">super</span>(<span class="s">"Triângulo"</span>);   <span class="c">// equilátero</span>
+  }
+  area(): <span class="t">number</span> {
+    <span class="k">const</span> l = <span class="k">this</span>.lado;
+    <span class="k">return</span> (l * l * Math.sqrt(<span class="n">3</span>)) / <span class="n">4</span>;
+  }
+  perimetro(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="n">3</span> * <span class="k">this</span>.lado;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">19 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (7/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O desenho é um <code>Forma[]</code>: as três filhas cabem. O mesmo <code>descrever</code> serve para todas.</p></div><div class="col"><pre><span class="k">const</span> desenho: Forma[] = [
+  <span class="k">new</span> Circulo(<span class="n">3</span>),
+  <span class="k">new</span> Retangulo(<span class="n">4</span>, <span class="n">5</span>),
+  <span class="k">new</span> Triangulo(<span class="n">6</span>),
+];
+<span class="k">for</span> (<span class="k">const</span> f <span class="k">of</span> desenho) {
+  console.log(f.descrever());
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">20 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (8/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>reduce</code> compara as áreas e guarda a forma maior.</p></div><div class="col"><pre><span class="k">const</span> maior = desenho.reduce((a, b) =&gt;
+  b.area() &gt; a.area() ? b : a);
+console.log(<span class="s">"Maior área:"</span>, maior.nome);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">21 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 11</span></div>
+  <h2>Parte 1 · Compila ou não? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com as classes ao lado, diga se cada linha <b>compila</b> no <code>tsc</code> e, se não, por quê.</p>
+<div class="fill"><div>a) <code>const v = new Veiculo()</code></div><div class="blank"></div><div>b) <code>const c = new Carro()</code></div><div class="blank"></div><div>c) <code>c.descrever()</code></div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">abstract</span> <span class="k">class</span> Veiculo {
+  <span class="k">abstract</span> rodas(): <span class="t">number</span>;
+  descrever(): <span class="t">string</span> {
+    <span class="k">return</span> <span class="s">`${this.rodas()} rodas`</span>;
+  }
+}
+<span class="k">class</span> Carro <span class="k">extends</span> Veiculo {
+  rodas() { <span class="k">return</span> <span class="n">4</span>; }
+}
+<span class="k">class</span> Moto <span class="k">extends</span> Veiculo {}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">22 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 11</span></div>
+  <h2>Parte 1 · Compila ou não? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue, com as mesmas classes.</p>
+<div class="fill"><div>d) a classe <code>Moto</code></div><div class="blank"></div><div>e) <code>const lista: Veiculo[] = [new Carro()]</code></div><div class="blank"></div><div>f) no vsx, <code>new Veiculo()</code> roda?</div><div class="blank"></div><div>g) o que é abstração, em uma frase</div><div class="blank"></div></div></div><div class="col"><pre class=""><span class="k">abstract</span> <span class="k">class</span> Veiculo {
+  <span class="k">abstract</span> rodas(): <span class="t">number</span>;
+  descrever(): <span class="t">string</span> {
+    <span class="k">return</span> <span class="s">`${this.rodas()} rodas`</span>;
+  }
+}
+<span class="k">class</span> Carro <span class="k">extends</span> Veiculo {
+  rodas() { <span class="k">return</span> <span class="n">4</span>; }
+}
+<span class="k">class</span> Moto <span class="k">extends</span> Veiculo {}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">23 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 11</span></div>
+  <h2>Parte 2 · Relatórios</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>relatorio.ts</code> com a classe <b>abstrata</b> <code>Relatorio</code>, que recebe um título e tem:</p>
+<ol><li>Os métodos abstratos <code>corpo(): string[]</code> e <code>rodape(): string</code>.</li><li>O método concreto <code>gerar()</code>, que junta o título em maiúsculas, as linhas do corpo e o rodapé.</li></ol>
+<p>Crie as filhas <code>Notas</code> e <code>Frequencia</code>.</p></div><div class="col"><pre class="term">NOTAS DA TURMA
+Ana: 8
+Bia: 9
+Média: 8.5
+FREQUÊNCIA
+Ana: 95%
+Bia: 88%
+Abaixo de 90%: 1</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">24 / 25</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 11</span></div>
+  <h2>Heróis do jogo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie a classe abstrata <code>Heroi</code> com <code>nome</code>, <code>vida</code> (100) e os abstratos <code>ataque(): number</code> e <code>especial(): string</code>.</p>
+<p>O concreto <code>lutar(alvo: Heroi)</code> tira do alvo a vida do ataque e devolve o texto da luta. Crie <code>Guerreiro</code>, <code>Maga</code> e <code>Arqueiro</code> e faça uma rodada.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li><code>new Heroi(...)</code> não compila?</li><li><code>lutar</code> foi escrito só na mãe?</li></ul></div><div class="col"><pre class="term">Tor (Golpe de escudo) acerta Lia: 25
+Lia (Bola de fogo) acerta Zed: 30
+Zed (Chuva de flechas) acerta Tor: 20
+Tor: 80 · Lia: 75 · Zed: 70</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 12 · Interfaces e implementação de interfaces</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 11</span><span class="pg">25 / 25</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

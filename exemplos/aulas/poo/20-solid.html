@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 20 · Princípios SOLID · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 20 · Princípios SOLID</span>
+  <div class="bar-actions">
+    <a href="20-solid.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Programação Orientada a Objetos</p>
+    <p class="num">Aula 20</p>
+    <h1>Princípios SOLID</h1>
+    <div class="rule"></div>
+    <p class="sub">Cinco conselhos para classes fáceis de mudar, de testar e de reaproveitar.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript</b></span><span>Exemplo <b>relatorios.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Objetivos</span><span class="num">Aula 20</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Dizer o que cada letra do <b>SOLID</b> quer dizer.</li><li>Reconhecer, num código, o <b>sinal</b> de cada problema.</li><li>Consertar o código com <b>interfaces</b> e classes menores.</li><li><b>Receber as dependências</b> pelo construtor.</li></ol></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">2 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Cinco conselhos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>SOLID</b> é o nome de cinco princípios de projeto orientado a objetos, reunidos por Robert C. Martin. Cada letra é um princípio.</p>
+<p>Eles não são regras de compilador: são <b>conselhos</b> para o código continuar fácil de <b>mudar</b> quando o sistema cresce.</p></div><div class="col"><table><tr><th>Letra</th><th>Princípio</th></tr><tr><td><b>S</b></td><td>responsabilidade única</td></tr><tr><td><b>O</b></td><td>aberto e fechado</td></tr><tr><td><b>L</b></td><td>substituição de Liskov</td></tr><tr><td><b>I</b></td><td>segregação de interfaces</td></tr><tr><td><b>D</b></td><td>inversão de dependência</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">3 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>S: responsabilidade única</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Uma classe deve ter um só motivo para mudar.</b> A classe ao lado calcula, formata <b>e</b> mostra: se o formato mudar, ou se o relatório for para um arquivo, é ela que muda.</p>
+<p>O sinal do problema: classe <b>enorme</b>, com métodos de assuntos diferentes, e um nome vago como <code>Gerenciador</code> ou <code>Sistema</code>.</p></div><div class="col"><pre class=""><span class="c">// faz tudo: três motivos para mudar</span>
+<span class="k">class</span> Relatorio {
+  total(): <span class="t">number</span> { <span class="c">/* calcula */</span> }
+  emTexto(): <span class="t">string</span> { <span class="c">/* formata */</span> }
+  emCsv(): <span class="t">string</span> { <span class="c">/* formata */</span> }
+  mostrar(): <span class="t">void</span> { <span class="c">/* exibe */</span> }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">4 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>S: o conserto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Divida pelos <b>motivos de mudança</b>: uma classe calcula, outra formata, outra envia.</p>
+<p>Cada uma fica <b>pequena</b> e com um nome claro. Mudar o formato não mexe no cálculo, e um erro no envio não esconde um erro na conta.</p></div><div class="col"><pre class=""><span class="k">class</span> Resumo {
+  total(): <span class="t">number</span> { <span class="c">/* ... */</span> }
+}
+<span class="k">class</span> Texto {
+  gerar(r: Resumo) { <span class="c">/* ... */</span> }
+}
+<span class="k">class</span> NaTela {
+  enviar(t: <span class="t">string</span>) { <span class="c">/* ... */</span> }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">5 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>O: aberto e fechado</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Aberto para extensão, fechado para modificação</b>: um recurso novo deve entrar como código <b>novo</b>, sem mexer no que já funciona.</p>
+<p>O sinal do problema: um <code>if</code> ou <code>switch</code> que <b>cresce</b> a cada novidade. O conserto: uma <b>interface</b>, e uma classe nova para cada caso.</p></div><div class="col"><pre class=""><span class="c">// cada formato novo mexe aqui</span>
+<span class="k">if</span> (tipo === <span class="s">"texto"</span>) { <span class="c">/* ... */</span> }
+<span class="k">else</span> <span class="k">if</span> (tipo === <span class="s">"csv"</span>) { <span class="c">/* ... */</span> }
+
+<span class="c">// melhor: cada formato é uma classe</span>
+<span class="k">interface</span> Formato {
+  gerar(r: Resumo): <span class="t">string</span>;
+}
+<span class="k">class</span> Json <span class="k">implements</span> Formato {
+  gerar(r: Resumo) { <span class="c">/* ... */</span> }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">6 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>L: substituição de Liskov</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Proposto por Barbara Liskov: <b>a filha deve poder ficar no lugar da mãe sem surpresas</b>. Quem usa uma <code>Ave</code> não pode quebrar ao receber um <code>Pinguim</code>.</p>
+<p>O sinal do problema: a filha <b>lança erro</b> ou <b>ignora</b> um método da mãe. O conserto: rever a família, separando quem voa numa interface <code>Voadora</code>.</p></div><div class="col"><pre class=""><span class="k">class</span> Ave {
+  voar(): <span class="t">string</span> { <span class="k">return</span> <span class="s">"voando"</span>; }
+}
+<span class="c">// surpresa: quebra quem usa Ave</span>
+<span class="k">class</span> Pinguim <span class="k">extends</span> Ave {
+  voar(): <span class="t">string</span> {
+    <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"não voo"</span>);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">7 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>I: segregação de interfaces</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Muitas interfaces pequenas são melhores que uma grande.</b> Ninguém deve ser obrigado a implementar o que não usa.</p>
+<p>Uma impressora simples teria que escrever <code>digitalizar</code> e <code>enviarFax</code> só para lançar erro. Com contratos pequenos, cada classe implementa só o que <b>faz</b>.</p></div><div class="col"><pre class=""><span class="k">interface</span> Maquina {  <span class="c">// grande</span>
+  imprimir(): <span class="t">void</span>;
+  digitalizar(): <span class="t">void</span>;
+  enviarFax(): <span class="t">void</span>;
+}
+
+<span class="k">interface</span> Impressora {  <span class="c">// pequena</span>
+  imprimir(): <span class="t">void</span>;
+}
+<span class="k">interface</span> Scanner {
+  digitalizar(): <span class="t">void</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">8 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>D: inversão de dependência</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Dependa de abstrações, não de classes concretas.</b> O <code>Gerador</code> não cria a sua saída com <code>new NaTela()</code>: ele <b>recebe</b> qualquer <code>Saida</code> pelo construtor.</p>
+<p>Receber as peças de fora se chama <b>injeção de dependência</b>. Trocar a tela por um arquivo, ou por uma saída falsa num teste, não muda nada no <code>Gerador</code>.</p></div><div class="col"><pre class=""><span class="k">class</span> Gerador {
+  constructor(
+    <span class="k">private</span> formato: Formato,
+    <span class="k">private</span> saida: Saida,
+  ) {}
+}
+
+<span class="k">new</span> Gerador(<span class="k">new</span> Texto(),
+  <span class="k">new</span> NaTela());
+<span class="k">new</span> Gerador(<span class="k">new</span> Csv(),
+  <span class="k">new</span> NaMemoria());</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">9 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Sinais no código</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Os princípios são <b>guias</b>, não leis: um programa pequeno não precisa de dez interfaces. Use-os quando o código <b>dói</b> para mudar.</p>
+<p>A tabela ao lado ajuda a ligar o <b>sintoma</b> ao princípio que o resolve.</p></div><div class="col"><table><tr><th>Sintoma</th><th>Princípio</th></tr><tr><td>classe enorme, de tudo um pouco</td><td>S</td></tr><tr><td><code>if</code> que cresce a cada novidade</td><td>O</td></tr><tr><td>filha que lança "não suportado"</td><td>L</td></tr><tr><td>métodos vazios só para compilar</td><td>I</td></tr><tr><td><code>new</code> de peças dentro da classe</td><td>D</td></tr></table></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">10 / 29</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Vocabulário</span><span class="num">Aula 20</span></div>
+  <h2>Palavras da aula</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>SOLID</b></td><td>cinco princípios de projeto orientado a objetos</td></tr><tr><td><b>Responsabilidade única</b></td><td>um só motivo para a classe mudar</td></tr><tr><td><b>Aberto e fechado</b></td><td>estender com código novo, sem mudar o antigo</td></tr><tr><td><b>Substituição de Liskov</b></td><td>a filha no lugar da mãe, sem surpresas</td></tr><tr><td><b>Segregação de interfaces</b></td><td>contratos pequenos, só com o que se usa</td></tr><tr><td><b>Inversão de dependência</b></td><td>depender de interfaces, não de classes concretas</td></tr><tr><td><b>Injeção de dependência</b></td><td>receber as peças pelo construtor</td></tr><tr><td><b>Abstração</b></td><td>interface ou classe abstrata: o que, sem o como</td></tr></table></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">11 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 20</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>SOLID</h4> <p>· cinco conselhos de projeto</p></div></div><div class="srow"><div class="node"><h4>S</h4><p>um motivo para mudar</p><p>divida a classe</p></div><div class="node"><h4>O</h4><p>estender sem modificar</p><p>uma classe por caso</p></div><div class="node"><h4>L</h4><p>a filha no lugar da mãe</p><p>sem lançar "não suportado"</p></div></div><div class="srow"><div class="node"><h4>I</h4><p>interfaces pequenas</p><p>só o que se usa</p></div><div class="node"><h4>D</h4><p>depender de interfaces</p><p>receber pelo construtor</p></div><div class="node"><h4>Uso</h4><p>quando dói mudar</p><p>não em todo programa</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">12 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Resumo esquematizado</span><span class="num">Aula 20</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Sinais</h4> <p>· o sintoma e o conserto</p></div></div><div class="srow"><div class="node"><h4><code>if</code> por tipo</h4><p>cresce sem parar</p><p>interface e classes</p></div><div class="node"><h4><code>new</code> dentro</h4><p>peça presa</p><p>injete pelo construtor</p></div><div class="node"><h4>Classe "Sistema"</h4><p>faz de tudo</p><p>uma classe por assunto</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">13 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 20</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>POOAula20</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Total: R$ 350.00
+total;350
+{"total":350,"itens":2}
+Guardado: total;350</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">14 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (1/11)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Cada venda é um objeto simples, descrito por uma interface.</p></div><div class="col"><pre><span class="k">interface</span> Venda {
+  produto: <span class="t">string</span>;
+  valor: <span class="t">number</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">15 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (2/11)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>S</b>: o <code>Resumo</code> só calcula, e guarda as vendas.</p></div><div class="col"><pre><span class="c">// S: esta classe só calcula</span>
+<span class="k">class</span> Resumo {
+  constructor(
+    <span class="k">private</span> vendas: Venda[],
+  ) {}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">16 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (3/11)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O total e a quantidade. Nada de formatar ou mostrar aqui.</p></div><div class="col"><pre>  total(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.vendas.reduce(
+      (s, v) =&gt; s + v.valor, <span class="n">0</span>);
+  }
+  quantidade(): <span class="t">number</span> {
+    <span class="k">return</span> <span class="k">this</span>.vendas.length;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">17 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (4/11)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>O</b>: o contrato <code>Formato</code>, e o texto que o cumpre.</p></div><div class="col"><pre><span class="c">// O: um formato novo é uma classe nova</span>
+<span class="k">interface</span> Formato {
+  gerar(r: Resumo): <span class="t">string</span>;
+}
+<span class="k">class</span> Texto <span class="k">implements</span> Formato {
+  gerar(r: Resumo): <span class="t">string</span> {
+    <span class="k">const</span> t = r.total().toFixed(<span class="n">2</span>);
+    <span class="k">return</span> <span class="s">`Total: R$ ${t}`</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">18 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (5/11)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O CSV é outra classe que cumpre o mesmo contrato.</p></div><div class="col"><pre><span class="k">class</span> Csv <span class="k">implements</span> Formato {
+  gerar(r: Resumo): <span class="t">string</span> {
+    <span class="k">return</span> <span class="s">`total;${r.total()}`</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">19 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (6/11)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um terceiro formato entrou sem mudar nenhuma linha das outras classes.</p></div><div class="col"><pre><span class="k">class</span> Json <span class="k">implements</span> Formato {
+  gerar(r: Resumo): <span class="t">string</span> {
+    <span class="k">return</span> JSON.stringify({
+      total: r.total(),
+      itens: r.quantidade(),
+    });
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">20 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (7/11)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>I</b>: o contrato <code>Saida</code> tem um método só. A tela o cumpre.</p></div><div class="col"><pre><span class="c">// I: um contrato pequeno, só o envio</span>
+<span class="k">interface</span> Saida {
+  enviar(texto: <span class="t">string</span>): <span class="t">void</span>;
+}
+<span class="k">class</span> NaTela <span class="k">implements</span> Saida {
+  enviar(texto: <span class="t">string</span>): <span class="t">void</span> {
+    console.log(texto);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">21 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (8/11)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A memória também cumpre <code>Saida</code>, guardando os textos.</p></div><div class="col"><pre><span class="k">class</span> NaMemoria <span class="k">implements</span> Saida {
+  linhas: <span class="t">string</span>[] = [];
+  enviar(texto: <span class="t">string</span>): <span class="t">void</span> {
+    <span class="k">this</span>.linhas.push(texto);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">22 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (9/11)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>D</b>: o <code>Gerador</code> recebe o formato e a saída de fora, sem nenhum <code>new</code>.</p></div><div class="col"><pre><span class="c">// D: recebe as peças de fora</span>
+<span class="k">class</span> Gerador {
+  constructor(
+    <span class="k">private</span> formato: Formato,
+    <span class="k">private</span> saida: Saida,
+  ) {}
+  executar(r: Resumo): <span class="t">void</span> {
+    <span class="k">const</span> texto = <span class="k">this</span>.formato.gerar(r);
+    <span class="k">this</span>.saida.enviar(texto);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">23 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (10/11)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>L</b>: qualquer <code>Formato</code> serve no lugar do outro, no mesmo laço.</p></div><div class="col"><pre><span class="k">const</span> resumo = <span class="k">new</span> Resumo([
+  { produto: <span class="s">"Caneta"</span>, valor: <span class="n">50</span> },
+  { produto: <span class="s">"Caderno"</span>, valor: <span class="n">300</span> },
+]);
+
+<span class="k">const</span> tela = <span class="k">new</span> NaTela();
+<span class="c">// L: qualquer Formato serve no lugar</span>
+<span class="k">const</span> formatos: Formato[] = [
+  <span class="k">new</span> Texto(), <span class="k">new</span> Csv(), <span class="k">new</span> Json(),
+];
+<span class="k">for</span> (<span class="k">const</span> f <span class="k">of</span> formatos) {
+  <span class="k">new</span> Gerador(f, tela).executar(resumo);
+}</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">24 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (11/11)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Trocar a tela pela memória não mexeu no <code>Gerador</code>: é o que um teste faria.</p></div><div class="col"><pre><span class="k">const</span> mem = <span class="k">new</span> NaMemoria();
+<span class="k">const</span> g = <span class="k">new</span> Gerador(<span class="k">new</span> Csv(), mem);
+g.executar(resumo);
+<span class="k">const</span> m = mem.linhas[<span class="n">0</span>];
+console.log(<span class="s">"Guardado:"</span>, m);</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">25 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 20</span></div>
+  <h2>Parte 1 · Qual princípio? (1/2)</h2>
+  <div class="body"><p>Para cada situação, diga <b>qual letra</b> do SOLID foi desrespeitada.</p>
+<div class="fill"><div>a) A classe <code>Loja</code> cadastra produtos, calcula o frete, manda e-mail e gera o PDF da nota.</div><div class="blank"></div><div>b) Para cada forma de pagamento nova, alguém acrescenta um <code>case</code> no <code>switch</code> de <code>pagar()</code>.</div><div class="blank"></div><div>c) <code>class Quadrado extends Retangulo</code>, mas mudar a largura do quadrado também muda a altura, e quem usava <code>Retangulo</code> erra a área.</div><div class="blank"></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">26 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 20</span></div>
+  <h2>Parte 1 · Qual princípio? (2/2)</h2>
+  <div class="body"><p>Continue.</p>
+<div class="fill"><div>d) A interface <code>Funcionario</code> tem <code>programar()</code>, <code>vender()</code> e <code>dirigir()</code>, e o vendedor escreve <code>programar() { }</code> vazio.</div><div class="blank"></div><div>e) Dentro de <code>Pedido</code>, o construtor faz <code>this.banco = new MySql()</code>, e o teste precisa de um banco de verdade.</div><div class="blank"></div><div>f) Qual dos consertos usa <b>injeção de dependência</b>?</div><div class="blank"></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">27 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Exercício</span><span class="num">Aula 20</span></div>
+  <h2>Parte 2 · Descontos abertos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie no vsx o arquivo <code>desconto.ts</code>. A interface <code>Desconto</code> tem <code>aplicar(valor): number</code> e <code>nome</code>.</p>
+<ol><li>Classes <code>SemDesconto</code>, <code>Cupom</code> (porcentagem), <code>Fidelidade</code> (valor fixo) e <code>BlackFriday</code> (30%).</li><li>Um laço aplica cada uma a uma compra de R$ 200, **sem nenhum <code>if</code>** de tipo.</li></ol></div><div class="col"><pre class="term">Sem desconto: R$ 200.00
+Cupom 10%: R$ 180.00
+Fidelidade R$ 15: R$ 185.00
+Black Friday 30%: R$ 140.00</pre></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">28 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Programação Orientada a Objetos<span class="sec">Desafio</span><span class="num">Aula 20</span></div>
+  <h2>Avisos para o cliente</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <code>Notificador</code> <b>recebe</b> os canais (<code>Canal</code>: <code>enviar(destino, texto)</code>) e o <code>Modelo</code> de mensagem pelo construtor. <code>Email</code> e <code>Sms</code> cumprem <code>Canal</code>.</p>
+<p>Para testar sem mandar nada de verdade, use um <code>CanalFalso</code> que só guarda.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Nenhum <code>new Email()</code> dentro do <code>Notificador</code>?</li><li>O modelo da mensagem fica numa classe à parte?</li></ul></div><div class="col"><pre class="term">[e-mail] ana@escola.com: Pedido 7 saiu
+[SMS] 9999-1111: Pedido 7 saiu
+Teste guardou 2 avisos</pre>
+<div class="box goal"><b>Próxima aula</b><p>Aula 21 · Padrões de projeto</p></div></div></div></div>
+  <div class="foot"><span>Programação Orientada a Objetos · Aula 20</span><span class="pg">29 / 29</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>
