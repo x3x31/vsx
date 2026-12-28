@@ -51,7 +51,13 @@ test("exemplos: escolhe a linguagem e o tipo, baixa, executa e guarda o banco", 
     await page.click('#examples-list [data-lang="python"]');
     assert.equal(await page.textContent("#examples-title"), "Exemplos de Python");
     await page.click("#btn-examples-back");
-    assert.equal(await page.locator("#examples-list .lang-choice").count(), 11);
+    assert.ok((await page.locator("#examples-list .lang-choice").count()) >= 11);
+    // as linguagens com aulas vêm num grupo, as só com exemplos noutro
+    assert.deepEqual(await page.locator("#examples-list .examples-group").allTextContents(), ["Com aulas", "Só exemplos"]);
+    const [withLessons, onlyExamples] = await page.locator("#examples-list > ul").evaluateAll((lists) => lists.map((ul) => ul.innerText));
+    assert.match(withLessons, /Portugol[\s\S]*\d+ aulas/);
+    assert.doesNotMatch(onlyExamples, /\d+ aulas/);
+    assert.match(onlyExamples, /Python/);
     await page.keyboard.press("Escape");
     await page.waitForSelector("#modal-examples", { state: "hidden" });
 

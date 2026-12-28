@@ -21,7 +21,7 @@ for (const [id, disc] of Object.entries(DISCIPLINES)) {
   const sources = fs.readdirSync(srcDir).filter((file) => /^\d\d-.*\.md$/.test(file)).sort();
 
   test(`aulas de ${disc.name}: na lista dos Exemplos, com slides e PDF`, () => {
-    const lang = languages.find((entry) => entry.id === disc.lang);
+    const lang = languages.find((entry) => entry.id === (disc.entry || disc.lang));
     assert.ok(lang, disc.lang);
     assert.equal(lang.discipline, disc.name);
     assert.deepEqual(

@@ -247,7 +247,7 @@ async function buildStudent() {
   const indexFile = path.join(ROOT, "exemplos/index.json");
   const index = JSON.parse(fs.readFileSync(indexFile, "utf8"));
   const entry = {
-    id: disc.lang,
+    id: disc.entry || disc.lang,
     name: disc.langName,
     ext: disc.ext,
     discipline: disc.name,
@@ -264,7 +264,7 @@ async function buildStudent() {
       pdf: `aulas/${id}/${lesson.slug}.pdf`,
     })),
   };
-  const at = index.languages.findIndex((lang) => lang.id === disc.lang);
+  const at = index.languages.findIndex((lang) => lang.id === (disc.entry || disc.lang));
   if (at >= 0) index.languages[at] = entry;
   else index.languages.push(entry);
   fs.writeFileSync(indexFile, JSON.stringify(index, null, 2) + "\n");

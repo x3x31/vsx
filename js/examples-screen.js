@@ -194,7 +194,17 @@ export function setupExamples({ onDownload, inLocal }) {
         ? `${lang.discipline}. Em Baixar, veja a aula ou baixe o código para Local.`
         : "O projeto vem para Local, pronto para executar e mudar."
       : "Pesquise ou escolha a linguagem. Cada exemplo é baixado para uma pasta nova em Local.";
-    list.replaceChildren(el("ul", {}, lang ? lang.items.map((item) => example(item, lang)) : languages.map(language)));
+    if (lang) list.replaceChildren(el("ul", {}, lang.items.map((item) => example(item, lang))));
+    else {
+      // primeiro as disciplinas com aulas (slides + código), depois os exemplos avulsos
+      const groups = [
+        ["Com aulas", languages.filter((one) => one.discipline)],
+        ["Só exemplos", languages.filter((one) => !one.discipline)],
+      ].filter(([, some]) => some.length);
+      list.replaceChildren(
+        ...groups.flatMap(([title, some]) => [el("h3", { class: "examples-group", text: title }), el("ul", {}, some.map(language))]),
+      );
+    }
     list.scrollTop = 0;
     if (lang) back.focus();
     else if (from) list.querySelector(`[data-lang="${from.id}"]`)?.focus();
