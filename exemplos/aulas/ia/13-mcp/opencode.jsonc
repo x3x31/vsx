@@ -1,0 +1,37 @@
+{
+  "mcp": {
+    "servers": {
+      // local: roda no seu computador
+      "escola": {
+        "type": "local",
+        "command": [
+          "node", "mcp/servidor.ts"
+        ],
+        "environment": {
+          "BANCO": "banco/agenda.db"
+        }
+      },
+      // remoto: um serviço na web
+      "context7": {
+        "type": "remote",
+        "url":
+          "https://mcp.context7.com/mcp",
+        "headers": {
+          "CONTEXT7_API_KEY":
+            "{env:CONTEXT7_API_KEY}"
+        }
+      }
+    }
+  },
+  "permissions": [
+    { "action": "escola_*",
+      "resource": "*",
+      "effect": "allow" },
+    { "action": "escola_faltas",
+      "resource": "*",
+      "effect": "ask" },
+    { "action": "context7_*",
+      "resource": "*",
+      "effect": "allow" }
+  ]
+}

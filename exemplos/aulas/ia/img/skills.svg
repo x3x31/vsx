@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e3477"/></marker>
+  </defs>
+  <rect width="540" height="340" rx="12" fill="#f6f7fd"/>
+  <text x="270" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#11142e">O que entra no contexto, e quando</text>
+  <!-- nível 1 -->
+  <rect x="30" y="54" width="480" height="70" rx="10" fill="#11142e"/>
+  <text x="50" y="82" font-size="16" font-weight="700" fill="#ffe600">1 · Sempre: id + descrição</text>
+  <text x="50" y="106" font-size="14" fill="#fff">testes · commit · adr …   (poucos tokens)</text>
+  <line x1="270" y1="126" x2="270" y2="146" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <text x="282" y="141" font-size="12" fill="#2e3477">ferramenta skill</text>
+  <!-- nível 2 -->
+  <rect x="90" y="150" width="360" height="70" rx="10" fill="#9b5de5"/>
+  <text x="110" y="178" font-size="16" font-weight="700" fill="#fff">2 · Ao usar: o corpo do SKILL.md</text>
+  <text x="110" y="202" font-size="14" fill="#fff">os passos e o que não fazer</text>
+  <line x1="270" y1="222" x2="270" y2="242" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <text x="282" y="237" font-size="12" fill="#2e3477">o corpo manda ler</text>
+  <!-- nível 3 -->
+  <rect x="150" y="246" width="240" height="70" rx="10" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="170" y="274" font-size="16" font-weight="700" fill="#11142e">3 · Se precisar</text>
+  <text x="170" y="298" font-size="14" fill="#11142e">references/ · scripts/</text>
+</svg>

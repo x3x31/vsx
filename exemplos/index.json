@@ -2813,6 +2813,125 @@
           "roda": "sim",
           "page": "aulas/ia/10-agentes.html",
           "pdf": "aulas/ia/10-agentes.pdf"
+        },
+        {
+          "name": "Aula 11 · Skills",
+          "about": "Procedimentos guardados em pastas, que o agente só carrega quando a tarefa pede, com arquivos de apoio, permissões e chamada direta.",
+          "path": "aulas/ia/11-skills",
+          "folder": "IAAula11",
+          "open": "skills.ts",
+          "files": [
+            ".opencode/skills/commit/SKILL.md",
+            ".opencode/skills/testes/SKILL.md",
+            ".opencode/skills/testes/references/padrao.md",
+            "skills.ts"
+          ],
+          "aula": 11,
+          "roda": "sim",
+          "page": "aulas/ia/11-skills.html",
+          "pdf": "aulas/ia/11-skills.pdf"
+        },
+        {
+          "name": "Aula 12 · Ferramentas próprias",
+          "about": "Como o modelo usa ferramentas e como criar a sua num plugin do OpenCode, com nome, descrição, entrada conferida e erros que ajudam o modelo a corrigir.",
+          "path": "aulas/ia/12-ferramentas",
+          "folder": "IAAula12",
+          "open": "ferramenta.ts",
+          "files": [
+            ".opencode/plugins/escola.ts",
+            "ferramenta.ts"
+          ],
+          "aula": 12,
+          "roda": "sim",
+          "page": "aulas/ia/12-ferramentas.html",
+          "pdf": "aulas/ia/12-ferramentas.pdf"
+        },
+        {
+          "name": "Aula 13 · MCP · usar servidores",
+          "about": "O protocolo que liga agentes a ferramentas de outros programas: servidores locais e remotos no OpenCode, nomes, permissões, custo de contexto e uma política para o projeto.",
+          "path": "aulas/ia/13-mcp",
+          "folder": "IAAula13",
+          "open": "mcp.ts",
+          "files": [
+            "docs/mcp.md",
+            "mcp.ts",
+            "opencode.jsonc"
+          ],
+          "aula": 13,
+          "roda": "sim",
+          "page": "aulas/ia/13-mcp.html",
+          "pdf": "aulas/ia/13-mcp.pdf"
+        },
+        {
+          "name": "Aula 14 · MCP · criar um servidor",
+          "about": "Como um servidor MCP conversa, como criar o seu com o SDK oficial em TypeScript e como protegê-lo, testá-lo e ligá-lo ao OpenCode.",
+          "path": "aulas/ia/14-criar-mcp",
+          "folder": "IAAula14",
+          "open": "protocolo.ts",
+          "files": [
+            "agenda.sql",
+            "mcp/banco.ts",
+            "mcp/servidor.ts",
+            "package.json",
+            "protocolo.ts"
+          ],
+          "aula": 14,
+          "roda": "sim",
+          "page": "aulas/ia/14-criar-mcp.html",
+          "pdf": "aulas/ia/14-criar-mcp.pdf"
+        },
+        {
+          "name": "Aula 15 · RAG · buscar antes de responder",
+          "about": "Como dar ao modelo os seus documentos sem colar tudo no prompt: vetores, semelhança, o prompt aumentado e quando usar RAG.",
+          "path": "aulas/ia/15-rag",
+          "folder": "IAAula15",
+          "open": "rag/similaridade.ts",
+          "files": [
+            "rag/similaridade.ts"
+          ],
+          "aula": 15,
+          "roda": "sim",
+          "page": "aulas/ia/15-rag.html",
+          "pdf": "aulas/ia/15-rag.pdf"
+        },
+        {
+          "name": "Aula 16 · RAG · indexar e avaliar",
+          "about": "Preparar os documentos em trechos com fonte e contexto, montar o índice e a busca, e medir a qualidade com perguntas de gabarito antes de mudar qualquer coisa.",
+          "path": "aulas/ia/16-rag-indice",
+          "folder": "IAAula16",
+          "open": "rag/avaliar.ts",
+          "files": [
+            "docs/escola/biblioteca.md",
+            "docs/escola/provas.md",
+            "docs/escola/recuperacao.md",
+            "rag/avaliar.ts",
+            "rag/buscar.ts",
+            "rag/documentos.ts",
+            "rag/indexar.ts",
+            "rag/perguntas.md",
+            "rag/vetor.ts"
+          ],
+          "aula": 16,
+          "roda": "sim",
+          "page": "aulas/ia/16-rag-indice.html",
+          "pdf": "aulas/ia/16-rag-indice.pdf"
+        },
+        {
+          "name": "Aula 17 · Automação · ganchos e CI",
+          "about": "Verificações que não dependem de lembrar: um gancho de plugin que pede os testes quando o agente para, e um CI no GitHub Actions que protege a main.",
+          "path": "aulas/ia/17-automacao",
+          "folder": "IAAula17",
+          "open": "automacao.ts",
+          "files": [
+            ".github/workflows/testes.yml",
+            ".opencode/plugins/testes.ts",
+            "automacao.ts",
+            "package.json"
+          ],
+          "aula": 17,
+          "roda": "sim",
+          "page": "aulas/ia/17-automacao.html",
+          "pdf": "aulas/ia/17-automacao.pdf"
         }
       ]
     }

@@ -1,0 +1,24 @@
+# roda a cada push na main e em
+# cada pull request
+name: testes
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# só lê o código: menor privilégio
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e3477"/></marker>
+  </defs>
+  <rect width="540" height="340" rx="12" fill="#f6f7fd"/>
+  <!-- documento -->
+  <rect x="20" y="40" width="200" height="250" rx="10" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="34" y="66" font-size="14" font-weight="700" fill="#2e3477">provas.md</text>
+  <text x="34" y="98" font-size="15" font-weight="700" font-family="Consolas, monospace" fill="#11142e"># Provas</text>
+  <rect x="30" y="112" width="180" height="70" rx="6" fill="#efe6fb"/>
+  <text x="38" y="134" font-size="13" font-weight="700" font-family="Consolas, monospace" fill="#11142e">## Datas</text>
+  <text x="38" y="156" font-size="12" fill="#11142e">Matemática no dia 3 e</text>
+  <text x="38" y="172" font-size="12" fill="#11142e">história no dia 5.</text>
+  <rect x="30" y="192" width="180" height="70" rx="6" fill="#fff4cc"/>
+  <text x="38" y="214" font-size="13" font-weight="700" font-family="Consolas, monospace" fill="#11142e">## Segunda chamada</text>
+  <text x="38" y="236" font-size="12" fill="#11142e">Peça em até 2 dias,</text>
+  <text x="38" y="252" font-size="12" fill="#11142e">com atestado.</text>
+  <!-- setas -->
+  <line x1="212" y1="147" x2="268" y2="110" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <line x1="212" y1="227" x2="268" y2="226" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <!-- trechos -->
+  <rect x="272" y="60" width="250" height="96" rx="10" fill="#9b5de5"/>
+  <text x="286" y="84" font-size="12" font-family="Consolas, monospace" fill="#ffe600">provas.md#Datas</text>
+  <text x="286" y="108" font-size="13" fill="#fff">Provas › Datas: Matemática no</text>
+  <text x="286" y="126" font-size="13" fill="#fff">dia 3 e história no dia 5.</text>
+  <text x="286" y="146" font-size="11" fill="#fff">+ vetor</text>
+  <rect x="272" y="176" width="250" height="96" rx="10" fill="#11142e"/>
+  <text x="286" y="200" font-size="12" font-family="Consolas, monospace" fill="#ffe600">provas.md#Segunda chamada</text>
+  <text x="286" y="224" font-size="13" fill="#fff">Provas › Segunda chamada: Peça</text>
+  <text x="286" y="242" font-size="13" fill="#fff">em até 2 dias, com atestado.</text>
+  <text x="286" y="262" font-size="11" fill="#fff">+ vetor</text>
+  <text x="397" y="40" text-anchor="middle" font-size="14" font-weight="700" fill="#2e3477">trechos: fonte + título + texto</text>
+</svg>

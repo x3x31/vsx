@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e3477"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9b5de5"/></marker>
+    <marker id="c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker>
+  </defs>
+  <rect width="540" height="340" rx="12" fill="#f6f7fd"/>
+  <!-- eixos -->
+  <line x1="70" y1="290" x2="500" y2="290" stroke="#2a2e52" stroke-width="1.5"/>
+  <line x1="70" y1="290" x2="70" y2="40" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="500" y="312" text-anchor="end" font-size="13" fill="#11142e">quanto fala de nota</text>
+  <text x="80" y="40" font-size="13" fill="#11142e">quanto fala de horário</text>
+  <!-- vetores -->
+  <line x1="70" y1="290" x2="400" y2="200" stroke="#2e3477" stroke-width="3" marker-end="url(#s)"/>
+  <text x="408" y="198" font-size="14" font-weight="700" fill="#2e3477">pergunta</text>
+  <line x1="70" y1="290" x2="380" y2="150" stroke="#9b5de5" stroke-width="3" marker-end="url(#r)"/>
+  <text x="300" y="140" font-size="14" font-weight="700" fill="#9b5de5">recuperação</text>
+  <line x1="70" y1="290" x2="130" y2="60" stroke="#c0392b" stroke-width="3" marker-end="url(#c)"/>
+  <text x="138" y="70" font-size="14" font-weight="700" fill="#c0392b">biblioteca</text>
+  <!-- ângulos -->
+  <path d="M176 261 A110 110 0 0 0 170 245" fill="none" stroke="#9b5de5" stroke-width="2.5"/>
+  <text x="215" y="276" font-size="12" fill="#9b5de5">ângulo pequeno: parecidos</text>
+  <path d="M128 274 A60 60 0 0 0 85 232" fill="none" stroke="#c0392b" stroke-width="2"/>
+  <text x="104" y="212" font-size="12" fill="#c0392b">ângulo grande</text>
+</svg>
+

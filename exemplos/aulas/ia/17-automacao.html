@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 17 · Automação · ganchos e CI · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 17 · Automação · ganchos e CI</span>
+  <div class="bar-actions">
+    <a href="17-automacao.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 17</p>
+    <h1>Automação · ganchos e CI</h1>
+    <div class="rule"></div>
+    <p class="sub">Verificações que não dependem de lembrar: um gancho de plugin que pede os testes quando o agente para, e um CI no GitHub Actions que protege a main.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>automacao.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 17</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar por que <b>automatizar</b> as verificações.</li><li>Usar um <b>gancho</b> de plugin que reage quando o agente para.</li><li>Criar um <b>CI</b> no GitHub Actions que roda tipos e testes a cada push.</li><li><b>Proteger</b> a main: merge só com o CI aprovado, e os cuidados com o CI.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">2 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Lembrar não funciona</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><i>Rode os testes antes de terminar</i> está no AGENTS.md (aula 3). Mesmo assim, às vezes o agente esquece. E você também: com pressa, faz o push sem rodar nada.</p>
+<p>Um <b>pedido</b> não é uma <b>garantia</b>. Automação é o computador conferir <b>sempre</b>, sem depender de alguém lembrar.</p></div><div class="col"><img class="shot" src="img/automacao.svg" alt="No seu computador, quando o agente termina a tarefa, o gancho experimental.idle acorda o plugin, que pede rode npm test, até 2 vezes; o agente roda e corrige. No GitHub, a cada push ou PR, o GitHub Actions instala, confere os tipos e roda os testes: se passar, pode o merge; se falhar, o merge fica bloqueado"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">3 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Duas camadas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ul><li><b>Gancho</b>, no seu computador: rápido, pega o erro <b>antes</b> do commit, enquanto o agente ainda está trabalhando;</li><li><b>CI</b>, no GitHub: um computador <b>limpo</b> confere <b>todo</b> push e pull request, de qualquer pessoa ou agente. É a <b>garantia</b>.</li></ul>
+<p>Um não substitui o outro: o gancho economiza tempo; o CI protege a main.</p></div><div class="col"><div class="box goal"><b>O que conferir</b><ul><li>Os <b>tipos</b> (<code>tsc</code>, aula 8)</li><li>Os <b>testes</b> (<code>npm test</code>, aula 8)</li><li>Depois: formato, auditoria, segurança (aula 9)</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">4 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Ganchos de plugin</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um <b>gancho</b> (<i>hook</i>) é um código que roda num <b>momento</b> do trabalho do agente. No OpenCode, um plugin (aula 12) registra ganchos no <code>setup</code>, com o <code>hook</code> de cada parte: <code>ctx.session.hook</code>, para a sessão.</p>
+<p>O gancho <b><code>experimental.idle</code></b> roda quando a sessão termina o trabalho e vai ficar <b>parada</b>, esperando você.</p></div><div class="col"><pre><span class="k">export</span> <span class="k">default</span> Plugin.define({
+  id: <span class="s">"testes"</span>,
+  <span class="k">async</span> setup(ctx) {
+    <span class="k">await</span> ctx.session.hook(
+      <span class="s">"experimental.idle"</span>,
+      (event) =&gt; aoParar(ctx, event),
+    );
+  },
+});</pre>
+<div class="box fora"><b>Experimental</b><p>O nome e o formato ainda podem mudar. Confira a documentação antes de usar.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">5 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>O gancho por dentro (1/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>aoParar</code> recebe o <b>evento</b>: o <code>sessionID</code> e o trabalho que ainda roda em segundo plano (<code>background</code>).</p>
+<p>Se um <b>subagente</b> da sessão ainda trabalha (aula 10), não é hora: <code>return</code> sai sem fazer nada.</p></div><div class="col"><pre><span class="k">async</span> <span class="k">function</span> aoParar(
+  ctx: <span class="t">any</span>, event: <span class="t">any</span>,
+) {
+  <span class="k">const</span> id = event.sessionID;
+  <span class="c">// um subagente ainda trabalha?</span>
+  <span class="k">const</span> ocupado = event.background.some(
+    (w: <span class="t">any</span>) =&gt; w.kind === <span class="s">"subagent"</span> &amp;&amp;
+      w.sessionID === id);
+  <span class="k">if</span> (ocupado) <span class="k">return</span>;</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">6 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>O gancho por dentro (2/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>ctx.session.synthetic</code> põe uma <b>mensagem</b> na sessão, como se fosse um pedido: <i>Rode npm test...</i>. O agente acorda e trabalha de novo.</p>
+<p>O plugin anota o pedido: um a mais em <code>pedidos</code> e a sessão em <code>pendentes</code>.</p></div><div class="col"><pre>  <span class="k">const</span> n = pedidos.<span class="k">get</span>(id) ?? <span class="n">0</span>;
+  <span class="k">if</span> (n &gt;= LIMITE) <span class="k">return</span>;
+  pedidos.<span class="k">set</span>(id, n + <span class="n">1</span>);
+  pendentes.add(id);
+  <span class="k">await</span> ctx.session.synthetic({
+    sessionID: id,
+    text: <span class="s">"Rode npm test. Se algo "</span> +
+      <span class="s">"falhar, corrija e rode de novo."</span>,
+  });
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">7 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>O gancho por dentro (3/3) · O laço</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Cuidado: quando o agente termina de rodar os testes, ele <b>para de novo</b>, e o gancho roda <b>outra vez</b>. Sem cuidado, ele pede os testes para sempre: um <b>laço infinito</b>, gastando tokens.</p>
+<ul><li><code>pendentes</code>: a parada que é a <b>resposta</b> ao nosso pedido não gera outro pedido;</li><li><code>LIMITE</code>: no máximo <b>2</b> pedidos por sessão.</li></ul></div><div class="col"><pre><span class="k">const</span> LIMITE = <span class="n">2</span>; <span class="c">// pedidos por sessão</span>
+<span class="c">// pedidos feitos em cada sessão</span>
+<span class="k">const</span> pedidos =
+  <span class="k">new</span> Map&lt;<span class="t">string</span>, <span class="t">number</span>&gt;();
+<span class="c">// sessões que esperam a resposta</span>
+<span class="k">const</span> pendentes = <span class="k">new</span> Set&lt;<span class="t">string</span>&gt;();</pre>
+<pre><span class="c">// parou depois do nosso pedido</span>
+<span class="k">if</span> (pendentes.delete(id)) <span class="k">return</span>;
+<span class="k">const</span> n = pedidos.<span class="k">get</span>(id) ?? <span class="n">0</span>;
+<span class="k">if</span> (n &gt;= LIMITE) <span class="k">return</span>;</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">8 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Gancho não é permissão</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O gancho <b>pede</b>; não <b>garante</b>. O agente pode responder <i>não consegui rodar</i>. Para <b>impedir</b> algo, como ler o <code>.env</code>, use as <b>permissões</b> (aula 5), com <code>deny</code>.</p>
+<p>E o gancho roda <b>no seu computador</b>, com os seus poderes, como toda ferramenta (aula 12): só use plugins que você leu.</p></div><div class="col"><div class="box tip"><b>Cada coisa no seu lugar</b><ul><li><b>Permissão</b>: impede ou pergunta</li><li><b>Gancho</b>: lembra e pede</li><li><b>CI</b>: confere tudo, sempre</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">9 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Integração contínua</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>CI</b> (<i>Continuous Integration</i>, integração contínua) é conferir <b>cada</b> mudança assim que ela chega ao repositório: um servidor <b>limpo</b> baixa o código, instala e roda as verificações.</p>
+<p>No GitHub, o CI é o <b>GitHub Actions</b>: cada arquivo YAML em <code>.github/workflows/</code> é um <b>workflow</b> (fluxo de trabalho). O resultado aparece no commit e no pull request: ✔ ou ✘.</p></div><div class="col"><div class="box goal"><b>Por que um servidor limpo</b><p>No seu computador, <i>funciona</i>: há um arquivo esquecido, uma versão diferente, uma variável de ambiente. O CI mostra se funciona <b>para qualquer um</b>.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">10 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>O workflow (1/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>nome</b> do workflow e <b>on</b>: <b>quando</b> ele roda. Aqui, a cada push na main e a cada pull request, para qualquer branch.</p></div><div class="col"><pre># roda a cada push na main e em
+# cada pull request
+name: testes
+on:
+  push:
+    branches: [main]
+  pull_request:</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">11 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>O workflow (2/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><ul><li><b>permissions</b>: o que o workflow pode fazer no repositório. Só <b>ler</b> o código: menor privilégio (aula 5);</li><li><b>jobs</b>: os trabalhos. Aqui, um só, <code>testes</code>, num computador Ubuntu (<code>runs-on</code>).</li></ul></div><div class="col"><pre># só lê o código: menor privilégio
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">12 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>O workflow (3/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os <b>passos</b> (<code>steps</code>), em ordem; o primeiro que falha <b>para</b> o job:</p>
+<ol><li><code>checkout</code>: baixa o código;</li><li><code>setup-node</code>: instala o Node 22;</li><li><code>npm ci</code>: instala <b>exatamente</b> as versões do <code>package-lock.json</code>;</li><li><code>tsc --noEmit</code>: confere os tipos, sem gerar arquivos;</li><li><code>npm test</code>: roda os testes.</li></ol></div><div class="col"><pre>steps:
+  - uses: actions/checkout@v5
+  - uses: actions/setup-node@v5
+    with:
+      node-version: 22
+      cache: npm
+  - run: npm ci
+  - run: npx tsc --noEmit
+  - run: npm test</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">13 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 17</span></div>
+  <h2>Proteger a main</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No GitHub, em <b>Settings › Rules</b>, crie uma regra para a main: <b>exigir que o CI passe</b> antes do merge, e exigir <b>pull request</b>.</p>
+<p>Assim, nem você, nem um colega, nem um agente põe código <b>quebrado</b> na main. O ✘ bloqueia o botão de merge.</p></div><div class="col"><div class="box fora"><b>Cuidados com o CI</b><ul><li>Segredos só em <b>Settings › Secrets</b>, nunca no YAML</li><li>Não dê <code>contents: write</code> sem precisar</li><li>Actions de terceiros: só as conhecidas, com versão fixa (<code>@v5</code>)</li><li>Não imprima segredos no log</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">14 / 28</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 17</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Gancho (hook)</b></td><td>código que roda num momento do trabalho</td></tr><tr><td><b>experimental.idle</b></td><td>gancho: a sessão vai ficar parada</td></tr><tr><td><b>synthetic</b></td><td>mensagem posta na sessão pelo plugin</td></tr><tr><td><b>Laço infinito</b></td><td>repetição que nunca termina</td></tr><tr><td><b>pendentes</b></td><td>sessões que esperam a resposta do pedido</td></tr><tr><td><b>Experimental</b></td><td>pode mudar em versões futuras</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">15 / 28</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 17</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>CI</b></td><td>integração contínua: conferir cada mudança</td></tr><tr><td><b>GitHub Actions</b></td><td>o CI do GitHub</td></tr><tr><td><b>Workflow</b></td><td>o arquivo YAML com o que rodar e quando</td></tr><tr><td><b>Job / step</b></td><td>um trabalho / um passo dele</td></tr><tr><td><b>npm ci</b></td><td>instala exatamente o package-lock</td></tr><tr><td><b>Regra da branch</b></td><td>o merge na main só com o CI ✔</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">16 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 17</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>O gancho</h4></div></div><div class="srow"><div class="node"><h4>Por quê</h4><p>pedido não é garantia</p><p>o computador confere</p></div><div class="node"><h4>Plugin</h4><p>ctx.session.hook</p><p>experimental.idle</p></div><div class="node"><h4>Ação</h4><p>synthetic</p><p>rode npm test</p></div></div><div class="srow"><div class="node"><h4>Laço</h4><p>a resposta também para</p><p>pendentes + LIMITE</p></div><div class="node"><h4>Subagente</h4><p>ainda trabalha</p><p>espere</p></div><div class="node"><h4>Limite</h4><p>só pede</p><p>impedir: permissões</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">17 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 17</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>O CI</h4></div></div><div class="srow"><div class="node"><h4>CI</h4><p>servidor limpo</p><p>cada push e PR</p></div><div class="node"><h4>Workflow</h4><p>.github/workflows</p><p>on, permissions, jobs</p></div><div class="node"><h4>Passos</h4><p>checkout, setup-node</p><p>npm ci, tsc, npm test</p></div></div><div class="srow"><div class="node"><h4>Primeiro ✘</h4><p>para tudo</p><p>o resto não roda</p></div><div class="node"><h4>Main</h4><p>Settings › Rules</p><p>merge só com ✔</p></div><div class="node"><h4>Cuidados</h4><p>segredos fora do YAML</p><p>só leitura</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">18 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 17</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula17</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">tarefa: pede testes
+resposta: não pede
+tarefa: pede testes
+resposta: não pede
+tarefa: limite
+CI ✔ instalar
+CI ✔ tipos
+CI ✘ testes
+CI parou: sem merge</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">19 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma <b>simulação</b> das duas camadas. Primeiro, as vezes que a sessão parou: depois de uma <b>tarefa</b> sua ou depois da <b>resposta</b> ao pedido do plugin.</p></div><div class="col"><pre><span class="c">// por que a sessão parou, a cada vez</span>
+<span class="k">const</span> paradas = [
+  <span class="s">"tarefa"</span>, <span class="c">// terminou o seu pedido</span>
+  <span class="s">"resposta"</span>, <span class="c">// ao pedido do plugin</span>
+  <span class="s">"tarefa"</span>,
+  <span class="s">"resposta"</span>,
+  <span class="s">"tarefa"</span>,
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">20 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A mesma lógica do plugin. Primeiro: se a parada é a <b>resposta</b> ao pedido, não pede, e a sessão deixa de estar pendente.</p></div><div class="col"><pre><span class="k">const</span> LIMITE = <span class="n">2</span>; <span class="c">// pedidos por sessão</span>
+<span class="k">let</span> pedidos = <span class="n">0</span>;
+<span class="k">let</span> pendente = <span class="n">false</span>;
+<span class="k">for</span> (<span class="k">const</span> motivo <span class="k">of</span> paradas) {
+  <span class="k">if</span> (pendente) {
+    <span class="c">// foi a resposta ao nosso pedido</span>
+    pendente = <span class="n">false</span>;
+    console.log(<span class="s">`${motivo}: não pede`</span>);
+    <span class="k">continue</span>;
+  }</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">21 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Chegou ao <b>limite</b>? Não pede. Senão, pede e marca como pendente.</p>
+<p>Veja na saída: a terceira tarefa já não pede.</p></div><div class="col"><pre>  <span class="k">if</span> (pedidos === LIMITE) {
+    console.log(<span class="s">`${motivo}: limite`</span>);
+    <span class="k">continue</span>;
+  }
+  pedidos++;
+  pendente = <span class="n">true</span>;
+  console.log(<span class="s">`${motivo}: pede testes`</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">22 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>CI</b>: cada passo e se ele passou. Aqui, os testes falham.</p></div><div class="col"><pre><span class="c">// o CI: cada passo é um comando</span>
+<span class="k">const</span> passos = [
+  { nome: <span class="s">"instalar"</span>, ok: <span class="n">true</span> },
+  { nome: <span class="s">"tipos"</span>, ok: <span class="n">true</span> },
+  { nome: <span class="s">"testes"</span>, ok: <span class="n">false</span> },
+  { nome: <span class="s">"publicar"</span>, ok: <span class="n">true</span> },
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">23 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 17</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os passos rodam <b>em ordem</b>. No primeiro ✘, o <code>break</code> para tudo: o passo <i>publicar</i> <b>não roda</b>, e o merge fica bloqueado.</p></div><div class="col"><pre><span class="k">for</span> (<span class="k">const</span> p <span class="k">of</span> passos) {
+  <span class="k">const</span> s = p.ok ? <span class="s">"✔"</span> : <span class="s">"✘"</span>;
+  console.log(<span class="s">`CI ${s} ${p.nome}`</span>);
+  <span class="k">if</span> (!p.ok) {
+    console.log(<span class="s">"CI parou: sem merge"</span>);
+    <span class="k">break</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">24 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 17</span></div>
+  <h2>Parte 1 · Gancho ou CI? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Responda:</p>
+<div class="fill"><div>a) Um colega faz push sem rodar os testes. O que o pega: o gancho ou o CI?</div><div class="blank"></div><div>b) Sem <code>pendentes</code>, o que aconteceria depois do primeiro pedido?</div><div class="blank"></div><div>c) Com <code>LIMITE</code> 0, o que o plugin faz?</div><div class="blank"></div></div></div><div class="col"><div class="box goal"><b>Lembre</b><p>O gancho roda no computador de <b>quem</b> usa o OpenCode com o plugin.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">25 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 17</span></div>
+  <h2>Parte 1 · Gancho ou CI? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue:</p>
+<div class="fill"><div>d) Por que <code>npm ci</code>, e não <code>npm install</code>, no CI?</div><div class="blank"></div><div>e) No exemplo, o passo <i>tipos</i> falhou. Os testes rodam?</div><div class="blank"></div><div>f) Por que o workflow tem <code>contents: read</code>?</div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Atenção</b><p>Em <b>e)</b>, os passos rodam em <b>ordem</b>.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">26 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 17</span></div>
+  <h2>Parte 2 · O CI do seu projeto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No seu repositório, crie o workflow do exemplo, na mesma pasta, e faça o commit e o push. Na aba <b>Actions</b> do GitHub, acompanhe o resultado.</p>
+<p>Depois, quebre um teste de propósito, faça um pull request e veja o ✘. Crie a regra da main e confira que o merge fica bloqueado. Anote no diário.</p></div><div class="col"><pre class="">## Aula 17 · CI
+- O workflow passou na 1ª vez?
+- Quanto tempo levou?
+- Com o teste quebrado, o
+  merge ficou bloqueado?</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">27 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 17</span></div>
+  <h2>Auditoria no CI</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Acrescente ao CI um passo de <b>auditoria</b> das dependências (aula 8), <b>antes</b> dos testes: <code>npm audit --audit-level=high</code> falha se houver uma falha de segurança grave.</p>
+<p>No exemplo do vsx, acrescente o passo e mostre, no fim, os passos que <b>não rodaram</b>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>A ordem dos passos faz sentido?</li></ul></div><div class="col"><div class="box tip"><b>Pense</b><ul><li>Por que auditar <b>antes</b> dos testes?</li><li>Como saber, depois do <code>break</code>, quais passos sobraram?</li><li><code>--audit-level=high</code>: o que acontece com falhas leves?</li></ul></div>
+<div class="box goal"><b>Fim da disciplina</b><p>Esta foi a última aula de Engenharia de Software com IA.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 17</span><span class="pg">28 / 28</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

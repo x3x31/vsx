@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 13 · MCP · usar servidores · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 13 · MCP · usar servidores</span>
+  <div class="bar-actions">
+    <a href="13-mcp.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 13</p>
+    <h1>MCP · usar servidores</h1>
+    <div class="rule"></div>
+    <p class="sub">O protocolo que liga agentes a ferramentas de outros programas: servidores locais e remotos no OpenCode, nomes, permissões, custo de contexto e uma política para o projeto.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>mcp.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 13</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é o <b>MCP</b> e o problema que ele resolve.</li><li>Distinguir <b>cliente</b> e <b>servidor</b>, e o que um servidor oferece.</li><li>Configurar servidores <b>locais</b> e <b>remotos</b> no OpenCode.</li><li>Controlar servidores com <b>permissões</b> e uma <b>política</b> no projeto.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">2 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>O problema das integrações</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Na aula 12, a ferramenta <code>escola_provas</code> vive num plugin do <b>OpenCode</b>. E se você usar outro editor? Ou um chatbot? Teria de refazer a ferramenta para cada um.</p>
+<p>Com 3 programas de IA e 3 serviços, são 9 integrações. Com 10 e 10, são 100.</p></div><div class="col"><div class="box goal"><b>A solução</b><p>Um <b>padrão</b>: cada serviço é feito <b>uma vez</b>, e qualquer programa que conheça o padrão usa. É a ideia de uma tomada ou de uma porta USB.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">3 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>O que é o MCP</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>MCP</b> (<i>Model Context Protocol</i>) é um <b>padrão aberto</b> que liga programas de IA a ferramentas e dados.</p>
+<ul><li>O <b>cliente</b> é o programa do agente: o OpenCode;</li><li>O <b>servidor</b> é o programa que oferece ferramentas: a escola, a documentação, o GitHub.</li></ul>
+<p>Eles conversam com <b>mensagens JSON</b>: <i>que ferramentas você tem?</i> (<code>tools/list</code>), <i>rode esta</i> (<code>tools/call</code>).</p></div><div class="col"><img class="shot" src="img/mcp.svg" alt="Três clientes, OpenCode, outro editor e um chatbot, ligados pelo MCP a três servidores: escola, local; context7, remoto, de documentação; e github, remoto, de issues e PRs. Um servidor feito uma vez serve a qualquer cliente"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">4 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>O que um servidor oferece</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ul><li><b>Ferramentas</b> (<i>tools</i>): ações que o modelo chama, como na aula 12;</li><li><b>Recursos</b> (<i>resources</i>): dados para <b>ler</b>, cada um com um endereço (URI), como um arquivo ou uma tabela;</li><li><b>Prompts</b>: modelos de pedido. No OpenCode, viram <b>comandos</b>: o prompt <code>revisar</code> do servidor <code>escola</code> vira <code>/escola:revisar</code>.</li></ul></div><div class="col"><div class="box tip"><b>Na prática</b><p>A maioria dos servidores oferece só <b>ferramentas</b>. É delas que esta aula trata.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">5 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Local ou remoto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um servidor <b>local</b> é um programa que roda <b>no seu computador</b>: o OpenCode o inicia e conversa com ele pela entrada e saída do programa.</p>
+<p>Um servidor <b>remoto</b> roda <b>na internet</b>: o OpenCode conversa com ele por <b>HTTP</b>, como um site. Muitos pedem <b>login</b>.</p></div><div class="col"><div class="box goal"><b>Compare</b><ul><li><b>Local</b>: vê os seus arquivos; você instala e atualiza</li><li><b>Remoto</b>: nada para instalar; os seus pedidos <b>saem</b> do computador</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">6 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Configurar um servidor local</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os servidores ficam no <code>opencode.jsonc</code>, em <b><code>mcp.servers</code></b>. Cada um tem um <b>nome</b> (aqui, <code>escola</code>) e:</p>
+<ul><li><b>type</b> <code>local</code>;</li><li><b>command</b>: o programa e os seus argumentos, numa lista;</li><li><b>environment</b>: variáveis de ambiente para o servidor.</li></ul>
+<p>A próxima aula cria esse <code>mcp/servidor.ts</code>.</p></div><div class="col"><pre>{
+  "mcp": {
+    "servers": {
+      // local: roda no seu computador
+      "escola": {
+        "type": "local",
+        "command": [
+          "node", "mcp/servidor.ts"
+        ],
+        "environment": {
+          "BANCO": "banco/agenda.db"
+        }
+      },</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">7 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Configurar um servidor remoto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><ul><li><b>type</b> <code>remote</code> e a <b>url</b> do servidor;</li><li><b>headers</b>: cabeçalhos HTTP, como uma <b>chave</b> de acesso.</li></ul>
+<p><code>{env:CONTEXT7_API_KEY}</code> lê a chave de uma variável de ambiente: o segredo fica no <code>.env</code>, <b>nunca</b> no arquivo de configuração (aula 9).</p></div><div class="col"><pre>// remoto: um serviço na web
+"context7": {
+  "type": "remote",
+  "url":
+    "https://mcp.context7.com/mcp",
+  "headers": {
+    "CONTEXT7_API_KEY":
+      "{env:CONTEXT7_API_KEY}"
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">8 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Pela linha de comando</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O OpenCode também acrescenta servidores pelo terminal, e mostra se estão conectados. Para servidores com <b>login</b> (OAuth), <code>opencode mcp auth</code> abre o navegador.</p>
+<p>Na conversa, <code>/mcps</code> mostra os servidores e conecta, desconecta ou faz o login.</p></div><div class="col"><pre class=""># remoto
+opencode mcp add context7 \
+  --url https://mcp.context7.com/mcp
+# local: o comando depois do --
+opencode mcp add escola \
+  -- node mcp/servidor.ts
+# quais estão ligados
+opencode mcp list
+# login no servidor
+opencode mcp auth github</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">9 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>O nome das ferramentas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O OpenCode junta o nome do <b>servidor</b> e o da <b>ferramenta</b>: <code>provas</code>, do servidor <code>escola</code>, vira <b><code>escola_provas</code></b>. Assim, duas ferramentas <code>buscar</code> de servidores diferentes não se confundem.</p>
+<p>Por padrão, o modelo chama as ferramentas de um servidor <b>por código</b> (o <i>Code Mode</i>), em vez de ver todas numa lista. <code>"codemode": false</code> mostra as ferramentas direto na lista.</p></div><div class="col"><div class="box tip"><b>Caracteres</b><p>Espaços e pontos viram <code>_</code>: o servidor <code>context 7</code> vira <code>context_7</code>.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">10 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Permissões</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Cada ferramenta de MCP é uma <b>ação</b> com o nome final: <code>escola_faltas</code>. O <code>*</code> pega todas as de um servidor: <code>escola_*</code>. A <b>última</b> regra que combina vence.</p>
+<p>Aqui, a escola é liberada, <b>menos</b> as faltas, que são dado pessoal: o OpenCode pergunta antes. Uma regra <b>deny</b> esconde a ferramenta <b>sem desconectar</b> o servidor.</p></div><div class="col"><pre>"permissions": [
+  { "action": "escola_*",
+    "resource": "*",
+    "effect": "allow" },
+  { "action": "escola_faltas",
+    "resource": "*",
+    "effect": "ask" },
+  { "action": "context7_*",
+    "resource": "*",
+    "effect": "allow" }
+]</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">11 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Cada servidor custa contexto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O nome, a descrição e o formato da entrada de <b>cada</b> ferramenta vão para o modelo. Um servidor com 40 ferramentas gasta tokens em todo pedido e confunde a escolha (aula 3).</p>
+<p>Acrescente só os servidores de que <b>precisa</b>. Para desligar um sem apagar a configuração: <code>"disabled": true</code>.</p></div><div class="col"><div class="box fora"><b>Menos é mais</b><ul><li>Um servidor por necessidade <b>real</b></li><li>Nada de "pode ser útil um dia"</li><li>O OpenCode já lê arquivos e roda comandos: não precisa de servidor para isso</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">12 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Segurança</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um servidor MCP é <b>código de terceiros</b>: o local roda no seu computador; o remoto recebe os seus pedidos. E o texto que uma ferramenta devolve pode trazer uma <b>prompt injection</b> (aula 9).</p>
+<ul><li>Use servidores de fontes <b>confiáveis</b> e com o código aberto;</li><li>Dê o <b>menor privilégio</b>: chaves só de leitura, <code>ask</code> para o que for sensível;</li><li>Segredos só por <code>{env:...}</code>.</li></ul></div><div class="col"><div class="box fora"><b>Nunca</b><ul><li>Instalar um servidor só porque apareceu numa lista</li><li>Chave com poder de apagar "para não dar erro"</li><li>Mandar dados pessoais a um remoto sem saber para onde vão</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">13 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Uma política no projeto (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Como na aula 9, escreva a regra: o arquivo <code>docs/mcp.md</code> diz <b>quais</b> servidores o projeto usa, <b>por quê</b> e <b>que dados</b> eles recebem.</p>
+<p>Um servidor novo entra por <b>revisão</b>, como código.</p></div><div class="col"><pre># Servidores MCP do projeto
+
+Antes de acrescentar um servidor,
+responda aqui e peça revisão.
+
+## escola (local)
+- O que faz: provas e faltas da
+  agenda, só leitura.
+- Por quê: o agente consulta a
+  agenda sem usar o shell.
+- Dados pessoais: faltas (ask).</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">14 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 13</span></div>
+  <h2>Uma política no projeto (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O remoto diz o que <b>sai</b> do computador. E a lista dos <b>recusados</b> evita que a mesma discussão volte a cada semana.</p></div><div class="col"><pre>## context7 (remoto)
+- O que faz: documentação atual de
+  bibliotecas.
+- Por quê: o modelo não conhece as
+  versões novas.
+- Envia: só o nome da biblioteca e
+  a pergunta. Chave no .env.
+
+## Recusados
+- "filesystem" de terceiros: o
+  OpenCode já lê os arquivos.</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">15 / 31</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 13</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>MCP</b></td><td>padrão que liga programas de IA a ferramentas</td></tr><tr><td><b>Cliente</b></td><td>o programa do agente: o OpenCode</td></tr><tr><td><b>Servidor</b></td><td>o programa que oferece ferramentas</td></tr><tr><td><b>Recurso (resource)</b></td><td>dado para ler, com um endereço (URI)</td></tr><tr><td><b>Prompt do servidor</b></td><td>modelo de pedido: vira comando</td></tr><tr><td><b>Code Mode</b></td><td>o modelo usa as ferramentas por código</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">16 / 31</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 13</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Local</b></td><td>roda no seu computador</td></tr><tr><td><b>Remoto</b></td><td>roda na internet, por HTTP</td></tr><tr><td><b>mcp.servers</b></td><td>onde ficam os servidores na configuração</td></tr><tr><td><b>{env:NOME}</b></td><td>lê uma variável de ambiente</td></tr><tr><td><b>OAuth</b></td><td>login num serviço sem passar a senha</td></tr><tr><td><b>servidor_ferramenta</b></td><td>o nome final: <code>escola_provas</code></td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">17 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 13</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>O protocolo</h4></div></div><div class="srow"><div class="node"><h4>Problema</h4><p>cada programa, cada integração</p><p>N × M</p></div><div class="node"><h4>MCP</h4><p>padrão aberto</p><p>feito uma vez</p></div><div class="node"><h4>Cliente e servidor</h4><p>tools/list</p><p>tools/call</p></div></div><div class="srow"><div class="node"><h4>Oferece</h4><p>ferramentas</p><p>recursos e prompts</p></div><div class="node"><h4>Local</h4><p>no seu computador</p><p>command</p></div><div class="node"><h4>Remoto</h4><p>na internet</p><p>url, headers</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">18 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 13</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>No OpenCode</h4></div></div><div class="srow"><div class="node"><h4>Configuração</h4><p>mcp.servers</p><p>{env:CHAVE}</p></div><div class="node"><h4>Terminal</h4><p>opencode mcp add</p><p>list, auth</p></div><div class="node"><h4>Nome</h4><p>servidor_ferramenta</p><p>escola_provas</p></div></div><div class="srow"><div class="node"><h4>Permissões</h4><p>escola_*</p><p>ask no sensível</p></div><div class="node"><h4>Contexto</h4><p>cada ferramenta custa</p><p>disabled: true</p></div><div class="node"><h4>Política</h4><p>docs/mcp.md</p><p>revisão</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">19 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 13</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula13</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Ferramenta: escola_provas
+Ferramenta: escola_faltas
+escola_provas → dia 5
+escola_faltas: pergunta
+escola_faltas → Ana: 3 faltas</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">20 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (1/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma <b>simulação</b> do MCP. O <b>servidor</b> é uma função que recebe um pedido com o <b>método</b> e responde. Para <code>tools/list</code>, a lista das ferramentas.</p></div><div class="col"><pre><span class="k">type</span> Pedido = {
+  method: <span class="t">string</span>;
+  params?: <span class="t">any</span>;
+};
+
+<span class="c">// o servidor "escola" (simulado)</span>
+<span class="k">function</span> escola(p: Pedido): <span class="t">any</span> {
+  <span class="k">if</span> (p.method === <span class="s">"tools/list"</span>) {
+    <span class="k">return</span> { tools: [
+      { name: <span class="s">"provas"</span> },
+      { name: <span class="s">"faltas"</span> },
+    ] };
+  }</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">21 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (2/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para <code>tools/call</code>, o servidor olha o <b>nome</b> da ferramenta e os <b>argumentos</b>, e devolve o texto.</p></div><div class="col"><pre>  <span class="k">if</span> (p.method === <span class="s">"tools/call"</span>) {
+    <span class="k">const</span> a = p.params.arguments;
+    <span class="k">if</span> (p.params.name === <span class="s">"faltas"</span>) {
+      <span class="k">return</span> {
+        text: <span class="s">`${a.aluno}: 3 faltas`</span>,
+      };
+    }
+    <span class="k">return</span> { text: <span class="s">"dia 5"</span> };
+  }
+  <span class="k">return</span> { erro: <span class="s">"método?"</span> };
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">22 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (3/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>cliente</b> pergunta o que há e dá a cada ferramenta o nome com o do servidor: <code>escola_provas</code>.</p></div><div class="col"><pre><span class="c">// 1. o cliente pergunta o que há</span>
+<span class="k">const</span> lista = escola({
+  method: <span class="s">"tools/list"</span>,
+});
+<span class="c">// e dá o nome com o do servidor</span>
+<span class="k">const</span> nomes = lista.tools.map(
+  (t: <span class="t">any</span>) =&gt; <span class="s">`escola_${t.name}`</span>,
+);
+<span class="k">for</span> (<span class="k">const</span> n <span class="k">of</span> nomes) {
+  console.log(<span class="s">`Ferramenta: ${n}`</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">23 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (4/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As <b>permissões</b>, simplificadas: as faltas pedem <code>ask</code>, porque são dado pessoal; o resto, <code>allow</code>.</p></div><div class="col"><pre><span class="c">// 2. as permissões do projeto</span>
+<span class="k">function</span> permite(acao: <span class="t">string</span>) {
+  <span class="k">if</span> (acao === <span class="s">"escola_faltas"</span>) {
+    <span class="k">return</span> <span class="s">"ask"</span>; <span class="c">// dado pessoal</span>
+  }
+  <span class="k">return</span> <span class="s">"allow"</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">24 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (5/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As duas chamadas que o modelo pede: as provas, sem argumentos, e as faltas da Ana.</p></div><div class="col"><pre><span class="c">// 3. o modelo pede duas chamadas</span>
+<span class="c">// (ask: o OpenCode pergunta antes)</span>
+<span class="k">const</span> pedidos = [
+  { nome: <span class="s">"provas"</span>, args: {} },
+  { nome: <span class="s">"faltas"</span>,
+    args: { aluno: <span class="s">"Ana"</span> } },
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">25 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (6/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para cada chamada, o cliente confere a permissão. Com <code>ask</code>, o OpenCode pergunta a você; aqui, a resposta é sempre "sim".</p></div><div class="col"><pre><span class="k">for</span> (<span class="k">const</span> c <span class="k">of</span> pedidos) {
+  <span class="k">const</span> acao = <span class="s">`escola_${c.nome}`</span>;
+  <span class="k">const</span> efeito = permite(acao);
+  <span class="k">if</span> (efeito === <span class="s">"ask"</span>) {
+    <span class="c">// aqui, você responde "sim"</span>
+    console.log(<span class="s">`${acao}: pergunta`</span>);
+  }</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">26 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 13</span></div>
+  <h2>O coração do exemplo (7/7)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Permitida a chamada, o cliente manda o <code>tools/call</code> ao servidor, com o nome e os argumentos, e mostra a resposta.</p></div><div class="col"><pre>  <span class="k">const</span> r = escola({
+    method: <span class="s">"tools/call"</span>,
+    params: {
+      name: c.nome,
+      arguments: c.args,
+    },
+  });
+  console.log(<span class="s">`${acao} → ${r.text}`</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">27 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 13</span></div>
+  <h2>Parte 1 · MCP na prática (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Responda:</p>
+<div class="fill"><div>a) Ferramenta, recurso ou prompt: <i>a tabela de turmas, só para ler</i></div><div class="blank"></div><div>b) Local ou remoto: *um servidor que lê o banco <code>agenda.db</code> do projeto*</div><div class="blank"></div><div>c) O nome final da ferramenta <code>issues</code> do servidor <code>github</code></div><div class="blank"></div></div></div><div class="col"><div class="box goal"><b>Lembre</b><ul><li>Ferramenta <b>age</b>; recurso é <b>lido</b></li><li>Onde estão os <b>dados</b>?</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">28 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 13</span></div>
+  <h2>Parte 1 · MCP na prática (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue:</p>
+<div class="fill"><div>d) Com as permissões do exemplo: <code>escola_provas</code>? E <code>escola_faltas</code>?</div><div class="blank"></div><div>e) Onde fica a chave do context7? Por que não no <code>opencode.jsonc</code>?</div><div class="blank"></div><div>f) Um colega quer 5 servidores "para ter". Dois motivos contra</div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Atenção</b><p>Em <b>d)</b>, a <b>última</b> regra que combina vence.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">29 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 13</span></div>
+  <h2>Parte 2 · Um servidor no seu projeto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No seu repositório, acrescente o servidor <b>context7</b> ao <code>opencode.jsonc</code> (com o <code>remote</code> do exemplo) e crie o <code>docs/mcp.md</code>. Faça o commit.</p>
+<p>No OpenCode, rode <code>opencode mcp list</code> e pergunte algo sobre uma biblioteca do projeto. Veja se ele chamou uma ferramenta <code>context7_</code>. Anote no diário.</p></div><div class="col"><pre class="">## Aula 13 · MCP
+- O context7 conectou?
+- Que ferramenta foi chamada?
+- A resposta citou a versão
+  certa da biblioteca?</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">30 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 13</span></div>
+  <h2>Notas: só com permissão negada</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O servidor da escola ganhou a ferramenta <code>notas</code>, com as notas de cada aluno. A política do projeto diz que o agente <b>nunca</b> pode ver notas.</p>
+<p>No exemplo do vsx, acrescente <code>notas</code> ao servidor e uma regra <b>deny</b> para ela: o cliente não pode nem chamar o servidor. No <code>opencode.jsonc</code>, acrescente a regra.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Com <b>deny</b>, o servidor <b>não</b> recebe o pedido?</li></ul></div><div class="col"><div class="box tip"><b>Pense</b><ul><li>Em que <b>posição</b> a regra entra na lista?</li><li>O que o modelo recebe no lugar da resposta?</li><li>O que muda no <code>docs/mcp.md</code>?</li></ul></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 14 · MCP · criar um servidor</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 13</span><span class="pg">31 / 31</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

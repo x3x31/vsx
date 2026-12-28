@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 11 · Skills · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 11 · Skills</span>
+  <div class="bar-actions">
+    <a href="11-skills.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 11</p>
+    <h1>Skills</h1>
+    <div class="rule"></div>
+    <p class="sub">Procedimentos guardados em pastas, que o agente só carrega quando a tarefa pede, com arquivos de apoio, permissões e chamada direta.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>skills.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 11</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é uma <b>skill</b> e quando usá-la no lugar do AGENTS.md.</li><li>Criar uma skill no OpenCode: <b>pasta</b>, <b>SKILL.md</b>, cabeçalho e <b>arquivos de apoio</b>.</li><li>Entender o <b>carregamento sob demanda</b>: o que entra no contexto, e quando.</li><li>Controlar skills com <b>permissões</b> e chamá-las você mesmo, com <code>@</code>.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">2 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>O problema do AGENTS.md grande</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O AGENTS.md (aula 3) entra em <b>todo</b> pedido. Se você põe nele como escrever testes, como fazer commit, como criar uma migração do banco, como publicar uma versão... ele cresce, gasta <b>tokens</b> em todo pedido e dilui a atenção do modelo.</p>
+<p>Mas o passo a passo dos testes só importa quando o agente <b>escreve testes</b>. O resto do tempo, é ruído.</p></div><div class="col"><div class="box goal"><b>A ideia</b><p>No AGENTS.md, as regras que valem <b>sempre</b>. Os procedimentos de um <b>tipo de tarefa</b> vão para uma <b>skill</b>, que entra só quando essa tarefa aparece.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">3 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>O que é uma skill</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma <b>skill</b> (habilidade) é uma <b>pasta</b> com um arquivo <code>SKILL.md</code>: o <b>procedimento</b> para um tipo de tarefa. É como um manual numa estante: o agente vê a <b>lombada</b> de todos (o nome e a descrição) e só abre o que precisa.</p>
+<p>A pasta pode ter <b>arquivos de apoio</b>: modelos, exemplos, scripts.</p></div><div class="col"><img class="shot" src="img/skills.svg" alt="Três camadas: sempre no contexto, o id e a descrição de cada skill; ao usar, o corpo do SKILL.md, pela ferramenta skill; se o corpo mandar, os arquivos de apoio em references e scripts"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">4 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>Onde ficam as skills</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No projeto, em <code>.opencode/skills/</code>: cada pasta é uma skill, e o <b>nome da pasta</b> é o <b>id</b> dela. A pasta <code>testes</code> cria a skill <code>testes</code>.</p>
+<p>Para usar em todos os projetos, a pasta global é <code>~/.config/opencode/skills/</code>. O OpenCode também lê <code>.claude/skills/</code> e <code>.agents/skills/</code>, pastas usadas por outras ferramentas.</p></div><div class="col"><pre class="">.opencode/
+  skills/
+    testes/
+      SKILL.md
+      references/
+        padrao.md
+    commit/
+      SKILL.md</pre>
+<div class="box tip"><b>O id</b><p>Use letras <b>minúsculas</b> e <b>hífens</b> (o chamado <i>kebab-case</i>): <code>testes</code>, <code>git-release</code>.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">5 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>O cabeçalho do SKILL.md</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Como nos agentes (aula 10), o cabeçalho em <b>YAML</b> fica entre as linhas <code>---</code>:</p>
+<ul><li><b>name</b>: o nome que aparece;</li><li><b>description</b>: o que a skill faz e <b>quando usar</b>. É por ela que o agente decide abrir a skill. <b>Sem description, a skill não aparece</b> para o modelo.</li></ul>
+<p>O <code>&gt;-</code> do YAML junta as linhas seguintes numa só: a descrição fica legível, sem uma linha enorme.</p></div><div class="col"><pre>---
+name: testes
+description: &gt;-
+  Escreve testes com node:test para
+  as funções de src/. Use ao criar
+  ou mudar uma função.
+---</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">6 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>O corpo do SKILL.md</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Depois do cabeçalho vem o <b>corpo</b>: o procedimento, em Markdown. Como no AGENTS.md, instruções <b>curtas</b> e <b>verificáveis</b>: passos numerados e o que <b>não</b> fazer.</p>
+<p>O passo 1 manda ler um <b>arquivo de apoio</b>. Caminhos escritos na skill são <b>relativos à pasta dela</b>: <code>references/padrao.md</code> é o da pasta <code>testes/</code>.</p></div><div class="col"><pre>## Passos
+1. Leia `references/padrao.md`.
+2. Crie `tests/&lt;módulo&gt;.test.ts`:
+   um arquivo por módulo de `src/`.
+3. Um teste por regra da spec, com
+   o caso comum e os limites.
+4. Rode `npm test` e mostre a saída.
+
+## Não faça
+- Não mude o código só para o
+  teste passar: avise.
+- Não apague um teste que falha.</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">7 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>Arquivos de apoio</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>padrao.md</code> mostra <b>como</b> os testes do projeto são escritos: o nome do teste diz a regra, um <code>assert</code> por teste. Um exemplo vale mais que um parágrafo de regras.</p>
+<p>Os arquivos de apoio <b>não</b> entram no contexto sozinhos: o agente os lê quando o corpo manda. Assim, um modelo grande só gasta tokens quando é usado.</p></div><div class="col"><pre>import { test } from "node:test";
+import assert from "node:assert";
+import { media }
+  from "../src/notas.ts";
+
+test("média de 8 e 6 é 7", () =&gt; {
+  assert.equal(media([8, 6]), 7);
+});</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">8 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>Como o agente usa uma skill</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol><li>A cada passo, o modelo recebe a <b>lista</b> das skills permitidas: <b>id</b>, <b>nome</b> e <b>descrição</b>, sem o corpo.</li><li>O pedido combina com uma descrição? Ele chama a **ferramenta <code>skill</code>** com o id.</li><li>O OpenCode confere a <b>permissão</b> e entrega o <b>corpo</b> e os arquivos da pasta.</li><li>O agente segue os passos e lê o apoio que o corpo pedir.</li></ol></div><div class="col"><div class="box goal"><b>Divulgação progressiva</b><p>Mostrar <b>pouco</b> de início e <b>mais</b> só quando é preciso. A lista custa poucos tokens; o corpo, só quando usado.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">9 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>Você mesmo chama uma skill</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para garantir que o agente use uma skill, cite o id com <code>@</code> no pedido:</p>
+<p>*@testes crie os testes de <code>src/situacao.ts</code>*</p>
+<p>Há skills que você quer <b>só</b> chamar você mesmo, nunca o modelo por conta própria, como a de publicar uma versão. No cabeçalho, <code>disable-model-invocation: true</code> a tira da lista do modelo; <code>@</code> continua funcionando.</p></div><div class="col"><pre class="">---
+name: publicar
+description: &gt;-
+  Publica uma nova versão.
+disable-model-invocation: true
+---</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">10 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>Permissões das skills</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Carregar uma skill é uma <b>ação</b> com permissão, como na aula 5: a ação é <code>skill</code> e o recurso é o <b>id</b>. A <b>última</b> regra que combina vence.</p>
+<ul><li><b>allow</b>: aparece na lista e carrega sem perguntar;</li><li><b>ask</b>: aparece, mas pergunta antes de carregar;</li><li><b>deny</b>: some da lista e não carrega.</li></ul></div><div class="col"><pre class="">{
+  "permissions": [
+    { "action": "skill",
+      "resource": "*",
+      "effect": "allow" },
+    { "action": "skill",
+      "resource": "publicar",
+      "effect": "ask" }
+  ]
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">11 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>AGENTS.md, skill, comando ou agente?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ul><li><b>AGENTS.md</b>: regras que valem <b>sempre</b>, em todo pedido;</li><li><b>Skill</b>: o procedimento de um <b>tipo de tarefa</b>, que o agente abre <b>quando precisa</b>;</li><li><b>Comando</b> (aula 10): um pedido que <b>você</b> dispara com <code>/</code>;</li><li><b>Agente</b> (aula 10): uma <b>função</b>, com contexto e permissões próprios.</li></ul>
+<p>Eles se combinam: o comando <code>/revisar</code> chama o agente revisor, que usa a skill <code>testes</code> para conferir os testes.</p></div><div class="col"><div class="box tip"><b>Pergunte</b><ul><li>Vale <b>sempre</b>? AGENTS.md.</li><li>É um <b>passo a passo</b> de uma tarefa? Skill.</li><li>Você quer um <b>atalho</b>? Comando.</li><li>Precisa de <b>outro contexto</b> ou outras permissões? Agente.</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">12 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>Uma boa descrição</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A descrição decide <b>se</b> a skill é usada. Diga <b>o que</b> ela faz e <b>quando</b> usar, com as palavras que aparecem nos pedidos.</p>
+<ul><li>Ruim: <i>Ajuda com testes.</i></li><li>Boa: <i>Escreve testes com node:test para as funções de src/. Use ao criar ou mudar uma função.</i></li></ul>
+<p>Descrições parecidas confundem: duas skills de "testes" fazem o agente escolher errado.</p></div><div class="col"><div class="box fora"><b>Skills dos outros</b><p>Uma skill baixada da internet é <b>instrução</b> para o seu agente, e pode trazer scripts. Leia <b>tudo</b> antes de usar: é o caminho perfeito para uma prompt injection (aula 9).</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">13 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 11</span></div>
+  <h2>Compartilhar skills</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As skills do projeto vão para o <b>Git</b>, como os agentes: a equipe inteira segue o mesmo procedimento. Revise-as como código.</p>
+<p>Para usar skills de outra pasta ou de um catálogo na web, a configuração <code>skills</code> do <code>opencode.jsonc</code> recebe uma lista de caminhos ou endereços.</p></div><div class="col"><pre class="">{
+  "skills": [
+    "../skills-da-escola",
+    "~/minhas-skills"
+  ]
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">14 / 31</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 11</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Skill</b></td><td>pasta com o procedimento de um tipo de tarefa</td></tr><tr><td><b>SKILL.md</b></td><td>o arquivo da skill: cabeçalho + corpo</td></tr><tr><td><b>id</b></td><td>o nome da pasta, que identifica a skill</td></tr><tr><td><b>description</b></td><td>o que a skill faz e quando usar</td></tr><tr><td><b>Corpo</b></td><td>os passos, que só entram quando a skill é usada</td></tr><tr><td><b>Arquivos de apoio</b></td><td>modelos, exemplos e scripts da pasta</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">15 / 31</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 11</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Ferramenta skill</b></td><td>o que o modelo chama para abrir uma skill</td></tr><tr><td><b>Divulgação progressiva</b></td><td>mostrar pouco e abrir mais só quando preciso</td></tr><tr><td><b>@id</b></td><td>você chama a skill direto no pedido</td></tr><tr><td><b>disable-model-invocation</b></td><td>só você chama; o modelo não a vê</td></tr><tr><td><b>kebab-case</b></td><td>minúsculas com hífens: <code>git-release</code></td></tr><tr><td><b>&gt;-</b></td><td>no YAML, junta as linhas seguintes numa só</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">16 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 11</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>O que é</h4></div></div><div class="srow"><div class="node"><h4>Skill</h4><p>pasta + SKILL.md</p><p>um tipo de tarefa</p></div><div class="node"><h4>Onde</h4><p>.opencode/skills/id</p><p>~/.config/opencode/skills</p></div><div class="node"><h4>Cabeçalho</h4><p>name, description</p><p>sem description: invisível</p></div></div><div class="srow"><div class="node"><h4>Corpo</h4><p>passos curtos</p><p>o que não fazer</p></div><div class="node"><h4>Apoio</h4><p>references/, scripts/</p><p>lidos quando o corpo manda</p></div><div class="node"><h4>Id</h4><p>nome da pasta</p><p>kebab-case</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">17 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 11</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Como usar</h4></div></div><div class="srow"><div class="node"><h4>Lista</h4><p>id + descrição</p><p>sempre, poucos tokens</p></div><div class="node"><h4>Ferramenta skill</h4><p>abre o corpo</p><p>quando o pedido combina</p></div><div class="node"><h4>Você</h4><p>@testes</p><p>disable-model-invocation</p></div></div><div class="srow"><div class="node"><h4>Permissão</h4><p>ação skill</p><p>allow, ask, deny</p></div><div class="node"><h4>Escolha</h4><p>sempre: AGENTS.md</p><p>tarefa: skill</p></div><div class="node"><h4>Cuidado</h4><p>skill de fora é instrução</p><p>leia tudo</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">18 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 11</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula11</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Lista: 8 tokens
+Sem skills: 25 tokens
+testes: +15 tokens
+commit: +10 tokens
+Nenhuma skill</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">19 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (1/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma <b>simulação</b> do carregamento sob demanda. Cada skill tem o <b>id</b>, a <b>descrição</b> (o que vai na lista) e o <b>corpo</b> (o que só entra quando é usada).</p></div><div class="col"><pre><span class="k">type</span> Skill = {
+  id: <span class="t">string</span>;
+  descricao: <span class="t">string</span>;
+  corpo: <span class="t">string</span>;
+};</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">20 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (2/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A skill <code>testes</code>: o corpo resume os passos do <code>SKILL.md</code>. O <code>+</code> junta os pedaços do texto, para nenhuma linha ficar longa.</p></div><div class="col"><pre><span class="k">const</span> skills: Skill[] = [
+  {
+    id: <span class="s">"testes"</span>,
+    descricao: <span class="s">"Escreve os testes"</span>,
+    corpo: <span class="s">"Leia o padrão. Crie um "</span> +
+      <span class="s">"arquivo por módulo. Um teste "</span> +
+      <span class="s">"por regra. Rode npm test."</span>,
+  },</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">21 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (3/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A skill <code>commit</code>, do mesmo jeito. Repare que as <b>descrições</b> são curtas e diferentes: cada uma diz <b>uma</b> coisa.</p></div><div class="col"><pre>  {
+    id: <span class="s">"commit"</span>,
+    descricao: <span class="s">"Escreve o commit"</span>,
+    corpo: <span class="s">"Leia o git diff. Resuma "</span> +
+      <span class="s">"em uma linha, no presente."</span>,
+  },
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">22 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (4/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para contar, cada <b>palavra</b> vale um token: é só uma aproximação (aula 2). A <b>lista</b> soma o id e a descrição de todas as skills: é o que vai em <b>todo</b> pedido.</p></div><div class="col"><pre><span class="c">// aqui, cada palavra conta um token</span>
+<span class="k">function</span> tokens(texto: <span class="t">string</span>) {
+  <span class="k">return</span> texto.split(<span class="s">" "</span>).length;
+}
+
+<span class="c">// a lista vai em todo pedido</span>
+<span class="k">let</span> lista = <span class="n">0</span>;
+<span class="k">for</span> (<span class="k">const</span> s <span class="k">of</span> skills) {
+  <span class="k">const</span> t = s.id + <span class="s">" "</span> + s.descricao;
+  lista += tokens(t);
+}
+console.log(<span class="s">`Lista: ${lista} tokens`</span>);
+</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">23 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (5/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Sem skills, todos os corpos estariam no AGENTS.md: <b>25</b> tokens em todo pedido, contra <b>8</b> da lista.</p>
+<p>Com dez skills de verdade, a diferença é bem maior.</p></div><div class="col"><pre><span class="c">// (no AGENTS.md, por exemplo)</span>
+<span class="k">let</span> tudo = <span class="n">0</span>;
+<span class="k">for</span> (<span class="k">const</span> s <span class="k">of</span> skills) {
+  tudo += tokens(s.corpo);
+}
+console.log(
+  <span class="s">`Sem skills: ${tudo} tokens`</span>);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">24 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (6/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O modelo escolhe pela <b>descrição</b>. Na simulação, uma palavra do pedido (com mais de 3 letras) que apareça na descrição. O modelo real entende o <b>sentido</b>, mas a ideia é a mesma: descrição ruim, escolha ruim.</p></div><div class="col"><pre><span class="c">// escolhe pela descrição</span>
+<span class="k">function</span> escolher(pedido: <span class="t">string</span>) {
+  <span class="k">const</span> palavras = pedido
+    .split(<span class="s">" "</span>)
+    .filter((p) =&gt; p.length &gt; <span class="n">3</span>);
+  <span class="k">return</span> skills.find((s) =&gt;
+    palavras.some((p) =&gt;
+      s.descricao.includes(p)));
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">25 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (7/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Três pedidos, como os que você faria ao agente. Os dois primeiros têm uma palavra das descrições; o terceiro, não.</p></div><div class="col"><pre><span class="k">const</span> pedidos = [
+  <span class="s">"crie os testes da média"</span>,
+  <span class="s">"faça o commit das mudanças"</span>,
+  <span class="s">"mude a cor do menu"</span>,
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">26 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 11</span></div>
+  <h2>O coração do exemplo (8/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para cada pedido, só o corpo da skill escolhida entra. <i>Mude a cor do menu</i> não combina com nenhuma: <b>nada</b> é carregado.</p>
+<p>O <code>continue</code> pula para o próximo pedido.</p></div><div class="col"><pre><span class="k">for</span> (<span class="k">const</span> pedido <span class="k">of</span> pedidos) {
+  <span class="k">const</span> s = escolher(pedido);
+  <span class="k">if</span> (s === <span class="n">undefined</span>) {
+    console.log(<span class="s">"Nenhuma skill"</span>);
+    <span class="k">continue</span>;
+  }
+  <span class="k">const</span> t = tokens(s.corpo);
+  console.log(<span class="s">`${s.id}: +${t} tokens`</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">27 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 11</span></div>
+  <h2>Parte 1 · Onde fica? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Diga onde cada instrução deve ficar: <b>AGENTS.md</b>, <b>skill</b>, <b>comando</b> ou <b>agente</b>.</p>
+<div class="fill"><div>a) <i>O projeto usa TypeScript, e os testes ficam em tests/</i></div><div class="blank"></div><div>b) <i>Passo a passo para criar uma migração do banco, com um arquivo modelo</i></div><div class="blank"></div><div>c) <i>Revisar o diff com contexto limpo e sem poder editar</i></div><div class="blank"></div></div></div><div class="col"><div class="box goal"><b>Pergunte</b><ul><li>Vale <b>sempre</b>?</li><li>É um <b>procedimento</b>?</li><li>Precisa de <b>outro contexto</b>?</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">28 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 11</span></div>
+  <h2>Parte 1 · Onde fica? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue:</p>
+<div class="fill"><div>d) *Um atalho <code>/diario</code> que você dispara no fim da aula*</div><div class="blank"></div><div>e) <i>Como publicar uma versão, que só você deve pedir</i></div><div class="blank"></div><div>f) Você criou a skill <code>banco</code>, mas o agente nunca a usa. Diga <b>duas</b> causas possíveis</div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Atenção</b><p>Em <b>e)</b>, lembre do campo que tira a skill da lista do modelo.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">29 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 11</span></div>
+  <h2>Parte 2 · As skills do seu projeto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No seu repositório, crie as skills <code>testes</code> e <code>commit</code> do exemplo, com o <code>references/padrao.md</code>. Faça o commit.</p>
+<p>No OpenCode, peça: <i>@testes crie os testes de src/situacao.ts</i>. Depois, só <i>faça o commit</i>, sem <code>@</code>, e veja se o agente abre a skill <code>commit</code> sozinho. Anote no diário.</p></div><div class="col"><pre class="">## Aula 11 · Skills
+- O agente seguiu os passos
+  da skill testes?
+- Abriu a skill commit sem @?
+- O que mudou na descrição
+  para ele acertar?</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">30 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 11</span></div>
+  <h2>A skill de decisões</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie a skill <code>adr</code>, que registra uma <b>decisão de arquitetura</b> em <code>docs/adr/</code>, num arquivo numerado: <code>0001-banco-sqlite.md</code>. Ela usa um <b>arquivo de apoio</b> com o modelo: contexto, decisão e consequências.</p>
+<p>No exemplo do vsx, acrescente a skill <code>adr</code> e o pedido <i>registre a decisão do banco</i>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>A <b>description</b> diz <b>quando</b> usar?</li></ul></div><div class="col"><div class="box tip"><b>Pense</b><ul><li>Que palavra dos pedidos deve estar na descrição?</li><li>Como o agente descobre o próximo <b>número</b>?</li><li>O que a skill <b>não</b> deve fazer?</li></ul></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 12 · Ferramentas próprias</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 11</span><span class="pg">31 / 31</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

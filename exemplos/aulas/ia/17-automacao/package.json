@@ -1,0 +1,12 @@
+{
+  "name": "agenda",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "tipos": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}

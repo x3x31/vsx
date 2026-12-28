@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e3477"/></marker>
+  </defs>
+  <rect width="540" height="340" rx="12" fill="#f6f7fd"/>
+  <!-- modelo -->
+  <rect x="20" y="24" width="190" height="64" rx="10" fill="#11142e"/>
+  <text x="115" y="50" text-anchor="middle" font-size="16" font-weight="700" fill="#ffe600">Modelo</text>
+  <text x="115" y="72" text-anchor="middle" font-size="13" fill="#fff">só escreve texto</text>
+  <!-- chamada -->
+  <line x1="212" y1="56" x2="318" y2="56" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <text x="265" y="46" text-anchor="middle" font-size="12" fill="#2e3477">1 · chamada</text>
+  <rect x="322" y="18" width="198" height="76" rx="10" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="336" y="42" font-size="14" font-weight="700" fill="#11142e">escola_provas</text>
+  <text x="336" y="62" font-size="12.5" font-family="Consolas, monospace" fill="#11142e">{"materia":"história",</text>
+  <text x="336" y="80" font-size="12.5" font-family="Consolas, monospace" fill="#11142e"> "dias":10}</text>
+  <!-- valida -->
+  <line x1="421" y1="96" x2="421" y2="128" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="322" y="132" width="198" height="64" rx="10" fill="#9b5de5"/>
+  <text x="421" y="158" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">2 · OpenCode confere</text>
+  <text x="421" y="179" text-anchor="middle" font-size="12.5" fill="#fff">entrada e permissão</text>
+  <!-- erro -->
+  <line x1="320" y1="150" x2="190" y2="92" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#s)"/>
+  <text x="140" y="140" font-size="13" fill="#c0392b">entrada errada:</text>
+  <text x="140" y="158" font-size="13" fill="#c0392b">o erro volta e o</text>
+  <text x="140" y="176" font-size="13" fill="#c0392b">modelo corrige</text>
+  <!-- executa -->
+  <line x1="421" y1="198" x2="421" y2="230" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="322" y="234" width="198" height="64" rx="10" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="421" y="260" text-anchor="middle" font-size="15" font-weight="700" fill="#11142e">3 · execute</text>
+  <text x="421" y="281" text-anchor="middle" font-size="12.5" fill="#11142e">o seu código roda</text>
+  <!-- volta -->
+  <path d="M320 266 L115 266 L115 92" fill="none" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <text x="218" y="288" text-anchor="middle" font-size="12" fill="#2e3477">4 · content: "dia 5"</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e3477"/></marker>
+  </defs>
+  <rect width="540" height="340" rx="12" fill="#f6f7fd"/>
+  <!-- local -->
+  <text x="20" y="32" font-size="14" font-weight="700" fill="#2e3477">No seu computador · gancho</text>
+  <rect x="20" y="44" width="140" height="56" rx="10" fill="#11142e"/>
+  <text x="90" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#ffe600">Agente</text>
+  <text x="90" y="88" text-anchor="middle" font-size="12" fill="#fff">termina a tarefa</text>
+  <line x1="162" y1="72" x2="196" y2="72" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="200" y="44" width="140" height="56" rx="10" fill="#9b5de5"/>
+  <text x="270" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">experimental.idle</text>
+  <text x="270" y="88" text-anchor="middle" font-size="12" fill="#fff">o plugin acorda</text>
+  <line x1="342" y1="72" x2="376" y2="72" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="380" y="44" width="140" height="56" rx="10" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="450" y="68" text-anchor="middle" font-size="14" fill="#11142e">"Rode npm test"</text>
+  <text x="450" y="88" text-anchor="middle" font-size="12" fill="#11142e">até 2 vezes</text>
+  <path d="M450 102 L450 122 L90 122 L90 104" fill="none" stroke="#2e3477" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#s)"/>
+  <text x="270" y="140" text-anchor="middle" font-size="12" fill="#2e3477">o agente roda e corrige</text>
+  <!-- CI -->
+  <text x="20" y="184" font-size="14" font-weight="700" fill="#2e3477">No GitHub · CI</text>
+  <rect x="20" y="196" width="110" height="56" rx="10" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="75" y="220" text-anchor="middle" font-size="14" fill="#11142e">push ou PR</text>
+  <text x="75" y="240" text-anchor="middle" font-size="12" fill="#11142e">seu ou do agente</text>
+  <line x1="132" y1="224" x2="156" y2="224" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="160" y="196" width="200" height="56" rx="10" fill="#11142e"/>
+  <text x="260" y="220" text-anchor="middle" font-size="14" font-weight="700" fill="#ffe600">GitHub Actions</text>
+  <text x="260" y="240" text-anchor="middle" font-size="12" fill="#fff">instalar · tipos · testes</text>
+  <line x1="362" y1="214" x2="396" y2="200" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <line x1="362" y1="236" x2="396" y2="262" stroke="#c0392b" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="400" y="178" width="120" height="40" rx="10" fill="#e5f6ea" stroke="#1e8449" stroke-width="1.5"/>
+  <text x="460" y="203" text-anchor="middle" font-size="13" fill="#1e8449">✔ pode o merge</text>
+  <rect x="400" y="244" width="120" height="40" rx="10" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
+  <text x="460" y="269" text-anchor="middle" font-size="13" fill="#c0392b">✘ merge bloqueado</text>
+  <text x="270" y="318" text-anchor="middle" font-size="13" fill="#11142e">o gancho é rápido e local; o CI é a garantia, para todos</text>
+</svg>

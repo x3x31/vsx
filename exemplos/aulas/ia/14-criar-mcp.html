@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 14 · MCP · criar um servidor · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 14 · MCP · criar um servidor</span>
+  <div class="bar-actions">
+    <a href="14-criar-mcp.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 14</p>
+    <h1>MCP · criar um servidor</h1>
+    <div class="rule"></div>
+    <p class="sub">Como um servidor MCP conversa, como criar o seu com o SDK oficial em TypeScript e como protegê-lo, testá-lo e ligá-lo ao OpenCode.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>protocolo.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 14</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar como um servidor MCP conversa: <b>JSON-RPC</b> pelo <b>stdio</b>.</li><li>Criar um servidor com o <b>SDK oficial</b>: <code>registerTool</code>, <b>zod</b> e o transporte stdio.</li><li><b>Proteger</b> o servidor: entrada conferida, só leitura, parâmetros e limites.</li><li><b>Testar</b> com o MCP Inspector e ligar o servidor ao OpenCode.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">2 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Pedidos e respostas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O MCP usa o <b>JSON-RPC</b>: um jeito padrão de pedir, em JSON, que outro programa rode algo.</p>
+<ul><li>O <b>pedido</b> tem um <b>id</b>, o <b>método</b> e os <b>parâmetros</b>;</li><li>A <b>resposta</b> traz o <b>mesmo id</b> e o resultado, ou um erro.</li></ul>
+<p>Os métodos principais: <code>initialize</code> (a apresentação), <code>tools/list</code> (que ferramentas há) e <code>tools/call</code> (rode esta).</p></div><div class="col"><pre class="">{ "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "provas",
+    "arguments": {
+      "materia": "matemática",
+      "dias": 30 } } }</pre>
+<pre class="">{ "id": 3,
+  "result": {
+    "content": [{ "type": "text",
+      "text": "dias 3 e 12" }] } }</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">3 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>O stdio</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um servidor <b>local</b> conversa pelo <b>stdio</b>, os canais de todo programa de terminal:</p>
+<ul><li><b>stdin</b> (entrada padrão): os <b>pedidos</b>;</li><li><b>stdout</b> (saída padrão): as <b>respostas</b>;</li><li><b>stderr</b> (saída de erro): o <b>log</b>.</li></ul>
+<p>Por isso, <b>nunca</b> use <code>console.log</code> num servidor stdio: ele mistura texto com as respostas. Use <code>console.error</code>.</p></div><div class="col"><img class="shot" src="img/stdio.svg" alt="O OpenCode manda os pedidos JSON ao servidor pelo stdin e recebe as respostas pelo stdout; o log do servidor sai pelo stderr, com console.error; um console.log no meio das respostas quebra o JSON e o cliente se perde"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">4 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>O projeto do servidor</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>SDK</b> (kit de desenvolvimento) oficial em TypeScript faz o JSON-RPC por você: você só descreve as ferramentas.</p>
+<p>O <code>package.json</code> precisa de <code>"type": "module"</code>. O Node 22.18 ou mais novo roda o <code>.ts</code> direto. O banco é o <b>SQLite</b> que já vem no Node (<code>node:sqlite</code>).</p></div><div class="col"><pre class="">npm install \
+  @modelcontextprotocol/server zod
+# cria o agenda.db
+npm run banco
+# liga o servidor (o OpenCode
+# faz isso sozinho)
+npm run mcp</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">5 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>O servidor (1/8) · As importações</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><ul><li><b>McpServer</b>: o servidor;</li><li><b>StdioServerTransport</b>: o <b>transporte</b>, que conversa pelo stdio;</li><li><b>z</b>: o <b>zod</b>, que descreve e confere a entrada;</li><li><b>DatabaseSync</b>: o SQLite do Node.</li></ul></div><div class="col"><pre><span class="c">// Servidor MCP da escola (stdio)</span>
+<span class="k">import</span> { McpServer }
+  <span class="k">from</span> <span class="s">"@modelcontextprotocol/server"</span>;
+<span class="k">import</span> {
+  StdioServerTransport,
+} <span class="k">from</span>
+  <span class="s">"@modelcontextprotocol/server/stdio"</span>;
+<span class="k">import</span> * <span class="k">as</span> z <span class="k">from</span> <span class="s">"zod/v4"</span>;
+<span class="k">import</span> { DatabaseSync }
+  <span class="k">from</span> <span class="s">"node:sqlite"</span>;</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">6 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>O servidor (2/8) · Banco e nome</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O banco abre com <b><code>readOnly</code></b>: só leitura. Mesmo que algo dê errado, o servidor <b>não consegue</b> apagar nem mudar dados. É o <b>menor privilégio</b>.</p>
+<p>O caminho vem da variável <code>BANCO</code>, do <code>opencode.jsonc</code> da aula 13. O <code>??</code> usa <code>agenda.db</code> se ela não existir.</p></div><div class="col"><pre><span class="c">// o banco, aberto só para leitura</span>
+<span class="k">const</span> caminho =
+  process.env.BANCO ?? <span class="s">"agenda.db"</span>;
+<span class="k">const</span> banco = <span class="k">new</span> DatabaseSync(
+  caminho, { readOnly: <span class="n">true</span> },
+);
+
+<span class="k">const</span> servidor = <span class="k">new</span> McpServer({
+  name: <span class="s">"escola"</span>,
+  version: <span class="s">"1.0.0"</span>,
+});</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">7 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>O servidor (3/8) · A entrada com zod</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>zod</b> descreve a entrada com <b>limites</b>: a matéria é um texto de até 30 caracteres; os dias, um número <b>inteiro</b> de 1 a 60.</p>
+<p>O SDK transforma isso no <b>JSON Schema</b> que o cliente vê (aula 12) e <b>confere</b> cada chamada antes de rodar a sua função.</p></div><div class="col"><pre><span class="c">// a entrada, conferida pelo zod</span>
+<span class="k">const</span> entrada = z.<span class="t">object</span>({
+  materia: z.<span class="t">string</span>().max(<span class="n">30</span>),
+  dias: z.<span class="t">number</span>().int().min(<span class="n">1</span>).max(<span class="n">60</span>),
+});</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">8 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>O servidor (4/8) · A consulta</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A consulta é <b>preparada</b> uma vez, com <code>?</code> no lugar dos valores: os <b>parâmetros</b> (aula 9). A matéria nunca vira parte do SQL.</p>
+<p>O <code>LIMIT 20</code> impede uma resposta enorme, que gastaria o contexto do modelo.</p></div><div class="col"><pre><span class="k">type</span> Linha = { dia: <span class="t">number</span> };
+
+<span class="c">// SQL com parâmetros (?) e limite</span>
+<span class="k">const</span> consulta = banco.prepare(
+  <span class="s">"SELECT dia FROM provas "</span> +
+  <span class="s">"WHERE materia = ? AND dia &lt;= ? "</span> +
+  <span class="s">"ORDER BY dia LIMIT 20"</span>,
+);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">9 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>O servidor (5/8) · A ferramenta</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>registerTool</code> recebe o <b>nome</b> e a configuração: a <b>descrição</b> e a <b>entrada</b> (<code>inputSchema</code>), o zod do slide anterior.</p>
+<p>Como sempre, a descrição diz o que a ferramenta faz, com os limites.</p></div><div class="col"><pre>servidor.registerTool(
+  <span class="s">"provas"</span>,
+  {
+    description:
+      <span class="s">"Provas de uma matéria nos "</span> +
+      <span class="s">"próximos dias (de 1 a 60)."</span>,
+    inputSchema: entrada,
+  },</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">10 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>O servidor (6/8) · A função</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Depois da configuração, a <b>função</b> que roda a cada chamada. Ela recebe a entrada <b>já conferida</b>, separada em <code>materia</code> e <code>dias</code>, e roda a consulta.</p>
+<p>O <code>as Linha[]</code> diz ao TypeScript o formato de cada linha do resultado.</p></div><div class="col"><pre><span class="k">async</span> ({ materia, dias }) =&gt; {
+  <span class="k">const</span> linhas = consulta
+    .all(materia, dias) <span class="k">as</span> Linha[];
+  <span class="k">const</span> texto = linhas.length === <span class="n">0</span>
+    ? <span class="s">"nenhuma prova"</span>
+    : <span class="s">"dias "</span> + linhas
+      .map((l) =&gt; l.dia).join(<span class="s">" e "</span>);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">11 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>O servidor (7/8) · A resposta</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A função devolve <b>content</b>: uma lista de <b>blocos</b>. Aqui, um bloco de texto. Há outros tipos, como imagens.</p></div><div class="col"><pre>    <span class="k">return</span> {
+      content: [
+        { <span class="k">type</span>: <span class="s">"text"</span>, text: texto },
+      ],
+    };
+  },
+);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">12 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>O servidor (8/8) · Ligar</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>connect</code> liga o servidor ao transporte stdio: daí em diante, ele espera os pedidos.</p>
+<p>O aviso <i>escola: no ar</i> vai pelo <b>stderr</b>, com <code>console.error</code>. O <code>await</code> no topo do arquivo funciona porque o projeto é um <b>módulo</b> (<code>"type": "module"</code>).</p></div><div class="col"><pre><span class="c">// a saída (stdout) é do protocolo:</span>
+<span class="c">// as mensagens de log vão no stderr</span>
+console.error(<span class="s">"escola: no ar"</span>);
+<span class="k">await</span> servidor.connect(
+  <span class="k">new</span> StdioServerTransport(),
+);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">13 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Testar com o Inspector</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>MCP Inspector</b> é uma página que faz o papel do cliente: lista as ferramentas e deixa você chamá-las à mão.</p>
+<ol><li>Rode o comando ao lado;</li><li>Na página que abrir, clique em <b>Connect</b>;</li><li>Na aba <b>Tools</b>, escolha <code>provas</code>, preencha e rode.</li></ol>
+<p>Teste também o que <b>não</b> deve passar: <code>dias</code> 0, uma matéria enorme.</p></div><div class="col"><pre class="">npx @modelcontextprotocol/inspector \
+  node mcp/servidor.ts</pre>
+<div class="box goal"><b>Depois, no OpenCode</b><p>Com o <code>escola</code> no <code>opencode.jsonc</code> (aula 13), rode <code>opencode mcp list</code> e pergunte: <i>Quais provas de matemática tenho?</i></p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">14 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Um erro que o modelo lê</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com <code>dias</code> 0, o SDK <b>recusa</b> antes de a sua função rodar e devolve a resposta com <b><code>isError: true</code></b> e o motivo. O modelo lê e corrige, como na aula 12.</p>
+<p>Dentro da sua função, faça o mesmo: um problema esperado (<i>matéria sem provas</i>) é um <b>texto claro</b>, não uma exceção.</p></div><div class="col"><pre class="">{ "content": [{ "type": "text",
+    "text": "Input validation
+      error: ... dias: Too
+      small: expected number
+      to be &gt;=1" }],
+  "isError": true }</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">15 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>A tentativa de injeção</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Testamos o servidor com a matéria <code>x'; DROP TABLE provas;--</code>. Com parâmetros, ela é só um <b>texto</b> a comparar: a resposta é <i>nenhuma prova</i>, e a tabela continua lá.</p>
+<p>E, mesmo sem parâmetros, o <code>readOnly</code> impediria o <code>DROP</code>. São <b>camadas</b>: uma falha não basta para o estrago.</p></div><div class="col"><div class="box goal"><b>As camadas do servidor</b><ol><li><b>zod</b>: tipo e tamanho</li><li><b>Parâmetros</b>: o texto não vira SQL</li><li><b>readOnly</b>: não muda nada</li><li><b>LIMIT</b>: resposta pequena</li></ol></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">16 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 14</span></div>
+  <h2>Segurança do servidor</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ul><li><b>Menor privilégio</b>: só leitura, só as tabelas de que precisa;</li><li><b>Entrada conferida</b>: tipos, tamanhos e limites no zod;</li><li><b>Respostas</b>: sem dados pessoais nem segredos; erros sem detalhes internos;</li><li><b>Log</b> no stderr, sem dados pessoais;</li><li><b>Dependências</b> com versão definida no <code>package.json</code>.</li></ul></div><div class="col"><div class="box fora"><b>Um servidor remoto</b><p>Na internet, qualquer um pode chamar o servidor: precisa de <b>HTTPS</b>, <b>login</b> (OAuth) e <b>limite</b> de pedidos. Comece pelo local.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">17 / 34</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 14</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>JSON-RPC</b></td><td>pedir em JSON que outro programa rode algo</td></tr><tr><td><b>id</b></td><td>liga a resposta ao seu pedido</td></tr><tr><td><b>stdin / stdout</b></td><td>entrada e saída padrão de um programa</td></tr><tr><td><b>stderr</b></td><td>saída de erro: onde vai o log</td></tr><tr><td><b>SDK</b></td><td>kit de desenvolvimento: aqui, o do MCP</td></tr><tr><td><b>Transporte</b></td><td>por onde as mensagens passam: stdio ou HTTP</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">18 / 34</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 14</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>registerTool</b></td><td>registra uma ferramenta no servidor</td></tr><tr><td><b>zod</b></td><td>descreve e confere dados em TypeScript</td></tr><tr><td><b>readOnly</b></td><td>o banco abre só para leitura</td></tr><tr><td><b>Consulta preparada</b></td><td>SQL com <code>?</code>, valores à parte</td></tr><tr><td><b>isError</b></td><td>a resposta é um erro que o modelo lê</td></tr><tr><td><b>MCP Inspector</b></td><td>página para testar um servidor à mão</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">19 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 14</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Como conversa</h4></div></div><div class="srow"><div class="node"><h4>JSON-RPC</h4><p>id, method, params</p><p>a resposta com o mesmo id</p></div><div class="node"><h4>Métodos</h4><p>initialize</p><p>tools/list, tools/call</p></div><div class="node"><h4>stdio</h4><p>stdin: pedidos</p><p>stdout: respostas</p></div></div><div class="srow"><div class="node"><h4>Log</h4><p>stderr</p><p>console.error</p></div><div class="node"><h4>Nunca</h4><p>console.log</p><p>quebra o JSON</p></div><div class="node"><h4>SDK</h4><p>@modelcontextprotocol/server</p><p>faz o JSON-RPC</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">20 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 14</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Criar e proteger</h4></div></div><div class="srow"><div class="node"><h4>registerTool</h4><p>nome, descrição</p><p>inputSchema com zod</p></div><div class="node"><h4>Resposta</h4><p>content</p><p>isError</p></div><div class="node"><h4>Ligar</h4><p>connect</p><p>StdioServerTransport</p></div></div><div class="srow"><div class="node"><h4>Camadas</h4><p>zod, parâmetros</p><p>readOnly, LIMIT</p></div><div class="node"><h4>Testar</h4><p>MCP Inspector</p><p>o que não deve passar</p></div><div class="node"><h4>Remoto</h4><p>HTTPS, OAuth</p><p>limite de pedidos</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">21 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 14</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula14</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">1 ← escola 1.0.0
+2 ← provas
+3 ← dias 3 e 12
+4 ← nenhuma prova
+5 ← isError: dias: inteiro de 1 a 60
+6 ← erro: método desconhecido</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">22 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (1/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma <b>simulação</b> do que o SDK faz por você. Primeiro, a conferência da matéria: um <b>texto</b> de até 30 caracteres.</p></div><div class="col"><pre><span class="c">// confere a entrada (o zod faz isso)</span>
+<span class="k">function</span> conferir(a: <span class="t">any</span>) {
+  <span class="k">const</span> m = a.materia;
+  <span class="k">if</span> (<span class="k">typeof</span> m !== <span class="s">"string"</span> ||
+    m.length &gt; <span class="n">30</span>) {
+    <span class="k">return</span> <span class="s">"materia: texto até 30"</span>;
+  }</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">23 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (2/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Depois, os dias: <code>Number.isInteger</code> confere se é um número <b>inteiro</b>; e os limites, de 1 a 60. Tudo certo: <code>""</code>.</p></div><div class="col"><pre>  <span class="k">const</span> d = a.dias;
+  <span class="k">if</span> (!Number.isInteger(d) ||
+    d &lt; <span class="n">1</span> || d &gt; <span class="n">60</span>) {
+    <span class="k">return</span> <span class="s">"dias: inteiro de 1 a 60"</span>;
+  }
+  <span class="k">return</span> <span class="s">""</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">24 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (3/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A ferramenta <b>só lê</b>: filtra as provas e pega os dias. O <code>===</code> compara a matéria como <b>texto</b>, como o <code>?</code> do SQL.</p></div><div class="col"><pre><span class="c">// a ferramenta: só lê, nunca muda</span>
+<span class="k">function</span> provasDe(a: <span class="t">any</span>) {
+  <span class="k">const</span> dias = provas
+    .filter((p) =&gt;
+      p.materia === a.materia &amp;&amp;
+      p.dia &lt;= a.dias)
+    .map((p) =&gt; p.dia);
+  <span class="k">if</span> (dias.length === <span class="n">0</span>) {
+    <span class="k">return</span> <span class="s">"nenhuma prova"</span>;
+  }
+  <span class="k">return</span> <span class="s">`dias ${dias.join(" e ")}`</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">25 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (4/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O servidor responde <b>pelo método</b>. Na apresentação (<code>initialize</code>), o nome e a versão; no <code>tools/list</code>, as ferramentas.</p></div><div class="col"><pre><span class="c">// responde a um pedido</span>
+<span class="k">function</span> responder(p: <span class="t">any</span>): <span class="t">string</span> {
+  <span class="k">if</span> (p.method === <span class="s">"initialize"</span>) {
+    <span class="k">return</span> <span class="s">"escola 1.0.0"</span>;
+  }
+  <span class="k">if</span> (p.method === <span class="s">"tools/list"</span>) {
+    <span class="k">return</span> <span class="s">"provas"</span>;
+  }</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">26 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (5/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No <code>tools/call</code>, confere a entrada <b>antes</b> de rodar; com problema, <code>isError</code>. Um método desconhecido é um <b>erro</b>.</p></div><div class="col"><pre>  <span class="k">if</span> (p.method === <span class="s">"tools/call"</span>) {
+    <span class="k">const</span> a = p.params.arguments;
+    <span class="k">const</span> erro = conferir(a);
+    <span class="k">if</span> (erro !== <span class="s">""</span>) {
+      <span class="k">return</span> <span class="s">`isError: ${erro}`</span>;
+    }
+    <span class="k">return</span> provasDe(a);
+  }
+  <span class="k">return</span> <span class="s">"erro: método desconhecido"</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">27 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (6/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O que chega pelo stdin: cada linha é um pedido JSON. O <code>+</code> junta os pedaços de cada linha, para caber na tela.</p></div><div class="col"><pre><span class="c">// o que chega pela entrada (stdin)</span>
+<span class="k">const</span> linhas = [
+  <span class="s">'{"id":1,"method":"initialize"}'</span>,
+  <span class="s">'{"id":2,"method":"tools/list"}'</span>,
+  <span class="s">'{"id":3,"method":"tools/call",'</span> +
+    <span class="s">'"params":{"name":"provas",'</span> +
+    <span class="s">'"arguments":{"materia":'</span> +
+    <span class="s">'"matemática","dias":30}}}'</span>,
+  <span class="s">'{"id":4,"method":"tools/call",'</span> +
+    <span class="s">'"params":{"name":"provas",'</span> +
+    <span class="s">'"arguments":{"materia":'</span> +
+    <span class="s">'"x\'; DROP TABLE provas;--",'</span> +
+    <span class="s">'"dias":30}}}'</span>,</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">28 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (7/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O pedido 4 é a tentativa de injeção; o 5, <code>dias</code> 0; o 6, um método que não existe.</p></div><div class="col"><pre>  <span class="s">'{"id":5,"method":"tools/call",'</span> +
+    <span class="s">'"params":{"name":"provas",'</span> +
+    <span class="s">'"arguments":{"materia":'</span> +
+    <span class="s">'"história","dias":0}}}'</span>,
+  <span class="s">'{"id":6,"method":"apagar"}'</span>,
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">29 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 14</span></div>
+  <h2>O coração do exemplo (8/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para cada linha: <code>JSON.parse</code>, a resposta e o <b>id</b>. O cliente usa o id para saber a que pedido cada resposta pertence.</p></div><div class="col"><pre><span class="k">for</span> (<span class="k">const</span> linha <span class="k">of</span> linhas) {
+  <span class="k">const</span> p = JSON.parse(linha);
+  <span class="k">const</span> r = responder(p);
+  console.log(<span class="s">`${p.id} ← ${r}`</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">30 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 14</span></div>
+  <h2>Parte 1 · O servidor responde (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com o exemplo do vsx, diga a resposta de cada <code>tools/call</code>:</p>
+<div class="fill"><div>a) matemática, <code>dias</code> 10</div><div class="blank"></div><div>b) história, <code>dias</code> 2.5</div><div class="blank"></div><div>c) uma matéria com 40 letras, <code>dias</code> 10</div><div class="blank"></div></div></div><div class="col"><div class="box goal"><b>Siga a ordem</b><ol><li>A matéria passa?</li><li>Os dias passam?</li><li>O que o filtro acha?</li></ol></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">31 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 14</span></div>
+  <h2>Parte 1 · O servidor responde (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue:</p>
+<div class="fill"><div>d) Um pedido com o método <code>tools/delete</code></div><div class="blank"></div><div>e) Por que um <code>console.log("oi")</code> no servidor faz o OpenCode perder a conexão?</div><div class="blank"></div><div>f) A consulta já usa parâmetros. Por que abrir o banco com <code>readOnly</code>?</div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Atenção</b><p>Em <b>f)</b>, pense em <b>camadas</b>.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">32 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 14</span></div>
+  <h2>Parte 2 · O seu servidor</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No seu repositório, crie <code>mcp/servidor.ts</code>, <code>mcp/banco.ts</code> e <code>agenda.sql</code> do exemplo, com as provas da sua turma. Instale as dependências e rode <code>npm run banco</code>.</p>
+<p>Teste no <b>Inspector</b>, inclusive o que não deve passar. Depois, ligue o servidor ao OpenCode (aula 13) e pergunte pelas provas. Anote no diário.</p></div><div class="col"><pre class="">## Aula 14 · Servidor MCP
+- O Inspector listou provas?
+- dias 0 deu isError?
+- O OpenCode chamou
+  escola_provas?</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">33 / 34</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 14</span></div>
+  <h2>A ferramenta materias</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Acrescente ao servidor a ferramenta <code>materias</code>: <b>sem entrada</b>, ela devolve as matérias que têm prova, sem repetir e em ordem alfabética.</p>
+<p>No exemplo do vsx, acrescente <code>materias</code> ao <code>tools/list</code> e uma chamada a ela. No <code>servidor.ts</code>, use <code>SELECT DISTINCT</code>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O <code>tools/list</code> mostra as <b>duas</b>?</li></ul></div><div class="col"><div class="box tip"><b>Pense</b><ul><li>Como o zod descreve uma entrada <b>vazia</b>?</li><li>A ferramenta precisa de <code>LIMIT</code>?</li><li>O <code>tools/call</code> agora precisa olhar o <b>nome</b>?</li></ul></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 15 · RAG · buscar antes de responder</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 14</span><span class="pg">34 / 34</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

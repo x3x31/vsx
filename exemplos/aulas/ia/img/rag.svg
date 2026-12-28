@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e3477"/></marker>
+  </defs>
+  <rect width="540" height="340" rx="12" fill="#f6f7fd"/>
+  <!-- indexação -->
+  <text x="20" y="32" font-size="14" font-weight="700" fill="#2e3477">Antes · indexação</text>
+  <rect x="20" y="44" width="130" height="56" rx="10" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="85" y="68" text-anchor="middle" font-size="14" fill="#11142e">documentos</text>
+  <text x="85" y="88" text-anchor="middle" font-size="12" fill="#11142e">regulamento, atas</text>
+  <line x1="152" y1="72" x2="196" y2="72" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="200" y="44" width="130" height="56" rx="10" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="265" y="68" text-anchor="middle" font-size="14" fill="#11142e">trechos</text>
+  <text x="265" y="88" text-anchor="middle" font-size="12" fill="#11142e">pedaços pequenos</text>
+  <line x1="332" y1="72" x2="376" y2="72" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="380" y="44" width="140" height="56" rx="10" fill="#9b5de5"/>
+  <text x="450" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">índice</text>
+  <text x="450" y="88" text-anchor="middle" font-size="12" fill="#fff">um vetor por trecho</text>
+  <!-- consulta -->
+  <text x="20" y="140" font-size="14" font-weight="700" fill="#2e3477">A cada pergunta · consulta</text>
+  <rect x="20" y="152" width="130" height="56" rx="10" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="85" y="176" text-anchor="middle" font-size="14" fill="#11142e">pergunta</text>
+  <text x="85" y="196" text-anchor="middle" font-size="12" fill="#11142e">vira vetor</text>
+  <line x1="152" y1="180" x2="196" y2="180" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="200" y="152" width="130" height="56" rx="10" fill="#11142e"/>
+  <text x="265" y="176" text-anchor="middle" font-size="14" font-weight="700" fill="#ffe600">1 · Busca</text>
+  <text x="265" y="196" text-anchor="middle" font-size="12" fill="#fff">os mais parecidos</text>
+  <line x1="450" y1="102" x2="320" y2="150" stroke="#9b5de5" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#s)"/>
+  <line x1="265" y1="210" x2="265" y2="244" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="200" y="248" width="130" height="56" rx="10" fill="#11142e"/>
+  <text x="265" y="272" text-anchor="middle" font-size="14" font-weight="700" fill="#ffe600">2 · Aumenta</text>
+  <text x="265" y="292" text-anchor="middle" font-size="12" fill="#fff">trechos + pergunta</text>
+  <line x1="332" y1="276" x2="376" y2="276" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="380" y="248" width="140" height="56" rx="10" fill="#11142e"/>
+  <text x="450" y="272" text-anchor="middle" font-size="14" font-weight="700" fill="#ffe600">3 · Gera</text>
+  <text x="450" y="292" text-anchor="middle" font-size="12" fill="#fff">resposta com a fonte</text>
+</svg>

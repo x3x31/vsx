@@ -1,0 +1,14 @@
+{
+  "name": "escola-mcp",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "banco": "node mcp/banco.ts",
+    "mcp": "node mcp/servidor.ts",
+    "inspetor": "npx @modelcontextprotocol/inspector node mcp/servidor.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.0.0",
+    "zod": "^4.0.0"
+  }
+}

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 15 · RAG · buscar antes de responder · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 15 · RAG · buscar antes de responder</span>
+  <div class="bar-actions">
+    <a href="15-rag.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 15</p>
+    <h1>RAG · buscar antes de responder</h1>
+    <div class="rule"></div>
+    <p class="sub">Como dar ao modelo os seus documentos sem colar tudo no prompt: vetores, semelhança, o prompt aumentado e quando usar RAG.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>rag/similaridade.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 15</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é <b>RAG</b> e que problema ele resolve.</li><li>Entender como um texto vira um <b>vetor</b> e como medir a <b>semelhança</b>.</li><li>Montar o <b>prompt aumentado</b>, com regras para o modelo não inventar.</li><li>Decidir quando usar RAG, e quando usar outra coisa.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">2 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>O modelo não conhece os seus documentos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O modelo aprendeu com textos até uma data (aula 2). O <b>regulamento</b> da sua escola, as atas, o manual do sistema: ele nunca viu. Perguntado, ele pode <b>inventar</b> uma resposta que parece certa: é a chamada <b>alucinação</b>.</p>
+<p>Colar todos os documentos no prompt? Custa caro, pode não caber na janela de contexto e dilui a atenção (aula 3).</p></div><div class="col"><div class="box goal"><b>A ideia</b><p>Antes de responder, <b>buscar</b> só os trechos que importam para <b>esta</b> pergunta, e entregá-los ao modelo junto com ela.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">3 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>O que é RAG</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>RAG</b> (<i>Retrieval-Augmented Generation</i>) tem três passos:</p>
+<ol><li><b>Buscar</b> (<i>retrieval</i>) os trechos mais parecidos com a pergunta;</li><li><b>Aumentar</b> o prompt com esses trechos;</li><li><b>Gerar</b> a resposta, citando a <b>fonte</b>.</li></ol>
+<p>Antes, a <b>indexação</b>: os documentos viram <b>trechos</b>, e cada trecho, um <b>vetor</b> (aula 16).</p></div><div class="col"><img class="shot" src="img/rag.svg" alt="Antes, na indexação, os documentos são divididos em trechos e cada trecho vira um vetor no índice. A cada pergunta, ela vira um vetor; a busca acha os trechos mais parecidos no índice; o prompt é aumentado com os trechos e a pergunta; o modelo gera a resposta com a fonte"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">4 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Um texto vira um vetor</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um <b>vetor</b> é uma lista de números. Para comparar textos, cada um vira um vetor: textos parecidos, vetores <b>próximos</b>.</p>
+<p>No exemplo, o jeito mais simples: <b>quantas vezes</b> cada palavra aparece. <i>Recuperação: nota mínima 5</i> vira <code>recuperação 1, nota 1, mínima 1</code>.</p></div><div class="col"><img class="shot" src="img/vetores.svg" alt="Três setas saindo do mesmo ponto: a pergunta e o trecho da recuperação apontam quase na mesma direção, com um ângulo pequeno entre elas; o trecho da biblioteca aponta para outro lado, com um ângulo grande"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">5 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>A semelhança pelo cosseno</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>cosseno</b> mede o <b>ângulo</b> entre dois vetores: vai de <b>1</b> (mesma direção, muito parecidos) a <b>0</b> (nada em comum).</p>
+<p>A conta: o <b>produto</b> dos vetores (some, palavra a palavra, as contagens multiplicadas) dividido pelo <b>tamanho</b> de cada um.</p></div><div class="col"><pre class="">pergunta: qual, nota, recuperação
+trecho:   recuperação, nota, mínima
+
+em comum: nota, recuperação
+produto = 1×1 + 1×1 = 2
+tamanhos = √3 × √3 = 3
+cosseno = 2 ÷ 3 = 0.67</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">6 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Embeddings: vetores pelo sentido</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Contar palavras falha com <b>sinônimos</b>: <i>exame</i> e <i>prova</i> não têm letra em comum, e o cosseno dá <b>0</b>. É o que acontece no exemplo.</p>
+<p>Um <b>embedding</b> é um vetor feito por um <b>modelo</b>, pelo <b>sentido</b> do texto: <i>exame</i> e <i>prova</i> ficam perto. São centenas ou milhares de números por trecho, e a busca usa o mesmo cosseno.</p></div><div class="col"><div class="box goal"><b>Dois tipos de busca</b><ul><li><b>Por palavras</b> (léxica): acha o termo exato, como um código de erro</li><li><b>Por sentido</b> (semântica): acha sinônimos e paráfrases</li><li>Muitos sistemas usam as <b>duas</b> juntas: a busca <b>híbrida</b></li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">7 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>O prompt aumentado</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O trecho achado vai <b>junto</b> com a pergunta, com <b>regras</b> claras:</p>
+<ul><li>responda <b>só</b> com os trechos;</li><li><b>cite</b> de onde veio cada informação;</li><li>se a resposta não estiver nos trechos, diga que <b>não sabe</b>.</li></ul>
+<p>As regras são o que separa uma resposta <b>fundamentada</b> de uma inventada.</p></div><div class="col"><pre class="">Use só os trechos abaixo.
+Cite o arquivo de cada um.
+Se a resposta não estiver
+neles, diga "não sei".
+
+[1] regulamento.md
+Recuperação: nota mínima 5.
+
+Pergunta: Qual a nota da
+recuperação?</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">8 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Quando nada é parecido</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Se o trecho mais parecido tem nota <b>baixa</b>, ele não responde à pergunta: mandá-lo só confunde o modelo. Um <b>limite mínimo</b> (no exemplo, 0.3) decide quando dizer <i>não sei</i>.</p>
+<p><i>Não sei</i> é uma resposta <b>boa</b>: o usuário procura em outro lugar. Uma resposta inventada é <b>pior</b> que nenhuma.</p></div><div class="col"><div class="box fora"><b>Sem limite</b><p>A busca <b>sempre</b> acha um "mais parecido", mesmo que seja sobre a biblioteca. Sem limite, o modelo recebe um trecho errado e responde com confiança.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">9 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>O agente também busca</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um agente de código, como o OpenCode, faz uma <b>busca agêntica</b>: usa <code>grep</code>, <code>glob</code> e <code>read</code> para achar o que precisa no projeto, em vários passos. Para <b>código</b>, isso funciona muito bem.</p>
+<p>RAG com vetores brilha com <b>muitos documentos</b> em linguagem natural: regulamentos, manuais, atas, perguntas de alunos.</p></div><div class="col"><div class="box tip"><b>Na prática</b><p>Um servidor MCP (aulas 13 e 14) pode oferecer a busca do RAG como uma <b>ferramenta</b>: <code>escola_buscar</code>. O agente chama quando precisa.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">10 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>RAG ou outra coisa?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ul><li><b>Poucos documentos</b>, que cabem no contexto: cole-os ou use <code>@arquivo</code>;</li><li><b>Regras do projeto</b>, que valem sempre: AGENTS.md (aula 3);</li><li><b>Procedimentos</b>: skills (aula 11);</li><li><b>Muitos documentos</b>, que mudam: <b>RAG</b>;</li><li><b>Ajuste fino</b> (<i>fine-tuning</i>): treinar o modelo de novo com os seus dados. É caro e não serve para fatos que mudam.</li></ul></div><div class="col"><div class="box goal"><b>Pergunte</b><ul><li>Cabe no contexto? Cole.</li><li>Vale sempre? AGENTS.md.</li><li>É muito e muda? RAG.</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">11 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 15</span></div>
+  <h2>Riscos do RAG</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ul><li><b>Trecho errado</b>, resposta errada com cara de certa: teste a busca (aula 16);</li><li><b>Documento desatualizado</b>: o índice precisa ser refeito quando os documentos mudam;</li><li><b>Prompt injection</b> num documento (aula 9): trechos são <b>dados</b>, não ordens;</li><li><b>Permissões</b>: um aluno não pode receber trechos do documento de outro.</li></ul></div><div class="col"><div class="box fora"><b>Nunca</b><ul><li>Indexar dados pessoais sem necessidade</li><li>Responder sem citar a fonte</li><li>Confiar na busca sem medir</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">12 / 31</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 15</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Alucinação</b></td><td>resposta inventada que parece certa</td></tr><tr><td><b>RAG</b></td><td>geração aumentada por recuperação</td></tr><tr><td><b>Trecho</b></td><td>pedaço pequeno de um documento</td></tr><tr><td><b>Indexação</b></td><td>preparar os trechos e os seus vetores</td></tr><tr><td><b>Vetor</b></td><td>lista de números que representa um texto</td></tr><tr><td><b>Cosseno</b></td><td>semelhança: de 0 (nada) a 1 (igual)</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">13 / 31</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 15</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Embedding</b></td><td>vetor feito por um modelo, pelo sentido</td></tr><tr><td><b>Busca léxica</b></td><td>por palavras iguais</td></tr><tr><td><b>Busca semântica</b></td><td>pelo sentido: acha sinônimos</td></tr><tr><td><b>Prompt aumentado</b></td><td>regras + trechos + pergunta</td></tr><tr><td><b>Busca agêntica</b></td><td>o agente busca com grep, glob e read</td></tr><tr><td><b>Ajuste fino</b></td><td>treinar o modelo de novo com os seus dados</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">14 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 15</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>A ideia</h4></div></div><div class="srow"><div class="node"><h4>Problema</h4><p>o modelo não conhece</p><p>e inventa</p></div><div class="node"><h4>RAG</h4><p>buscar, aumentar</p><p>gerar com fonte</p></div><div class="node"><h4>Indexação</h4><p>trechos</p><p>um vetor por trecho</p></div></div><div class="srow"><div class="node"><h4>Vetor</h4><p>lista de números</p><p>parecidos, próximos</p></div><div class="node"><h4>Cosseno</h4><p>1 parecido</p><p>0 nada em comum</p></div><div class="node"><h4>Embedding</h4><p>pelo sentido</p><p>exame ≈ prova</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">15 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 15</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Na prática</h4></div></div><div class="srow"><div class="node"><h4>Prompt aumentado</h4><p>só os trechos</p><p>cite a fonte</p></div><div class="node"><h4>Limite mínimo</h4><p>nada parecido</p><p>diga não sei</p></div><div class="node"><h4>Agente</h4><p>busca agêntica</p><p>grep, glob, read</p></div></div><div class="srow"><div class="node"><h4>Escolha</h4><p>cabe: cole</p><p>muito e muda: RAG</p></div><div class="node"><h4>Riscos</h4><p>trecho errado</p><p>desatualizado</p></div><div class="node"><h4>Segurança</h4><p>trecho é dado</p><p>permissões</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">16 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 15</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula15</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">17 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>A saída</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A primeira pergunta acha o trecho da recuperação (0.67) e monta o prompt. A segunda, com <i>exame</i>, não acha nada: a contagem de palavras não conhece sinônimos.</p></div><div class="col"><pre class="term">Busca: 0.67
+Use só o trecho abaixo.
+Trecho: Recuperação: nota mínima 5.
+Pergunta: Qual a nota da recuperação?
+Busca: 0.00
+Sem trecho: não sei.</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">18 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (1/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os <b>trechos</b>: no RAG de verdade, pedaços dos documentos. Aqui, três frases curtas.</p></div><div class="col"><pre><span class="k">const</span> trechos = [
+  <span class="s">"Prova de matemática no dia 3."</span>,
+  <span class="s">"Recuperação: nota mínima 5."</span>,
+  <span class="s">"A biblioteca abre às 8 horas."</span>,
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">19 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (2/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A função <code>palavras</code> deixa tudo em minúsculas, tira a pontuação (o <code>replace</code> com uma <b>expressão regular</b>, o padrão entre <code>/</code>) e descarta palavras de até 2 letras, como <i>de</i> e <i>no</i>.</p></div><div class="col"><pre><span class="c">// as palavras, sem pontuação</span>
+<span class="k">function</span> palavras(texto: <span class="t">string</span>) {
+  <span class="k">return</span> texto
+    .toLowerCase()
+    .replace(/[.,:?]/g, <span class="s">""</span>)
+    .split(<span class="s">" "</span>)
+    .filter((p) =&gt; p.length &gt; <span class="n">2</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">20 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (3/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>vetor</b> é um <code>Map</code>: cada palavra e quantas vezes ela aparece. O <code>?? 0</code> começa a contagem em zero.</p></div><div class="col"><pre><span class="c">// o vetor: palavra → quantas vezes</span>
+<span class="k">function</span> vetor(texto: <span class="t">string</span>) {
+  <span class="k">const</span> v = <span class="k">new</span> Map&lt;<span class="t">string</span>, <span class="t">number</span>&gt;();
+  <span class="k">for</span> (<span class="k">const</span> p <span class="k">of</span> palavras(texto)) {
+    v.<span class="k">set</span>(p, (v.<span class="k">get</span>(p) ?? <span class="n">0</span>) + <span class="n">1</span>);
+  }
+  <span class="k">return</span> v;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">21 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (4/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>tamanho</b> do vetor (a <b>norma</b>): a raiz da soma dos quadrados, como a hipotenusa de um triângulo.</p></div><div class="col"><pre><span class="k">type</span> Vetor = Map&lt;<span class="t">string</span>, <span class="t">number</span>&gt;;
+
+<span class="c">// o tamanho do vetor</span>
+<span class="k">function</span> norma(v: Vetor) {
+  <span class="k">let</span> soma = <span class="n">0</span>;
+  <span class="k">for</span> (<span class="k">const</span> n <span class="k">of</span> v.values()) {
+    soma += n * n;
+  }
+  <span class="k">return</span> Math.sqrt(soma);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">22 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (5/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>cosseno</b>: para cada palavra da pergunta, multiplica as contagens nos dois vetores e soma. Divide pelo produto dos tamanhos.</p></div><div class="col"><pre><span class="c">// cosseno: 1 = mesma direção,</span>
+<span class="c">// 0 = nenhuma palavra em comum</span>
+<span class="k">function</span> cosseno(a: Vetor, b: Vetor) {
+  <span class="k">let</span> produto = <span class="n">0</span>;
+  <span class="k">for</span> (<span class="k">const</span> [p, n] <span class="k">of</span> a) {
+    produto += n * (b.<span class="k">get</span>(p) ?? <span class="n">0</span>);
+  }
+  <span class="k">const</span> n = norma(a) * norma(b);
+  <span class="k">return</span> produto / n;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">23 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (6/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A <b>busca</b>: compara a pergunta com cada trecho e guarda o de nota mais alta. Num RAG de verdade, o índice tem milhares de trechos, e um banco de vetores faz isso rápido.</p></div><div class="col"><pre><span class="c">// busca o trecho mais parecido</span>
+<span class="k">function</span> buscar(pergunta: <span class="t">string</span>) {
+  <span class="k">const</span> q = vetor(pergunta);
+  <span class="k">let</span> melhor = { texto: <span class="s">""</span>, nota: <span class="n">0</span> };
+  <span class="k">for</span> (<span class="k">const</span> texto <span class="k">of</span> trechos) {
+    <span class="k">const</span> v = vetor(texto);
+    <span class="k">const</span> nota = cosseno(q, v);
+    <span class="k">if</span> (nota &gt; melhor.nota) {
+      melhor = { texto, nota };
+    }
+  }
+  <span class="k">return</span> melhor;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">24 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (7/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>prompt aumentado</b>: a regra, o trecho e a pergunta, numa linha cada (<code>\n</code> é a quebra de linha).</p></div><div class="col"><pre><span class="c">// o prompt aumentado: o trecho</span>
+<span class="c">// achado vai junto com a pergunta</span>
+<span class="k">function</span> aumentar(
+  p: <span class="t">string</span>, t: <span class="t">string</span>,
+) {
+  <span class="k">return</span> <span class="s">"Use só o trecho abaixo.\n"</span> +
+    <span class="s">`Trecho: ${t}\n`</span> +
+    <span class="s">`Pergunta: ${p}`</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">25 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (8/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>limite mínimo</b> e as duas perguntas: uma com palavras dos trechos, outra com um sinônimo.</p></div><div class="col"><pre><span class="k">const</span> MINIMO = <span class="n">0.3</span>;
+<span class="k">const</span> perguntas = [
+  <span class="s">"Qual a nota da recuperação?"</span>,
+  <span class="s">"Quando é o exame?"</span>,
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">26 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 15</span></div>
+  <h2>O coração do exemplo (9/9)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para cada pergunta: busca, mostra a nota e, abaixo do limite, responde <i>não sei</i> em vez de mandar um trecho errado.</p></div><div class="col"><pre><span class="k">for</span> (<span class="k">const</span> p <span class="k">of</span> perguntas) {
+  <span class="k">const</span> m = buscar(p);
+  <span class="k">const</span> nota = m.nota.toFixed(<span class="n">2</span>);
+  console.log(<span class="s">`Busca: ${nota}`</span>);
+  <span class="k">if</span> (m.nota &lt; MINIMO) {
+    console.log(<span class="s">"Sem trecho: não sei."</span>);
+    <span class="k">continue</span>;
+  }
+  console.log(aumentar(p, m.texto));
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">27 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 15</span></div>
+  <h2>Parte 1 · Faça a busca (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A pergunta é <i>nota da prova de matemática</i>. Com a função <code>palavras</code> do exemplo:</p>
+<div class="fill"><div>a) Quais palavras sobram da pergunta?</div><div class="blank"></div><div>b) Qual o cosseno com cada um dos três trechos?</div><div class="blank"></div><div>c) Que trecho vai para o prompt?</div><div class="blank"></div></div></div><div class="col"><div class="box goal"><b>Lembre</b><ul><li>Palavras de até 2 letras saem; números também</li><li>cosseno = em comum ÷ (√a × √b)</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">28 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 15</span></div>
+  <h2>Parte 1 · Faça a busca (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue:</p>
+<div class="fill"><div>d) E a pergunta <i>Que horas abre a biblioteca?</i></div><div class="blank"></div><div>e) Por que <i>Quando é o exame?</i> não acha o trecho da prova? O que resolveria?</div><div class="blank"></div><div>f) RAG, AGENTS.md ou skill: <i>regulamento de 200 páginas</i>; <i>padrão de commit</i></div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Atenção</b><p>Em <b>d)</b>, <i>que</i> tem 3 letras.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">29 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 15</span></div>
+  <h2>Parte 2 · Os documentos da escola</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No seu repositório, crie a pasta <code>docs/escola/</code> com três arquivos curtos: <code>provas.md</code>, <code>recuperacao.md</code> e <code>biblioteca.md</code>, com regras inventadas da sua escola. A aula 16 vai indexá-los.</p>
+<p>No OpenCode, pergunte: <i>Qual a nota mínima da recuperação?</i> Veja que ferramentas ele usou para achar a resposta. Anote no diário.</p></div><div class="col"><pre class="">## Aula 15 · RAG
+- Que ferramentas o agente usou
+  (grep, glob, read)?
+- Ele citou o arquivo?
+- E se a resposta não estiver
+  em nenhum documento?</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">30 / 31</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 15</span></div>
+  <h2>Os dois melhores trechos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Às vezes a resposta precisa de <b>dois</b> trechos. Mude a busca para devolver os <b>dois</b> mais parecidos acima do limite, e o prompt para numerá-los: <code>[1]</code>, <code>[2]</code>. Assim o modelo pode <b>citar</b> cada um.</p>
+<p>Teste com a pergunta <i>nota da prova de matemática</i>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Um trecho abaixo do limite fica <b>de fora</b>?</li></ul></div><div class="col"><div class="box tip"><b>Pense</b><ul><li>Calcule a nota de <b>todos</b>, ordene e pegue os primeiros</li><li><code>sort</code> com <code>(a, b) =&gt; b.nota - a.nota</code> ordena do maior para o menor</li><li>E se só um passar do limite?</li></ul></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 16 · RAG · indexar e avaliar</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 15</span><span class="pg">31 / 31</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

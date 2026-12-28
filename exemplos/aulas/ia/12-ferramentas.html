@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 12 · Ferramentas próprias · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 12 · Ferramentas próprias</span>
+  <div class="bar-actions">
+    <a href="12-ferramentas.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 12</p>
+    <h1>Ferramentas próprias</h1>
+    <div class="rule"></div>
+    <p class="sub">Como o modelo usa ferramentas e como criar a sua num plugin do OpenCode, com nome, descrição, entrada conferida e erros que ajudam o modelo a corrigir.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>ferramenta.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 12</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é uma <b>ferramenta</b> e como o modelo a usa.</li><li>Descrever uma ferramenta: <b>nome</b>, <b>descrição</b> e <b>entrada</b> em JSON Schema.</li><li>Criar uma ferramenta própria num <b>plugin</b> do OpenCode.</li><li><b>Conferir</b> a entrada e devolver <b>erros</b> que o modelo entende.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">2 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>O modelo só escreve texto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O modelo não lê arquivos nem roda comandos: ele só <b>escreve texto</b> (aula 2). Uma <b>ferramenta</b> (<i>tool</i>) é o jeito de ele agir: ele escreve um <b>pedido de chamada</b>, com o nome da ferramenta e a entrada em <b>JSON</b>; o OpenCode confere, <b>executa</b> e devolve o resultado como texto.</p>
+<p><code>read</code>, <code>edit</code>, <code>shell</code> e <code>grep</code> são ferramentas que já vêm no OpenCode.</p></div><div class="col"><img class="shot" src="img/ferramenta.svg" alt="O modelo escreve a chamada escola_provas com matéria e dias em JSON; o OpenCode confere a entrada e a permissão; se a entrada estiver errada, o erro volta e o modelo corrige; se estiver certa, o seu código roda e o resultado, dia 5, volta para o modelo"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">3 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Por que criar uma ferramenta</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com o <code>shell</code>, o agente pode quase tudo, e precisa <b>montar</b> um comando a cada vez: mais tokens, mais erros e mais risco.</p>
+<p>Uma ferramenta <b>própria</b> faz <b>uma</b> coisa, do jeito certo:</p>
+<ul><li><b>menor privilégio</b>: só consulta as provas, nada mais;</li><li><b>entrada conferida</b>: campos e tipos certos, antes de rodar;</li><li><b>resultado previsível</b>: o mesmo formato, sempre.</li></ul></div><div class="col"><div class="box goal"><b>Exemplo</b><p>Em vez de o agente montar <code>sqlite3 agenda.db "SELECT ..."</code>, ele chama <code>escola_provas</code> com a matéria e os dias.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">4 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>As três partes de uma ferramenta</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><ul><li><b>Nome</b>: como o modelo a chama: <code>escola_provas</code>;</li><li><b>Descrição</b>: o que ela faz e <b>quando usar</b>. Como nas skills (aula 11), é por ela que o modelo decide;</li><li><b>Entrada</b>: os <b>campos</b> que ela recebe e o <b>tipo</b> de cada um.</li></ul>
+<p>E o <b>código</b> que roda: no OpenCode, a função <code>execute</code>.</p></div><div class="col"><pre><span class="c">// o que o modelo lê para decidir</span>
+<span class="k">const</span> descricao =
+  <span class="s">"Provas de uma matéria nos "</span> +
+  <span class="s">"próximos dias. Use antes de "</span> +
+  <span class="s">"montar um plano de estudo."</span>;</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">5 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>A entrada em JSON Schema</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>JSON Schema</b> é um jeito padrão de descrever o formato de um JSON:</p>
+<ul><li><b>type</b> <code>object</code>: a entrada é um objeto;</li><li><b>properties</b>: cada campo e o seu tipo;</li><li><b>required</b>: os campos obrigatórios;</li><li><b>additionalProperties</b> <code>false</code>: nenhum campo além desses.</li></ul></div><div class="col"><pre><span class="c">// o formato da entrada: JSON Schema</span>
+<span class="k">const</span> entrada = {
+  <span class="k">type</span>: <span class="s">"object"</span>,
+  properties: {
+    materia: { <span class="k">type</span>: <span class="s">"string"</span> },
+    dias: { <span class="k">type</span>: <span class="s">"number"</span> },
+  },
+  required: [<span class="s">"materia"</span>, <span class="s">"dias"</span>],
+  additionalProperties: <span class="n">false</span>,
+};</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">6 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>O que a ferramenta faz</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>executar</code> recebe a entrada (<code>input</code>) e devolve um objeto com <b>content</b>: o texto que volta para o modelo.</p>
+<p>O <code>as Entrada</code> diz ao TypeScript o formato do <code>input</code>: o OpenCode já conferiu a entrada pelo schema.</p></div><div class="col"><pre><span class="k">async</span> <span class="k">function</span> executar(input: <span class="t">any</span>) {
+  <span class="k">const</span> e = input <span class="k">as</span> Entrada;
+  <span class="k">const</span> achadas = provas.filter((p) =&gt;
+    p.materia === e.materia &amp;&amp;
+    p.dia &lt;= e.dias);
+  <span class="k">if</span> (achadas.length === <span class="n">0</span>) {
+    <span class="k">return</span> { content: <span class="s">"nenhuma prova"</span> };
+  }
+  <span class="k">const</span> lista = achadas
+    .map((p) =&gt; <span class="s">`dia ${p.dia}`</span>)
+    .join(<span class="s">", "</span>);
+  <span class="k">return</span> { content: lista };
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">7 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>O plugin (1/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um <b>plugin</b> é um arquivo de código que acrescenta coisas ao OpenCode. Arquivos <code>.ts</code> em <code>.opencode/plugins/</code> são carregados <b>sozinhos</b>, e mudanças são recarregadas.</p>
+<p><code>Plugin.define</code> cria o plugin: o <b>id</b> e a função <b>setup</b>, que roda quando ele é carregado.</p></div><div class="col"><pre><span class="c">// Plugin: a ferramenta escola_provas</span>
+<span class="k">import</span> { Plugin }
+  <span class="k">from</span> <span class="s">"@opencode/plugin"</span>;</pre>
+<pre><span class="k">export</span> <span class="k">default</span> Plugin.define({
+  id: <span class="s">"escola"</span>,
+  <span class="k">async</span> setup(ctx) {
+    <span class="k">await</span> ctx.tool.transform((ed) =&gt; {</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">8 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>O plugin (2/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>ctx.tool.transform</code> registra as ferramentas; <code>ed</code> é o <b>editor</b> de ferramentas que ele entrega.</p>
+<p><code>ed.namespace</code> cria um <b>grupo</b> de ferramentas: a escola, com a sua descrição.</p></div><div class="col"><pre><span class="k">await</span> ctx.tool.transform((ed) =&gt; {
+  ed.namespace({
+    name: <span class="s">"escola"</span>,
+    description: <span class="s">"Agenda da escola"</span>,
+  });</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">9 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>O plugin (3/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>ed.add</code> acrescenta a ferramenta, com nome, descrição, entrada e <code>execute</code>, no grupo <code>escola</code>.</p>
+<p>O nome final junta o grupo e o nome: <code>escola</code> + <code>provas</code> = <b><code>escola_provas</code></b>.</p></div><div class="col"><pre>      ed.add({
+        name: <span class="s">"provas"</span>,
+        description: descricao,
+        input: entrada,
+        options: {
+          namespace: <span class="s">"escola"</span>,
+        },
+        execute: executar,
+      });
+    });
+  },
+});</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">10 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Erros que ajudam</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A entrada veio errada? A ferramenta <b>não roda</b>, e o modelo recebe o <b>erro</b> como resposta. Uma mensagem clara, como <i>falta "dias"</i>, faz o modelo <b>corrigir</b> e chamar de novo.</p>
+<p>Dentro do <code>execute</code>, devolva também textos claros: <i>nenhuma prova</i> é melhor que uma lista vazia ou um erro técnico.</p></div><div class="col"><div class="box tip"><b>Bom erro</b><p>Diz <b>o que</b> está errado e <b>como</b> acertar: <i>"dias" deve ser um número de 1 a 60</i>.</p></div>
+<div class="box fora"><b>Mau erro</b><p><i>TypeError: cannot read properties of undefined</i>: o modelo não sabe o que fazer com isso.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">11 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Permissão para ações sensíveis</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma ferramenta que <b>muda</b> algo (publica, apaga, envia) deve pedir permissão. Dentro do <code>execute</code>, <code>ctx.permission.assert</code> passa por regras com a sua <b>ação</b>, como <code>deploy</code>.</p>
+<p>Uma regra <b>deny</b> recusa, e o modelo recebe o motivo; <b>ask</b> pergunta a você antes.</p></div><div class="col"><pre class=""><span class="k">await</span> ctx.permission.assert({
+  sessionID: context.sessionID,
+  agent: context.agent,
+  source: { <span class="k">type</span>: <span class="s">"tool"</span>,
+    messageID: context.messageID,
+    id: context.id },
+  action: <span class="s">"deploy"</span>,
+  resources: [input.ambiente],
+});</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">12 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Cuidados</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A ferramenta roda <b>no seu computador</b>, com os <b>seus</b> poderes. E a entrada vem do modelo, que pode ter lido uma prompt injection (aula 9).</p>
+<ul><li>Confira a entrada: tipos, limites, caminhos;</li><li>Nunca monte SQL ou comandos com o texto da entrada: use <b>parâmetros</b> (aula 9);</li><li>Devolva só o <b>necessário</b>: sem dados pessoais, sem textos enormes.</li></ul></div><div class="col"><div class="box fora"><b>Nunca numa ferramenta</b><ul><li><code>shell</code> com o texto da entrada</li><li>Segredos no <code>content</code></li><li>Caminhos fora do projeto</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">13 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 12</span></div>
+  <h2>Ferramenta, skill ou MCP?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ul><li><b>Skill</b> (aula 11): <b>instruções</b>, que o agente lê e segue;</li><li><b>Ferramenta</b>: <b>código</b> que roda quando o modelo chama;</li><li><b>MCP</b> (próxima aula): ferramentas de <b>outro programa</b>, que vários agentes e editores podem usar.</li></ul>
+<p>Comece pela skill. Se o passo exige código confiável, crie uma ferramenta. Se várias ferramentas precisam usá-la, crie um servidor MCP.</p></div><div class="col"><div class="box goal"><b>Pergunte</b><ul><li>Basta <b>explicar</b>? Skill.</li><li>Precisa <b>rodar</b> código? Ferramenta.</li><li>Outros programas vão usar? MCP.</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">14 / 29</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 12</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Ferramenta (tool)</b></td><td>o que o modelo chama para agir</td></tr><tr><td><b>Chamada</b></td><td>o nome da ferramenta e a entrada, em JSON</td></tr><tr><td><b>JSON Schema</b></td><td>descreve o formato de um JSON</td></tr><tr><td><b>properties / required</b></td><td>os campos e os obrigatórios</td></tr><tr><td><b>additionalProperties</b></td><td>se aceita campos a mais</td></tr><tr><td><b>content</b></td><td>o texto que volta para o modelo</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">15 / 29</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 12</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Plugin</b></td><td>código que acrescenta coisas ao OpenCode</td></tr><tr><td><b>Plugin.define</b></td><td>cria o plugin: id e setup</td></tr><tr><td><b>setup</b></td><td>roda quando o plugin é carregado</td></tr><tr><td><b>namespace</b></td><td>grupo de ferramentas: <code>escola</code></td></tr><tr><td><b>execute</b></td><td>a função que a ferramenta roda</td></tr><tr><td><b>permission.assert</b></td><td>pede permissão para uma ação</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">16 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 12</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Ferramentas</h4></div></div><div class="srow"><div class="node"><h4>Modelo</h4><p>só escreve texto</p><p>pede a chamada</p></div><div class="node"><h4>OpenCode</h4><p>confere</p><p>executa</p></div><div class="node"><h4>Volta</h4><p>content</p><p>texto para o modelo</p></div></div><div class="srow"><div class="node"><h4>Por quê</h4><p>menor privilégio</p><p>entrada conferida</p></div><div class="node"><h4>Partes</h4><p>nome, descrição</p><p>entrada</p></div><div class="node"><h4>Entrada</h4><p>JSON Schema</p><p>required</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">17 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 12</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>No OpenCode</h4></div></div><div class="srow"><div class="node"><h4>Plugin</h4><p>.opencode/plugins</p><p>carrega sozinho</p></div><div class="node"><h4>Plugin.define</h4><p>id</p><p>setup(ctx)</p></div><div class="node"><h4>ctx.tool.transform</h4><p>ed.namespace</p><p>ed.add</p></div></div><div class="srow"><div class="node"><h4>Erros</h4><p>claros</p><p>o modelo corrige</p></div><div class="node"><h4>Sensível</h4><p>permission.assert</p><p>deny, ask</p></div><div class="node"><h4>Cuidado</h4><p>entrada é suspeita</p><p>nada de shell</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">18 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 12</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula12</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">→ matemática: dia 3 e 12
+Erro: falta "dias"
+Erro: "dias" não é number
+→ nenhuma prova</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">19 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma <b>simulação</b> do que o OpenCode faz. Primeiro, os dados: as provas, cada uma com a matéria e o dia.</p></div><div class="col"><pre><span class="k">type</span> Prova = {
+  materia: <span class="t">string</span>;
+  dia: <span class="t">number</span>;
+};
+<span class="k">const</span> provas: Prova[] = [
+  { materia: <span class="s">"matemática"</span>, dia: <span class="n">3</span> },
+  { materia: <span class="s">"história"</span>, dia: <span class="n">5</span> },
+  { materia: <span class="s">"matemática"</span>, dia: <span class="n">12</span> },
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">20 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O formato da entrada, simplificado: cada campo e o seu tipo. O <code>any</code> aceita qualquer formato: aqui, um objeto com nomes e tipos.</p></div><div class="col"><pre><span class="c">// o formato da entrada: campo e tipo</span>
+<span class="k">const</span> entrada: <span class="t">any</span> = {
+  materia: <span class="s">"string"</span>,
+  dias: <span class="s">"number"</span>,
+};</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">21 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A <b>conferência</b>, que o OpenCode faz com o JSON Schema: para cada campo, ele existe (<code>in</code>)? O tipo é o certo (<code>typeof</code>)? O primeiro problema vira a mensagem de erro.</p></div><div class="col"><pre><span class="c">// confere a entrada antes de executar</span>
+<span class="k">function</span> validar(args: <span class="t">any</span>) {
+  <span class="k">for</span> (<span class="k">const</span> campo <span class="k">in</span> entrada) {
+    <span class="k">const</span> tipo = entrada[campo];
+    <span class="k">if</span> (!(campo <span class="k">in</span> args)) {
+      <span class="k">return</span> <span class="s">`falta "${campo}"`</span>;
+    }
+    <span class="k">if</span> (<span class="k">typeof</span> args[campo] !== tipo) {
+      <span class="k">return</span> <span class="s">`"${campo}" não é ${tipo}`</span>;
+    }
+  }
+  <span class="k">return</span> <span class="s">""</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">22 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>execute</code>: filtra as provas da matéria até o dia pedido. Sem nenhuma, um texto claro. O <code>join</code> junta os dias num texto só.</p></div><div class="col"><pre><span class="c">// o que a ferramenta faz</span>
+<span class="k">function</span> executar(args: <span class="t">any</span>) {
+  <span class="k">const</span> achadas = provas.filter((p) =&gt;
+    p.materia === args.materia &amp;&amp;
+    p.dia &lt;= args.dias);
+  <span class="k">if</span> (achadas.length === <span class="n">0</span>) {
+    <span class="k">return</span> <span class="s">"nenhuma prova"</span>;
+  }
+  <span class="k">const</span> dias = achadas
+    .map((p) =&gt; p.dia)
+    .join(<span class="s">" e "</span>);
+  <span class="k">return</span> <span class="s">`${args.materia}: dia ${dias}`</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">23 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As <b>chamadas</b> chegam em JSON, como o modelo as escreve: uma certa, duas com a entrada errada e uma sem provas.</p></div><div class="col"><pre><span class="c">// chamadas do modelo: chegam em JSON</span>
+<span class="k">const</span> chamadas = [
+  <span class="s">'{"materia":"matemática","dias":15}'</span>,
+  <span class="s">'{"materia":"história"}'</span>,
+  <span class="s">'{"materia":"história","dias":"7"}'</span>,
+  <span class="s">'{"materia":"física","dias":30}'</span>,
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">24 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 12</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>JSON.parse</code> transforma cada texto JSON num objeto. Com erro, a ferramenta <b>não roda</b>: o erro é a resposta. Sem erro, <code>executar</code>.</p></div><div class="col"><pre><span class="k">for</span> (<span class="k">const</span> json <span class="k">of</span> chamadas) {
+  <span class="k">const</span> args = JSON.parse(json);
+  <span class="k">const</span> erro = validar(args);
+  <span class="k">if</span> (erro !== <span class="s">""</span>) {
+    console.log(<span class="s">`Erro: ${erro}`</span>);
+    <span class="k">continue</span>;
+  }
+  console.log(<span class="s">`→ ${executar(args)}`</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">25 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 12</span></div>
+  <h2>Parte 1 · O que volta? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com as provas do exemplo, diga o que volta para o modelo em cada chamada, ao lado.</p>
+<p>Siga a ordem: a <b>conferência</b> passa? Se passar, que provas o <b>filtro</b> acha?</p></div><div class="col"><pre class="">a) {"materia":"história",
+    "dias":10}
+
+b) {"dias":10}
+
+c) {"materia":"matemática",
+    "dias":2}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">26 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 12</span></div>
+  <h2>Parte 1 · O que volta? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><div class="fill"><div>d) A chamada ao lado, no vsx e no plugin. Compare o <code>validar</code> com o <code>additionalProperties</code></div><div class="blank"></div><div>e) Que campo do JSON Schema torna um campo obrigatório?</div><div class="blank"></div><div>f) Por que não deixar o agente consultar o banco com <code>sqlite3</code> pelo <code>shell</code>?</div><div class="blank"></div></div></div><div class="col"><pre class="">d) {"materia":"história",
+    "dias":10,
+    "sala":"3"}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">27 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 12</span></div>
+  <h2>Parte 2 · A ferramenta no seu projeto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No seu repositório, crie o plugin <code>escola.ts</code> do exemplo, em <code>.opencode/plugins/</code>, com as provas da sua turma. Faça o commit.</p>
+<p>No OpenCode, pergunte: <i>Quais provas de matemática tenho nos próximos 15 dias?</i> Confira na conversa se ele chamou <code>escola_provas</code> ou tentou outro caminho. Anote no diário.</p></div><div class="col"><pre class="">## Aula 12 · Ferramentas
+- Ele chamou escola_provas?
+- Errou a entrada alguma vez?
+  O erro ajudou a corrigir?
+- O que mudou na descrição?</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">28 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 12</span></div>
+  <h2>Dias com limite</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma consulta de 5000 dias não faz sentido. Faça a conferência recusar <code>dias</code> fora de <b>1 a 60</b>, com uma mensagem clara, e acrescente uma chamada com <code>dias</code> 0 ao exemplo do vsx.</p>
+<p>No plugin, use os campos <code>minimum</code> e <code>maximum</code> do JSON Schema.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O erro diz <b>como</b> acertar?</li></ul></div><div class="col"><div class="box tip"><b>Pense</b><ul><li>Onde entra o teste do limite: antes ou depois do <code>typeof</code>?</li><li>Os limites ficam no formato da entrada ou no código?</li></ul></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 13 · MCP · usar servidores</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 12</span><span class="pg">29 / 29</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>
