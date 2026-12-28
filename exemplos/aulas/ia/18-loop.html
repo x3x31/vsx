@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 18 · Loop engineering · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 18 · Loop engineering</span>
+  <div class="bar-actions">
+    <a href="18-loop.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 18</p>
+    <h1>Loop engineering</h1>
+    <div class="rule"></div>
+    <p class="sub">Um agente que trabalha sozinho, em voltas: uma tarefa por vez, contexto novo a cada volta, testes de fora conferindo, memória em arquivo, limites e uma cerca de permissões.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>loop.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 18</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é <b>loop engineering</b> e quando ele vale a pena.</li><li>Montar um <b>laço</b> com <code>opencode run</code>: uma tarefa por volta, com contexto novo.</li><li>Fazer o laço <b>aprender</b> com um arquivo de progresso e <b>parar</b> na hora certa.</li><li>Pôr uma <b>cerca</b> em volta do laço: permissões, limites, branch e revisão.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">2 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Da conversa ao laço</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Até aqui, você conversa com o agente: pede, lê, aprova, pede de novo. Você é o <b>laço</b>.</p>
+<p>Em <b>loop engineering</b> (engenharia de laços), quem repete é um <b>script</b>: ele chama o agente, confere o resultado e chama de novo, <b>sem você</b>, até acabar. O seu trabalho passa a ser <b>desenhar</b> o laço: as tarefas, a verificação, a memória e as paradas.</p></div><div class="col"><img class="shot" src="img/laco.svg" alt="O laço: 1, há tarefa aberta no tarefas.md? 2, um agente novo com opencode run faz uma; 3, npm test confere. Se passar, commit e a tarefa fica feita; se falhar, desfaz e anota o porquê. Os dois escrevem no progresso.md, a memória entre as voltas, e começa a próxima volta. Para quando não há mais tarefas, quando chega ao limite de voltas ou quando você interrompe"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">3 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>As peças do laço</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ul><li><b>Tarefas</b> pequenas e verificáveis: as de <code>specs/tarefas.md</code> (aula 6);</li><li><b>Um agente novo</b> a cada volta, com o mesmo <b>prompt</b>;</li><li><b>Verificação de fora</b>: os testes, rodados pelo script, não pelo agente;</li><li><b>Memória em arquivo</b>: o <code>progresso.md</code>;</li><li><b>Paradas</b>: acabou, limite de voltas ou você interrompe.</li></ul></div><div class="col"><div class="box goal"><b>Quando vale</b><ul><li>Muitas tarefas parecidas e bem especificadas</li><li>Testes que dizem, sozinhos, se está certo</li></ul>
+<p><b>Não</b> vale para o que exige decisão sua a cada passo.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">4 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Contexto novo a cada volta</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Numa conversa longa, o contexto enche e a atenção se dilui (aula 3). No laço, <b>cada volta</b> é um agente <b>novo</b>, com o contexto vazio: só o prompt e os arquivos que ele lê.</p>
+<p>É como uma troca de turno: quem chega não lembra de nada, então tudo o que importa precisa estar <b>escrito</b>.</p></div><div class="col"><div class="box tip"><b>O que passa de uma volta para a outra</b><ul><li>O <b>código</b>, no Git</li><li>As <b>tarefas</b> marcadas: <code>- [x]</code></li><li>O <b>progresso.md</b>: o que foi feito e o que deu errado</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">5 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>O prompt de cada volta (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O mesmo prompt em <b>toda</b> volta, num arquivo: <code>prompt.md</code>. Primeiro, o agente sabe que está num <b>laço</b>, lê as specs e o progresso e escolhe a primeira tarefa aberta.</p></div><div class="col"><pre>Você trabalha num laço: a cada
+volta, faz UMA tarefa e sai.
+
+1. Leia specs/spec.md,
+   specs/tarefas.md e
+   specs/progresso.md.
+2. Pegue a primeira tarefa com
+   "- [ ]".</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">6 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>O prompt de cada volta (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Depois: fazer <b>uma</b> tarefa, com teste, marcar e <b>anotar</b> o que aprendeu.</p>
+<p>Uma tarefa por volta: se der errado, só <b>uma</b> coisa se perde.</p></div><div class="col"><pre>3. Faça a tarefa, com teste.
+4. Rode npm test até passar.
+5. Marque a tarefa com "- [x]".
+6. Acrescente ao progresso.md o
+   que fez e o que aprendeu.
+
+Não faça outra tarefa. Não mude
+testes que já passavam.</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">7 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>O script (1/4) · Acabou?</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O laço é um script <b>bash</b> (o terminal do Linux e do Codespace). <code>set -euo pipefail</code> faz o script parar no primeiro erro inesperado.</p>
+<p>A cada volta, <code>grep</code> procura uma tarefa <b>aberta</b> (<code>- [ ]</code>). Nenhuma? <code>exit 0</code>: acabou, com sucesso.</p></div><div class="col"><pre>#!/usr/bin/env bash
+# o laço: uma tarefa por volta, até
+# acabar ou chegar ao limite
+set -euo pipefail
+LIMITE=10
+
+for i in $(seq 1 "$LIMITE"); do
+  # acabou? nenhuma tarefa aberta
+  if ! grep -q -- "- \[ \]" \
+    specs/tarefas.md; then
+    echo "Pronto em $((i - 1)) voltas"
+    exit 0
+  fi</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">8 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>O script (2/4) · Um agente novo</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>opencode run</code> manda o prompt <b>sem abrir</b> a conversa: o agente trabalha e termina.</p>
+<ul><li><code>--agent build</code>: o agente que edita;</li><li><code>--auto</code>: aprova sozinho tudo o que <b>não</b> for <code>deny</code>. Sem você para responder, é preciso;</li><li><code>--archived</code>: a sessão não enche a sua lista de conversas.</li></ul></div><div class="col"><pre># um agente novo, sem conversa
+opencode run --agent build \
+  --auto --archived \
+  "$(cat prompt.md)"</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">9 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>O script (3/4) · A verificação de fora</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Quem confere é o <b>script</b>, com <code>npm test</code>. O agente pode <b>dizer</b> que terminou; o teste <b>mostra</b>.</p>
+<ul><li>✔: commit da volta;</li><li>✘: desfaz a volta (próximo slide).</li></ul>
+<p><code>saida=$(...)</code> guarda o que o teste escreveu, para usar depois.</p></div><div class="col"><pre># a verificação de fora
+if saida=$(npm test --silent 2&gt;&amp;1)
+then
+  git add -A
+  git commit -qm "Loop: volta $i"</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">10 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>O script (4/4) · Quando falha</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>git reset --hard</code> e <code>git clean</code> <b>desfazem</b> a volta: os arquivos voltam ao último commit. As últimas 3 linhas da saída do teste (<code>tail -n 3</code>) vão para o <code>progresso.md</code>, e a falha vira um commit.</p></div><div class="col"><pre>else
+  # desfaz a volta: volta ao último
+  # commit e anota o porquê
+  git reset -q --hard
+  git clean -fdq
+  {
+    echo "- volta $i: testes ✘"
+    echo "$saida" | tail -n 3
+  } &gt;&gt; specs/progresso.md
+  git commit -qam "Loop: volta $i ✘"
+fi</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">11 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>A memória: progresso.md</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A volta que falhou foi <b>desfeita</b>, mas o <b>porquê</b> ficou anotado. O agente da próxima volta lê o progresso e sabe: <i>nota 6 é aprovado</i>.</p>
+<p>É assim que o laço <b>aprende</b> sem memória: tudo o que uma volta descobre vira <b>texto</b> para a próxima.</p></div><div class="col"><pre># Progresso
+
+O que cada volta fez e aprendeu.
+A próxima volta lê antes de
+começar.
+
+- volta 1: T1 feita. Os testes
+  ficam em tests/, um por regra.
+- volta 2: testes ✘
+✖ nota 6 é aprovado
+  esperado: "aprovado"
+  recebido: "recuperação"</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">12 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Paradas e custo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um laço sem parada é um <b>laço infinito</b>: gasta tokens (e dinheiro) a noite toda. Toda volta tem um <b>custo</b>.</p>
+<ul><li><b>Fim</b>: não há tarefa aberta (<code>exit 0</code>);</li><li><b>Limite</b> de voltas: <code>LIMITE=10</code> (<code>exit 1</code>);</li><li><b>Você</b>: Ctrl+C interrompe a qualquer hora.</li></ul>
+<p>Comece com um limite <b>baixo</b>, acompanhe as primeiras voltas e só então aumente.</p></div><div class="col"><div class="box fora"><b>Sinais de problema</b><ul><li>A mesma tarefa falha volta após volta</li><li>O progresso.md cresce sem a tarefa andar</li><li>O agente muda testes para passar</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">13 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>A cerca do laço</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Com <code>--auto</code>, tudo o que não é <code>deny</code> é aprovado. As regras <code>deny</code> são a <b>cerca</b>: nada de <code>git push</code>, de <code>rm</code>, de ler o <code>.env</code> ou de buscar na web (onde mora a prompt injection, aula 9).</p>
+<p>E mais: rode o laço numa <b>branch</b> própria, no <b>Codespace</b> (um computador descartável), e <b>revise</b> tudo antes do merge.</p></div><div class="col"><pre>{
+  // com --auto, tudo o que não é
+  // deny é aprovado: os deny são
+  // a cerca do laço
+  "permissions": [
+    { "action": "shell",
+      "resource": "git push *",
+      "effect": "deny" },
+    { "action": "shell",
+      "resource": "rm *",
+      "effect": "deny" },</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">14 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 18</span></div>
+  <h2>Você continua no comando</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O laço faz o trabalho repetitivo; as decisões continuam suas:</p>
+<ul><li><b>antes</b>: a spec, as tarefas pequenas e os testes;</li><li><b>durante</b>: acompanhar as primeiras voltas;</li><li><b>depois</b>: ler o diff, rodar, revisar com o revisor (aula 10) e abrir o pull request, que passa pelo CI (aula 17).</li></ul></div><div class="col"><div class="box goal"><b>A regra de ouro</b><p>O laço é tão bom quanto a <b>verificação</b>. Sem testes bons, ele só produz código errado mais rápido.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">15 / 29</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 18</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Loop engineering</b></td><td>desenhar laços em que o agente trabalha sozinho</td></tr><tr><td><b>Volta</b></td><td>uma passagem do laço: uma tarefa</td></tr><tr><td><b>opencode run</b></td><td>manda um pedido sem abrir a conversa</td></tr><tr><td><b>--auto</b></td><td>aprova tudo o que não é deny</td></tr><tr><td><b>--archived</b></td><td>a sessão não aparece na lista</td></tr><tr><td><b>Verificação de fora</b></td><td>quem confere é o script, não o agente</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">16 / 29</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 18</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>progresso.md</b></td><td>a memória entre as voltas</td></tr><tr><td><b>bash</b></td><td>a linguagem do terminal do Linux</td></tr><tr><td><b>set -euo pipefail</b></td><td>o script para no primeiro erro</td></tr><tr><td><b>exit 0 / exit 1</b></td><td>terminou bem / terminou com problema</td></tr><tr><td><b>git reset --hard</b></td><td>volta os arquivos ao último commit</td></tr><tr><td><b>Cerca</b></td><td>as regras deny que limitam o laço</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">17 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 18</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>O laço</h4></div></div><div class="srow"><div class="node"><h4>Ideia</h4><p>o script repete</p><p>você desenha</p></div><div class="node"><h4>Peças</h4><p>tarefas pequenas</p><p>agente novo por volta</p></div><div class="node"><h4>Contexto</h4><p>novo a cada volta</p><p>tudo escrito</p></div></div><div class="srow"><div class="node"><h4>Prompt</h4><p>uma tarefa</p><p>marca e anota</p></div><div class="node"><h4>Verificação</h4><p>npm test no script</p><p>não no agente</p></div><div class="node"><h4>Falhou</h4><p>desfaz</p><p>anota o porquê</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">18 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 18</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Com segurança</h4></div></div><div class="srow"><div class="node"><h4>Memória</h4><p>progresso.md</p><p>o porquê das falhas</p></div><div class="node"><h4>Paradas</h4><p>sem tarefa, limite</p><p>Ctrl+C</p></div><div class="node"><h4>Custo</h4><p>cada volta gasta</p><p>limite baixo no início</p></div></div><div class="srow"><div class="node"><h4>Cerca</h4><p>--auto + deny</p><p>push, rm, .env, web</p></div><div class="node"><h4>Lugar</h4><p>branch própria</p><p>Codespace</p></div><div class="node"><h4>Você</h4><p>spec e testes antes</p><p>revisão depois</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">19 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 18</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula18</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">1: T1 média ✔
+2: T2 situação ✘
+3: T2 situação ✔
+4: T3 relatório ✔
+Pronto em 4 voltas</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">20 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma <b>simulação</b> do laço. As tarefas, cada uma com a <b>dica</b>: o que o agente precisa saber para acertar. A T2 só sai certa se o agente souber que <i>nota 6 é aprovado</i>.</p></div><div class="col"><pre>  feita: <span class="t">boolean</span>;
+  dica: <span class="t">string</span>; <span class="c">// o que precisa saber</span>
+};
+
+<span class="k">const</span> tarefas: Tarefa[] = [
+  { nome: <span class="s">"T1 média"</span>, feita: <span class="n">false</span>,
+    dica: <span class="s">""</span> },
+  { nome: <span class="s">"T2 situação"</span>, feita: <span class="n">false</span>,
+    dica: <span class="s">"nota 6 é aprovado"</span> },
+  { nome: <span class="s">"T3 relatório"</span>, feita: <span class="n">false</span>,
+    dica: <span class="s">""</span> },
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">21 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>progresso</b> começa vazio. O agente simulado acerta se a tarefa não precisa de dica, ou se a dica já está no progresso: é a <b>memória</b> entre as voltas.</p></div><div class="col"><pre><span class="c">// a memória entre as voltas</span>
+<span class="k">const</span> progresso: <span class="t">string</span>[] = [];
+
+<span class="c">// o agente: só acerta se a dica da</span>
+<span class="c">// tarefa estiver no progresso</span>
+<span class="k">function</span> agente(t: Tarefa) {
+  <span class="k">if</span> (t.dica === <span class="s">""</span>) <span class="k">return</span> <span class="n">true</span>;
+  <span class="k">return</span> progresso.includes(t.dica);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">22 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O laço, com o <b>limite</b>: pega a primeira tarefa aberta (<code>find</code>); nenhuma, <code>break</code>: acabou.</p></div><div class="col"><pre><span class="k">const</span> LIMITE = <span class="n">6</span>; <span class="c">// voltas, no máximo</span>
+<span class="k">let</span> volta = <span class="n">0</span>;
+<span class="k">while</span> (volta &lt; LIMITE) {
+  <span class="k">const</span> t = tarefas.find(
+    (x) =&gt; !x.feita);
+  <span class="k">if</span> (t === <span class="n">undefined</span>) <span class="k">break</span>; <span class="c">// acabou</span>
+  <span class="k">const</span> n = t.nome;
+  volta++;</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">23 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma volta: o agente tenta, e a verificação diz se passou. Se falhou, a dica vai para o <b>progresso</b>: a próxima volta acerta.</p></div><div class="col"><pre>  <span class="c">// a verificação de fora: os testes</span>
+  <span class="k">const</span> passou = agente(t);
+  <span class="k">if</span> (passou) {
+    t.feita = <span class="n">true</span>;
+    console.log(<span class="s">`${volta}: ${n} ✔`</span>);
+  } <span class="k">else</span> {
+    <span class="c">// o que aprendeu fica anotado</span>
+    progresso.push(t.dica);
+    console.log(<span class="s">`${volta}: ${n} ✘`</span>);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">24 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 18</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No fim: acabou, ou parou no <b>limite</b>? Veja na saída: a T2 falha na volta 2, a dica vai para o progresso, e a volta 3 acerta.</p></div><div class="col"><pre><span class="k">const</span> falta = tarefas.filter(
+  (x) =&gt; !x.feita).length;
+console.log(falta === <span class="n">0</span>
+  ? <span class="s">`Pronto em ${volta} voltas`</span>
+  : <span class="s">`Limite: faltam ${falta}`</span>);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">25 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 18</span></div>
+  <h2>Parte 1 · Leia o laço (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com o exemplo do vsx e o <code>loop.sh</code>:</p>
+<div class="fill"><div>a) No vsx, mude <code>LIMITE</code> para 3. O que a saída mostra?</div><div class="blank"></div><div>b) Por que o laço usa um agente <b>novo</b> a cada volta, e não uma conversa só?</div><div class="blank"></div><div>c) Quem roda o <code>npm test</code>: o agente ou o script? Por quê?</div><div class="blank"></div></div></div><div class="col"><div class="box goal"><b>Lembre</b><p>O agente pode <b>dizer</b> que passou; o teste <b>mostra</b>.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">26 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 18</span></div>
+  <h2>Parte 1 · Leia o laço (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue:</p>
+<div class="fill"><div>d) Sem o <code>git reset --hard</code>, o que a próxima volta encontraria?</div><div class="blank"></div><div>e) O agente tenta <code>git push origin main</code>. O que acontece?</div><div class="blank"></div><div>f) Dê <b>duas</b> tarefas boas para um laço e uma que não é</div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Atenção</b><p>Em <b>e)</b>, olhe o <code>opencode.jsonc</code>.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">27 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 18</span></div>
+  <h2>Parte 2 · Um laço no seu projeto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No <b>Codespace</b>, numa <b>branch</b> nova, copie <code>loop.sh</code>, <code>prompt.md</code> e as regras do <code>opencode.jsonc</code>. Escreva <b>duas</b> tarefas pequenas em <code>specs/tarefas.md</code>, com testes possíveis.</p>
+<p>Rode <code>bash loop.sh</code> com <code>LIMITE=3</code> e acompanhe. Depois, leia o diff e o <code>progresso.md</code>. Anote no diário.</p></div><div class="col"><pre class="">## Aula 18 · Laço
+- Quantas voltas levou?
+- Alguma falhou? Por quê?
+- O progresso.md ajudou a
+  volta seguinte?
+- Eu faria o merge?</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">28 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 18</span></div>
+  <h2>Três tentativas por tarefa</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Se a mesma tarefa falha muitas vezes, insistir só gasta. No exemplo do vsx, conte as <b>tentativas</b> de cada tarefa: na <b>terceira</b> falha, ela fica <b>bloqueada</b> (precisa de você), e o laço segue para a próxima.</p>
+<p>Teste com uma tarefa cuja dica nunca é aprendida.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O laço <b>termina</b> mesmo com a tarefa bloqueada?</li></ul></div><div class="col"><div class="box tip"><b>Pense</b><ul><li>Onde guardar as tentativas: na tarefa?</li><li>O <code>find</code> precisa pular as bloqueadas</li><li>A mensagem final diz <b>quais</b> precisam de você?</li></ul></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 19 · Projeto · planejamento</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 18</span><span class="pg">29 / 29</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

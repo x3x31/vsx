@@ -2932,6 +2932,68 @@
           "roda": "sim",
           "page": "aulas/ia/17-automacao.html",
           "pdf": "aulas/ia/17-automacao.pdf"
+        },
+        {
+          "name": "Aula 18 · Loop engineering",
+          "about": "Um agente que trabalha sozinho, em voltas: uma tarefa por vez, contexto novo a cada volta, testes de fora conferindo, memória em arquivo, limites e uma cerca de permissões.",
+          "path": "aulas/ia/18-loop",
+          "folder": "IAAula18",
+          "open": "loop.ts",
+          "files": [
+            "loop.sh",
+            "loop.ts",
+            "opencode.jsonc",
+            "prompt.md",
+            "specs/progresso.md",
+            "specs/tarefas.md"
+          ],
+          "aula": 18,
+          "roda": "sim",
+          "page": "aulas/ia/18-loop.html",
+          "pdf": "aulas/ia/18-loop.pdf"
+        },
+        {
+          "name": "Aula 19 · Projeto · planejamento",
+          "about": "O projeto final, do problema às tarefas: spec com critérios de aceite, plano, tarefas rastreáveis, decisões em ADR e o repositório pronto para os agentes.",
+          "path": "aulas/ia/19-projeto-plano",
+          "folder": "IAAula19",
+          "open": "planejamento.ts",
+          "files": [
+            "AGENTS.md",
+            "docs/adr/0001-repositorio-em-memoria.md",
+            "planejamento.ts",
+            "specs/plano.md",
+            "specs/spec.md",
+            "specs/tarefas.md"
+          ],
+          "aula": 19,
+          "roda": "sim",
+          "page": "aulas/ia/19-projeto-plano.html",
+          "pdf": "aulas/ia/19-projeto-plano.pdf"
+        },
+        {
+          "name": "Aula 20 · Projeto · construção e entrega",
+          "about": "O projeto final pronto: uma tarefa por vez com o agente, revisão do diff, pull request, CI verde, teste de aceite, README, demonstração e retrospectiva.",
+          "path": "aulas/ia/20-projeto-entrega",
+          "folder": "IAAula20",
+          "open": "aceite.ts",
+          "files": [
+            ".github/pull_request_template.md",
+            ".github/workflows/testes.yml",
+            "README.md",
+            "aceite.ts",
+            "docs/entrega.md",
+            "package.json",
+            "specs/tarefas.md",
+            "src/biblioteca.ts",
+            "src/repositorio.ts",
+            "tests/biblioteca.test.ts",
+            "tsconfig.json"
+          ],
+          "aula": 20,
+          "roda": "sim",
+          "page": "aulas/ia/20-projeto-entrega.html",
+          "pdf": "aulas/ia/20-projeto-entrega.pdf"
         }
       ]
     }

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e3477"/></marker>
+  </defs>
+  <rect width="540" height="340" rx="12" fill="#f6f7fd"/>
+  <text x="70" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#2e3477">spec.md</text>
+  <text x="270" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#2e3477">tarefas.md</text>
+  <text x="460" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#2e3477">tests/</text>
+  <!-- critérios -->
+  <g font-size="13">
+    <rect x="20" y="44" width="100" height="34" rx="8" fill="#11142e"/><text x="70" y="66" text-anchor="middle" fill="#ffe600">C1 emprestar</text>
+    <rect x="20" y="92" width="100" height="34" rx="8" fill="#11142e"/><text x="70" y="114" text-anchor="middle" fill="#ffe600">C2 limite</text>
+    <rect x="20" y="140" width="100" height="34" rx="8" fill="#11142e"/><text x="70" y="162" text-anchor="middle" fill="#ffe600">C3 ocupado</text>
+    <rect x="20" y="188" width="100" height="34" rx="8" fill="#11142e"/><text x="70" y="210" text-anchor="middle" fill="#ffe600">C4 devolver</text>
+    <rect x="20" y="236" width="100" height="34" rx="8" fill="#11142e"/><text x="70" y="258" text-anchor="middle" fill="#ffe600">C5 atrasos</text>
+  </g>
+  <!-- tarefas -->
+  <g font-size="13">
+    <rect x="200" y="60" width="140" height="40" rx="8" fill="#9b5de5"/><text x="270" y="85" text-anchor="middle" fill="#fff">T1 emprestar</text>
+    <rect x="200" y="120" width="140" height="40" rx="8" fill="#9b5de5"/><text x="270" y="145" text-anchor="middle" fill="#fff">T2 limite</text>
+    <rect x="200" y="180" width="140" height="40" rx="8" fill="#9b5de5"/><text x="270" y="205" text-anchor="middle" fill="#fff">T3 devolver</text>
+    <rect x="200" y="240" width="140" height="40" rx="8" fill="#fdecea" stroke="#c0392b" stroke-dasharray="5 3"/><text x="270" y="265" text-anchor="middle" fill="#c0392b">T4 tela bonita ?</text>
+  </g>
+  <line x1="122" y1="61" x2="196" y2="76" stroke="#2e3477" stroke-width="2" marker-end="url(#s)"/>
+  <line x1="122" y1="157" x2="196" y2="88" stroke="#2e3477" stroke-width="2" marker-end="url(#s)"/>
+  <line x1="122" y1="109" x2="196" y2="138" stroke="#2e3477" stroke-width="2" marker-end="url(#s)"/>
+  <line x1="122" y1="205" x2="196" y2="200" stroke="#2e3477" stroke-width="2" marker-end="url(#s)"/>
+  <text x="70" y="290" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">C5 sem tarefa</text>
+  <text x="270" y="298" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">T4 sem critério: fora da spec</text>
+  <!-- testes -->
+  <g font-size="13">
+    <rect x="400" y="60" width="120" height="40" rx="8" fill="#fff" stroke="#2a2e52"/><text x="460" y="85" text-anchor="middle" fill="#11142e">testes de C1, C3</text>
+    <rect x="400" y="120" width="120" height="40" rx="8" fill="#fff" stroke="#2a2e52"/><text x="460" y="145" text-anchor="middle" fill="#11142e">teste de C2</text>
+    <rect x="400" y="180" width="120" height="40" rx="8" fill="#fff" stroke="#2a2e52"/><text x="460" y="205" text-anchor="middle" fill="#11142e">teste de C4</text>
+  </g>
+  <line x1="342" y1="80" x2="396" y2="80" stroke="#2e3477" stroke-width="2" marker-end="url(#s)"/>
+  <line x1="342" y1="140" x2="396" y2="140" stroke="#2e3477" stroke-width="2" marker-end="url(#s)"/>
+  <line x1="342" y1="200" x2="396" y2="200" stroke="#2e3477" stroke-width="2" marker-end="url(#s)"/>
+  <text x="270" y="326" text-anchor="middle" font-size="13" fill="#11142e">cada critério → uma tarefa → um teste: a rastreabilidade</text>
+</svg>

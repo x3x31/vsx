@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 20 · Projeto · construção e entrega · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 20 · Projeto · construção e entrega</span>
+  <div class="bar-actions">
+    <a href="20-projeto-entrega.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 20</p>
+    <h1>Projeto · construção e entrega</h1>
+    <div class="rule"></div>
+    <p class="sub">O projeto final pronto: uma tarefa por vez com o agente, revisão do diff, pull request, CI verde, teste de aceite, README, demonstração e retrospectiva.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>aceite.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 20</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li><b>Construir</b> o projeto com o agente, uma tarefa por vez, em <b>branches</b>.</li><li><b>Revisar</b> o que o agente fez e abrir um <b>pull request</b> com o CI verde.</li><li>Fechar com o <b>teste de aceite</b>: cada critério da spec, de ponta a ponta.</li><li><b>Entregar</b>: README, demonstração e <b>retrospectiva</b>.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">2 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Do plano ao código</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Na aula 19, o projeto ganhou spec, plano, tarefas e ADR. Agora, cada tarefa de <code>specs/tarefas.md</code> vira código, <b>uma por vez</b>, sempre no mesmo ciclo.</p>
+<p>O agente escreve; <b>você</b> revisa; o <b>CI</b> confere; no fim, o <b>aceite</b> diz se a spec foi cumprida.</p></div><div class="col"><img class="shot" src="img/entrega.svg" alt="Para cada tarefa: a tarefa, uma branch, o agente escreve código e teste, você revisa o diff, abre o pull request, o CI roda tipos e testes e, verde, faz o merge na main e marca a tarefa; a seta tracejada volta para a próxima. Com todas marcadas: aceite 5 de 5, README e demonstração, retrospectiva"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">3 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Uma tarefa, uma branch</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma <b>branch</b> (ramo) é uma linha de trabalho separada da <code>main</code>. Se a tarefa der errado, a <code>main</code> continua limpa: é só apagar a branch.</p>
+<p>No OpenCode, com o agente <b>Build</b>: <i>Faça a T4 de @specs/tarefas.md, com teste. Rode npm test.</i> Depois, os comandos ao lado.</p></div><div class="col"><pre class=""># antes: uma branch para a tarefa
+git switch -c t4-atrasados
+# depois do agente: confira
+npm test
+git diff main
+# tudo certo? guarde
+git add -A
+git commit -m "T4 atrasados (C5)"
+git push -u origin t4-atrasados</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">4 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Manual ou em laço?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Duas formas de construir, e as duas usam o mesmo ciclo:</p>
+<ul><li><b>Manual</b>: você pede cada tarefa e acompanha. Melhor no começo e nas tarefas difíceis;</li><li><b>Em laço</b> (aula 18): o <code>loop.sh</code> faz as tarefas sozinho, com testes de fora e limite de voltas.</li></ul>
+<p>No laço, a revisão continua sua: <b>antes</b> do merge, você lê tudo o que ele fez.</p></div><div class="col"><div class="box fora"><b>Nunca no projeto</b><ul><li>Pedir <i>faça o projeto todo</i></li><li>Aceitar teste mudado para passar</li><li>Merge sem ler o diff</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">5 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>As regras no código (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O agente seguiu o <b>plano</b>: as regras só falam com o <code>Repositorio</code>, uma <b>interface</b> (aula 7). Ela diz <b>o que</b> guardar, não <b>onde</b>.</p>
+<p>Hoje, os dados ficam na memória (o ADR 0001). Amanhã, num banco: as regras não mudam.</p></div><div class="col"><pre><span class="k">export</span> <span class="k">type</span> Emprestimo = {
+  livro: <span class="t">string</span>;
+  aluno: <span class="t">string</span>;
+  vence: <span class="t">number</span>; <span class="c">// dia do prazo</span>
+};
+
+<span class="k">export</span> <span class="k">interface</span> Repositorio {
+  livros(): <span class="t">string</span>[];
+  emprestimos(): Emprestimo[];
+  salvar(e: Emprestimo): <span class="t">void</span>;
+  remover(livro: <span class="t">string</span>): <span class="t">void</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">6 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>As regras no código (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Cada regra cita o <b>critério</b> que cumpre: dá para seguir o fio da spec até a linha. Quem lê <code>// C3</code> sabe <b>por que</b> aquela linha existe.</p></div><div class="col"><pre><span class="c">// C1, C2 e C3</span>
+<span class="k">export</span> <span class="k">function</span> emprestar(
+  repo: Repositorio, livro: <span class="t">string</span>,
+  aluno: <span class="t">string</span>, hoje: <span class="t">number</span>,
+) {
+  <span class="k">if</span> (!repo.livros().includes(livro)) {
+    <span class="k">return</span> <span class="s">"livro não existe"</span>;
+  }
+  <span class="k">const</span> todos = repo.emprestimos();
+  <span class="k">if</span> (todos.some(
+    (e) =&gt; e.livro === livro)) {
+    <span class="k">return</span> <span class="s">"livro emprestado"</span>; <span class="c">// C3</span>
+  }</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">7 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Os limites e o prazo</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O limite usa a constante <code>MAXIMO</code>, e o prazo, <code>PRAZO</code>: sem <b>números mágicos</b> (aula 7), um número solto no meio do código, sem nome.</p>
+<p>O campo <code>vence</code> guarda o <b>dia</b> do prazo, como decidido no plano: datas como número do dia, sem fuso horário.</p></div><div class="col"><pre>  <span class="k">const</span> doAluno = todos.filter(
+    (e) =&gt; e.aluno === aluno).length;
+  <span class="k">if</span> (doAluno &gt;= MAXIMO) {
+    <span class="k">return</span> <span class="s">"limite de 2 livros"</span>; <span class="c">// C2</span>
+  }
+  <span class="k">const</span> vence = hoje + PRAZO; <span class="c">// C1</span>
+  repo.salvar(
+    { livro, aluno, vence });
+  <span class="k">return</span> <span class="s">"ok"</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">8 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Devolver</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Devolver remove o empréstimo e libera o livro (C4). Devolver um livro que não está emprestado é um erro, com mensagem própria: <code>não emprestado</code>.</p></div><div class="col"><pre><span class="c">// C4</span>
+<span class="k">export</span> <span class="k">function</span> devolver(
+  repo: Repositorio, livro: <span class="t">string</span>,
+) {
+  <span class="k">const</span> achou = repo.emprestimos()
+    .some((e) =&gt; e.livro === livro);
+  <span class="k">if</span> (!achou) <span class="k">return</span> <span class="s">"não emprestado"</span>;
+  repo.remover(livro);
+  <span class="k">return</span> <span class="s">"ok"</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">9 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Os atrasados (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O C5 mostra só as <b>iniciais</b> do aluno: a <b>LGPD</b> (aula 9) no código.</p>
+<p><code>split</code> quebra o nome nos espaços; <code>map</code> pega a primeira letra de cada parte; <code>join</code> junta tudo.</p></div><div class="col"><pre><span class="c">// C5: "Ana Souza" → "A.S."</span>
+<span class="k">function</span> iniciais(nome: <span class="t">string</span>) {
+  <span class="k">return</span> nome
+    .split(<span class="s">" "</span>)
+    .map((p) =&gt; p[<span class="n">0</span>] + <span class="s">"."</span>)
+    .join(<span class="s">""</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">10 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Os atrasados (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Atrasados são os que venceram <b>antes</b> de hoje: <code>filter</code> fica só com eles, e <code>map</code> troca o nome pelas iniciais.</p></div><div class="col"><pre><span class="k">export</span> <span class="k">function</span> atrasados(
+  repo: Repositorio, hoje: <span class="t">number</span>,
+) {
+  <span class="k">return</span> repo.emprestimos()
+    .filter((e) =&gt; e.vence &lt; hoje)
+    .map((e) =&gt; iniciais(e.aluno) +
+      <span class="s">": "</span> + e.livro);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">11 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Os testes: um por critério (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os testes usam o <code>node:test</code>, o testador que já vem com o Node: <code>test</code> cria um teste e <code>assert</code> confere o resultado. O <code>npm test</code> roda todos.</p>
+<p>Cada teste começa <b>do zero</b>, com o <code>novo()</code>: um teste não depende de outro.</p></div><div class="col"><pre><span class="c">// cada teste começa do zero</span>
+<span class="k">function</span> novo() {
+  <span class="k">return</span> <span class="k">new</span> RepositorioMemoria(
+    [<span class="s">"Iracema"</span>, <span class="s">"Senhora"</span>, <span class="s">"Til"</span>]);
+}
+<span class="k">const</span> IRA = <span class="s">"Iracema"</span>;
+
+test(<span class="s">"C1 empresta por 7 dias"</span>, () =&gt; {
+  <span class="k">const</span> repo = novo();
+  emprestar(repo, IRA, <span class="s">"Ana"</span>, <span class="n">1</span>);
+  <span class="k">const</span> [e] = repo.emprestimos();
+  assert.equal(e.vence, <span class="n">8</span>);
+});</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">12 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Os testes: um por critério (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O C5 testa a <b>borda</b>: no dia 9, atrasado; no dia 8, ainda no prazo. É na borda que o erro se esconde: <code>&lt;</code> ou <code>&lt;=</code>?</p>
+<p>Se o agente mudar um teste, a revisão pergunta: a <b>spec</b> mudou, ou ele só queria passar?</p></div><div class="col"><pre>test(<span class="s">"C5 só as iniciais"</span>, () =&gt; {
+  <span class="k">const</span> repo = novo();
+  emprestar(repo, IRA, <span class="s">"Ana Souza"</span>, <span class="n">1</span>);
+  <span class="c">// prazo: dia 8; no dia 9, atrasado</span>
+  assert.deepEqual(atrasados(repo, <span class="n">9</span>),
+    [<span class="s">"A.S.: Iracema"</span>]);
+  <span class="c">// no dia 8, ainda no prazo</span>
+  assert.deepEqual(atrasados(repo, <span class="n">8</span>),
+    []);
+});</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">13 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>Revisar o que o agente fez</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O agente <b>erra com confiança</b>. Leia todo o <code>git diff main</code> e pergunte:</p>
+<ul><li>Faz <b>só</b> o que a tarefa pede?</li><li>Os testes <b>testam</b> mesmo, ou só passam?</li><li>Nome de aluno em log, segredo, dependência nova (aula 9)?</li><li>Dá para entender sem o agente explicar?</li></ul>
+<p>Para uma segunda opinião, o <code>/revisar</code> da aula 10 chama o <b>revisor</b>, que lê o diff sem editar.</p></div><div class="col"><div class="box tip"><b>Se não entendeu</b><p>Não faça o merge. Peça: <i>explique a linha 25 de @src/biblioteca.ts</i>. Se ninguém explica, ninguém mantém.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">14 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>O pull request (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um <b>pull request</b> (PR, pedido de integração) pede para juntar a branch na <code>main</code>. É onde a mudança é <b>revisada</b> e o CI roda, antes de entrar.</p>
+<p>O <b>modelo</b> de PR, ao lado, fica na pasta <code>.github</code> e já abre preenchido em todo PR: o quê, e como testar.</p></div><div class="col"><pre>## O quê
+&lt;!-- a tarefa e os critérios --&gt;
+T_ (C_)
+
+## Como testar
+- [ ] npm test
+- [ ] npm run aceite</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">15 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>O pull request (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O modelo pede para dizer o que foi <b>feito com IA</b> e o que você revisou: é honestidade com quem vai revisar, e com o professor.</p>
+<p>Para abrir o PR pelo terminal: <code>gh pr create --fill</code>. O <code>gh</code> é a ferramenta de linha de comando do GitHub.</p></div><div class="col"><pre>## Feito com IA?
+&lt;!-- o que o agente fez e o que
+você revisou linha a linha --&gt;
+
+## Confira antes de pedir revisão
+- [ ] Li todo o diff
+- [ ] Sem segredos nem nomes reais
+- [ ] Só o que a tarefa pede</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">16 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>O CI no pull request</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O mesmo CI da aula 17 roda em <b>cada PR</b>: instala, confere os <b>tipos</b> e roda os <b>testes</b>, numa máquina limpa.</p>
+<p>✔ verde: pode fazer o <b>merge</b> (juntar na <code>main</code>). ✘ vermelho: corrija na mesma branch; o CI roda de novo a cada push.</p></div><div class="col"><pre>jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">17 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>O teste de aceite</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Os testes de unidade conferem cada regra <b>sozinha</b>. O <b>teste de aceite</b> confere a spec num <b>cenário de uso</b>, do começo ao fim: a Ana empresta, o Rui tenta, ela devolve, o tempo passa.</p>
+<p>Ele responde à pergunta de quem pediu o projeto: <i>ficou pronto?</i> Só com <b>5 de 5</b>.</p></div><div class="col"><div class="box goal"><b>Pronto é</b><ul><li>Todas as tarefas <code>[x]</code></li><li><code>npm test</code> e CI verdes</li><li>Aceite <b>5 de 5</b></li><li>README que outra pessoa segue</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">18 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>O README (1/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>README</b> é a porta do projeto: quem chega lê primeiro. Comece pelo que é e <b>como rodar</b>, com os comandos exatos.</p>
+<p>Teste: alguém de fora clona o repositório e roda, só lendo o README?</p></div><div class="col"><pre># Empréstimos da biblioteca
+
+Empresta, devolve e avisa atrasos
+dos livros da turma.
+
+## Como rodar
+Precisa do Node 22.18 ou mais novo.
+
+    npm ci
+    npm test        # os testes
+    npm run aceite  # o aceite</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">19 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>O README (2/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Depois, <b>o que faz</b>, cada item ligado ao seu <b>critério</b> da spec, em linguagem de quem usa.</p></div><div class="col"><pre>## O que faz
+- Empresta por 7 dias (C1).
+- No máximo 2 livros por aluno (C2).
+- Livro emprestado não sai (C3).
+- Devolver libera o livro (C4).
+- Atrasados só com iniciais (C5).</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">20 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>O README (3/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Conte <b>como foi feito</b> e termine com os <b>limites</b>: dizer o que não faz é parte de entregar bem.</p></div><div class="col"><pre>## Como foi feito
+Spec em specs/, decisões em
+docs/adr/. Construído com agentes:
+o histórico está nos commits.
+
+## Limites
+- Os dados somem ao fechar (ADR 1).
+- Sem reservas, multas e login.</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">21 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>A entrega</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>docs/entrega.md</code> junta a <b>lista de conferência</b> e o roteiro da <b>demonstração</b>. Confira cada item antes de entregar: nada de <i>acho que está</i>.</p></div><div class="col"><pre># Entrega
+
+## Antes de entregar
+- [ ] npm test passa (C1 a C5)
+- [ ] npm run aceite dá 5 de 5
+- [ ] O CI está verde na main
+- [ ] README: rodar, o que faz,
+      limites
+- [ ] Sem .env, senhas ou nomes
+      reais no repositório</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">22 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>A demonstração</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Cinco minutos, com o programa <b>rodando</b>: o problema, a spec, o aceite e o CI.</p>
+<p>Mostre também <b>um commit feito com o agente</b> e o que a sua revisão mudou nele. Isso mostra que você conduziu o agente, e não o contrário.</p></div><div class="col"><pre>## Demonstração (5 minutos)
+1. O problema: o caderno da
+   biblioteca (30 s).
+2. A spec e os critérios (1 min).
+3. O aceite rodando (1 min).
+4. Um commit feito com agente e
+   o que a revisão mudou (1 min).
+5. O CI verde (30 s).
+6. Limites e próximos passos.</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">23 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>A retrospectiva</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A <b>retrospectiva</b> olha para trás para fazer melhor da próxima vez. Não procura culpados: procura o que <b>mudar</b>.</p>
+<p>A pergunta mais importante da disciplina: <i>o que o agente errou, e como você percebeu?</i> Quem sabe responder está no controle.</p></div><div class="col"><pre>## Retrospectiva
+- O que funcionou?
+- O que deu errado?
+- O que o agente errou, e como
+  você percebeu?
+- O que fazer diferente?</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">24 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 20</span></div>
+  <h2>O que você aprendeu</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Em 20 aulas, o caminho todo:</p>
+<ul><li><b>Entender</b>: evolução, LLM, agente, contexto (1 a 3);</li><li><b>Organizar</b>: pastas, permissões, spec (4 a 6);</li><li><b>Qualidade</b>: clean code, testes, segurança (7 a 9);</li><li><b>Ampliar</b>: agentes, skills, ferramentas, MCP, RAG (10 a 16);</li><li><b>Automatizar</b>: CI e laço (17 e 18);</li><li><b>Entregar</b>: o projeto (19 e 20).</li></ul></div><div class="col"><div class="box goal"><b>A ideia de toda a disciplina</b><p>A IA escreve rápido; <b>você</b> decide o quê, confere se está certo e responde pelo resultado.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">25 / 38</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 20</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Branch</b></td><td>uma linha de trabalho separada da main</td></tr><tr><td><b>Diff</b></td><td>as linhas que mudaram</td></tr><tr><td><b>Pull request</b></td><td>pedido para juntar a branch na main</td></tr><tr><td><b>Merge</b></td><td>juntar a branch na main</td></tr><tr><td><b>Modelo de PR</b></td><td>texto que abre preenchido em todo PR</td></tr><tr><td><b>gh</b></td><td>a linha de comando do GitHub</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">26 / 38</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 20</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Teste de aceite</b></td><td>confere a spec num cenário de uso</td></tr><tr><td><b>Borda</b></td><td>o valor no limite, onde o erro se esconde</td></tr><tr><td><b>node:test</b></td><td>o testador que vem com o Node</td></tr><tr><td><b>README</b></td><td>a porta do projeto: o que é e como rodar</td></tr><tr><td><b>Demonstração</b></td><td>mostrar o projeto rodando</td></tr><tr><td><b>Retrospectiva</b></td><td>o que funcionou, o que mudar</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">27 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 20</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Construir</h4></div></div><div class="srow"><div class="node"><h4>Tarefa</h4><p>uma por vez</p><p>em uma branch</p></div><div class="node"><h4>Agente</h4><p>código + teste</p><p>Build ou laço</p></div><div class="node"><h4>Código</h4><p>cita o critério</p><p>sem números mágicos</p></div></div><div class="srow"><div class="node"><h4>Revisão</h4><p>todo o diff</p><p>só a tarefa?</p></div><div class="node"><h4>Testes</h4><p>um por critério</p><p>e as bordas</p></div><div class="node"><h4>Nunca</h4><p>merge sem ler</p><p>teste mudado para passar</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">28 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 20</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Entregar</h4></div></div><div class="srow"><div class="node"><h4>PR</h4><p>modelo preenchido</p><p>o que foi com IA</p></div><div class="node"><h4>CI</h4><p>tipos e testes</p><p>verde para o merge</p></div><div class="node"><h4>Aceite</h4><p>cenário de uso</p><p>5 de 5</p></div></div><div class="srow"><div class="node"><h4>README</h4><p>como rodar</p><p>limites</p></div><div class="node"><h4>Demo</h4><p>rodando, 5 min</p><p>um commit do agente</p></div><div class="node"><h4>Retrospectiva</h4><p>o que mudar</p><p>o que o agente errou</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">29 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 20</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula20</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">✔ C1 emprestar
+✔ C3 já emprestado
+✔ C2 limite de 2
+✔ C4 devolver
+✔ C5 atrasados
+A.S.: Dom Casmurro
+Aceite: 5 de 5</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">30 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>teste de aceite</b> do projeto. Primeiro, o acervo e os dois alunos do cenário. A função <code>confere</code> mostra ✔ ou ✘ e conta os acertos.</p></div><div class="col"><pre><span class="k">const</span> repo = <span class="k">new</span> RepositorioMemoria([
+  <span class="s">"Dom Casmurro"</span>, <span class="s">"Iracema"</span>, <span class="s">"Senhora"</span>,
+]);
+<span class="k">const</span> ANA = <span class="s">"Ana Souza"</span>;
+<span class="k">const</span> RUI = <span class="s">"Rui Lima"</span>;
+
+<span class="k">let</span> ok = <span class="n">0</span>;
+<span class="k">function</span> confere(
+  c: <span class="t">string</span>, sim: <span class="t">boolean</span>,
+) {
+  <span class="k">if</span> (sim) ok++;
+  console.log((sim ? <span class="s">"✔ "</span> : <span class="s">"✘ "</span>) + c);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">31 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Dia 1: a Ana leva <i>Iracema</i> (C1). O Rui quer o mesmo livro e não consegue (C3).</p></div><div class="col"><pre><span class="c">// dia 1: a Ana leva Iracema</span>
+<span class="k">let</span> r = emprestar(repo, <span class="s">"Iracema"</span>,
+  ANA, <span class="n">1</span>);
+confere(<span class="s">"C1 emprestar"</span>, r === <span class="s">"ok"</span>);
+<span class="c">// o Rui também quer Iracema</span>
+r = emprestar(repo, <span class="s">"Iracema"</span>, RUI, <span class="n">1</span>);
+confere(<span class="s">"C3 já emprestado"</span>,
+  r === <span class="s">"livro emprestado"</span>);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">32 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A Ana leva o segundo livro; o terceiro, não (C2). No dia 3, ela devolve <i>Iracema</i>, e o Rui consegue levar (C4).</p></div><div class="col"><pre><span class="c">// a Ana leva o 2º; o 3º, não</span>
+emprestar(repo, <span class="s">"Dom Casmurro"</span>, ANA, <span class="n">1</span>);
+r = emprestar(repo, <span class="s">"Senhora"</span>, ANA, <span class="n">2</span>);
+confere(<span class="s">"C2 limite de 2"</span>,
+  r === <span class="s">"limite de 2 livros"</span>);
+<span class="c">// dia 3: ela devolve; o Rui leva</span>
+devolver(repo, <span class="s">"Iracema"</span>);
+r = emprestar(repo, <span class="s">"Iracema"</span>, RUI, <span class="n">3</span>);
+confere(<span class="s">"C4 devolver"</span>, r === <span class="s">"ok"</span>);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">33 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 20</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No dia 10, <i>Dom Casmurro</i> está atrasado: venceu no dia 8. A lista mostra só as iniciais (C5). No fim: <b>5 de 5</b>.</p></div><div class="col"><pre><span class="c">// dia 10: Dom Casmurro venceu no dia 8</span>
+<span class="k">const</span> lista = atrasados(repo, <span class="n">10</span>);
+confere(<span class="s">"C5 atrasados"</span>,
+  lista[<span class="n">0</span>] === <span class="s">"A.S.: Dom Casmurro"</span>);
+console.log(lista.join());
+console.log(<span class="s">`Aceite: ${ok} de 5`</span>);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">34 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 20</span></div>
+  <h2>Parte 1 · Revise a entrega (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Responda:</p>
+<div class="fill"><div>a) Por que fazer cada tarefa numa <b>branch</b>, e não direto na <code>main</code>?</div><div class="blank"></div><div>b) O agente mudou o teste do C2 para <i>no máximo 3</i>, e passou. O que você faz?</div><div class="blank"></div><div>c) Qual a diferença entre os testes de <code>tests/</code> e o <code>aceite.ts</code>?</div><div class="blank"></div></div></div><div class="col"><div class="box goal"><b>Lembre</b><p>Quem responde pelo código é <b>você</b>, não o agente.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">35 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 20</span></div>
+  <h2>Parte 1 · Revise a entrega (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue:</p>
+<div class="fill"><div>d) O CI ficou vermelho no PR, e no seu computador passa. O que pode ser?</div><div class="blank"></div><div>e) O que falta neste README: <i>Rode o programa.</i></div><div class="blank"></div><div>f) Na retrospectiva, alguém diz <i>o agente é ruim</i>. Como virar algo a mudar?</div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Atenção</b><p>Em <b>d)</b>, lembre: o CI roda numa máquina <b>limpa</b>, com <code>npm ci</code>.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">36 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 20</span></div>
+  <h2>Parte 2 · Construa e entregue</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No seu projeto da aula 19: faça cada tarefa numa branch, com o agente, revisão e PR com o CI verde. Escreva o aceite, o README e o <code>docs/entrega.md</code>.</p>
+<p>Apresente a demonstração para a turma e faça a retrospectiva.</p></div><div class="col"><pre class="">## Aula 20 · Entrega
+- Aceite: _ de _
+- PRs abertos: ___
+- O agente errou: ___
+- Percebi porque: ___
+- Da próxima vez: ___</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">37 / 38</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 20</span></div>
+  <h2>Um critério novo: renovar</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A bibliotecária pede um <b>C6</b>: <i>renovar estende o prazo em 7 dias, uma vez só, e não renova livro atrasado</i>.</p>
+<p>Siga o ciclo todo: o critério na spec, a tarefa, o teste, a função <code>renovar</code> e o aceite, que agora dá <b>6 de 6</b>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Os testes cobrem a <b>segunda</b> renovação e o livro <b>atrasado</b>?</li></ul></div><div class="col"><div class="box tip"><b>Pense</b><ul><li>O que o <code>Emprestimo</code> precisa guardar para saber se já renovou?</li><li>Atrasado é <code>vence &lt; hoje</code>, como no C5</li><li>Mudou o tipo? Os testes antigos ainda passam?</li></ul></div>
+<div class="box goal"><b>Fim da disciplina</b><p>Esta foi a última aula de Engenharia de Software com IA.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 20</span><span class="pg">38 / 38</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

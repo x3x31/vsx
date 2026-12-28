@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e3477"/></marker>
+  </defs>
+  <rect width="540" height="340" rx="12" fill="#f6f7fd"/>
+  <text x="20" y="30" font-size="14" font-weight="700" fill="#2e3477">Para cada tarefa</text>
+  <!-- linha 1 -->
+  <rect x="20" y="42" width="110" height="56" rx="10" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="75" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#11142e">Tarefa</text>
+  <text x="75" y="86" text-anchor="middle" font-size="12" fill="#11142e">T4 atrasados</text>
+  <line x1="132" y1="70" x2="146" y2="70" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="150" y="42" width="110" height="56" rx="10" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="205" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#11142e">Branch</text>
+  <text x="205" y="86" text-anchor="middle" font-size="12" fill="#11142e">t4-atrasados</text>
+  <line x1="262" y1="70" x2="276" y2="70" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="280" y="42" width="110" height="56" rx="10" fill="#11142e"/>
+  <text x="335" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#ffe600">Agente</text>
+  <text x="335" y="86" text-anchor="middle" font-size="12" fill="#fff">código + teste</text>
+  <line x1="392" y1="70" x2="406" y2="70" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="410" y="42" width="110" height="56" rx="10" fill="#9b5de5"/>
+  <text x="465" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Você revisa</text>
+  <text x="465" y="86" text-anchor="middle" font-size="12" fill="#fff">lê todo o diff</text>
+  <!-- desce -->
+  <line x1="465" y1="100" x2="465" y2="138" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <!-- linha 2, da direita para a esquerda -->
+  <rect x="410" y="142" width="110" height="56" rx="10" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="465" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="#11142e">Pull request</text>
+  <text x="465" y="186" text-anchor="middle" font-size="12" fill="#11142e">com o modelo</text>
+  <line x1="408" y1="170" x2="394" y2="170" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="280" y="142" width="110" height="56" rx="10" fill="#11142e"/>
+  <text x="335" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="#ffe600">CI</text>
+  <text x="335" y="186" text-anchor="middle" font-size="12" fill="#fff">tipos · testes</text>
+  <line x1="278" y1="170" x2="264" y2="170" stroke="#1e8449" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="150" y="142" width="110" height="56" rx="10" fill="#e5f6ea" stroke="#1e8449" stroke-width="1.5"/>
+  <text x="205" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="#1e8449">✔ Merge</text>
+  <text x="205" y="186" text-anchor="middle" font-size="12" fill="#1e8449">na main</text>
+  <line x1="148" y1="170" x2="134" y2="170" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="20" y="142" width="110" height="56" rx="10" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="75" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="#11142e">Marca [x]</text>
+  <text x="75" y="186" text-anchor="middle" font-size="12" fill="#11142e">em tarefas.md</text>
+  <!-- volta -->
+  <line x1="75" y1="140" x2="75" y2="102" stroke="#2e3477" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#s)"/>
+  <text x="84" y="125" font-size="12" fill="#2e3477">a próxima</text>
+  <!-- fim -->
+  <text x="20" y="236" font-size="14" font-weight="700" fill="#2e3477">Com todas marcadas</text>
+  <rect x="20" y="248" width="150" height="48" rx="10" fill="#e5f6ea" stroke="#1e8449" stroke-width="1.5"/>
+  <text x="95" y="277" text-anchor="middle" font-size="14" font-weight="700" fill="#1e8449">Aceite: 5 de 5</text>
+  <line x1="172" y1="272" x2="191" y2="272" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="195" y="248" width="150" height="48" rx="10" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="270" y="277" text-anchor="middle" font-size="14" font-weight="700" fill="#11142e">README e demo</text>
+  <line x1="347" y1="272" x2="366" y2="272" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="370" y="248" width="150" height="48" rx="10" fill="#11142e"/>
+  <text x="445" y="277" text-anchor="middle" font-size="14" font-weight="700" fill="#ffe600">Retrospectiva</text>
+  <text x="270" y="324" text-anchor="middle" font-size="13" fill="#11142e">o agente escreve; você revisa; o CI confere; o aceite fecha</text>
+</svg>

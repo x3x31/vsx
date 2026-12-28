@@ -1,0 +1,14 @@
+{
+  "name": "biblioteca",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "tipos": "tsc --noEmit",
+    "aceite": "node aceite.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}

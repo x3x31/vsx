@@ -1,0 +1,19 @@
+{
+  // com --auto, tudo o que não é
+  // deny é aprovado: os deny são
+  // a cerca do laço
+  "permissions": [
+    { "action": "shell",
+      "resource": "git push *",
+      "effect": "deny" },
+    { "action": "shell",
+      "resource": "rm *",
+      "effect": "deny" },
+    { "action": "read",
+      "resource": "*.env",
+      "effect": "deny" },
+    { "action": "webfetch",
+      "resource": "*",
+      "effect": "deny" }
+  ]
+}
