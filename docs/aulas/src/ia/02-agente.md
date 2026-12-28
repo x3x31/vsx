@@ -117,11 +117,12 @@ A tecla **Tab** (ou `/agents`) alterna entre os dois; o nome do agente ativo apa
 ## Subagentes
 Um **subagente** é um agente que o primário chama para uma tarefa **à parte**, com um contexto próprio, e que devolve só o resultado. Assim o contexto principal não enche com a busca inteira.
 
-Dois vêm prontos: **General**, para pesquisas e tarefas de vários passos, e **Explore**, que explora o projeto **sem editar** nada, para encontrar coisas depressa. Você também pode chamar um subagente com **@** e o nome.
+Dois vêm prontos: **General**, para pesquisas e tarefas de vários passos, e **Explore**, que explora o projeto **sem editar** nada, para encontrar coisas depressa. Para usar um, peça ao agente principal pelo nome do subagente.
 ||| >
 ```text
-@explore onde a média das notas
-é calculada neste projeto?
+Use o subagente explore para
+achar onde a média das notas
+é calculada neste projeto.
 ```
 > [!tip] Na aula 10
 > Você vai criar os seus próprios agentes e subagentes, cada um com uma função.
@@ -151,7 +152,7 @@ opencode
 ```text
 /models    escolher o modelo
 Tab        alternar Build e Plan
-@explore   chamar um subagente
+/agents    ver e escolher agentes
 ```
 
 # Vocabulário
@@ -188,7 +189,7 @@ Chatbot | texto entra, texto sai | você copia e testa ;; Agente | LLM + ferrame
 ```scheme
 = O agente | o ciclo e o OpenCode
 Percepção | lê pedido, arquivos e saídas ;; Planejamento | decide o próximo passo ;; Execução | chama a ferramenta
-Build | edita e roda | o padrão ;; Plan | planeja | não edita o projeto ;; Subagentes | General e Explore | chamados com @
+Build | edita e roda | o padrão ;; Plan | planeja | não edita o projeto ;; Subagentes | General e Explore | pedidos pelo nome
 ```
 
 # No vsx

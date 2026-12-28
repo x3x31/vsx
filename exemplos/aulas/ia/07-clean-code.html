@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 07 · Desenvolvimento incremental, clean code e SOLID · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 07 · Desenvolvimento incremental, clean code e SOLID</span>
+  <div class="bar-actions">
+    <a href="07-clean-code.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 07</p>
+    <h1>Desenvolvimento incremental, clean code e SOLID</h1>
+    <div class="rule"></div>
+    <p class="sub">Passos pequenos e conferidos, código que pessoas e agentes entendem e os cinco princípios SOLID, numa refatoração que muda a estrutura sem mudar o resultado.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>main.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 07</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Trabalhar em <b>passos pequenos</b>, cada um testado e guardado num commit.</li><li><b>Refatorar</b>: melhorar o código sem mudar o que ele faz.</li><li>Aplicar regras de <b>clean code</b>: nomes, funções pequenas, sem números mágicos.</li><li>Reconhecer os cinco princípios <b>SOLID</b> e usá-los para revisar o código do agente.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">2 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Desenvolvimento incremental</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Desenvolvimento incremental</b> é construir o sistema em <b>passos pequenos</b>: cada passo acrescenta pouco, <b>funciona</b>, é testado e vira um <b>commit</b>. Se um passo der errado, você perde só ele.</p>
+<p>Com um agente, isso vale ainda mais: <b>uma tarefa por pedido</b>. Um pedido enorme gera um diff enorme, que ninguém confere direito.</p></div><div class="col"><pre class="">git log --oneline
+
+a41c9e2 situação com constante MINIMA
+7d02f1b média em src/notas.ts
+3b8e550 teste da nota inválida
+19fa7c4 tipo Aluno</pre>
+<div class="box goal"><b>Um bom passo</b><p>Cabe num pedido, num commit e numa frase de mensagem.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">3 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Primeiro funcionar, depois melhorar</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um ditado da programação: <b>faça funcionar, depois faça direito</b>. Primeiro o código resolve o problema; depois, com os testes passando, você melhora a estrutura.</p>
+<p>Melhorar a estrutura <b>sem mudar o comportamento</b> se chama <b>refatoração</b>. O teste é a garantia: antes e depois, o resultado tem de ser <b>igual</b>. O exemplo desta aula faz isso: compara o relatório antigo com o novo.</p></div><div class="col"><div class="box fora"><b>Refatorar sem teste</b><p>É trocar o motor com o carro andando: você só descobre o erro quando ele já quebrou.</p></div>
+<div class="box tip"><b>Com o agente</b><p><i>Refatore @src/relatorio.ts sem mudar o comportamento; rode npm test antes e depois.</i></p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">4 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Clean code: o problema (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Clean code</b> (código limpo) é código fácil de <b>ler</b> e de <b>mudar</b>. O código é lido muito mais vezes do que é escrito, por pessoas e agora por agentes.</p>
+<p>O <code>antes.ts</code> funciona, mas é difícil de ler: <code>d</code>, <code>r</code>, <code>l</code>, <code>p</code> e <code>s</code> não dizem nada.</p></div><div class="col"><pre><span class="c">// ANTES: tudo numa função só</span>
+<span class="k">export</span> <span class="k">function</span> rel(d: <span class="t">string</span>) {
+  <span class="k">const</span> r = [];
+  <span class="k">for</span> (<span class="k">const</span> l <span class="k">of</span> d.split(<span class="s">"\n"</span>)) {
+    <span class="k">const</span> p = l.split(<span class="s">";"</span>);
+    <span class="k">let</span> s = <span class="n">0</span>;
+    <span class="k">for</span> (<span class="k">let</span> i = <span class="n">1</span>; i &lt; p.length; i++) {
+      s += Number(p[i]);
+    }</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">5 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Clean code: o problema (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Continua: <code>m</code> e <code>x</code> também não dizem nada, o 6 aparece <b>sem explicação</b>, e uma função só lê o texto, calcula, decide e formata. Para mudar qualquer coisa, é preciso entender tudo.</p></div><div class="col"><pre>    <span class="k">const</span> m = s / (p.length - <span class="n">1</span>);
+    <span class="k">let</span> x = <span class="s">"recuperação"</span>;
+    <span class="k">if</span> (m &gt;= <span class="n">6</span>) x = <span class="s">"aprovado"</span>;
+    <span class="k">const</span> t = m.toFixed(<span class="n">1</span>);
+    r.push(<span class="s">`${p[0]}: ${t} (${x})`</span>);
+  }
+  <span class="k">return</span> r.join(<span class="s">"\n"</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">6 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Clean code: as regras (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><ol><li><b>Nomes que dizem</b> o que a coisa é: <code>soma</code>, <code>media</code>, <code>situacao</code>.</li><li><b>Funções pequenas</b>, que fazem <b>uma coisa só</b>.</li><li><b>Sem número mágico</b>: um número solto vira constante com nome, como <code>MINIMA</code>.</li></ol></div><div class="col"><pre><span class="c">// S: este módulo só cuida das notas</span>
+<span class="k">export</span> <span class="k">const</span> MINIMA = <span class="n">6</span>;
+
+<span class="k">export</span> <span class="k">function</span> media(notas: <span class="t">number</span>[]) {
+  <span class="k">let</span> soma = <span class="n">0</span>;
+  <span class="k">for</span> (<span class="k">const</span> nota <span class="k">of</span> notas) {
+    soma += nota;
+  }
+  <span class="k">return</span> soma / notas.length;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">7 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>Clean code: as regras (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><ol><li><b>Sem duplicação</b> (DRY, <i>don't repeat yourself</i>, não se repita): a regra fica num lugar só. Quem precisar da situação chama <code>situacao</code>, em vez de repetir o <code>&gt;= 6</code>.</li><li><b>Comentário</b> explica o <b>porquê</b>, não o óbvio.</li></ol></div><div class="col"><pre><span class="k">export</span> <span class="k">function</span> situacao(m: <span class="t">number</span>) {
+  <span class="k">return</span> m &gt;= MINIMA
+    ? <span class="s">"aprovado"</span>
+    : <span class="s">"recuperação"</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">8 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>SOLID</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>SOLID</b> é um conjunto de cinco princípios de projeto de código orientado a objetos, reunidos por Robert C. Martin. Cada letra é um princípio.</p>
+<p>Eles não são regras de sintaxe: são perguntas para <b>revisar</b> um projeto. O objetivo de todos é o mesmo: que uma <b>mudança</b> mexa em <b>pouco</b> código. É exatamente o que você quer conferir no diff de um agente.</p></div><div class="col"><table><tr><th>Letra</th><th>Princípio</th></tr><tr><td><b>S</b></td><td>Responsabilidade única</td></tr><tr><td><b>O</b></td><td>Aberto/fechado</td></tr><tr><td><b>L</b></td><td>Substituição de Liskov</td></tr><tr><td><b>I</b></td><td>Segregação de interfaces</td></tr><tr><td><b>D</b></td><td>Inversão de dependência</td></tr></table></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">9 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>S · Responsabilidade única</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Cada módulo ou classe tem <b>uma responsabilidade</b>, um só motivo para mudar.</p>
+<p>No exemplo, <code>notas.ts</code> só cuida das <b>regras</b> das notas, <code>repositorio.ts</code> só <b>busca</b> os alunos e <code>relatorio.ts</code> só <b>monta</b> o relatório. Mudou a nota mínima? Só <code>notas.ts</code> muda.</p></div><div class="col"><div class="box fora"><b>Sinal de que quebrou</b><p>O nome da função tem "e": <code>lerECalcularEImprimir</code>.</p></div>
+<div class="box goal"><b>Pergunte</b><p>Quantos <b>motivos</b> fazem este arquivo mudar?</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">10 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>O · Aberto/fechado (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O código fica <b>aberto para extensão</b> e <b>fechado para modificação</b>: para um comportamento novo, você <b>acrescenta</b> código, sem mexer no que já funciona.</p>
+<p>Uma <b>interface</b> é um contrato: diz quais métodos existem, sem dizer como. A interface <code>Formato</code> diz que todo formato tem o método <code>linha</code>.</p></div><div class="col"><pre><span class="k">export</span> <span class="k">interface</span> Formato {
+  linha(
+    nome: <span class="t">string</span>,
+    m: <span class="t">number</span>,
+    sit: <span class="t">string</span>,
+  ): <span class="t">string</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">11 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>O · Aberto/fechado (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>FormatoTexto</code> <b>implementa</b> a interface. Um formato novo, como CSV, é uma <b>classe nova</b>, ao lado desta; o <code>relatorio</code> não muda.</p></div><div class="col"><pre><span class="k">export</span> <span class="k">class</span> FormatoTexto
+  <span class="k">implements</span> Formato {
+  linha(
+    nome: <span class="t">string</span>,
+    m: <span class="t">number</span>,
+    sit: <span class="t">string</span>,
+  ) {
+    <span class="k">const</span> nota = m.toFixed(<span class="n">1</span>);
+    <span class="k">return</span> <span class="s">`${nome}: ${nota} (${sit})`</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">12 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>L · Substituição de Liskov</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Princípio de Barbara Liskov: onde se espera um tipo, <b>qualquer implementação</b> dele tem de funcionar <b>sem surpresa</b>.</p>
+<p>Se <code>relatorio</code> recebe um <code>Repositorio</code>, tanto faz o <code>RepositorioTexto</code> ou um futuro <code>RepositorioSqlite</code>: os dois devolvem os alunos do mesmo jeito. Uma implementação que lança erro onde as outras devolvem lista vazia <b>quebra</b> o princípio.</p></div><div class="col"><pre class=""><span class="c">// ✘ surpresa: as outras devolvem []</span>
+<span class="k">class</span> RepositorioVazio
+  <span class="k">implements</span> Repositorio {
+  alunos(): Aluno[] {
+    <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"Vazio"</span>);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">13 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>I · Segregação de interfaces</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Interfaces pequenas</b>: ninguém deve ser obrigado a implementar métodos que não usa.</p>
+<p><code>Repositorio</code> tem <b>um</b> método, <code>alunos()</code>, porque o relatório só precisa disso. Uma interface com doze métodos obrigaria cada implementação, até a de teste, a escrever os doze.</p></div><div class="col"><pre><span class="c">// D: quem usa depende da interface</span>
+<span class="k">export</span> <span class="k">type</span> Aluno = {
+  nome: <span class="t">string</span>;
+  notas: <span class="t">number</span>[];
+};
+
+<span class="k">export</span> <span class="k">interface</span> Repositorio {
+  alunos(): Aluno[];
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">14 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>D · Inversão de dependência (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O código de <b>alto nível</b> (o relatório) não depende do de <b>baixo nível</b> (texto, banco): os dois dependem de uma <b>abstração</b>, a interface <code>Repositorio</code>.</p>
+<p>O <code>RepositorioTexto</code> <b>implementa</b> a interface. <code>private texto</code> no construtor cria e guarda o atributo numa linha só.</p></div><div class="col"><pre><span class="c">// uma implementação: "nome;n1;n2"</span>
+<span class="k">export</span> <span class="k">class</span> RepositorioTexto
+  <span class="k">implements</span> Repositorio {
+  constructor(<span class="k">private</span> texto: <span class="t">string</span>) {}
+</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">15 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>D · Inversão de dependência (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Hoje os alunos vêm de um texto: cada linha vira um aluno. Amanhã, do SQLite, com as tabelas de <code>banco/agenda.sql</code>. O <code>relatorio</code> não muda: muda só <b>qual</b> repositório o <code>main.ts</code> entrega a ele.</p></div><div class="col"><pre>  alunos(): Aluno[] {
+    <span class="k">const</span> linhas = <span class="k">this</span>.texto.split(
+      <span class="s">"\n"</span>,
+    );
+    <span class="k">return</span> linhas.map((linha) =&gt; {
+      <span class="k">const</span> [nome, ...notas] =
+        linha.split(<span class="s">";"</span>);
+      <span class="k">const</span> valores = notas.map(Number);
+      <span class="k">return</span> { nome, notas: valores };
+    });
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">16 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 07</span></div>
+  <h2>O agente e o código limpo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Agentes escrevem código que <b>funciona</b>, mas costumam errar no <b>limpo</b>: funções longas, código <b>duplicado</b> em vez de reutilizado, nomes genéricos (<code>data</code>, <code>result</code>), mudanças em arquivos que não precisavam mudar.</p>
+<p>Escreva as regras no <b>AGENTS.md</b> e use SOLID como <b>checklist</b> ao ler o diff.</p></div><div class="col"><pre class="">## Código
+- Funções com até 20 linhas.
+- Nomes em português que dizem
+  o que a coisa é.
+- Sem números mágicos: constante.
+- Reutilize antes de criar.
+- Refatore só com os testes
+  passando antes e depois.</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">17 / 30</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 07</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Desenvolvimento incremental</b></td><td>construir em passos pequenos, testados</td></tr><tr><td><b>Refatoração</b></td><td>melhorar a estrutura sem mudar o comportamento</td></tr><tr><td><b>Clean code</b></td><td>código fácil de ler e de mudar</td></tr><tr><td><b>Número mágico</b></td><td>número solto, sem nome que explique</td></tr><tr><td><b>DRY</b></td><td><i>don't repeat yourself</i>: a regra num lugar só</td></tr><tr><td><b>Interface</b></td><td>contrato: quais métodos existem, sem dizer como</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">18 / 30</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 07</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>S · Responsabilidade única</b></td><td>um só motivo para mudar</td></tr><tr><td><b>O · Aberto/fechado</b></td><td>acrescentar sem modificar o que funciona</td></tr><tr><td><b>L · Liskov</b></td><td>qualquer implementação serve, sem surpresa</td></tr><tr><td><b>I · Segregação de interfaces</b></td><td>interfaces pequenas</td></tr><tr><td><b>D · Inversão de dependência</b></td><td>depender da abstração, não do detalhe</td></tr><tr><td><b>Abstração</b></td><td>o que importa, sem os detalhes: a interface</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">19 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 07</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Passos e limpeza</h4></div></div><div class="srow"><div class="node"><h4>Incremental</h4><p>passos pequenos</p><p>teste e commit</p></div><div class="node"><h4>Refatorar</h4><p>estrutura nova</p><p>mesmo resultado</p></div><div class="node"><h4>Ordem</h4><p>funcionar</p><p>depois melhorar</p></div></div><div class="srow"><div class="node"><h4>Nomes</h4><p>dizem o que é</p></div><div class="node"><h4>Funções</h4><p>pequenas, uma coisa</p></div><div class="node"><h4>Sem mágica</h4><p>constantes com nome</p><p>sem duplicação</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">20 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 07</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>SOLID</h4> <p>· mudar mexendo em pouco</p></div></div><div class="srow"><div class="node"><h4>S</h4><p>um motivo para mudar</p><p>notas.ts</p></div><div class="node"><h4>O</h4><p>formato novo</p><p>classe nova</p></div><div class="node"><h4>L</h4><p>qualquer implementação</p><p>sem surpresa</p></div></div><div class="srow"><div class="node"><h4>I</h4><p>interfaces pequenas</p><p>só alunos()</p></div><div class="node"><h4>D</h4><p>depender da interface</p><p>texto hoje, SQLite amanhã</p></div><div class="node"><h4>Agente</h4><p>regras no AGENTS.md</p><p>SOLID no diff</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">21 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 07</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula07</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Ana: 8.0 (aprovado)
+Rui: 5.0 (recuperação)
+Igual ao antes: true</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">22 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>main.ts</code> roda o código <b>antes</b> e o <b>depois</b> com os mesmos dados e compara: <code>true</code> quer dizer que a refatoração <b>não mudou</b> o resultado.</p></div><div class="col"><pre><span class="k">const</span> dados = <span class="s">"Ana;8;7;9\nRui;5;6;4"</span>;
+
+<span class="k">const</span> antes = rel(dados);
+<span class="k">const</span> depois = relatorio(
+  <span class="k">new</span> RepositorioTexto(dados),
+  <span class="k">new</span> FormatoTexto(),
+);
+
+console.log(depois);
+<span class="k">const</span> igual = antes === depois;
+console.log(<span class="s">`Igual ao antes: ${igual}`</span>);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">23 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os <b>imports</b> mostram as dependências: o <code>main.ts</code> é o único que conhece o <code>RepositorioTexto</code>. É ele quem <b>escolhe</b> a implementação.</p></div><div class="col"><pre><span class="c">// Aula 07 · Refatorar sem mudar</span>
+<span class="c">// o resultado</span>
+<span class="k">import</span> { rel } <span class="k">from</span> <span class="s">"./antes"</span>;
+<span class="k">import</span> {
+  RepositorioTexto,
+} <span class="k">from</span> <span class="s">"./src/repositorio"</span>;
+<span class="k">import</span> {
+  relatorio,
+  FormatoTexto,
+} <span class="k">from</span> <span class="s">"./src/relatorio"</span>;</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">24 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>FormatoTexto</code> monta <b>uma linha</b>; é a única parte que sabe como a linha fica escrita.</p></div><div class="col"><pre><span class="k">export</span> <span class="k">class</span> FormatoTexto
+  <span class="k">implements</span> Formato {
+  linha(
+    nome: <span class="t">string</span>,
+    m: <span class="t">number</span>,
+    sit: <span class="t">string</span>,
+  ) {
+    <span class="k">const</span> nota = m.toFixed(<span class="n">1</span>);
+    <span class="k">return</span> <span class="s">`${nome}: ${nota} (${sit})`</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">25 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 07</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>relatorio</code> junta as peças: alunos do <b>repositório</b>, contas de <b>notas.ts</b>, linha do <b>formato</b>. Não sabe de onde vêm os dados.</p></div><div class="col"><pre><span class="k">const</span> linhas: <span class="t">string</span>[] = [];
+<span class="k">for</span> (<span class="k">const</span> aluno <span class="k">of</span> repo.alunos()) {
+  <span class="k">const</span> m = media(aluno.notas);
+  <span class="k">const</span> sit = situacao(m);
+  linhas.push(
+    formato.linha(aluno.nome, m, sit),
+  );
+}
+<span class="k">return</span> linhas.join(<span class="s">"\n"</span>);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">26 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 07</span></div>
+  <h2>Parte 1 · Qual regra foi quebrada? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Diga o princípio SOLID ou a regra de clean code quebrada:</p>
+<div class="fill"><div>a) A função <code>processaTudo</code> lê o arquivo, calcula, grava no banco e imprime</div><div class="blank"></div><div>b) O <code>75</code> da frequência aparece em três arquivos</div><div class="blank"></div><div>c) Para criar o relatório em PDF, é preciso mexer no <code>if</code> do <code>relatorio</code></div><div class="blank"></div></div></div><div class="col"><div class="box goal"><b>Pergunte</b><ul><li>Quantos motivos para mudar?</li><li>Um número tem nome?</li><li>Acrescento ou modifico?</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">27 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 07</span></div>
+  <h2>Parte 1 · Qual regra foi quebrada? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue:</p>
+<div class="fill"><div>d) <code>Repositorio</code> tem doze métodos; o teste só usa um</div><div class="blank"></div><div>e) O <code>relatorio</code> cria <code>new BancoSqlite("agenda.db")</code> dentro dele</div><div class="blank"></div><div>f) Um repositório lança erro; os outros devolvem <code>[]</code></div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>As letras</b><p>Cada letra do SOLID aparece uma vez, mais uma regra de clean code.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">28 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 07</span></div>
+  <h2>Parte 2 · Revisão com o agente</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No seu repositório, acrescente ao AGENTS.md as regras de código do slide anterior. No OpenCode, no <b>Plan</b>: <i>Aponte, no projeto, o que quebra as regras de código do AGENTS.md ou o SOLID</i>.</p>
+<p>Escolha <b>um</b> problema. No <b>Build</b>, peça a refatoração <b>com os testes</b> passando antes e depois. Leia o <code>git diff</code>, faça o commit e anote no diário.</p></div><div class="col"><pre class="">## Aula 07 · Clean code
+- Problema que o Plan apontou:
+- Princípio ou regra quebrada:
+- O que o diff mudou:
+- Os testes passaram antes
+  e depois?</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">29 / 30</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 07</span></div>
+  <h2>O formato CSV</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A secretaria quer o relatório em <b>CSV</b> (valores separados por ponto e vírgula), uma linha por aluno: <code>Ana;8.0;aprovado</code>.</p>
+<p>Crie a classe <code>FormatoCsv</code> e mostre os dois relatórios no <code>main.ts</code>. A regra do desafio é o <b>aberto/fechado</b>: o <code>relatorio</code>, o <code>notas.ts</code> e o <code>repositorio.ts</code> <b>não podem mudar</b>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O <code>git diff</code> não mostra mudança em <code>relatorio</code>?</li></ul></div><div class="col"><div class="box tip"><b>Pense</b><ul><li>O que a classe precisa ter para ser um <code>Formato</code>?</li><li>Onde ela fica: num arquivo novo ou no <code>relatorio.ts</code>? Por quê?</li><li>O <code>Igual ao antes</code> continua <code>true</code>?</li></ul></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 08 · Testes, TDD, análise estática e auditoria</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 07</span><span class="pg">30 / 30</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

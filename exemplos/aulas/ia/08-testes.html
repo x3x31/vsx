@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 08 · Testes, TDD, análise estática e auditoria · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 08 · Testes, TDD, análise estática e auditoria</span>
+  <div class="bar-actions">
+    <a href="08-testes.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 08</p>
+    <h1>Testes, TDD, análise estática e auditoria</h1>
+    <div class="rule"></div>
+    <p class="sub">O teste como verificação objetiva do trabalho do agente, o ciclo vermelho, verde e refatorar, e as ferramentas que acham erros sem rodar o programa.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>tests/notas.test.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 08</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Escrever <b>testes</b> com as três partes: preparar, executar e conferir.</li><li>Diferenciar teste <b>unitário</b>, de <b>integração</b> e de <b>ponta a ponta</b>.</li><li>Usar o <b>TDD</b> com o agente: o teste primeiro, e o agente faz passar.</li><li>Usar <b>análise estática</b>, <b>revisão</b> e <b>auditoria</b> para achar erros antes de rodar.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">2 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Por que testes, com agentes</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O agente diz "pronto, funciona". Mas, como vimos na aula 2, ele escolhe o <b>provável</b>, não o <b>verdadeiro</b>. Quem decide se está certo é uma <b>verificação objetiva</b>: o teste.</p>
+<p>Com testes, o agente <b>confere o próprio trabalho</b>: roda <code>npm test</code>, vê o que falhou e corrige. No loop engineering (aula 18), os testes passando são a <b>condição de parada</b>.</p></div><div class="col"><div class="box goal"><b>A regra</b><p>Código do agente sem teste é <b>promessa</b>. Com teste passando, é <b>evidência</b>.</p></div>
+<div class="box fora"><b>Cuidado</b><p>O agente também escreve testes errados. Leia o teste: ele confere o que a <b>spec</b> pede?</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">3 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>O que é um teste</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um <b>teste automatizado</b> é um código que <b>usa</b> o seu código e <b>confere</b> o resultado. Ele tem três partes:</p>
+<ol><li><b>Preparar</b>: os dados de entrada;</li><li><b>Executar</b>: chamar a função;</li><li><b>Conferir</b>: comparar o obtido com o <b>esperado</b>.</li></ol>
+<p>O nome do teste diz o <b>comportamento</b>: quem lê "nota 11 é recusada" sabe o que quebrou sem abrir o código.</p></div><div class="col"><pre>teste(<span class="s">"média de 8, 7 e 9 é 8"</span>, () =&gt; {
+  igual(media([<span class="n">8</span>, <span class="n">7</span>, <span class="n">9</span>]), <span class="n">8</span>);
+});
+
+teste(<span class="s">"nota 11 é recusada"</span>, () =&gt; {
+  lanca(() =&gt; media([<span class="n">8</span>, <span class="n">11</span>]));
+});</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">4 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Tipos de teste</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Os testes variam em <b>tamanho</b>. Os <b>unitários</b> são muitos, rápidos e apontam o erro com precisão. Os de <b>ponta a ponta</b> são poucos e lentos, mas pegam o que só aparece com tudo junto.</p>
+<p>Peça ao agente <b>muitos unitários</b>; os de ponta a ponta, só para os caminhos principais.</p></div><div class="col"><table><tr><th>Tipo</th><th>Testa</th><th>Exemplo</th></tr><tr><td><b>Unitário</b></td><td>uma função sozinha</td><td><code>media([8, 7, 9])</code></td></tr><tr><td><b>Integração</b></td><td>peças juntas</td><td>o relatório com o repositório</td></tr><tr><td><b>Ponta a ponta</b></td><td>o sistema todo, como o usuário</td><td>abrir o app e tocar em Calcular</td></tr></table></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">5 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>TDD: vermelho, verde, refatorar</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>TDD</b> (<i>test-driven development</i>, desenvolvimento guiado por testes) inverte a ordem: o <b>teste vem antes</b> do código.</p>
+<ol><li><b>Vermelho</b>: escreva um teste para o comportamento novo e veja-o <b>falhar</b>.</li><li><b>Verde</b>: escreva o <b>mínimo</b> de código para ele passar.</li><li><b>Refatorar</b>: melhore o código, com todos os testes verdes.</li></ol></div><div class="col"><img class="shot" src="img/tdd.svg" alt="Ciclo do TDD: vermelho, o teste falha; verde, o mínimo que passa; refatorar, melhorar sem quebrar; e o próximo teste"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">6 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>TDD com o agente</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O TDD combina com agentes: o <b>teste</b> é a spec em forma de código. Você escreve (ou revisa) o teste, confere que ele <b>falha</b>, e pede ao agente para fazê-lo <b>passar</b>.</p>
+<p>A regra de ouro: o agente <b>não pode mudar o teste</b> para passar. Um agente "esperto" troca o esperado de 8 para o valor errado que a função devolve, e tudo fica verde. Escreva isso no AGENTS.md e confira no diff.</p></div><div class="col"><pre class="">Em @tests/frequencia.test.ts há
+um teste novo, que falha.
+Faça-o passar mudando só
+src/frequencia.ts. Não mude
+nenhum teste. Rode npm test.</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">7 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Os testes no Codespace</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No Codespace, os testes rodam com o <b>testador do Node</b> (<code>node:test</code>), sem instalar nada: o Node 22.18 ou mais novo roda TypeScript direto. No import, escreva a extensão <code>.ts</code>.</p>
+<p>O <code>package.json</code> liga o comando <code>npm test</code> ao <code>node --test</code>. O exemplo desta aula usa um testador mínimo, que roda também no vsx; a ideia é a mesma.</p></div><div class="col"><pre class=""><span class="k">import</span> { test } <span class="k">from</span> <span class="s">"node:test"</span>;
+<span class="k">import</span> assert <span class="k">from</span> <span class="s">"node:assert"</span>;
+<span class="k">import</span> { media }
+  <span class="k">from</span> <span class="s">"../src/notas.ts"</span>;
+
+test(<span class="s">"média de 8, 7 e 9 é 8"</span>, () =&gt; {
+  assert.equal(media([<span class="n">8</span>, <span class="n">7</span>, <span class="n">9</span>]), <span class="n">8</span>);
+});</pre>
+<pre class="">"scripts": { "test": "node --test" }</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">8 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Bons testes</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol><li><b>Um comportamento</b> por teste, com um nome que o descreve.</li><li><b>Casos de borda</b>: lista vazia, zero, o limite exato (6,0), valores inválidos. É neles que o agente mais erra.</li><li><b>Independentes</b>: um teste não depende do resultado de outro.</li><li>Um teste que <b>nunca falha</b> não testa nada: quebre o código de propósito e veja se algum teste fica vermelho.</li></ol></div><div class="col"><div class="box goal"><b>Casos de borda da média</b><ul><li><code>[]</code>: lista vazia</li><li><code>[10, 10]</code>: o máximo</li><li><code>[6]</code>: o limite da aprovação</li><li><code>[-1]</code> e <code>[11]</code>: fora da faixa</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">9 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Análise estática</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Análise estática</b> procura erros <b>sem rodar</b> o programa, só lendo o código. A mais simples é o próprio TypeScript: <code>npx tsc --noEmit</code> confere os <b>tipos</b> de todo o projeto, sem gerar arquivos.</p>
+<p>O <code>tsconfig.json</code> com <code>"strict": true</code> liga as conferências mais rigorosas. Um <b>linter</b>, como o ESLint, acrescenta regras de estilo e de erros comuns. Peça ao agente para rodar os dois antes de terminar.</p></div><div class="col"><pre>{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "module": "NodeNext",
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src", "tests"]
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">10 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Revisão de código</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Revisão de código</b> (<i>code review</i>) é outra pessoa ler a mudança antes de ela entrar no projeto. Com agentes, você é o revisor de <b>todo</b> o código que ele escreve.</p>
+<p>Um segundo agente também pode revisar: no <b>Plan</b>, <i>Revise o git diff contra a spec e o AGENTS.md</i>. Ele aponta; quem <b>decide</b> é você. Na aula 10, você cria um agente revisor próprio.</p></div><div class="col"><div class="box goal"><b>Checklist de revisão</b><ul><li>Atende a <b>spec</b> e os critérios?</li><li>Os <b>testes</b> cobrem os casos de borda?</li><li>Algum teste foi <b>mudado</b>? Por quê?</li><li>Mexeu só no <b>necessário</b>?</li><li>Instalou algum <b>pacote</b> novo?</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">11 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 08</span></div>
+  <h2>Auditoria de dependências</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>dependência</b> é um pacote de outra pessoa que o projeto usa. <code>npm audit</code> confere as dependências contra uma lista de <b>falhas de segurança</b> conhecidas e sugere a correção.</p>
+<p>Com agentes há um risco a mais: o modelo pode <b>inventar</b> o nome de um pacote que parece real. Se alguém registrar esse nome com código malicioso, o <code>npm install</code> instala o ataque. Antes de aceitar um pacote novo, confira se ele <b>existe</b> e quem mantém.</p></div><div class="col"><pre class=""># falhas conhecidas nas dependências
+npm audit
+
+# o que está instalado, e por quê
+npm ls --depth=0</pre>
+<div class="box fora"><b>Pacote novo no diff?</b><p>Pergunte: era mesmo necessário? Ele existe? É mantido?</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">12 / 29</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 08</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Teste automatizado</b></td><td>código que usa o seu código e confere o resultado</td></tr><tr><td><b>Preparar, executar, conferir</b></td><td>as três partes de um teste</td></tr><tr><td><b>Unitário / integração</b></td><td>uma função sozinha / peças juntas</td></tr><tr><td><b>Ponta a ponta</b></td><td>o sistema todo, como o usuário usa</td></tr><tr><td><b>Caso de borda</b></td><td>entrada no limite: vazio, zero, o valor exato</td></tr><tr><td><b>TDD</b></td><td>o teste antes do código: vermelho, verde, refatorar</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">13 / 29</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 08</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>node:test</b></td><td>o testador que vem no Node</td></tr><tr><td><b>Análise estática</b></td><td>achar erros lendo o código, sem rodar</td></tr><tr><td><b>tsc --noEmit</b></td><td>conferir os tipos sem gerar arquivos</td></tr><tr><td><b>Linter</b></td><td>ferramenta de regras de estilo e erros comuns</td></tr><tr><td><b>Revisão de código</b></td><td>ler a mudança antes de aceitá-la</td></tr><tr><td><b>npm audit</b></td><td>confere as dependências contra falhas conhecidas</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">14 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 08</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Testes</h4> <p>· promessa vira evidência</p></div></div><div class="srow"><div class="node"><h4>Partes</h4><p>preparar, executar</p><p>conferir</p></div><div class="node"><h4>Tipos</h4><p>muitos unitários</p><p>poucos de ponta a ponta</p></div><div class="node"><h4>Bons</h4><p>um comportamento</p><p>casos de borda</p></div></div><div class="srow"><div class="node"><h4>TDD</h4><p>vermelho, verde</p><p>refatorar</p></div><div class="node"><h4>Com o agente</h4><p>o teste primeiro</p><p>ele faz passar</p></div><div class="node"><h4>Regra de ouro</h4><p>não mudar o teste</p><p>conferir no diff</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">15 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 08</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Antes de rodar</h4> <p>· e antes de aceitar</p></div></div><div class="srow"><div class="node"><h4>Análise estática</h4><p>tsc --noEmit</p><p>strict</p></div><div class="node"><h4>Linter</h4><p>estilo e erros comuns</p></div><div class="node"><h4>Revisão</h4><p>checklist</p><p>você decide</p></div></div><div class="srow"><div class="node"><h4>Auditoria</h4><p>npm audit</p><p>falhas conhecidas</p></div><div class="node"><h4>Pacote novo</h4><p>existe?</p><p>é mantido?</p></div><div class="node"><h4>node:test</h4><p>npm test</p><p>Node 22.18+</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">16 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 08</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula08</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">✔ média de 8, 7 e 9 é 8
+✔ nota 11 é recusada
+✔ lista vazia é recusada
+✔ recuperação maior vale
+✔ média maior vale
+5 de 5</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">17 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (1/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O testador mínimo conta os testes <b>certos</b> e <b>errados</b>. <code>teste</code> recebe o nome e o <b>corpo</b>, uma função com o teste dentro.</p></div><div class="col"><pre><span class="c">// um testador mínimo, que roda no vsx</span>
+<span class="k">let</span> certos = <span class="n">0</span>;
+<span class="k">let</span> errados = <span class="n">0</span>;
+
+<span class="k">export</span> <span class="k">function</span> teste(
+  nome: <span class="t">string</span>,
+  corpo: () =&gt; <span class="t">void</span>,
+) {</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">18 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (2/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>teste</code> roda o corpo: se nada for lançado, passou; se houver erro, o <code>catch</code> conta e mostra o <b>motivo</b>.</p></div><div class="col"><pre>  <span class="k">try</span> {
+    corpo();
+    certos++;
+    console.log(<span class="s">`✔ ${nome}`</span>);
+  } <span class="k">catch</span> (erro) {
+    errados++;
+    <span class="k">const</span> msg = (erro <span class="k">as</span> Error).message;
+    console.log(<span class="s">`✘ ${nome}: ${msg}`</span>);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">19 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (3/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>igual</code> é a <b>conferência</b>: se o obtido for diferente do esperado, lança um erro que diz os dois valores. <code>unknown</code> aceita qualquer tipo.</p></div><div class="col"><pre><span class="k">export</span> <span class="k">function</span> igual(
+  obtido: <span class="t">unknown</span>,
+  esperado: <span class="t">unknown</span>,
+) {
+  <span class="k">if</span> (obtido !== esperado) {
+    <span class="k">throw</span> <span class="k">new</span> Error(
+      <span class="s">`veio ${obtido}, era ${esperado}`</span>,
+    );
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">20 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (4/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>lanca</code> confere o caso de <b>erro</b>: se a ação lançar, o <code>return</code> sai feliz; se não lançar, o teste falha. No fim, <code>resumo</code> mostra quantos passaram.</p></div><div class="col"><pre><span class="k">export</span> <span class="k">function</span> lanca(
+  acao: () =&gt; <span class="t">void</span>,
+) {
+  <span class="k">try</span> {
+    acao();
+  } <span class="k">catch</span> {
+    <span class="k">return</span>; <span class="c">// lançou: era o esperado</span>
+  }
+  <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"não lançou erro"</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">21 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (5/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O código testado. A lista vazia é recusada <b>antes</b> da conta: sem isso, <code>0 / 0</code> daria <code>NaN</code> (<i>not a number</i>).</p></div><div class="col"><pre><span class="k">export</span> <span class="k">function</span> media(notas: <span class="t">number</span>[]) {
+  <span class="k">if</span> (notas.length === <span class="n">0</span>) {
+    <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"Sem notas"</span>);
+  }
+  <span class="k">let</span> soma = <span class="n">0</span>;
+  <span class="k">for</span> (<span class="k">const</span> nota <span class="k">of</span> notas) {
+    <span class="k">if</span> (nota &lt; <span class="n">0</span> || nota &gt; <span class="n">10</span>) {
+      <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"Nota inválida"</span>);
+    }
+    soma += nota;
+  }
+  <span class="k">return</span> soma / notas.length;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">22 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (6/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>Math.max</code> devolve o <b>maior</b> dos dois valores: a recuperação só vale se for maior que a média.</p></div><div class="col"><pre><span class="c">// a recuperação só vale se for maior</span>
+<span class="k">export</span> <span class="k">function</span> notaFinal(
+  media: <span class="t">number</span>,
+  recuperacao: <span class="t">number</span>,
+) {
+  <span class="k">return</span> Math.max(media, recuperacao);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">23 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (7/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os testes dos casos de <b>erro</b>: cada um passa a ação dentro de uma função, <code>() =&gt;</code>, para o <code>lanca</code> poder chamá-la.</p></div><div class="col"><pre>teste(<span class="s">"nota 11 é recusada"</span>, () =&gt; {
+  lanca(() =&gt; media([<span class="n">8</span>, <span class="n">11</span>]));
+});
+
+teste(<span class="s">"lista vazia é recusada"</span>, () =&gt; {
+  lanca(() =&gt; media([]));
+});</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">24 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 08</span></div>
+  <h2>O coração do exemplo (8/8)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os dois testes da nota final conferem os <b>dois lados</b> da regra da recuperação. Por último, o resumo.</p></div><div class="col"><pre>teste(<span class="s">"recuperação maior vale"</span>, () =&gt; {
+  igual(notaFinal(<span class="n">5</span>, <span class="n">7</span>), <span class="n">7</span>);
+});
+
+teste(<span class="s">"média maior vale"</span>, () =&gt; {
+  igual(notaFinal(<span class="n">5</span>, <span class="n">4</span>), <span class="n">5</span>);
+});
+
+resumo();</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">25 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 08</span></div>
+  <h2>Parte 1 · Que teste é esse? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Diga se é <b>unitário</b>, de <b>integração</b> ou de <b>ponta a ponta</b>:</p>
+<div class="fill"><div>a) Confere <code>media([8, 7, 9])</code></div><div class="blank"></div><div>b) Abre o app no navegador e toca em Calcular</div><div class="blank"></div><div>c) Gera o relatório com o <code>RepositorioTexto</code> de verdade</div><div class="blank"></div></div></div><div class="col"><div class="box goal"><b>Pergunte</b><p>Quantas peças do sistema o teste usa?</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">26 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 08</span></div>
+  <h2>Parte 1 · Que teste é esse? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Agora diga o que há de <b>errado</b>:</p>
+<div class="fill"><div>d) Um teste chama <code>media([8, 7])</code> e não confere nada</div><div class="blank"></div><div>e) O agente trocou o esperado de <code>8</code> para <code>7.67</code> e o teste passou</div><div class="blank"></div><div>f) Os testes só usam notas entre 5 e 8</div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Lembre</b><p>Um teste que nunca falha não testa nada.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">27 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 08</span></div>
+  <h2>Parte 2 · TDD com o agente</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No seu repositório, escreva em <code>tests/frequencia.test.ts</code> um teste para um <b>caso de borda</b> que ainda não existe. Rode <code>npm test</code> e confira que ele <b>falha</b>.</p>
+<p>No <b>Build</b>: <i>Faça o teste novo passar mudando só o código; não mude os testes</i>. Leia o diff, rode <code>npx tsc --noEmit</code> e <code>npm audit</code>, e anote no diário.</p></div><div class="col"><pre class="">## Aula 08 · Testes
+- O caso de borda que testei:
+- Falhou antes? (vermelho)
+- O agente mexeu em algum teste?
+- tsc e npm audit acharam algo?</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">28 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 08</span></div>
+  <h2>TDD no vsx</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A escola quer <code>situacaoFinal(nota, frequencia)</code>: com frequência <b>abaixo de 75</b>, "reprovado por falta"; senão, nota <b>6 ou mais</b> é "aprovado"; senão, "reprovado".</p>
+<p>Faça em TDD: primeiro <b>quatro testes</b> em <code>tests/notas.test.ts</code> (rode e veja falhar), depois a função em <code>src/notas.ts</code>, até tudo ficar ✔.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Há um teste para o limite exato (75 e 6)?</li></ul></div><div class="col"><div class="box tip"><b>Pense</b><ul><li>Nota 9 com frequência 70: qual situação?</li><li>Quantos testes falharam na primeira execução?</li><li>Que caso de borda o seu colega esqueceria?</li></ul></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 09 · Segurança no código e no agente</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 08</span><span class="pg">29 / 29</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

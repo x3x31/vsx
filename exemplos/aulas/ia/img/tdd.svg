@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e3477"/></marker>
+  </defs>
+  <rect width="540" height="340" rx="12" fill="#f6f7fd"/>
+  <!-- três etapas em triângulo -->
+  <circle cx="270" cy="92" r="62" fill="#e8202a"/>
+  <text x="270" y="86" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">1 · Vermelho</text>
+  <text x="270" y="108" text-anchor="middle" font-size="13" fill="#fff">o teste falha</text>
+  <circle cx="420" cy="242" r="62" fill="#1f9d55"/>
+  <text x="420" y="236" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">2 · Verde</text>
+  <text x="420" y="258" text-anchor="middle" font-size="13" fill="#fff">o mínimo que passa</text>
+  <circle cx="120" cy="242" r="62" fill="#4f7cff"/>
+  <text x="120" y="236" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">3 · Refatorar</text>
+  <text x="120" y="258" text-anchor="middle" font-size="13" fill="#fff">melhora, sem quebrar</text>
+  <path d="M332 104 Q 400 130 410 176" fill="none" stroke="#2e3477" stroke-width="3" marker-end="url(#s)"/>
+  <path d="M356 262 Q 270 300 184 262" fill="none" stroke="#2e3477" stroke-width="3" marker-end="url(#s)"/>
+  <path d="M128 178 Q 140 130 208 104" fill="none" stroke="#2e3477" stroke-width="3" marker-end="url(#s)"/>
+  <text x="430" y="140" font-size="13" fill="#2a2e52">escreva</text>
+  <text x="430" y="156" font-size="13" fill="#2a2e52">o código</text>
+  <text x="270" y="310" text-anchor="middle" font-size="13" fill="#2a2e52">os testes continuam verdes</text>
+  <text x="40" y="140" font-size="13" fill="#2a2e52">próximo</text>
+  <text x="40" y="156" font-size="13" fill="#2a2e52">teste</text>
+  <text x="524" y="330" text-anchor="end" fill="#868bb2" font-size="11" font-style="italic">ilustração</text>
+</svg>

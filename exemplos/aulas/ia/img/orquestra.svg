@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e3477"/></marker>
+  </defs>
+  <rect width="540" height="340" rx="12" fill="#f6f7fd"/>
+  <rect x="190" y="22" width="160" height="40" rx="8" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="270" y="48" text-anchor="middle" font-size="16" fill="#11142e">Você</text>
+  <line x1="270" y1="64" x2="270" y2="86" stroke="#2e3477" stroke-width="2.5" marker-end="url(#s)"/>
+  <rect x="150" y="90" width="240" height="58" rx="10" fill="#11142e"/>
+  <text x="270" y="114" text-anchor="middle" font-size="17" font-weight="700" fill="#ffe600">Orquestrador · Build</text>
+  <text x="270" y="135" text-anchor="middle" font-size="13" fill="#fff">divide, chama, confere</text>
+  <!-- ligações -->
+  <line x1="200" y1="150" x2="100" y2="188" stroke="#2e3477" stroke-width="2.5" marker-start="url(#s)" marker-end="url(#s)"/>
+  <line x1="270" y1="150" x2="270" y2="188" stroke="#2e3477" stroke-width="2.5" marker-start="url(#s)" marker-end="url(#s)"/>
+  <line x1="340" y1="150" x2="440" y2="188" stroke="#2e3477" stroke-width="2.5" marker-start="url(#s)" marker-end="url(#s)"/>
+  <!-- subagentes -->
+  <rect x="20" y="192" width="160" height="86" rx="10" fill="#9b5de5"/>
+  <text x="100" y="216" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">planejador</text>
+  <text x="100" y="238" text-anchor="middle" font-size="12" fill="#fff">contexto próprio</text>
+  <text x="100" y="258" text-anchor="middle" font-size="12" fill="#fff">edita só specs/</text>
+  <rect x="190" y="192" width="160" height="86" rx="10" fill="#e8202a"/>
+  <text x="270" y="216" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">implementador</text>
+  <text x="270" y="238" text-anchor="middle" font-size="12" fill="#fff">contexto próprio</text>
+  <text x="270" y="258" text-anchor="middle" font-size="12" fill="#fff">edita; npm test livre</text>
+  <rect x="360" y="192" width="160" height="86" rx="10" fill="#1f9d55"/>
+  <text x="440" y="216" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">revisor</text>
+  <text x="440" y="238" text-anchor="middle" font-size="12" fill="#fff">contexto próprio</text>
+  <text x="440" y="258" text-anchor="middle" font-size="12" fill="#fff">não edita; só lê</text>
+  <!-- arquivos -->
+  <rect x="20" y="292" width="500" height="30" rx="8" fill="#fff" stroke="#868bb2" stroke-dasharray="5 4"/>
+  <text x="270" y="312" text-anchor="middle" font-size="13" fill="#2a2e52" font-family="Consolas, Menlo, monospace">a passagem: specs/tarefas.md · git diff · relatórios</text>
+  <text x="526" y="334" text-anchor="end" fill="#868bb2" font-size="10" font-style="italic">ilustração</text>
+</svg>

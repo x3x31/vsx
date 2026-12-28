@@ -116,8 +116,9 @@ o conteúdo de src/media.ts</pre></div></div></div>
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
   <h2>Subagentes</h2>
   <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>subagente</b> é um agente que o primário chama para uma tarefa <b>à parte</b>, com um contexto próprio, e que devolve só o resultado. Assim o contexto principal não enche com a busca inteira.</p>
-<p>Dois vêm prontos: <b>General</b>, para pesquisas e tarefas de vários passos, e <b>Explore</b>, que explora o projeto <b>sem editar</b> nada, para encontrar coisas depressa. Você também pode chamar um subagente com <b>@</b> e o nome.</p></div><div class="col"><pre class="">@explore onde a média das notas
-é calculada neste projeto?</pre>
+<p>Dois vêm prontos: <b>General</b>, para pesquisas e tarefas de vários passos, e <b>Explore</b>, que explora o projeto <b>sem editar</b> nada, para encontrar coisas depressa. Para usar um, peça ao agente principal pelo nome do subagente.</p></div><div class="col"><pre class="">Use o subagente explore para
+achar onde a média das notas
+é calculada neste projeto.</pre>
 <div class="box tip"><b>Na aula 10</b><p>Você vai criar os seus próprios agentes e subagentes, cada um com uma função.</p></div></div></div></div>
   <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">12 / 29</span></div>
 </section>
@@ -136,7 +137,7 @@ o conteúdo de src/media.ts</pre></div></div></div>
 opencode</pre>
 <pre class="">/models    escolher o modelo
 Tab        alternar Build e Plan
-@explore   chamar um subagente</pre></div></div></div>
+/agents    ver e escolher agentes</pre></div></div></div>
   <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">14 / 29</span></div>
 </section>
 <section class="slide compact">
@@ -160,7 +161,7 @@ Tab        alternar Build e Plan
 <section class="slide ">
   <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 02</span></div>
   <h2>A aula em um slide (2/2)</h2>
-  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>O agente</h4> <p>· o ciclo e o OpenCode</p></div></div><div class="srow"><div class="node"><h4>Percepção</h4><p>lê pedido, arquivos e saídas</p></div><div class="node"><h4>Planejamento</h4><p>decide o próximo passo</p></div><div class="node"><h4>Execução</h4><p>chama a ferramenta</p></div></div><div class="srow"><div class="node"><h4>Build</h4><p>edita e roda</p><p>o padrão</p></div><div class="node"><h4>Plan</h4><p>planeja</p><p>não edita o projeto</p></div><div class="node"><h4>Subagentes</h4><p>General e Explore</p><p>chamados com @</p></div></div></div></div>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>O agente</h4> <p>· o ciclo e o OpenCode</p></div></div><div class="srow"><div class="node"><h4>Percepção</h4><p>lê pedido, arquivos e saídas</p></div><div class="node"><h4>Planejamento</h4><p>decide o próximo passo</p></div><div class="node"><h4>Execução</h4><p>chama a ferramenta</p></div></div><div class="srow"><div class="node"><h4>Build</h4><p>edita e roda</p><p>o padrão</p></div><div class="node"><h4>Plan</h4><p>planeja</p><p>não edita o projeto</p></div><div class="node"><h4>Subagentes</h4><p>General e Explore</p><p>pedidos pelo nome</p></div></div></div></div>
   <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">18 / 29</span></div>
 </section>
 <section class="slide ">

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 10 · Agentes especializados e orquestração · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 10 · Agentes especializados e orquestração</span>
+  <div class="bar-actions">
+    <a href="10-agentes.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 10</p>
+    <h1>Agentes especializados e orquestração</h1>
+    <div class="rule"></div>
+    <p class="sub">Agentes próprios no OpenCode, cada um com função, contexto e permissões, e os padrões para orquestrar vários deles, com comandos que viram atalhos.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>orquestra.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 10</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar por que dividir o trabalho entre <b>agentes especializados</b>.</li><li>Criar agentes no OpenCode com <b>descrição</b>, <b>modo</b>, <b>permissões</b> e <b>instruções</b>.</li><li>Usar os padrões de <b>orquestração</b>: sequência, paralelo e implementador com revisor.</li><li>Criar <b>comandos</b> que viram atalhos para pedidos repetidos.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">2 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Por que especializar</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um agente só, fazendo tudo, acumula <b>contexto</b>: a spec, o plano, o código, os testes, a revisão. A atenção se dilui (aula 3), e quem escreveu o código é quem o revisa, o que esconde os próprios erros.</p>
+<p>Um <b>agente especializado</b> tem <b>uma função</b>, <b>instruções</b> próprias, <b>permissões</b> próprias (menor privilégio, aula 5) e um <b>contexto limpo</b> a cada chamada.</p></div><div class="col"><img class="shot" src="img/orquestra.svg" alt="Você fala com o orquestrador, que chama três subagentes, planejador, implementador e revisor, cada um com contexto e permissões próprios; a passagem de trabalho é por arquivos e pelo git diff"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">3 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Um agente é um arquivo</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No OpenCode, cada agente do projeto é um arquivo Markdown em <code>.opencode/agents/</code>. O <b>nome do arquivo</b> é o nome do agente: <code>revisor.md</code> cria o agente <code>revisor</code>.</p>
+<p>O <b>cabeçalho</b> (entre as linhas <code>---</code>, no formato YAML) traz a configuração; o <b>texto</b> depois dele são as <b>instruções</b> do agente, o que ele recebe no início de cada trabalho.</p></div><div class="col"><pre>Você revisa mudanças da agenda
+escolar contra specs/spec.md, o
+AGENTS.md e docs/seguranca.md.
+Liste os problemas do mais grave
+ao menos grave, com arquivo e
+linha. Termine com APROVADO ou
+REPROVADO.</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">4 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>O cabeçalho do agente (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><ul><li><b>description</b>: o que o agente faz. É por ela que o orquestrador <b>escolhe</b> quem chamar: seja claro;</li><li><b>mode</b>: <code>primary</code> (conversa com você), <code>subagent</code> (chamado por outro agente) ou <code>all</code> (os dois).</li></ul></div><div class="col"><pre>---
+description: Revisa o diff; não edita
+mode: subagent
+steps: 8</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">5 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>O cabeçalho do agente (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><ul><li><b>steps</b>: o máximo de <b>passos</b> do modelo; no último, ele para e resume;</li><li><b>permissions</b>: as regras da aula 5, só para este agente.</li></ul>
+<p>Há também <b>model</b>, para o agente usar um modelo próprio.</p></div><div class="col"><pre>permissions:
+  - action: edit
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "*"
+    effect: deny</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">6 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Três agentes para a agenda (1/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>planejador</b> transforma a spec em plano e tarefas. Ele não edita nada, <b>menos</b> a pasta <code>specs/</code>: a última regra que combina vence. E não roda comandos.</p></div><div class="col"><pre>permissions:
+  - action: edit
+    resource: "*"
+    effect: deny
+  - action: edit
+    resource: "specs/*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: deny</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">7 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Três agentes para a agenda (2/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As <b>instruções</b> do planejador: o que ler, o que escrever e o que <b>não</b> fazer. Instruções curtas e verificáveis, como no AGENTS.md.</p></div><div class="col"><pre>Você planeja a agenda escolar.
+Leia specs/spec.md e o AGENTS.md e
+escreva specs/plano.md e
+specs/tarefas.md: tarefas pequenas,
+cada uma com a sua verificação.
+Não escreva código.</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">8 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Três agentes para a agenda (3/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>implementador</b> faz <b>uma</b> tarefa, com teste, e roda <code>npm test</code> sem perguntar. O <b>revisor</b> lê o diff, sem editar nada.</p>
+<p>Cada um tem só as permissões da <b>sua</b> função: se o revisor for enganado por uma prompt injection, ele não consegue editar nem rodar comandos perigosos.</p></div><div class="col"><pre>permissions:
+  - action: shell
+    resource: "*"
+    effect: ask
+  - action: shell
+    resource: "npm test *"
+    effect: allow
+  - action: shell
+    resource: "git push *"
+    effect: deny</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">9 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Chamar um subagente</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O agente principal chama um subagente pela ferramenta de <b>subagente</b>, numa <b>sessão filha</b>: um contexto novo, que começa vazio. Quando o filho termina, o principal recebe só o <b>relatório</b>.</p>
+<p>Você pede em português: <i>Use o subagente revisor para revisar as mudanças</i>. A <b>description</b> de cada agente ajuda o principal a escolher. A permissão <code>subagent</code> controla quem ele pode chamar.</p></div><div class="col"><div class="box goal"><b>Contexto limpo</b><p>O revisor <b>não viu</b> a conversa em que o código nasceu. Ele lê o diff com olhos novos, como um colega.</p></div>
+<div class="box tip"><b>A passagem é por arquivo</b><p>Quem precisa saber algo do anterior lê um <b>arquivo</b>: <code>specs/tarefas.md</code>, o diff, o relatório.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">10 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Padrões de orquestração</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Orquestração</b> é coordenar vários agentes para uma tarefa maior. Três padrões resolvem quase tudo:</p>
+<ul><li><b>Sequência</b>: um depois do outro, cada um usando o resultado do anterior (planejar → implementar → revisar);</li><li><b>Paralelo</b>: vários ao mesmo tempo, em partes independentes (explorar três pastas de uma vez);</li><li><b>Implementador e revisor</b>: um faz, o outro confere, e volta até aprovar, com um <b>limite</b> de voltas.</li></ul></div><div class="col"><div class="box fora"><b>Mais agentes, mais custo</b><p>Cada agente gasta tokens e tempo, e cada passagem pode perder informação. Comece com <b>um</b> agente; divida quando houver um motivo.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">11 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>O orquestrador</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>orquestrador</b> é o agente principal que divide o trabalho, chama os subagentes, <b>confere</b> o que voltou e decide o próximo passo. No OpenCode, pode ser o próprio <b>Build</b>, com um pedido como:</p>
+<p><i>Para a T2 de @specs/tarefas.md: use o implementador; depois o revisor; se reprovar, volte ao implementador com a nota, até 3 vezes.</i></p>
+<p>Você continua sendo o <b>último revisor</b>: lê o relatório final e o diff.</p></div><div class="col"><div class="box goal"><b>O ciclo do exemplo</b><ol><li><b>Planejador</b>: spec → tarefas</li><li>Para cada tarefa: <b>implementador</b> → <b>revisor</b></li><li>Reprovou? Volta com a <b>nota</b></li><li>Aprovou, ou chegou ao <b>limite</b>: próxima</li></ol></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">12 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Comandos</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um <b>comando</b> é um pedido salvo, que vira atalho: o arquivo <code>revisar.md</code>, na pasta <code>.opencode/commands/</code>, cria o comando <code>/revisar</code>. O texto é o <b>modelo</b> do pedido.</p>
+<p><code>$ARGUMENTS</code> vira o que você digitar depois do comando. <code>agent</code> escolhe o agente; <code>subagent: true</code> roda numa sessão filha. Com <code>!</code> e crases, a <b>saída de um comando</b> entra no pedido: aqui, o <code>git diff</code>.</p></div><div class="col"><pre>---
+description: Revisão com o revisor
+agent: revisor
+subagent: true
+---
+Revise as mudanças abaixo.
+Foco: $ARGUMENTS
+
+!`git diff`</pre>
+<pre class="">/revisar segurança do login</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">13 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 10</span></div>
+  <h2>Cuidados com comandos e agentes</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <code>!</code> dos comandos roda <b>na hora</b>, <b>fora</b> das permissões do agente: só use com comandos de <b>leitura</b>, como <code>git diff</code> e <code>git status</code>.</p>
+<p>Os arquivos de <code>.opencode/</code> vão para o <b>Git</b>: a equipe inteira usa os mesmos agentes. Revise-os como código: uma linha a mais nas instruções muda o comportamento de todos.</p></div><div class="col"><div class="box fora"><b>Nunca num comando</b><ul><li><code>!</code> com algo que apaga, instala ou envia</li><li>Segredos nas instruções de um agente</li><li>Permissões amplas "para não perguntar"</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">14 / 28</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 10</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Agente especializado</b></td><td>uma função, instruções e permissões próprias</td></tr><tr><td><b>Cabeçalho YAML</b></td><td>a configuração entre as linhas <code>---</code></td></tr><tr><td><b>description</b></td><td>o que o agente faz; guia a escolha do orquestrador</td></tr><tr><td><b>mode</b></td><td><code>primary</code>, <code>subagent</code> ou <code>all</code></td></tr><tr><td><b>steps</b></td><td>o máximo de passos do modelo</td></tr><tr><td><b>Sessão filha</b></td><td>o contexto novo em que um subagente trabalha</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">15 / 28</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 10</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Orquestração</b></td><td>coordenar vários agentes numa tarefa</td></tr><tr><td><b>Orquestrador</b></td><td>o agente que divide, chama e confere</td></tr><tr><td><b>Sequência / paralelo</b></td><td>um depois do outro / ao mesmo tempo</td></tr><tr><td><b>Implementador e revisor</b></td><td>um faz, outro confere, até aprovar</td></tr><tr><td><b>Comando</b></td><td>pedido salvo que vira atalho: <code>/revisar</code></td></tr><tr><td><b>$ARGUMENTS</b></td><td>o que você digita depois do comando</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">16 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 10</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Agentes especializados</h4></div></div><div class="srow"><div class="node"><h4>Por quê</h4><p>contexto limpo</p><p>menor privilégio</p></div><div class="node"><h4>Arquivo</h4><p>.opencode/agents/nome.md</p><p>cabeçalho + instruções</p></div><div class="node"><h4>Cabeçalho</h4><p>description, mode</p><p>steps, permissions</p></div></div><div class="srow"><div class="node"><h4>Planejador</h4><p>só specs/</p></div><div class="node"><h4>Implementador</h4><p>uma tarefa</p><p>npm test livre</p></div><div class="node"><h4>Revisor</h4><p>só lê</p><p>aprova ou reprova</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">17 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 10</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Orquestração e comandos</h4></div></div><div class="srow"><div class="node"><h4>Sequência</h4><p>um após o outro</p></div><div class="node"><h4>Paralelo</h4><p>partes independentes</p></div><div class="node"><h4>Implementador e revisor</h4><p>volta até aprovar</p><p>com limite</p></div></div><div class="srow"><div class="node"><h4>Passagem</h4><p>por arquivos</p><p>não pela conversa</p></div><div class="node"><h4>Comando</h4><p>.opencode/commands</p><p>$ARGUMENTS</p></div><div class="node"><h4>Cuidado</h4><p>! roda fora das permissões</p><p>só leitura</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">18 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 10</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula10</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Plano: 2 tarefas
+✘ T1 média: falta o teste
+✔ T1 média (código + teste)
+✘ T2 situação: falta o teste
+✔ T2 situação (código + teste)</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">19 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma <b>simulação</b> da orquestração. O planejador transforma cada requisito numa tarefa numerada: <code>T1 média</code>, <code>T2 situação</code>.</p></div><div class="col"><pre><span class="c">// planejador: a spec vira tarefas</span>
+<span class="k">function</span> planejador(spec: <span class="t">string</span>[]) {
+  <span class="k">return</span> spec.map(
+    (req, i) =&gt; <span class="s">`T${i + 1} ${req}`</span>,
+  );
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">20 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O implementador recebe a tarefa e a <b>nota</b> do revisor. Na simulação, a primeira entrega sempre vem sem teste, um erro comum de agentes.</p></div><div class="col"><pre><span class="c">// implementador: recebe a tarefa e a</span>
+<span class="c">// nota da revisão anterior, se houver</span>
+<span class="k">function</span> implementador(
+  tarefa: <span class="t">string</span>,
+  nota: <span class="t">string</span>,
+) {
+  <span class="c">// simulação: na 1ª vez, sem teste</span>
+  <span class="k">return</span> nota === <span class="s">""</span>
+    ? <span class="s">`${tarefa} (código)`</span>
+    : <span class="s">`${tarefa} (código + teste)`</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">21 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O revisor só vê a <b>entrega</b>: não sabe nada da conversa. Devolve <code>""</code> para aprovar ou o motivo da reprovação.</p></div><div class="col"><pre><span class="c">// revisor: só lê a entrega</span>
+<span class="c">// ("" quer dizer aprovado)</span>
+<span class="k">function</span> revisor(entrega: <span class="t">string</span>) {
+  <span class="k">return</span> entrega.includes(<span class="s">"teste"</span>)
+    ? <span class="s">""</span>
+    : <span class="s">"falta o teste"</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">22 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O orquestrador começa pelo <b>planejador</b> e mostra quantas tarefas vieram. O <code>LIMITE</code> garante que nenhuma tarefa fica em volta para sempre.</p></div><div class="col"><pre><span class="c">// orquestrador: chama, confere, repete</span>
+<span class="k">const</span> spec = [<span class="s">"média"</span>, <span class="s">"situação"</span>];
+<span class="k">const</span> tarefas = planejador(spec);
+<span class="k">const</span> n = tarefas.length;
+console.log(<span class="s">`Plano: ${n} tarefas`</span>);
+
+<span class="k">const</span> LIMITE = <span class="n">3</span>; <span class="c">// voltas por tarefa</span></pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">23 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 10</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para cada tarefa (<code>for</code> de fora), até 3 voltas: implementa, revisa e, se reprovar, <b>volta com a nota</b>. Aprovou: <code>break</code>.</p></div><div class="col"><pre>  <span class="k">let</span> nota = <span class="s">""</span>;
+  <span class="k">for</span> (<span class="k">let</span> v = <span class="n">1</span>; v &lt;= LIMITE; v++) {
+    <span class="k">const</span> entrega =
+      implementador(tarefa, nota);
+    nota = revisor(entrega);
+    <span class="k">if</span> (nota === <span class="s">""</span>) {
+      console.log(<span class="s">`✔ ${entrega}`</span>);
+      <span class="k">break</span>;
+    }
+    console.log(<span class="s">`✘ ${tarefa}: ${nota}`</span>);
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">24 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 10</span></div>
+  <h2>Parte 1 · Que agente ou padrão? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Diga o agente (planejador, implementador ou revisor) ou o padrão de orquestração:</p>
+<div class="fill"><div>a) Ler o diff e listar problemas, sem editar</div><div class="blank"></div><div>b) Procurar, ao mesmo tempo, usos de <code>media</code> em <code>src/</code>, <code>tests/</code> e <code>docs/</code></div><div class="blank"></div><div>c) Escrever <code>specs/tarefas.md</code> a partir da spec</div><div class="blank"></div></div></div><div class="col"><div class="box goal"><b>Pergunte</b><ul><li>Ele precisa <b>editar</b>?</li><li>As partes <b>dependem</b> uma da outra?</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">25 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 10</span></div>
+  <h2>Parte 1 · Que agente ou padrão? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue:</p>
+<div class="fill"><div>d) Fazer a T3 e rodar <code>npm test</code></div><div class="blank"></div><div>e) O revisor reprova, o implementador corrige, até aprovar</div><div class="blank"></div><div>f) Qual permissão falta ao revisor do exemplo para ele ver o histórico com <code>git log</code>?</div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Atenção</b><p>Em <b>f)</b>, lembre: a <b>última</b> regra que combina vence.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">26 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 10</span></div>
+  <h2>Parte 2 · Os agentes do seu projeto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No seu repositório, crie os três agentes e o comando <code>revisar</code>, a partir do exemplo, nas mesmas pastas. Faça o commit.</p>
+<p>No OpenCode, peça ao Build: <i>Use o implementador para a próxima tarefa de @specs/tarefas.md</i>. Depois rode <code>/revisar</code>. Anote no diário o que o revisor apontou.</p></div><div class="col"><pre class="">## Aula 10 · Agentes
+- O implementador fez a tarefa?
+- O revisor aprovou? O que apontou?
+- Algum agente pediu permissão
+  que não devia?</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">27 / 28</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 10</span></div>
+  <h2>O agente de segurança</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie o agente <code>seguranca</code>: um <b>subagente</b> que revisa o diff contra <code>docs/seguranca.md</code> (aula 9), <b>sem editar</b> e sem rodar comandos, exceto <code>git diff</code>.</p>
+<p>Crie o comando <code>/seguranca</code>, que o chama com o diff. No exemplo do vsx, acrescente ao orquestrador a função <code>seguranca</code>, chamada <b>depois</b> do revisor.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>A <b>description</b> diz claramente quando chamá-lo?</li></ul></div><div class="col"><div class="box tip"><b>Pense</b><ul><li>Que permissões ele precisa, em que <b>ordem</b>?</li><li>O que ele deve procurar? Use a lista da aula 9.</li><li>Se ele reprovar, quem corrige?</li></ul></div>
+<div class="box goal"><b>Fim da disciplina</b><p>Esta foi a última aula de Engenharia de Software com IA.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 10</span><span class="pg">28 / 28</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

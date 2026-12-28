@@ -2740,6 +2740,79 @@
           "roda": "sim",
           "page": "aulas/ia/06-spec.html",
           "pdf": "aulas/ia/06-spec.pdf"
+        },
+        {
+          "name": "Aula 07 · Desenvolvimento incremental, clean code e SOLID",
+          "about": "Passos pequenos e conferidos, código que pessoas e agentes entendem e os cinco princípios SOLID, numa refatoração que muda a estrutura sem mudar o resultado.",
+          "path": "aulas/ia/07-clean-code",
+          "folder": "IAAula07",
+          "open": "main.ts",
+          "files": [
+            "antes.ts",
+            "banco/agenda.sql",
+            "main.ts",
+            "src/notas.ts",
+            "src/relatorio.ts",
+            "src/repositorio.ts"
+          ],
+          "aula": 7,
+          "roda": "sim",
+          "page": "aulas/ia/07-clean-code.html",
+          "pdf": "aulas/ia/07-clean-code.pdf"
+        },
+        {
+          "name": "Aula 08 · Testes, TDD, análise estática e auditoria",
+          "about": "O teste como verificação objetiva do trabalho do agente, o ciclo vermelho, verde e refatorar, e as ferramentas que acham erros sem rodar o programa.",
+          "path": "aulas/ia/08-testes",
+          "folder": "IAAula08",
+          "open": "tests/notas.test.ts",
+          "files": [
+            "src/notas.ts",
+            "tests/mini.ts",
+            "tests/notas.test.ts",
+            "tsconfig.json"
+          ],
+          "aula": 8,
+          "roda": "sim",
+          "page": "aulas/ia/08-testes.html",
+          "pdf": "aulas/ia/08-testes.pdf"
+        },
+        {
+          "name": "Aula 09 · Segurança no código e no agente",
+          "about": "Segredos fora do código, SQL injection, XSS e dados pessoais pela LGPD, e o ataque próprio dos agentes, a prompt injection.",
+          "path": "aulas/ia/09-seguranca",
+          "folder": "IAAula09",
+          "open": "main.ts",
+          "files": [
+            "docs/seguranca.md",
+            "main.ts",
+            "src/html.ts",
+            "src/lgpd.ts",
+            "src/segredos.ts",
+            "src/sql.ts"
+          ],
+          "aula": 9,
+          "roda": "sim",
+          "page": "aulas/ia/09-seguranca.html",
+          "pdf": "aulas/ia/09-seguranca.pdf"
+        },
+        {
+          "name": "Aula 10 · Agentes especializados e orquestração",
+          "about": "Agentes próprios no OpenCode, cada um com função, contexto e permissões, e os padrões para orquestrar vários deles, com comandos que viram atalhos.",
+          "path": "aulas/ia/10-agentes",
+          "folder": "IAAula10",
+          "open": "orquestra.ts",
+          "files": [
+            ".opencode/agents/implementador.md",
+            ".opencode/agents/planejador.md",
+            ".opencode/agents/revisor.md",
+            ".opencode/commands/revisar.md",
+            "orquestra.ts"
+          ],
+          "aula": 10,
+          "roda": "sim",
+          "page": "aulas/ia/10-agentes.html",
+          "pdf": "aulas/ia/10-agentes.pdf"
         }
       ]
     }
