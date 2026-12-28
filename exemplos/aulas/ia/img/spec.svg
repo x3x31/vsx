@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+  <rect width="560" height="340" rx="10" fill="#1e1f29"/>
+  <path d="M0 10a10 10 0 0 1 10-10h540a10 10 0 0 1 10 10v20H0z" fill="#11142e"/>
+  <circle cx="16" cy="15" r="5" fill="#ff5f57"/><circle cx="32" cy="15" r="5" fill="#febc2e"/><circle cx="48" cy="15" r="5" fill="#28c840"/>
+  <text x="280" y="19" text-anchor="middle" fill="#c8c8d8" font-size="11">Editor · agenda-escolar</text>
+  <!-- explorador -->
+  <rect x="0" y="30" width="138" height="310" fill="#191a23"/>
+  <text x="12" y="50" fill="#8f93a8" font-size="10" font-weight="700">ARQUIVOS</text>
+  <g fill="#e6e6f0">
+    <text x="12" y="72">▾ specs</text>
+    <rect x="4" y="80" width="130" height="20" fill="#2c2f45"/><text x="28" y="94" fill="#ffe600">spec.md</text>
+    <text x="28" y="116">plano.md</text><text x="28" y="138">tarefas.md</text>
+    <text x="12" y="160">▸ src</text><text x="12" y="182">▸ tests</text><text x="12" y="204">AGENTS.md</text>
+  </g>
+  <text x="12" y="236" fill="#8f93a8" font-size="10.5">1. Spec: o quê</text>
+  <text x="12" y="254" fill="#8f93a8" font-size="10.5">2. Plano: como</text>
+  <text x="12" y="272" fill="#8f93a8" font-size="10.5">3. Tarefas: passos</text>
+  <text x="12" y="290" fill="#8f93a8" font-size="10.5">4. Agente implementa</text>
+  <text x="12" y="308" fill="#8f93a8" font-size="10.5">5. Você confere</text>
+  <!-- aba -->
+  <rect x="138" y="30" width="422" height="28" fill="#191a23"/>
+  <rect x="138" y="30" width="90" height="28" fill="#1e1f29"/><rect x="138" y="56" width="90" height="2" fill="#ffe600"/>
+  <text x="152" y="48" fill="#e6e6f0">spec.md</text>
+  <!-- conteúdo -->
+  <g font-family="Consolas, Menlo, monospace" font-size="13">
+    <text x="154" y="84" fill="#ff79c6" font-weight="700"># Média do aluno</text>
+    <text x="154" y="110" fill="#f8f8f2">Calcula a média das notas de 0 a 10.</text>
+    <text x="154" y="136" fill="#ff79c6" font-weight="700">## Critérios de aceitação</text>
+    <text x="154" y="160"><tspan fill="#bd93f9">- Dado</tspan><tspan fill="#f8f8f2">&#160;notas 8, 7 e 9,</tspan></text>
+    <text x="154" y="180"><tspan fill="#bd93f9">&#160;&#160;quando</tspan><tspan fill="#f8f8f2">&#160;calcular,</tspan></text>
+    <text x="154" y="200"><tspan fill="#bd93f9">&#160;&#160;então</tspan><tspan fill="#f8f8f2">&#160;a média é 8,0.</tspan></text>
+    <text x="154" y="226"><tspan fill="#bd93f9">- Dado</tspan><tspan fill="#f8f8f2">&#160;uma nota 11,</tspan></text>
+    <text x="154" y="246"><tspan fill="#bd93f9">&#160;&#160;quando</tspan><tspan fill="#f8f8f2">&#160;calcular,</tspan></text>
+    <text x="154" y="266"><tspan fill="#bd93f9">&#160;&#160;então</tspan><tspan fill="#f8f8f2">&#160;recusa: nota inválida.</tspan></text>
+  </g>
+  <!-- painel do agente -->
+  <rect x="154" y="280" width="392" height="28" rx="6" fill="#2c2f45" stroke="#e8202a"/>
+  <text x="166" y="298" fill="#e6e6f0" font-size="11.5">Agente: "Li a spec. Proponho o plano em specs/plano.md."</text>
+  <text x="550" y="330" text-anchor="end" fill="#8f93a8" font-size="10" font-style="italic">ilustração</text>
+</svg>

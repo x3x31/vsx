@@ -2635,6 +2635,28 @@
           "pdf": "aulas/css/26-bootstrap.pdf"
         }
       ]
+    },
+    {
+      "id": "ia",
+      "name": "TypeScript · IA",
+      "ext": "ts",
+      "discipline": "Engenharia de Software com IA",
+      "items": [
+        {
+          "name": "Aula 01 · A evolução do desenvolvimento de software",
+          "about": "Do high-code ao loop engineering, dez estilos de criar software e a pergunta que atravessa todos eles, quem escreve e quem confere.",
+          "path": "aulas/ia/01-evolucao",
+          "folder": "IAAula01",
+          "open": "media.ts",
+          "files": [
+            "media.ts"
+          ],
+          "aula": 1,
+          "roda": "sim",
+          "page": "aulas/ia/01-evolucao.html",
+          "pdf": "aulas/ia/01-evolucao.pdf"
+        }
+      ]
     }
   ]
 }

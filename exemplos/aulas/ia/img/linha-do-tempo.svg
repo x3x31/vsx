@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="eixo" x1="0" x2="1">
+      <stop offset="0" stop-color="#4f7cff"/>
+      <stop offset="0.42" stop-color="#4f7cff"/>
+      <stop offset="0.5" stop-color="#9b5de5"/>
+      <stop offset="0.6" stop-color="#9b5de5"/>
+      <stop offset="0.68" stop-color="#e8202a"/>
+      <stop offset="1" stop-color="#e8202a"/>
+    </linearGradient>
+    <filter id="sombra" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#11142e" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <!-- faixas das eras -->
+  <rect x="20" y="168" width="400" height="44" rx="22" fill="#4f7cff" opacity="0.08"/>
+  <rect x="428" y="168" width="188" height="44" rx="22" fill="#9b5de5" opacity="0.10"/>
+  <rect x="624" y="168" width="356" height="44" rx="22" fill="#e8202a" opacity="0.08"/>
+  <text x="220" y="364" text-anchor="middle" font-size="15" font-weight="700" fill="#4f7cff">ANTES DA IA · a pessoa ou a ferramenta escreve</text>
+  <text x="522" y="364" text-anchor="middle" font-size="15" font-weight="700" fill="#9b5de5">IA AJUDA</text>
+  <text x="802" y="364" text-anchor="middle" font-size="15" font-weight="700" fill="#e8202a">AGENTES · a pessoa dirige e confere</text>
+
+  <!-- eixo -->
+  <line x1="40" y1="190" x2="960" y2="190" stroke="url(#eixo)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M955 180 L975 190 L955 200 Z" fill="#e8202a"/>
+
+  <!-- 1 High-code (em cima) -->
+  <line x1="70" y1="176" x2="70" y2="112" stroke="#4f7cff" stroke-width="2"/>
+  <rect x="10" y="40" width="120" height="72" rx="10" fill="#fff" stroke="#4f7cff" stroke-width="2" filter="url(#sombra)"/>
+  <text x="70" y="70" text-anchor="middle" font-size="17" font-weight="700" fill="#11142e">High-code</text>
+  <text x="70" y="94" text-anchor="middle" font-size="15" fill="#4f7cff">anos 1950</text>
+  <circle cx="70" cy="190" r="15" fill="#4f7cff"/><text x="70" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">1</text>
+
+  <!-- 2 RAD (embaixo) -->
+  <line x1="168" y1="204" x2="168" y2="250" stroke="#4f7cff" stroke-width="2"/>
+  <rect x="108" y="250" width="120" height="72" rx="10" fill="#fff" stroke="#4f7cff" stroke-width="2" filter="url(#sombra)"/>
+  <text x="168" y="280" text-anchor="middle" font-size="17" font-weight="700" fill="#11142e">RAD</text>
+  <text x="168" y="304" text-anchor="middle" font-size="15" fill="#4f7cff">anos 1990</text>
+  <circle cx="168" cy="190" r="15" fill="#4f7cff"/><text x="168" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">2</text>
+
+  <!-- 3 Low-code (em cima) -->
+  <line x1="266" y1="176" x2="266" y2="112" stroke="#4f7cff" stroke-width="2"/>
+  <rect x="206" y="40" width="120" height="72" rx="10" fill="#fff" stroke="#4f7cff" stroke-width="2" filter="url(#sombra)"/>
+  <text x="266" y="70" text-anchor="middle" font-size="17" font-weight="700" fill="#11142e">Low-code</text>
+  <text x="266" y="94" text-anchor="middle" font-size="15" fill="#4f7cff">2014</text>
+  <circle cx="266" cy="190" r="15" fill="#4f7cff"/><text x="266" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">3</text>
+
+  <!-- 4 No-code (embaixo) -->
+  <line x1="364" y1="204" x2="364" y2="250" stroke="#4f7cff" stroke-width="2"/>
+  <rect x="304" y="250" width="120" height="72" rx="10" fill="#fff" stroke="#4f7cff" stroke-width="2" filter="url(#sombra)"/>
+  <text x="364" y="280" text-anchor="middle" font-size="17" font-weight="700" fill="#11142e">No-code</text>
+  <text x="364" y="304" text-anchor="middle" font-size="15" fill="#4f7cff">anos 2010</text>
+  <circle cx="364" cy="190" r="15" fill="#4f7cff"/><text x="364" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">4</text>
+
+  <!-- 5 Assistida (em cima) -->
+  <line x1="472" y1="176" x2="472" y2="112" stroke="#9b5de5" stroke-width="2"/>
+  <rect x="404" y="40" width="136" height="72" rx="10" fill="#fff" stroke="#9b5de5" stroke-width="2" filter="url(#sombra)"/>
+  <text x="472" y="70" text-anchor="middle" font-size="17" font-weight="700" fill="#11142e">Assistida por IA</text>
+  <text x="472" y="94" text-anchor="middle" font-size="15" fill="#9b5de5">2021</text>
+  <circle cx="472" cy="190" r="15" fill="#9b5de5"/><text x="472" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">5</text>
+
+  <!-- 6 Por conversa (embaixo) -->
+  <line x1="570" y1="204" x2="570" y2="250" stroke="#9b5de5" stroke-width="2"/>
+  <rect x="506" y="250" width="128" height="72" rx="10" fill="#fff" stroke="#9b5de5" stroke-width="2" filter="url(#sombra)"/>
+  <text x="570" y="280" text-anchor="middle" font-size="17" font-weight="700" fill="#11142e">Por conversa</text>
+  <text x="570" y="304" text-anchor="middle" font-size="15" fill="#9b5de5">2022</text>
+  <circle cx="570" cy="190" r="15" fill="#9b5de5"/><text x="570" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">6</text>
+
+  <!-- 7 Vibe coding (em cima, alerta) -->
+  <line x1="668" y1="176" x2="668" y2="112" stroke="#f5a524" stroke-width="2" stroke-dasharray="5 4"/>
+  <rect x="606" y="40" width="124" height="72" rx="10" fill="#fff8e6" stroke="#f5a524" stroke-width="2.5" stroke-dasharray="7 4" filter="url(#sombra)"/>
+  <text x="668" y="70" text-anchor="middle" font-size="17" font-weight="700" fill="#11142e">Vibe coding</text>
+  <text x="668" y="94" text-anchor="middle" font-size="15" fill="#b7791f">2025 · alerta</text>
+  <circle cx="668" cy="190" r="15" fill="#f5a524"/><text x="668" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#11142e">7</text>
+
+  <!-- 8 Agentic coding (embaixo) -->
+  <line x1="766" y1="204" x2="766" y2="250" stroke="#e8202a" stroke-width="2"/>
+  <rect x="700" y="250" width="132" height="72" rx="10" fill="#fff" stroke="#e8202a" stroke-width="2" filter="url(#sombra)"/>
+  <text x="766" y="280" text-anchor="middle" font-size="17" font-weight="700" fill="#11142e">Agentic coding</text>
+  <text x="766" y="304" text-anchor="middle" font-size="15" fill="#e8202a">2025</text>
+  <circle cx="766" cy="190" r="15" fill="#e8202a"/><text x="766" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">8</text>
+
+  <!-- 9 Spec-driven (em cima) -->
+  <line x1="864" y1="176" x2="864" y2="112" stroke="#e8202a" stroke-width="2"/>
+  <rect x="802" y="40" width="124" height="72" rx="10" fill="#fff" stroke="#e8202a" stroke-width="2" filter="url(#sombra)"/>
+  <text x="864" y="70" text-anchor="middle" font-size="17" font-weight="700" fill="#11142e">Spec-driven</text>
+  <text x="864" y="94" text-anchor="middle" font-size="15" fill="#e8202a">2025</text>
+  <circle cx="864" cy="190" r="15" fill="#e8202a"/><text x="864" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">9</text>
+
+  <!-- 10 Loop engineering (embaixo) -->
+  <line x1="930" y1="204" x2="930" y2="250" stroke="#e8202a" stroke-width="2"/>
+  <rect x="846" y="250" width="150" height="72" rx="10" fill="#11142e" stroke="#e8202a" stroke-width="2" filter="url(#sombra)"/>
+  <text x="921" y="280" text-anchor="middle" font-size="16" font-weight="700" fill="#ffe600">Loop engineering</text>
+  <text x="921" y="304" text-anchor="middle" font-size="15" fill="#fff">2026 · o mais novo</text>
+  <circle cx="930" cy="190" r="15" fill="#11142e" stroke="#ffe600" stroke-width="2.5"/><text x="930" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#ffe600">10</text>
+</svg>

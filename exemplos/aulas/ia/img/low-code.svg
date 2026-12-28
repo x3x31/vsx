@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" font-family="Segoe UI, Arial, sans-serif" font-size="11">
+  <rect width="560" height="340" rx="10" fill="#f3f2f1" stroke="#c8c6c4"/>
+  <path d="M0 10a10 10 0 0 1 10-10h540a10 10 0 0 1 10 10v22H0z" fill="#3c3f78"/>
+  <text x="14" y="21" fill="#fff" font-weight="700" font-size="12">Plataforma low-code · App de notas</text>
+  <text x="546" y="21" text-anchor="end" fill="#dcdcf0">▶ Visualizar  ·  Publicar</text>
+  <!-- barra de fórmula -->
+  <rect x="8" y="40" width="544" height="30" rx="4" fill="#fff" stroke="#c8c6c4"/>
+  <rect x="12" y="44" width="60" height="22" rx="3" fill="#f3f2f1" stroke="#c8c6c4"/><text x="20" y="59">Text ▾</text>
+  <text x="82" y="60" font-style="italic" font-weight="700" fill="#3c3f78" font-size="13">fx</text>
+  <text x="104" y="60" font-family="Consolas, monospace" font-size="10.5" fill="#201f1e">= Text((Value(Nota1.Text)+Value(Nota2.Text)+Value(Nota3.Text))/3,"0.0")</text>
+  <!-- árvore de controles -->
+  <rect x="8" y="78" width="120" height="254" rx="4" fill="#fff" stroke="#c8c6c4"/>
+  <text x="16" y="96" font-weight="700">Controles</text>
+  <g font-size="11"><text x="16" y="118">▾ Tela1</text><text x="30" y="138">▭ Nota1</text><text x="30" y="158">▭ Nota2</text><text x="30" y="178">▭ Nota3</text>
+    <rect x="24" y="186" width="98" height="18" fill="#e1dfdd"/><text x="30" y="199" font-weight="700">A  Media</text><text x="30" y="218">⏹ Salvar</text></g>
+  <rect x="16" y="246" width="104" height="76" rx="4" fill="#f3f2f1"/>
+  <text x="22" y="264" font-weight="700" font-size="10">+ Inserir</text>
+  <g font-size="10" fill="#323130"><text x="22" y="282">▭ Caixa de texto</text><text x="22" y="298">A Rótulo</text><text x="22" y="314">⏹ Botão</text></g>
+  <!-- tela do app -->
+  <rect x="140" y="78" width="250" height="254" rx="4" fill="#e1dfdd"/>
+  <rect x="200" y="88" width="130" height="236" rx="14" fill="#fff" stroke="#8a8886"/>
+  <rect x="200" y="88" width="130" height="30" rx="14" fill="#3c3f78"/><rect x="200" y="104" width="130" height="14" fill="#3c3f78"/>
+  <text x="265" y="108" text-anchor="middle" fill="#fff" font-weight="700">Notas</text>
+  <g font-size="10"><text x="212" y="138">Nota 1</text><rect x="212" y="142" width="106" height="20" rx="3" fill="#fff" stroke="#8a8886"/><text x="218" y="156">8</text>
+    <text x="212" y="178">Nota 2</text><rect x="212" y="182" width="106" height="20" rx="3" fill="#fff" stroke="#8a8886"/><text x="218" y="196">7</text>
+    <text x="212" y="218">Nota 3</text><rect x="212" y="222" width="106" height="20" rx="3" fill="#fff" stroke="#8a8886"/><text x="218" y="236">9</text></g>
+  <rect x="210" y="252" width="110" height="28" rx="3" fill="none" stroke="#3c3f78" stroke-width="2" stroke-dasharray="4 2"/>
+  <text x="265" y="271" text-anchor="middle" font-size="13" font-weight="700">Média 8,0</text>
+  <rect x="226" y="290" width="78" height="22" rx="4" fill="#3c3f78"/><text x="265" y="305" text-anchor="middle" fill="#fff">Salvar</text>
+  <!-- propriedades -->
+  <rect x="400" y="78" width="152" height="254" rx="4" fill="#fff" stroke="#c8c6c4"/>
+  <text x="410" y="96" font-weight="700">Media · Propriedades</text>
+  <g font-size="10.5">
+    <text x="410" y="122" fill="#605e5c">Text</text><rect x="410" y="128" width="132" height="20" rx="3" fill="#f3f2f1"/><text x="416" y="142" font-family="Consolas, monospace" font-size="10">fx Text(...)</text>
+    <text x="410" y="170" fill="#605e5c">Tamanho da fonte</text><rect x="410" y="176" width="132" height="20" rx="3" fill="#f3f2f1"/><text x="416" y="190">16</text>
+    <text x="410" y="218" fill="#605e5c">Visível</text><rect x="410" y="224" width="34" height="18" rx="9" fill="#3c3f78"/><circle cx="435" cy="233" r="7" fill="#fff"/>
+  </g>
+  <text x="410" y="290" font-size="10" fill="#605e5c">Blocos prontos +</text>
+  <text x="410" y="304" font-size="10" fill="#605e5c">uma fórmula curta</text>
+  <text x="548" y="330" text-anchor="end" fill="#605e5c" font-size="10" font-style="italic">ilustração</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" font-family="Consolas, Menlo, monospace" font-size="12.5">
+  <rect width="560" height="340" rx="10" fill="#0f1020"/>
+  <path d="M0 10a10 10 0 0 1 10-10h540a10 10 0 0 1 10 10v20H0z" fill="#1b1d33"/>
+  <circle cx="16" cy="15" r="5" fill="#ff5f57"/><circle cx="32" cy="15" r="5" fill="#febc2e"/><circle cx="48" cy="15" r="5" fill="#28c840"/>
+  <text x="280" y="19" text-anchor="middle" fill="#c8c8d8" font-size="11" font-family="Segoe UI, Arial, sans-serif">Terminal · loop do agente</text>
+  <text x="14" y="54" fill="#ffe600">$</text><text x="30" y="54" fill="#f8f8f2">./loop.sh</text>
+  <text x="30" y="76" fill="#8f93a8">objetivo: todas as tarefas de specs/tarefas.md</text>
+  <text x="30" y="94" fill="#8f93a8">parada:&#160;&#160;&#160;testes verdes · no máximo 5 voltas</text>
+  <!-- volta 1 -->
+  <rect x="14" y="106" width="532" height="54" rx="6" fill="#1b1d33"/>
+  <text x="26" y="126" fill="#ffe600" font-weight="700">volta 1/5</text><text x="120" y="126" fill="#f8f8f2">tarefa 3 · validar notas de 0 a 10</text>
+  <text x="26" y="148" fill="#f8f8f2">npm test</text><text x="120" y="148" fill="#ff5555">✘ 1 teste falhou: aceita nota 11</text>
+  <!-- volta 2 -->
+  <rect x="14" y="168" width="532" height="54" rx="6" fill="#1b1d33"/>
+  <text x="26" y="188" fill="#ffe600" font-weight="700">volta 2/5</text><text x="120" y="188" fill="#f8f8f2">corrige a validação com o erro do teste</text>
+  <text x="26" y="210" fill="#f8f8f2">npm test</text><text x="120" y="210" fill="#50fa7b">✔ 4 testes passaram</text>
+  <!-- parada -->
+  <rect x="14" y="232" width="532" height="58" rx="6" fill="none" stroke="#50fa7b"/>
+  <text x="26" y="254" fill="#50fa7b" font-weight="700">PARADA ✔</text><text x="120" y="254" fill="#f8f8f2">condição atingida na volta 2</text>
+  <text x="26" y="276" fill="#8f93a8">progresso salvo em specs/progresso.md</text>
+  <text x="14" y="312" fill="#f8f8f2">→ agora a pessoa revisa o diff antes de aceitar</text>
+  <text x="546" y="330" text-anchor="end" fill="#8f93a8" font-size="10" font-style="italic" font-family="Segoe UI, Arial, sans-serif">ilustração</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+  <rect width="560" height="340" rx="10" fill="#fff" stroke="#dcdce4"/>
+  <path d="M0 10a10 10 0 0 1 10-10h540a10 10 0 0 1 10 10v22H0z" fill="#f4f4f8"/>
+  <line x1="0" y1="32" x2="560" y2="32" stroke="#dcdce4"/>
+  <text x="280" y="21" text-anchor="middle" fill="#3a3a4a" font-weight="700">Chat com IA · nova conversa</text>
+  <!-- pedido da pessoa -->
+  <rect x="196" y="44" width="350" height="56" rx="14" fill="#ececf3"/>
+  <text x="212" y="66" fill="#1f1f2b">Faça uma função em TypeScript que calcula a</text>
+  <text x="212" y="86" fill="#1f1f2b">média das notas e recusa notas fora de 0 a 10.</text>
+  <!-- resposta -->
+  <circle cx="26" cy="124" r="12" fill="#10a37f"/><text x="26" y="128" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">IA</text>
+  <text x="46" y="128" fill="#1f1f2b">Claro! Aqui está a função:</text>
+  <rect x="46" y="140" width="460" height="130" rx="8" fill="#1e1f29"/>
+  <rect x="46" y="140" width="460" height="24" rx="8" fill="#2c2f45"/><rect x="46" y="156" width="460" height="8" fill="#2c2f45"/>
+  <text x="58" y="156" fill="#c8c8d8" font-size="11">typescript</text>
+  <rect x="430" y="145" width="68" height="16" rx="4" fill="#44475a"/><text x="464" y="157" text-anchor="middle" fill="#ffe600" font-size="10" font-weight="700">⧉ Copiar</text>
+  <g font-family="Consolas, Menlo, monospace" font-size="12.5">
+    <text x="58" y="184"><tspan fill="#ff79c6">function</tspan><tspan fill="#50fa7b">&#160;media</tspan><tspan fill="#f8f8f2">(notas: </tspan><tspan fill="#8be9fd">number</tspan><tspan fill="#f8f8f2">[]) {</tspan></text>
+    <text x="58" y="204"><tspan fill="#ff79c6">&#160;&#160;if</tspan><tspan fill="#f8f8f2">&#160;(notas.some(n =&gt; n &lt; </tspan><tspan fill="#bd93f9">0</tspan><tspan fill="#f8f8f2">&#160;|| n &gt; </tspan><tspan fill="#bd93f9">10</tspan><tspan fill="#f8f8f2">))</tspan></text>
+    <text x="58" y="224"><tspan fill="#ff79c6">&#160;&#160;&#160;&#160;throw new</tspan><tspan fill="#50fa7b">&#160;Error</tspan><tspan fill="#f8f8f2">(</tspan><tspan fill="#f1fa8c">"Nota inválida"</tspan><tspan fill="#f8f8f2">);</tspan></text>
+    <text x="58" y="244"><tspan fill="#ff79c6">&#160;&#160;return</tspan><tspan fill="#f8f8f2">&#160;notas.reduce((a, n) =&gt; a + n, </tspan><tspan fill="#bd93f9">0</tspan><tspan fill="#f8f8f2">) / notas.length;</tspan></text>
+    <text x="58" y="262" fill="#f8f8f2">}</text>
+  </g>
+  <!-- seta: copiar e colar -->
+  <path d="M512 206 C 540 206, 540 250, 530 270" fill="none" stroke="#e8202a" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="552" y="292" text-anchor="end" fill="#e8202a" font-size="11" font-weight="700">copiar e colar</text>
+  <text x="552" y="306" text-anchor="end" fill="#e8202a" font-size="11" font-weight="700">no projeto</text>
+  <!-- caixa de mensagem -->
+  <rect x="16" y="284" width="420" height="38" rx="19" fill="#f4f4f8" stroke="#dcdce4"/>
+  <text x="36" y="308" fill="#8a8aa0">Envie uma mensagem...</text>
+  <circle cx="414" cy="303" r="13" fill="#1f1f2b"/><text x="414" y="308" text-anchor="middle" fill="#fff" font-size="13">↑</text>
+  <text x="552" y="332" text-anchor="end" fill="#8a8aa0" font-size="10" font-style="italic">ilustração</text>
+</svg>

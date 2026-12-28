@@ -31,7 +31,9 @@ test("exemplos: a lista confere com as pastas, e todos podem ser executados", ()
   }
   const all = fs.readdirSync(ROOT, { recursive: true }).map((file) => file.replaceAll("\\", "/"));
   const own = ["index.json", "aulas/aula.css"];
-  assert.deepEqual(all.filter((file) => !own.includes(file) && path.extname(file)).sort(), listed.sort());
+  // as ilustrações dos slides de uma disciplina ficam em aulas/<disciplina>/img
+  const shared = (file) => own.includes(file) || /^aulas\/[^/]+\/img\//.test(file);
+  assert.deepEqual(all.filter((file) => !shared(file) && path.extname(file)).sort(), listed.sort());
   assert.equal(new Set(items.map((item) => item.folder)).size, items.length);
   for (const lang of languages.filter((lang) => !lang.discipline)) {
     const names = lang.items.map((item) => item.name);

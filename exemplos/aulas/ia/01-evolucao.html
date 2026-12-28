@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 01 · A evolução do desenvolvimento de software · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 01 · A evolução do desenvolvimento de software</span>
+  <div class="bar-actions">
+    <a href="01-evolucao.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 01</p>
+    <h1>A evolução do desenvolvimento de software</h1>
+    <div class="rule"></div>
+    <p class="sub">Do high-code ao loop engineering, dez estilos de criar software e a pergunta que atravessa todos eles, quem escreve e quem confere.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>media.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 01</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Descrever os <b>dez estilos</b> de desenvolvimento, do <b>high-code</b> ao <b>loop engineering</b>.</li><li>Dizer, em cada estilo, <b>quem escreve</b> o código e qual é o <b>papel da pessoa</b>.</li><li>Explicar por que o <b>vibe coding</b> é um alerta, e não um modelo a seguir.</li><li>Reconhecer o que <b>nunca mudou</b>: quem entende o problema, confere e responde pelo resultado.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">2 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>A pergunta da aula</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Desde os primeiros computadores, a forma de criar software mudou muitas vezes. Cada mudança é um <b>estilo de desenvolvimento</b>: um jeito de dividir o trabalho entre a <b>pessoa</b> e a <b>máquina</b>.</p>
+<p>Para comparar os estilos, vamos usar sempre as mesmas perguntas, e o mesmo problema: <b>calcular a média das notas de um aluno</b>.</p></div><div class="col"><div class="box goal"><b>A régua de todos os estilos</b><ol><li><b>Quem escreve</b> o código?</li><li>Qual é o <b>papel da pessoa</b>?</li><li><b>Quem confere</b> se está certo?</li><li><b>Quem responde</b> pelo resultado?</li></ol></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">3 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>A linha do tempo</h2>
+  <div class="body"><p>Dez estilos em pouco mais de setenta anos: os quatro primeiros <b>antes da IA</b>, dois em que a <b>IA ajuda</b> e quatro com <b>agentes</b>. Um estilo novo <b>não apaga</b> o anterior: o high-code continua o mais usado. O 7 aparece tracejado porque é um <b>alerta</b>.</p>
+<img class="shot" src="img/linha-do-tempo.svg" alt="Linha do tempo com os dez estilos de desenvolvimento, de 1950 a 2026"></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">4 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>1 · High-code</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>High-code</b> (muito código) é a programação tradicional: a pessoa escreve <b>cada linha</b>, testa e corrige. É o que você fez em Portugol, JavaScript e TypeScript.</p>
+<p>O nome surgiu nos anos 2010, para diferenciar do low-code. <b>"High" não é "alto nível"</b>: quer dizer <i>muito código escrito à mão</i>. Um programa em TypeScript usa uma linguagem de alto nível <b>e</b> é high-code.</p></div><div class="col"><img class="shot" src="img/high-code.svg" alt="Editor de código com a função media escrita à mão"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">5 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>2 · RAD (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>RAD</b> (<i>Rapid Application Development</i>, desenvolvimento rápido de aplicações) chegou nos anos 1990 com ferramentas como o <b>Visual Basic</b> (1991) e o <b>Delphi</b> (1995).</p>
+<p>A pessoa <b>desenha a tela</b>: arrasta caixas e botões da <b>paleta de componentes</b> para o <b>formulário</b> e ajusta cada um no <b>Object Inspector</b> (nome, texto, tamanho). A ferramenta gera o código da tela.</p></div><div class="col"><img class="shot" src="img/rad.svg" alt="Janela do Delphi com a paleta de componentes, o Object Inspector e um formulário com notas e o botão Calcular"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">6 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>2 · RAD (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O que a ferramenta não adivinha é a <b>regra</b>. A pessoa escreve só o <b>evento</b>, o que acontece quando algo ocorre na tela: aqui, o clique no botão Calcular (<code>OnClick</code>).</p>
+<p>No Delphi, a linguagem é o <b>Object Pascal</b>. O RAD é o avô do low-code: muita coisa pronta e só a regra escrita à mão.</p></div><div class="col"><pre class="">procedure TForm1.btnCalcularClick(
+  Sender: TObject);
+var
+  m: Double;
+begin
+  m := (StrToFloat(edtN1.Text) +
+        StrToFloat(edtN2.Text) +
+        StrToFloat(edtN3.Text)) / 3;
+  lblMedia.Caption :=
+    FormatFloat('0.0', m);
+end;</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">7 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>3 · Low-code</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Low-code</b> (pouco código), termo criado pela consultoria Forrester em 2014: a <b>plataforma</b> monta telas, banco e fluxos com blocos visuais, e a pessoa escreve <b>só o que falta</b>, em fórmulas curtas.</p>
+<p>Ao lado, a média é uma <b>fórmula</b> na barra <code>fx</code>, parecida com as de planilha. Ganha-se velocidade; perde-se liberdade, e o sistema fica <b>preso</b> à plataforma.</p></div><div class="col"><img class="shot" src="img/low-code.svg" alt="Plataforma low-code com controles, a tela do app e a fórmula da média na barra fx"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">8 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>4 · No-code</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>No-code</b> (sem código): a plataforma faz tudo, e a pessoa <b>configura</b> dados, telas e regras em menus. Exemplos: <b>Bubble</b>, <b>Glide</b>, <b>Webflow</b>. O nome se popularizou por volta de 2019–2020.</p>
+<p>Ao lado, a média é um campo do tipo <b>cálculo</b> e a situação é uma <b>regra</b> escolhida em menus. Bom para protótipos; quando a regra foge do que a plataforma oferece, <b>não há</b> como programar a saída.</p></div><div class="col"><img class="shot" src="img/no-code.svg" alt="Criador de apps sem código com a tabela de alunos, o campo Média do tipo cálculo, a regra da situação e a prévia no celular"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">9 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>5 · Programação assistida por IA</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Em 2021, o <b>GitHub Copilot</b> passou a <b>sugerir a próxima linha</b> enquanto a pessoa digita, como o corretor do celular, só que para código.</p>
+<p>O comentário e o começo da função bastam para a sugestão aparecer, <b>em cinza</b>. A pessoa <b>aceita</b> (Tab) ou <b>recusa</b> (Esc): a IA é um <b>assistente</b>, e a pessoa decide cada linha.</p></div><div class="col"><img class="shot" src="img/assistida.svg" alt="Editor com a sugestão da IA em cinza e as teclas Tab para aceitar e Esc para recusar"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">10 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>6 · Programação por conversa</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Em novembro de 2022, o <b>ChatGPT</b> popularizou a <b>conversa</b>: a pessoa descreve o que quer num <b>prompt</b> (o pedido em linguagem natural), a IA responde com o código, e a pessoa <b>copia e cola</b> no projeto.</p>
+<p>O código nasce <b>fora</b> do projeto: a IA não vê os outros arquivos, e cabe à pessoa encaixar, ajustar e testar.</p></div><div class="col"><img class="shot" src="img/conversa.svg" alt="Janela de chat com o pedido da função de média e a resposta da IA com o código e o botão Copiar"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">11 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>7 · Vibe coding (1/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Vibe coding</b> (programar "na vibe"), termo de <b>Andrej Karpathy</b> em fevereiro de 2025: pedir em linguagem solta e <b>aceitar o que vier sem ler</b>, só olhando se "parece funcionar".</p>
+<p>Ao lado, um gerador de apps por IA: o pedido "faz um sistema de notas aí", um "show, publica!" e o app no ar. A média de 8, 7 e 9 deu <b>293</b>, e ninguém percebeu.</p></div><div class="col"><img class="shot" src="img/vibe.svg" alt="Gerador de apps por IA com a conversa e a prévia do app mostrando Média: 293"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">12 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>7 · Vibe coding (2/3)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O erro estava no código que ninguém leu: as notas chegam do formulário como <b>texto</b>, e o <code>+</code> <b>junta</b> os textos em vez de somar.</p>
+<p><code>"8" + "7" + "9"</code> vira o texto <code>"879"</code>, e <code>"879" / 3</code> dá <b>293</b>, em vez de 8.</p></div><div class="col"><pre class=""><span class="c">// gerado e aceito sem ler</span>
+<span class="k">const</span> n1 = campo1.value; <span class="c">// "8"</span>
+<span class="k">const</span> n2 = campo2.value; <span class="c">// "7"</span>
+<span class="k">const</span> n3 = campo3.value; <span class="c">// "9"</span>
+<span class="k">const</span> m = (n1 + n2 + n3) / <span class="n">3</span>;</pre>
+<pre class="term">Média: 293</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">13 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>7 · Vibe coding (3/3)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Quem não lê, <b>não vê</b> o erro, e quem usa o sistema recebe a média errada.</p>
+<p>Por isso o vibe coding entra na aula como <b>alerta</b>: pode servir para um brinquedo descartável, <b>nunca</b> para um sistema que alguém vai usar.</p></div><div class="col"><div class="box fora"><b>Os riscos</b><ul><li>Erros que ninguém viu</li><li>Falhas de segurança</li><li>Código que ninguém da equipe entende</li><li>Ninguém sabe dizer <b>por que</b> funciona</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">14 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>8 · Agentic coding</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Em 2025 chegaram os <b>agentes de código</b>, como o <b>OpenCode</b>, o Claude Code e o Codex: a IA <b>lê o projeto</b>, <b>edita os arquivos</b> e <b>roda comandos</b>, como os testes.</p>
+<p>A pessoa passa a <b>dirigir</b>: pede, acompanha cada passo, <b>aprova</b> a edição e <b>revisa</b> o resultado. É o estilo que vamos usar na disciplina.</p></div><div class="col"><img class="shot" src="img/agente.svg" alt="Terminal do agente lendo e editando src/media.ts, pedindo permissão e rodando os testes"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">15 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>9 · Spec-driven development</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Spec-driven development</b> (desenvolvimento guiado por especificação), que ganhou força em 2025: antes de pedir o código, a pessoa escreve a <b>spec</b>, o documento que diz <b>o que</b> o sistema faz e <b>como saber</b> se está certo.</p>
+<p>O agente planeja e implementa <b>a partir da spec</b>, e a pessoa confere cada etapa. O pedido vago do vibe coding vira um <b>contrato</b>.</p></div><div class="col"><img class="shot" src="img/spec.svg" alt="Editor com a pasta specs e o arquivo spec.md com os critérios de aceitação"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">16 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>10 · Loop engineering (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Loop engineering</b> (engenharia de laços), termo de 2026, ainda em formação: a pessoa monta um <b>laço</b> em que o agente trabalha <b>sozinho</b> até cumprir o objetivo.</p>
+<p>Ao lado, o laço tenta a tarefa, roda os testes, corrige o que falhou e <b>para</b> quando os testes passam. No fim, a pessoa <b>revisa</b> o que mudou.</p></div><div class="col"><img class="shot" src="img/loop.svg" alt="Terminal com o loop do agente: volta 1 com teste falhando, volta 2 com testes passando e a parada"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">17 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>10 · Loop engineering (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O trabalho da pessoa é definir o <b>objetivo</b>, a <b>verificação</b> automática (os testes) e a <b>condição de parada</b>, inclusive um <b>limite</b> de voltas, para o laço nunca rodar para sempre.</p>
+<p>O laço pode ser um script de poucas linhas. Veremos isso no Módulo 12.</p></div><div class="col"><pre class=""># até 5 voltas: tenta, testa, para
+for volta in 1 2 3 4 5; do
+  opencode run "Próxima tarefa"
+  npm test &amp;&amp; break
+done</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">18 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 01</span></div>
+  <h2>O que nunca mudou</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A cada estilo, a máquina escreveu <b>mais</b>, e o esforço da pessoa saiu de <b>digitar</b> para <b>especificar</b> e <b>verificar</b>.</p>
+<p>Mas a régua continua a mesma: em todos os dez estilos, quem <b>entende o problema</b>, quem <b>garante que funciona</b> e quem <b>responde pelo resultado</b> é a <b>pessoa</b>. A regra da disciplina: <b>se você não sabe explicar, não entrega</b>.</p></div><div class="col"><table><tr><th>Estilo</th><th>Quem escreve</th></tr><tr><td>High-code, RAD</td><td>a pessoa (com ajuda da ferramenta)</td></tr><tr><td>Low-code, no-code</td><td>a plataforma</td></tr><tr><td>Assistida, conversa</td><td>a IA sugere, a pessoa cola</td></tr><tr><td>Agentic, spec, loop</td><td>o agente, dirigido pela pessoa</td></tr></table></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">19 / 32</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 01</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Estilo de desenvolvimento</b></td><td>jeito de dividir o trabalho entre pessoa e máquina</td></tr><tr><td><b>High-code</b></td><td>código escrito à mão, linha por linha</td></tr><tr><td><b>RAD</b></td><td>desenvolvimento rápido: desenhar a tela, escrever o evento</td></tr><tr><td><b>Componente</b></td><td>peça pronta da tela (caixa, botão), arrastada da paleta para o formulário</td></tr><tr><td><b>Evento</b></td><td>algo que acontece na tela, como um clique</td></tr><tr><td><b>Low-code</b></td><td>plataforma visual com pouco código, em fórmulas</td></tr><tr><td><b>No-code</b></td><td>plataforma configurada sem escrever código</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">20 / 32</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 01</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Assistente de IA</b></td><td>sugere código; a pessoa decide cada linha</td></tr><tr><td><b>Prompt</b></td><td>o pedido em linguagem natural para a IA</td></tr><tr><td><b>Vibe coding</b></td><td>aceitar o código da IA sem ler: um alerta</td></tr><tr><td><b>Agente</b></td><td>IA que lê, edita arquivos e roda comandos</td></tr><tr><td><b>Spec</b></td><td>documento do que o sistema faz e de como conferir</td></tr><tr><td><b>Loop engineering</b></td><td>agente em laço até o objetivo, com parada definida</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">21 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 01</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Antes da IA</h4> <p>· a pessoa ou a ferramenta escreve</p></div></div><div class="srow"><div class="node"><h4>High-code</h4><p>anos 1950</p><p>tudo à mão</p></div><div class="node"><h4>RAD</h4><p>anos 1990</p><p>desenha a tela</p></div><div class="node"><h4>Low-code</h4><p>2014</p><p>blocos + fórmulas</p></div></div><div class="srow"><div class="node"><h4>No-code</h4><p>anos 2010</p><p>só configura</p></div><div class="node"><h4>Assistida</h4><p>2021</p><p>IA sugere a linha</p></div><div class="node"><h4>Conversa</h4><p>2022</p><p>copia e cola</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">22 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 01</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Com agentes</h4> <p>· a pessoa dirige e confere</p></div></div><div class="srow"><div class="node"><h4>Vibe coding</h4><p>2025</p><p>aceita sem ler: alerta</p></div><div class="node"><h4>Agentic</h4><p>2025</p><p>lê, edita, roda</p></div><div class="node"><h4>Spec-driven</h4><p>2025</p><p>a spec é o contrato</p></div></div><div class="srow"><div class="node"><h4>Loop</h4><p>2026</p><p>laço com parada</p></div><div class="node"><h4>O que mudou</h4><p>menos digitar</p><p>mais verificar</p></div><div class="node"><h4>O que não mudou</h4><p>a pessoa responde</p><p>se não explica, não entrega</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">23 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 01</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula01</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Ana: 8.0 (aprovado)
+Rui: 5.0 (recuperação)
+Lia: 9.0 (aprovado)</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">24 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>O coração do exemplo (1/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O exemplo é o estilo <b>high-code</b>: tudo à mão. O tipo <code>Aluno</code> e a turma com três alunos.</p></div><div class="col"><pre><span class="c">// Aula 01 · High-code: tudo à mão</span>
+<span class="k">type</span> Aluno = {
+  nome: <span class="t">string</span>;
+  notas: <span class="t">number</span>[];
+};
+
+<span class="k">const</span> turma: Aluno[] = [
+  { nome: <span class="s">"Ana"</span>, notas: [<span class="n">8</span>, <span class="n">7</span>, <span class="n">9</span>] },
+  { nome: <span class="s">"Rui"</span>, notas: [<span class="n">5</span>, <span class="n">6</span>, <span class="n">4</span>] },
+  { nome: <span class="s">"Lia"</span>, notas: [<span class="n">10</span>, <span class="n">9</span>, <span class="n">8</span>] },
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">25 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>O coração do exemplo (2/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A função <code>media</code> soma as notas e <b>recusa</b> nota fora de 0 a 10, o cuidado que faltou no vibe coding.</p></div><div class="col"><pre><span class="k">function</span> media(notas: <span class="t">number</span>[]) {
+  <span class="k">let</span> soma = <span class="n">0</span>;
+  <span class="k">for</span> (<span class="k">const</span> nota <span class="k">of</span> notas) {
+    <span class="k">if</span> (nota &lt; <span class="n">0</span> || nota &gt; <span class="n">10</span>) {
+      <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"Nota inválida"</span>);
+    }
+    soma += nota;
+  }
+  <span class="k">return</span> soma / notas.length;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">26 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>O coração do exemplo (3/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para cada aluno, a média e a situação: 6 ou mais é aprovado.</p></div><div class="col"><pre><span class="k">for</span> (<span class="k">const</span> aluno <span class="k">of</span> turma) {
+  <span class="k">const</span> m = media(aluno.notas);
+  <span class="k">const</span> sit =
+    m &gt;= <span class="n">6</span> ? <span class="s">"aprovado"</span> : <span class="s">"recuperação"</span>;</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">27 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 01</span></div>
+  <h2>O coração do exemplo (4/4)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>toFixed(1)</code> mostra a média com uma casa decimal, e o <code>console.log</code> escreve a linha.</p></div><div class="col"><pre>  <span class="k">const</span> nota = m.toFixed(<span class="n">1</span>);
+  console.log(
+    <span class="s">`${aluno.nome}: ${nota} (${sit})`</span>,
+  );
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">28 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 01</span></div>
+  <h2>Parte 1 · Qual é o estilo? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Diga o estilo de cada situação:</p>
+<div class="fill"><div>a) A professora monta o app da feira só configurando telas e campos</div><div class="blank"></div><div>b) O aluno pede "faz um site de jogos" e publica sem abrir o código</div><div class="blank"></div><div>c) O agente lê o projeto, edita dois arquivos e roda os testes</div><div class="blank"></div></div></div><div class="col"><div class="box goal"><b>Use a régua</b><p>Em cada item, pergunte:</p>
+<ul><li><b>Quem escreve</b> o código?</li><li>Alguém <b>leu</b> o resultado?</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">29 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 01</span></div>
+  <h2>Parte 1 · Qual é o estilo? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue:</p>
+<div class="fill"><div>d) O programador arrasta um botão para a tela e escreve o que o clique faz</div><div class="blank"></div><div>e) A equipe escreve os critérios de aceitação antes de pedir ao agente</div><div class="blank"></div><div>f) A aluna digita um comentário e aperta Tab para aceitar a linha sugerida</div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Os dez estilos</b><p>High-code · RAD · low-code · no-code · assistida por IA · por conversa · vibe coding · agentic coding · spec-driven · loop engineering</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">30 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 01</span></div>
+  <h2>Parte 2 · O diário de bordo</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No vsx, na pasta do exemplo, crie a pasta <code>docs</code> e, nela, o arquivo <code>diario.md</code>. Ele vai acompanhar você na disciplina inteira.</p>
+<p>Escreva a primeira entrada: em que estilos você <b>já</b> programou e qual é o mais novo para você. Use a prévia do Markdown para conferir.</p></div><div class="col"><pre class=""># Diário de bordo
+
+## Aula 01 · A evolução
+- Estilos que já usei:
+- Estilo mais novo para mim:
+- Uma dúvida:</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">31 / 32</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 01</span></div>
+  <h2>O mesmo pedido em três estilos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Escolha uma função nova para a agenda escolar: <b>calcular a frequência</b> do aluno (presenças ÷ aulas).</p>
+<p>Escreva, no <code>diario.md</code>, o pedido em três estilos: o pedido <b>vago</b> (vibe coding), o <b>prompt</b> de conversa e uma <b>mini spec</b> com dois critérios de aceitação.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>A spec diz como <b>saber</b> se está certo?</li></ul></div><div class="col"><div class="box tip"><b>Compare</b><ul><li>O que o pedido vago <b>deixa de fora</b>?</li><li>Que erro a spec <b>impede</b>?</li><li>Qual dos três dá para <b>conferir</b>?</li></ul></div>
+<div class="box goal"><b>Fim da disciplina</b><p>Esta foi a última aula de Engenharia de Software com IA.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 01</span><span class="pg">32 / 32</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

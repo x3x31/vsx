@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" font-family="Consolas, Menlo, monospace" font-size="12.5">
+  <rect width="560" height="340" rx="10" fill="#0f1020"/>
+  <path d="M0 10a10 10 0 0 1 10-10h540a10 10 0 0 1 10 10v20H0z" fill="#1b1d33"/>
+  <circle cx="16" cy="15" r="5" fill="#ff5f57"/><circle cx="32" cy="15" r="5" fill="#febc2e"/><circle cx="48" cy="15" r="5" fill="#28c840"/>
+  <text x="280" y="19" text-anchor="middle" fill="#c8c8d8" font-size="11" font-family="Segoe UI, Arial, sans-serif">Terminal · agente de código (OpenCode)</text>
+  <!-- cabeçalho do agente -->
+  <rect x="12" y="40" width="96" height="20" rx="4" fill="#e8202a"/><text x="60" y="54" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">BUILD</text>
+  <text x="118" y="54" fill="#8f93a8" font-size="11">agente · lê, edita e roda comandos</text>
+  <!-- pedido -->
+  <text x="14" y="84" fill="#ffe600">&gt;</text>
+  <text x="30" y="84" fill="#f8f8f2">Recuse notas fora de 0 a 10 em src/media.ts</text>
+  <text x="30" y="102" fill="#f8f8f2">e rode os testes.</text>
+  <!-- ferramentas -->
+  <text x="14" y="130" fill="#50fa7b">●</text><text x="30" y="130" fill="#8be9fd">read</text><text x="84" y="130" fill="#f8f8f2">src/media.ts</text>
+  <text x="14" y="152" fill="#50fa7b">●</text><text x="30" y="152" fill="#8be9fd">edit</text><text x="84" y="152" fill="#f8f8f2">src/media.ts</text>
+  <rect x="30" y="160" width="510" height="64" rx="4" fill="#1b1d33"/>
+  <text x="40" y="178" fill="#8f93a8">&#160;&#160;for (const nota of notas) {</text>
+  <rect x="34" y="184" width="502" height="18" fill="#50fa7b" opacity="0.14"/>
+  <text x="40" y="198" fill="#50fa7b">+&#160;&#160;&#160;if (nota &lt; 0 || nota &gt; 10) throw new Error(…);</text>
+  <text x="40" y="218" fill="#8f93a8">&#160;&#160;&#160;&#160;soma += nota;</text>
+  <!-- permissão -->
+  <rect x="30" y="232" width="510" height="26" rx="4" fill="none" stroke="#ffe600"/>
+  <text x="40" y="250" fill="#ffe600">Permitir a edição?</text>
+  <text x="200" y="250" fill="#f8f8f2">[s] sim&#160;&#160;&#160;[n] não&#160;&#160;&#160;[d] ver diff</text>
+  <text x="440" y="250" fill="#50fa7b" font-weight="700">s ✔</text>
+  <text x="14" y="282" fill="#50fa7b">●</text><text x="30" y="282" fill="#8be9fd">shell</text><text x="84" y="282" fill="#f8f8f2">npm test</text>
+  <text x="30" y="302" fill="#50fa7b">✔ 4 testes passaram</text>
+  <text x="546" y="330" text-anchor="end" fill="#8f93a8" font-size="10" font-style="italic" font-family="Segoe UI, Arial, sans-serif">ilustração</text>
+</svg>

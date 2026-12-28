@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+  <rect width="560" height="340" rx="10" fill="#1e1f29"/>
+  <path d="M0 10a10 10 0 0 1 10-10h540a10 10 0 0 1 10 10v20H0z" fill="#11142e"/>
+  <circle cx="16" cy="15" r="5" fill="#ff5f57"/><circle cx="32" cy="15" r="5" fill="#febc2e"/><circle cx="48" cy="15" r="5" fill="#28c840"/>
+  <text x="280" y="19" text-anchor="middle" fill="#c8c8d8" font-size="11">Editor de código · com assistente de IA</text>
+  <rect x="0" y="30" width="560" height="28" fill="#191a23"/>
+  <rect x="0" y="30" width="96" height="28" fill="#1e1f29"/><rect x="0" y="56" width="96" height="2" fill="#ffe600"/>
+  <text x="14" y="48" fill="#e6e6f0">media.ts</text>
+  <g font-family="Consolas, Menlo, monospace" font-size="14">
+    <g fill="#5f6378" text-anchor="end">
+      <text x="34" y="90">1</text><text x="34" y="114">2</text><text x="34" y="138">3</text><text x="34" y="162">4</text><text x="34" y="186">5</text>
+    </g>
+    <text x="48" y="90" fill="#6272a4">// calcula a média das notas</text>
+    <text x="48" y="114"><tspan fill="#ff79c6">function</tspan><tspan fill="#50fa7b">&#160;media</tspan><tspan fill="#f8f8f2">(notas: </tspan><tspan fill="#8be9fd">number</tspan><tspan fill="#f8f8f2">[]) {</tspan></text>
+    <!-- sugestão em cinza -->
+    <rect x="44" y="122" width="400" height="74" rx="4" fill="#9b5de5" opacity="0.12"/>
+    <text x="48" y="138" fill="#7d8099" font-style="italic">&#160;&#160;const soma = notas.reduce(</text>
+    <text x="48" y="162" fill="#7d8099" font-style="italic">&#160;&#160;&#160;&#160;(total, n) =&gt; total + n, 0);</text>
+    <text x="48" y="186" fill="#7d8099" font-style="italic">&#160;&#160;return soma / notas.length;</text>
+    <rect x="48" y="125" width="2" height="17" fill="#ffe600"/>
+  </g>
+  <!-- dica do assistente -->
+  <rect x="250" y="206" width="280" height="62" rx="8" fill="#2c2f45" stroke="#9b5de5"/>
+  <circle cx="272" cy="228" r="10" fill="#9b5de5"/><text x="272" y="232" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">IA</text>
+  <text x="290" y="232" fill="#e6e6f0" font-weight="700">Sugestão do assistente</text>
+  <rect x="266" y="244" width="34" height="18" rx="4" fill="#44475a"/><text x="283" y="257" text-anchor="middle" fill="#ffe600" font-size="11" font-weight="700">Tab</text>
+  <text x="306" y="257" fill="#c8c8d8" font-size="11">aceitar</text>
+  <rect x="362" y="244" width="34" height="18" rx="4" fill="#44475a"/><text x="379" y="257" text-anchor="middle" fill="#ffe600" font-size="11" font-weight="700">Esc</text>
+  <text x="402" y="257" fill="#c8c8d8" font-size="11">recusar</text>
+  <rect x="0" y="312" width="560" height="28" fill="#11142e"/>
+  <text x="14" y="330" fill="#c8c8d8" font-size="11">Texto em cinza = sugestão: só entra no código se você aceitar</text>
+  <text x="550" y="330" text-anchor="end" fill="#8f93a8" font-size="10" font-style="italic">ilustração</text>
+</svg>

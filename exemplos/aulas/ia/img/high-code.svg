@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+  <rect width="560" height="340" rx="10" fill="#1e1f29"/>
+  <!-- barra da janela -->
+  <path d="M0 10a10 10 0 0 1 10-10h540a10 10 0 0 1 10 10v20H0z" fill="#11142e"/>
+  <circle cx="16" cy="15" r="5" fill="#ff5f57"/><circle cx="32" cy="15" r="5" fill="#febc2e"/><circle cx="48" cy="15" r="5" fill="#28c840"/>
+  <text x="280" y="19" text-anchor="middle" fill="#c8c8d8" font-size="11">Editor de código · agenda-escolar</text>
+  <!-- explorador -->
+  <rect x="0" y="30" width="130" height="310" fill="#191a23"/>
+  <text x="12" y="50" fill="#8f93a8" font-size="10" font-weight="700">ARQUIVOS</text>
+  <g font-size="12" fill="#e6e6f0">
+    <text x="12" y="72">▾ src</text>
+    <rect x="4" y="80" width="122" height="20" fill="#2c2f45"/>
+    <text x="28" y="94" fill="#ffe600">media.ts</text>
+    <text x="28" y="116">turma.ts</text>
+    <text x="12" y="138">▸ tests</text>
+    <text x="12" y="160">README.md</text>
+  </g>
+  <!-- aba -->
+  <rect x="130" y="30" width="430" height="28" fill="#191a23"/>
+  <rect x="130" y="30" width="96" height="28" fill="#1e1f29"/><rect x="130" y="56" width="96" height="2" fill="#ffe600"/>
+  <text x="144" y="48" fill="#e6e6f0">media.ts</text>
+  <!-- código -->
+  <g font-family="Consolas, Menlo, monospace" font-size="13">
+    <g fill="#5f6378" text-anchor="end">
+      <text x="160" y="84">1</text><text x="160" y="104">2</text><text x="160" y="124">3</text><text x="160" y="144">4</text><text x="160" y="164">5</text>
+      <text x="160" y="184">6</text><text x="160" y="204">7</text><text x="160" y="224">8</text><text x="160" y="244">9</text><text x="160" y="264">10</text>
+    </g>
+    <text x="174" y="84"><tspan fill="#ff79c6">function</tspan><tspan fill="#50fa7b">&#160;media</tspan><tspan fill="#f8f8f2">(notas: </tspan><tspan fill="#8be9fd">number</tspan><tspan fill="#f8f8f2">[]) {</tspan></text>
+    <text x="174" y="104"><tspan fill="#ff79c6">&#160;&#160;let</tspan><tspan fill="#f8f8f2">&#160;soma = </tspan><tspan fill="#bd93f9">0</tspan><tspan fill="#f8f8f2">;</tspan></text>
+    <text x="174" y="124"><tspan fill="#ff79c6">&#160;&#160;for</tspan><tspan fill="#f8f8f2">&#160;(</tspan><tspan fill="#ff79c6">const</tspan><tspan fill="#f8f8f2">&#160;nota </tspan><tspan fill="#ff79c6">of</tspan><tspan fill="#f8f8f2">&#160;notas) {</tspan></text>
+    <text x="174" y="144"><tspan fill="#ff79c6">&#160;&#160;&#160;&#160;if</tspan><tspan fill="#f8f8f2">&#160;(nota &lt; </tspan><tspan fill="#bd93f9">0</tspan><tspan fill="#f8f8f2">&#160;|| nota &gt; </tspan><tspan fill="#bd93f9">10</tspan><tspan fill="#f8f8f2">) {</tspan></text>
+    <text x="174" y="164"><tspan fill="#ff79c6">&#160;&#160;&#160;&#160;&#160;&#160;throw new</tspan><tspan fill="#50fa7b">&#160;Error</tspan><tspan fill="#f8f8f2">(</tspan><tspan fill="#f1fa8c">"Nota inválida"</tspan><tspan fill="#f8f8f2">);</tspan></text>
+    <text x="174" y="184" fill="#f8f8f2">&#160;&#160;&#160;&#160;}</text>
+    <text x="174" y="204" fill="#f8f8f2">&#160;&#160;&#160;&#160;soma += nota;</text>
+    <text x="174" y="224" fill="#f8f8f2">&#160;&#160;}</text>
+    <text x="174" y="244"><tspan fill="#ff79c6">&#160;&#160;return</tspan><tspan fill="#f8f8f2">&#160;soma / notas.length;</tspan></text>
+    <text x="174" y="264" fill="#f8f8f2">}</text>
+    <!-- cursor -->
+    <rect x="296" y="231" width="2" height="17" fill="#ffe600"/>
+  </g>
+  <!-- barra inferior -->
+  <rect x="130" y="312" width="430" height="28" fill="#11142e"/>
+  <text x="144" y="330" fill="#c8c8d8" font-size="11">TypeScript · Linha 9, Coluna 17 · escrito à mão, linha por linha</text>
+  <text x="550" y="330" text-anchor="end" fill="#8f93a8" font-size="10" font-style="italic">ilustração</text>
+</svg>

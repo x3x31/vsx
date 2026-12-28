@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" font-family="Segoe UI, Arial, sans-serif" font-size="11">
+  <rect width="560" height="340" rx="10" fill="#f7f7fb" stroke="#d6d6e2"/>
+  <path d="M0 10a10 10 0 0 1 10-10h540a10 10 0 0 1 10 10v22H0z" fill="#fff"/>
+  <line x1="0" y1="32" x2="560" y2="32" stroke="#d6d6e2"/>
+  <circle cx="18" cy="16" r="7" fill="#12b886"/>
+  <text x="32" y="21" font-weight="700" font-size="12" fill="#1f2340">Criador de apps sem código</text>
+  <g font-size="11" fill="#5c6080"><text x="250" y="21" font-weight="700" fill="#12b886">Dados</text><text x="294" y="21">Telas</text><text x="336" y="21">Regras</text></g>
+  <rect x="476" y="8" width="74" height="18" rx="9" fill="#12b886"/><text x="513" y="21" text-anchor="middle" fill="#fff" font-weight="700">Publicar</text>
+  <!-- tabela de dados -->
+  <rect x="10" y="42" width="236" height="200" rx="6" fill="#fff" stroke="#d6d6e2"/>
+  <text x="20" y="60" font-weight="700" fill="#1f2340">Tabela: Alunos</text>
+  <g font-size="10.5">
+    <rect x="16" y="68" width="224" height="20" fill="#eef0f8"/>
+    <text x="22" y="82" font-weight="700">Nome</text><text x="78" y="82" font-weight="700">N1</text><text x="104" y="82" font-weight="700">N2</text><text x="130" y="82" font-weight="700">N3</text><text x="156" y="82" font-weight="700" fill="#12b886">ƒ Média</text>
+    <text x="22" y="104">Ana</text><text x="80" y="104">8</text><text x="106" y="104">7</text><text x="132" y="104">9</text><text x="162" y="104" fill="#12b886">8,0</text>
+    <text x="22" y="126">Rui</text><text x="80" y="126">5</text><text x="106" y="126">6</text><text x="132" y="126">4</text><text x="162" y="126" fill="#12b886">5,0</text>
+    <text x="22" y="148">Lia</text><text x="76" y="148">10</text><text x="106" y="148">9</text><text x="132" y="148">8</text><text x="162" y="148" fill="#12b886">9,0</text>
+    <text x="22" y="176" fill="#5c6080">+ Nova coluna</text>
+  </g>
+  <!-- configuração do campo -->
+  <rect x="10" y="250" width="236" height="82" rx="6" fill="#fff" stroke="#12b886" stroke-width="1.5"/>
+  <text x="20" y="268" font-weight="700" fill="#1f2340">Campo: Média</text>
+  <g font-size="10.5"><text x="20" y="288" fill="#5c6080">Tipo</text><rect x="66" y="277" width="170" height="18" rx="4" fill="#f7f7fb" stroke="#d6d6e2"/><text x="72" y="290">Cálculo ▾</text>
+    <text x="20" y="314" fill="#5c6080">Cálculo</text><rect x="66" y="303" width="170" height="18" rx="4" fill="#f7f7fb" stroke="#d6d6e2"/><text x="72" y="316">Média de N1, N2, N3 ▾</text></g>
+  <!-- prévia do celular -->
+  <rect x="268" y="42" width="140" height="290" rx="18" fill="#1f2340"/>
+  <rect x="276" y="56" width="124" height="262" rx="10" fill="#fff"/>
+  <text x="338" y="78" text-anchor="middle" font-weight="700" fill="#1f2340" font-size="12">Minha turma</text>
+  <g font-size="11">
+    <rect x="284" y="90" width="108" height="44" rx="8" fill="#f7f7fb"/><text x="292" y="108" font-weight="700">Ana</text><text x="292" y="124" fill="#5c6080">Média 8,0</text><rect x="346" y="97" width="40" height="14" rx="7" fill="#d3f9e8"/><text x="366" y="107" text-anchor="middle" font-size="8" fill="#087f5b">aprovado</text>
+    <rect x="284" y="142" width="108" height="44" rx="8" fill="#f7f7fb"/><text x="292" y="160" font-weight="700">Rui</text><text x="292" y="176" fill="#5c6080">Média 5,0</text><rect x="334" y="149" width="52" height="14" rx="7" fill="#fff3bf"/><text x="360" y="159" text-anchor="middle" font-size="8" fill="#9c6d00">recuperação</text>
+    <rect x="284" y="194" width="108" height="44" rx="8" fill="#f7f7fb"/><text x="292" y="212" font-weight="700">Lia</text><text x="292" y="228" fill="#5c6080">Média 9,0</text><rect x="346" y="201" width="40" height="14" rx="7" fill="#d3f9e8"/><text x="366" y="211" text-anchor="middle" font-size="8" fill="#087f5b">aprovado</text>
+  </g>
+  <!-- regra -->
+  <rect x="418" y="42" width="132" height="150" rx="6" fill="#fff" stroke="#d6d6e2"/>
+  <text x="428" y="60" font-weight="700" fill="#1f2340">Regra: Situação</text>
+  <g font-size="10.5"><rect x="428" y="70" width="112" height="22" rx="4" fill="#eef0f8"/><text x="434" y="85">Se Média ≥ 6</text>
+    <text x="434" y="108" fill="#5c6080">mostrar</text><rect x="428" y="114" width="112" height="22" rx="4" fill="#d3f9e8"/><text x="434" y="129" fill="#087f5b">aprovado</text>
+    <text x="434" y="152" fill="#5c6080">senão</text><rect x="428" y="158" width="112" height="22" rx="4" fill="#fff3bf"/><text x="434" y="173" fill="#9c6d00">recuperação</text></g>
+  <text x="484" y="230" text-anchor="middle" fill="#5c6080" font-size="10.5">Tudo por menus:</text>
+  <text x="484" y="246" text-anchor="middle" fill="#5c6080" font-size="10.5">nenhuma linha</text>
+  <text x="484" y="262" text-anchor="middle" fill="#5c6080" font-size="10.5">de código</text>
+  <text x="548" y="330" text-anchor="end" fill="#5c6080" font-size="10" font-style="italic">ilustração</text>
+</svg>
