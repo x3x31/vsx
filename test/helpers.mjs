@@ -311,17 +311,15 @@ export async function fakeCodespace(page, { ai = "opencode", on = true } = {}) {
   return codespaces;
 }
 
-/** Responde "Agora não" aos passos que o vsx mostra sempre que abre. */
+/** Espera o vsx abrir. A abertura não mostra mais os passos (conectar, repositório,
+ *  Codespace); se alguma janela ficar aberta, fecha com "Agora não". */
 export async function skipSteps(page) {
   const visible = (id) => page.isVisible(`#${id}`);
-  await page.waitForFunction(() => {
-    const on = (id) => !document.getElementById(id)?.hidden;
-    return on("modal-connect") || (on("modal-steps") && !document.getElementById("steps-choose").hidden);
-  });
   await page.waitForSelector("#splash", { state: "hidden" });
-  if (await visible("modal-connect")) return page.click("#btn-connect-cancel");
-  await page.click("#btn-step-skip");
-  await page.waitForFunction(() => document.getElementById("modal-steps").hidden);
+  // pronto: sem conta, o convite para conectar; com conta, o nome dela
+  await page.waitForFunction(() => document.querySelector("#repo-list .empty-connect") || !["", "Conectar"].includes(document.getElementById("user-label")?.textContent.trim() ?? "") || !document.getElementById("modal-connect").hidden);
+  if (await visible("modal-connect")) await page.click("#btn-connect-cancel");
+  if (await visible("modal-steps")) await page.click("#btn-step-skip");
   if (await visible("modal-opencode")) await page.click("#btn-opencode-close");
 }
 

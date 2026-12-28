@@ -329,12 +329,16 @@ const waitDialogTitle = (text) =>
 
 try {
   /* 1. entrar */
+  // a abertura não pede conta: a janela de conectar abre pelo convite em Repositórios
   await page.goto(PAGES);
+  await page.waitForSelector("#splash", { state: "hidden" });
+  await page.waitForSelector("#repo-list .empty-connect", { state: "attached" });
+  await page.locator("#repo-list .empty-connect").evaluate((el) => el.click());
   await page.waitForSelector("#modal-connect:not([hidden])");
   await shot("01-entrar");
+  await page.click("#btn-connect-cancel");
 
   /* sem conta: o Local */
-  await page.waitForSelector("#splash", { state: "hidden" });
   await skipSteps(page);
   const project = page.locator('.tree-folder[data-path="Projeto1"]');
   if ((await project.getAttribute("aria-expanded")) === "false") await project.click();

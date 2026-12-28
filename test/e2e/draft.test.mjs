@@ -22,9 +22,9 @@ test("sem conta: edita, cria e executa; nada se perde ao reabrir; conectar é s�
     const errors = [];
     page.on("pageerror", (err) => errors.push(err.message));
     await page.goto(site.url);
-    await page.waitForSelector("#modal-connect:not([hidden])");
-    assert.ok(await page.isVisible("#connect-step"), "passo 1 numa janela");
-    assert.equal(await page.textContent("#btn-connect-cancel"), "Agora não");
+    // a abertura não pede conta: só o convite na lista de repositórios
+    await page.waitForSelector("#repo-list .empty-connect", { state: "attached" });
+    assert.ok(await page.isHidden("#modal-connect"), "sem janela de conectar ao abrir");
     await skipSteps(page);
 
     // o menu da conta abre mesmo sem conta, com o manual
@@ -134,11 +134,11 @@ test("sem conta: edita, cria e executa; nada se perde ao reabrir; conectar é s�
     await page.waitForSelector('[data-path^="site"]', { state: "detached" });
     assert.equal(await page.locator(".tab", { hasText: "eu.html" }).count(), 0, "a aba do arquivo removido fecha");
 
-    // enviar pede a conta, fora dos passos
+    // enviar pede a conta, na mesma janela do passo 1
     await page.locator("#btn-commit").evaluate((b) => b.click()); // no celular sem GitHub a linha dele some
     await page.waitForSelector("#modal-connect:not([hidden])");
-    assert.ok(await page.isHidden("#connect-step"));
-    assert.equal(await page.textContent("#btn-connect-cancel"), "Cancelar");
+    assert.ok(await page.isVisible("#connect-step"));
+    assert.equal(await page.textContent("#btn-connect-cancel"), "Agora não");
     await page.click("#btn-connect-cancel");
 
     // sem conta e sem Codespace, Sair fecha direto

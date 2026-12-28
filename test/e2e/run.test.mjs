@@ -47,6 +47,8 @@ const FILES = {
 }
 localStorage.setItem("visitas", "1");
 document.body.dataset.visitas = localStorage.getItem("visitas");
+// o endereço do próprio script, como um projeto que acha a pasta api/ a partir dele
+document.body.dataset.api = new URL("../api/", document.currentScript.src).href;
 // "</script>" dentro de uma string não pode fechar a tag antes da hora
 document.body.dataset.tag = "</script>";
 `,
@@ -200,6 +202,7 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
     assert.equal(await frame.locator("h1").evaluate((el) => getComputedStyle(el).color), "rgb(255, 0, 0)", "o CSS do repositório entrou");
     assert.deepEqual(await frame.locator("#lista li").allTextContents(), ["a", "b", "c"], "o JS do repositório rodou");
     assert.equal(await frame.locator("body").getAttribute("data-visitas"), "1", "localStorage funciona (em memória)");
+    assert.equal(await frame.locator("body").getAttribute("data-api"), "https://repo.vsx/api/", "document.currentScript.src diz de que arquivo o script veio");
     assert.equal(await frame.locator("body").getAttribute("data-tag"), "</script>");
     await frame.locator("#foto").evaluate((img) => img.complete || new Promise((r) => (img.onload = r)));
     assert.equal(await frame.locator("#foto").evaluate((img) => img.naturalWidth), 1, "a imagem do repositório carregou");

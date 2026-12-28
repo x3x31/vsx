@@ -535,9 +535,10 @@ async function draftToGithub() {
 /* ---------------------------------------------------------- passos ao abrir */
 
 /**
- * Sempre que o vsx abre, três janelas em sequência: conectar ao GitHub, abrir um
- * repositório e ligar o Codespace. Cada uma mostra o próprio carregamento e tem
- * "Agora não": nenhum passo é obrigatório. `guiding` é o passo atual (0: fora dos passos).
+ * Três janelas em sequência: conectar ao GitHub, abrir um repositório e ligar o
+ * Codespace. Cada uma mostra o próprio carregamento e tem "Agora não". Desde a
+ * 2.39.1 a abertura do vsx não as mostra: começam quando o aluno pede para
+ * conectar. `guiding` é o passo atual (0: fora dos passos).
  */
 let guiding = 0;
 const STEP_TITLES = { 1: "Conectar ao GitHub", 2: "Abrir um repositório", 3: "Ligar o Codespace" };
@@ -1280,7 +1281,11 @@ function inviteToConnect() {
   );
 }
 
-function openConnectModal(message = "", { step = false } = {}) {
+// uma janela só para conectar: sempre a do "Passo 1 de 3", venha de onde vier
+// (convite em Repositórios, Commit & Push, conexão expirada); conectando, os
+// passos seguem (repositório e Codespace)
+function openConnectModal(message = "") {
+  const step = true;
   endSteps();
   $("connect-step").hidden = !step;
   $("connect-why").hidden = !step;
@@ -2464,9 +2469,11 @@ async function boot() {
   renderUser();
   renderOpenCode();
 
-  // a página pode estar voltando da autorização do GitHub (?code=...)
+  // a abertura não mostra o passo a passo: sem conta, a lista de repositórios convida
+  // a conectar; com conta, abre direto. Na volta da autorização do GitHub (?code=...),
+  // quem pediu para conectar segue nos passos
   const guided = !localApp && !handoff;
-  if (guided && (getToken() || new URLSearchParams(location.search).has("code"))) {
+  if (guided && new URLSearchParams(location.search).has("code")) {
     showSteps(1, { loading: "Conectando ao GitHub…" });
   } else endSteps(); // o index.html pode ter mostrado o passo 1
   try {
@@ -2479,7 +2486,7 @@ async function boot() {
   const token = getToken();
   if (!token) {
     inviteToConnect();
-    if (guided) return openConnectModal("", { step: true });
+    if (guided) return;
     openConnectModal(
       !handoff
         ? ""
@@ -2497,7 +2504,7 @@ async function boot() {
   } catch (err) {
     if (err.status === 401) {
       clearToken();
-      openConnectModal("Sua conexão com o GitHub expirou. Conecte de novo.", { step: guided });
+      openConnectModal("Sua conexão com o GitHub expirou. Conecte de novo.");
     } else {
       endSteps();
       toast(err.message || "Não foi possível falar com o GitHub", "error");

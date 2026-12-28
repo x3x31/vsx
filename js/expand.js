@@ -56,14 +56,48 @@ export function setupExpand({ button, area, editor, layout, saveButton, commitBu
     clearTimeout(closing);
     const was = Boolean(stack?.classList.contains("open"));
     stack?.classList.toggle("open", open);
-    const leave = was && !open && animate && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const leave = was && !open && animate && !calm;
     stack?.classList.toggle("closing", leave);
     if (leave) closing = setTimeout(() => stack.classList.remove("closing"), 400);
+    if (was !== open && animate && !calm) flyDot(open);
     toggle?.setAttribute("aria-expanded", String(open));
     if (!toggle) return;
     toggle.title = open ? "Esconder os botões" : "Mostrar os botões";
     toggle.setAttribute("aria-label", toggle.title);
   };
+  // o pontinho do + (alteração não salva) voa até o Salvar ao abrir e volta ao
+  // fechar, chegando ao + antes de os botões sumirem. Aberta, o pontinho fica no
+  // Salvar (css: .float-stack.open); no voo, o do Salvar espera (css: .dot-flying)
+  let flight = null;
+  function flyDot(open) {
+    flight?.cancel();
+    const dot = toggle?.querySelector(".float-dot");
+    if (!dot || dot.hidden || !floatSave?.classList.contains("dirty") || !floatSave.offsetParent) return;
+    // em coordenadas da pilha, sem as animações: onde cada pontinho fica parado
+    const from = { x: toggle.offsetLeft + dot.offsetLeft + dot.offsetWidth / 2, y: toggle.offsetTop + dot.offsetTop + dot.offsetHeight / 2 };
+    const to = { x: floatSave.offsetLeft + floatSave.offsetWidth - 1, y: floatSave.offsetTop + 1 }; // .btn.dirty::after: 8px a 3px para fora do canto
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const away = `translate(${dx}px, ${dy}px) scale(0.8)`;
+    const arc = `translate(${dx / 2 + 14}px, ${dy / 2}px) scale(1.5)`; // faz uma curva para a direita
+    const home = "translate(0, 0) scale(1)";
+    stack.classList.add("dot-flying");
+    flight = dot.animate(
+      open
+        ? [{ transform: home }, { transform: arc, offset: 0.5 }, { transform: away }]
+        : [{ transform: away }, { transform: arc, offset: 0.5 }, { transform: home }],
+      // abrindo, chega junto com o Salvar (que sai do + em 0,165 s + 0,4 s); fechando,
+      // em 0,22 s: antes do último botão sumir (0,105 s + 0,22 s)
+      open ? { duration: 460, delay: 90, easing: "cubic-bezier(0.3, 0.7, 0.4, 1)", fill: "backwards" } : { duration: 220, easing: "cubic-bezier(0.5, 0, 0.5, 1)" },
+    );
+    const done = flight;
+    flight.onfinish = flight.oncancel = () => {
+      if (flight !== done) return;
+      flight = null;
+      stack.classList.remove("dot-flying");
+    };
+  }
   toggle?.addEventListener("click", () => {
     fold(!stack.classList.contains("open"));
     // no celular, o botão tocado continuava com cara de selecionado

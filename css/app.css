@@ -4394,6 +4394,17 @@ html.editor-max .float-max {
   animation: float-dot-pulse 0.5s ease-out;
 }
 
+/* sanfona aberta: o pontinho foi para o Salvar (js/expand.js, flyDot). No voo, de
+   ida ou de volta, só o pontinho que voa aparece */
+.float-stack.open:not(.dot-flying) .float-dot,
+.float-stack.dot-flying #btn-float-save::after {
+  visibility: hidden;
+}
+
+.float-stack.dot-flying .float-dot {
+  z-index: 2;
+}
+
 @keyframes float-dot-pulse {
   0% { transform: scale(0.4); }
   50% { transform: scale(1.6); }

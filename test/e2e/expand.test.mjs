@@ -98,9 +98,28 @@ test("editor expandido: só a barra superior; zoom só no código", async () => 
     assert.ok(await page.isHidden("#float-dot"));
     await page.evaluate(() => document.querySelector("#editor-host .CodeMirror").CodeMirror.replaceRange("x", { line: 0, ch: 0 }));
     assert.ok(await page.isEnabled("#btn-float-undo"));
-    assert.ok(await page.isVisible("#float-dot"));
     assert.ok(await page.isEnabled("#btn-float-save"));
     assert.ok(await page.evaluate(() => document.getElementById("float-dot").getAnimations().length > 0), "pulso");
+    // aberta, o pontinho fica no Salvar, não no +
+    assert.ok(await page.isHidden("#float-dot"));
+    assert.ok(await page.evaluate(() => document.getElementById("btn-float-save").classList.contains("dirty")));
+    // fechando, o pontinho volta voando do Salvar e chega ao + antes de os botões sumirem
+    const flying = () =>
+      page.evaluate(() => ({
+        stack: document.getElementById("float-stack").classList.contains("dot-flying"),
+        moves: document.getElementById("float-dot").getAnimations().some((a) => a.effect.getKeyframes().some((k) => k.transform?.startsWith("translate("))),
+      }));
+    await page.tap("#btn-float-toggle");
+    assert.deepEqual(await flying(), { stack: true, moves: true });
+    await page.waitForFunction(() => !document.getElementById("float-stack").classList.contains("dot-flying"));
+    assert.ok(await page.evaluate(() => document.getElementById("float-stack").classList.contains("closing")), "chegou antes de a sanfona terminar de fechar");
+    await page.waitForTimeout(300);
+    assert.ok(await page.isVisible("#float-dot"));
+    // abrindo, ele sai do + e vai até o Salvar
+    await page.tap("#btn-float-toggle");
+    assert.deepEqual(await flying(), { stack: true, moves: true });
+    await page.waitForTimeout(900);
+    assert.ok(await page.isHidden("#float-dot"));
     await page.tap("#btn-float-undo");
     assert.ok(await page.evaluate(() => document.querySelector("#editor-host .CodeMirror").CodeMirror.getLine(0).startsWith("<!DOCTYPE")));
     assert.ok(await page.isDisabled("#btn-float-undo"));

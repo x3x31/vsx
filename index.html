@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.39.0" />
+    <meta name="vsx-version" content="2.39.1" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -580,9 +580,10 @@
         </div>
       </div>
     </div>
+
     <script>
-      // na volta, o passo 1 continua na tela enquanto o vsx carrega (js/main.js assume)
-      if (window.vsxReturning && /[?&]code=|#vsx_token=/.test(location.search + location.hash)) {
+      // na volta do GitHub, o passo 1 continua na tela enquanto o vsx carrega (js/main.js assume)
+      if (window.vsxReturning && /[?&]code=/.test(location.search)) {
         document.getElementById("steps-count").textContent = "Passo 1 de 3";
         document.getElementById("steps-title").textContent = "Conectar ao GitHub";
         document.getElementById("steps-loading-text").textContent = "Conectando ao GitHub…";

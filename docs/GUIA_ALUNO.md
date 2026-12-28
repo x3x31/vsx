@@ -9,10 +9,12 @@ Prefere com imagens? Veja o [manual do aluno em PDF](https://x3x31.github.io/vsx
 ## 1. Entrar
 
 1. Abra <https://x3x31.github.io/vsx/>.
-2. Na janela do passo 1, clique em **Conectar com GitHub** e depois em **Authorize** no GitHub.
+2. Em **Repositórios**, toque em **Toque aqui para conectar ao GitHub**. Na janela do
+   passo 1, toque em **Conectar com GitHub** e, no GitHub, em **Authorize**.
    O vsx pede duas permissões: seus repositórios (para editar) e Codespaces (para ligar o
    OpenCode para você).
 3. De volta ao vsx, a janela do passo 2 mostra os seus repositórios: escolha um ou crie outro.
+   O passo 3 é ligar o Codespace. Em **Agora não**, você pula o passo.
 
 ### No celular
 
@@ -87,8 +89,7 @@ terminal e a IA continuam precisando de internet.
 
 ### Local: usar sem conta
 
-Ao abrir, o vsx mostra três janelas, uma depois da outra: conectar ao GitHub, abrir um
-repositório e ligar o Codespace. Nenhuma é obrigatória: em **Agora não**, você usa o **Local**, que funciona
+O vsx abre direto, sem pedir nada: enquanto você não conecta ao GitHub, usa o **Local**, que funciona
 sem conta e sem o Codespace. Dentro dele, cada pasta é um **projeto**: o `Projeto1` já vem com um
 `index.html`, um `style.css` e um `script.js` de exemplo.
 
@@ -193,7 +194,8 @@ Com o repositório aberto, clique em **Publicar**, na barra superior, ao lado de
 
 ## 3. Ligar o terminal e a IA
 
-1. No passo 3, ao abrir o vsx, ou no botão **Ligar o Codespace**, no topo, a janela vem com
+1. No passo 3, depois de escolher o repositório, ou no menu da sua conta (o ícone no topo),
+   em **Ligar o Codespace**, a janela vem com
    o **OpenCode** já escolhido: clique em **Ligar**. Quer outra IA? Abra **Escolher outra IA**: Claude Code,
    Gemini CLI, Codex ou GitHub Copilot CLI. Para ter só o terminal, marque **Sem IA**.
 2. O vsx liga o seu Codespace, um computador na nuvem da sua conta do GitHub: você não

@@ -116,6 +116,19 @@ const PRELUDE = `(() => {
   for (const name of ["localStorage", "sessionStorage"]) {
     try { window[name].length; } catch { try { Object.defineProperty(window, name, { value: memory(), configurable: true }); } catch {} }
   }
+  // os scripts do projeto vão dentro da página, sem o src: document.currentScript.src
+  // vinha vazio, e new URL("../api/", document.currentScript.src) quebrava. Agora o
+  // src diz de que arquivo do projeto o script veio
+  const src = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, "src");
+  Object.defineProperty(HTMLScriptElement.prototype, "src", {
+    configurable: true,
+    enumerable: src.enumerable,
+    get() {
+      const file = this.getAttribute("data-vsx-file");
+      return file && !this.hasAttribute("src") ? new URL(file, "https://repo.vsx/").href : src.get.call(this);
+    },
+    set(value) { src.set.call(this, value); },
+  });
   const tell = (message) => parent.postMessage({ vsxRun: true, ...message }, "*");
   ${WHERE}
   addEventListener("error", (e) => tell({ error: e.message || String(e.error), line: e.lineno, where: vsxWhere(e) }));
