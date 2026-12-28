@@ -52,7 +52,9 @@ document.body.dataset.api = new URL("../api/", document.currentScript.src).href;
 // "</script>" dentro de uma string não pode fechar a tag antes da hora
 document.body.dataset.tag = "</script>";
 `,
-  "sobre.html": `<!DOCTYPE html><html><head><script src="js/sobre.js" defer></script></head><body><h1 id="titulo">Sobre mim</h1></body></html>`,
+  "sobre.html": `<!DOCTYPE html><html><head><script src="js/sobre.js" defer></script></head><body><h1 id="titulo">Sobre mim</h1><a id="painel" href="painel/#/entrar">Entrar</a></body></html>`,
+  // uma página de aplicativo que lê a rota do #
+  "painel/index.html": `<!DOCTYPE html><html><body><p id="rota"></p><script>document.getElementById("rota").textContent = location.hash;</script></body></html>`,
   "js/sobre.js": `document.getElementById("titulo").dataset.ok = "1";\n\nnaoExiste();\n`,
   "paginas/moldura.html": `<!DOCTYPE html><html><head><link rel="stylesheet" href="../css/style.css" /></head><body><h1 id="titulo">Moldura</h1></body></html>`,
   "falta.html": `<!DOCTYPE html><html><body><script src="js/nome-errado.js"></script></body></html>`,
@@ -82,7 +84,8 @@ export function quebra() {
 };
 
 /** Abre um arquivo mesmo com a lista dobrada na sanfona (no celular, ela se dobra). */
-const openFile = (page, name) => page.locator("#file-tree .tree-name", { hasText: name }).first().evaluate((el) => el.click());
+// fora de painel/: lá há outro index.html
+const openFile = (page, name) => page.locator('#file-tree .tree-file:not([data-path*="painel/"]) .tree-name', { hasText: name }).first().evaluate((el) => el.click());
 
 function fakeGithub() {
   const repo = {
@@ -159,7 +162,7 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
     await page.click(".repo-item >> text=alice/site");
     await page.waitForFunction(() => !document.querySelector("#btn-draft").classList.contains("active"));
     assert.equal(await page.locator("#file-tree .tree-name", { hasText: /script[.]js|local[.]js/ }).count(), 0);
-    await page.waitForSelector("#file-tree >> text=index.html");
+    await page.waitForSelector(`#file-tree .tree-file[data-path="index.html"]`);
 
     // Markdown: sem Executar
     await openFile(page, "README.md");
@@ -226,6 +229,9 @@ test("Executar: HTML e JS em tela cheia, sem Codespace; a logo fecha", async () 
     await page.waitForSelector("#runner-error:not([hidden])");
     assert.match(await page.textContent("#runner-error"), /js\/sobre\.js, linha 3.*naoExiste/);
     assert.equal(await frame.locator("#titulo").getAttribute("data-ok"), "1", "o script com defer espera a página");
+    // link para uma pasta, com #: abre o index.html dela já com a rota
+    await frame.locator("#painel").click();
+    await frame.locator("#rota", { hasText: "#/entrar" }).waitFor();
 
     // a logo fecha e volta ao editor
     await page.click("#btn-runner-close");

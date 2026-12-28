@@ -137,7 +137,7 @@ const PRELUDE = `(() => {
     const link = e.target.closest && e.target.closest("a[data-vsx-page]");
     if (!link) return;
     e.preventDefault();
-    tell({ open: link.getAttribute("data-vsx-page") });
+    tell({ open: link.getAttribute("data-vsx-page"), hash: link.getAttribute("data-vsx-hash") || "" });
   });
 })();`;
 
@@ -235,7 +235,7 @@ export class Runner {
     closeButton.addEventListener("click", () => this.close());
     window.addEventListener("message", (event) => {
       if (event.source !== this.frame.contentWindow || !event.data?.vsxRun) return;
-      if (event.data.open) this.run(event.data.open);
+      if (event.data.open) this.run(event.data.open, { hash: String(event.data.hash || "") });
       if (event.data.error) this.showError(event.data.error, event.data.line, event.data.where);
       if (event.data.ready && this.job) {
         this.deliver(this.job, this.frame);
@@ -255,14 +255,15 @@ export class Runner {
     return !this.overlay.hidden;
   }
 
-  async run(path) {
+  /** @param {{ hash?: string }} [options]  o #... do link que abriu a página (ex.: app/#/entrar) */
+  async run(path, { hash = "" } = {}) {
     if (!isRunnable(path)) return;
     const lang = languageOf(path);
     let doc;
     let job = null;
     this.remote = "";
     try {
-      if (lang.id === "html") doc = await this.buildPage(path);
+      if (lang.id === "html") doc = await this.buildPage(path, null, 0, hash);
       else if (lang.id === "javascript") doc = await this.buildScript(path);
       else if (lang.id === "svg") doc = await this.buildDrawing(path);
       else {
@@ -422,7 +423,7 @@ export class Runner {
     return doc.split("VSX_FIRST_LINE").join(String(first));
   }
 
-  async buildPage(path, generated = null, depth = 0) {
+  async buildPage(path, generated = null, depth = 0, hash = "") {
     const html = generated ?? (await this.readText(path));
     const page = new DOMParser().parseFromString(html, "text/html");
     const jobs = [];
@@ -486,11 +487,18 @@ export class Runner {
       }
     }
 
-    // links para outras páginas do projeto abrem dentro da execução
+    // links para outras páginas do projeto abrem dentro da execução. Link para uma
+    // pasta (app/) abre o index.html dela; o #... vai junto (app/#/entrar)
     for (const link of page.querySelectorAll("a[href]")) {
-      const file = this.resolve(path, link.getAttribute("href").split("#")[0]);
-      if (file && PAGE.test(file)) link.dataset.vsxPage = file;
-      else if (!link.getAttribute("href").startsWith("#") && !link.target) link.target = "_blank";
+      const href = link.getAttribute("href");
+      const at = href.indexOf("#");
+      const ref = at < 0 ? href : href.slice(0, at);
+      let file = this.resolve(path, ref);
+      if (file !== null && (file === "" || file.endsWith("/"))) file += "index.html";
+      if (file && PAGE.test(file)) {
+        link.dataset.vsxPage = file;
+        if (at >= 0 && at < href.length - 1) link.dataset.vsxHash = href.slice(at);
+      } else if (!href.startsWith("#") && !link.target) link.target = "_blank";
     }
 
     // iframe com outra página do projeto: a página inteira vai no srcdoc
@@ -517,7 +525,9 @@ export class Runner {
     }
 
     const prelude = page.createElement("script");
-    prelude.textContent = guard(PROJECT_FILES, "script") + PRELUDE;
+    // aberta por um link com #... (app/#/entrar): a página já começa com ele
+    const start = hash ? `try { location.hash = ${JSON.stringify(hash)}; } catch {}\n` : "";
+    prelude.textContent = guard(PROJECT_FILES + start, "script") + PRELUDE;
     page.head.prepend(prelude);
     if (!page.querySelector("meta[charset]")) {
       const meta = page.createElement("meta");
