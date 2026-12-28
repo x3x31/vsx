@@ -80,9 +80,9 @@ export function setupDock({ layout, titlebar, dock, bottomDock, measureTop, togg
     if (!file) return false;
     const name = file.path.split("/").pop();
     if (fileChip.dataset.path !== file.path) {
-      const [char, color] = fileIcon(name);
+      const [char, color, extra] = fileIcon(name);
       const icon = document.createElement("span");
-      icon.className = "seti-icon";
+      icon.className = extra ? `seti-icon ${extra}` : "seti-icon";
       icon.setAttribute("aria-hidden", "true");
       icon.textContent = char;
       icon.style.color = color;

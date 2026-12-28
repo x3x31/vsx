@@ -3,8 +3,8 @@ import { fileIcon } from "./icons.js";
 
 /** Ícone do tipo do arquivo, o mesmo do tema Seti usado pelo VS Code. */
 function fileIconNode(name) {
-  const [char, color] = fileIcon(name);
-  const icon = el("span", { class: "tree-icon seti-icon", "aria-hidden": "true", text: char });
+  const [char, color, extra] = fileIcon(name);
+  const icon = el("span", { class: `tree-icon seti-icon${extra ? ` ${extra}` : ""}`, "aria-hidden": "true", text: char });
   icon.style.color = color;
   return icon;
 }

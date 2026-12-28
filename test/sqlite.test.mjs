@@ -107,3 +107,10 @@ test("erros em português e tipos de campo", async () => {
   const kinds = { "VARCHAR(80)": "text", INTEGER: "integer", "DECIMAL(5,2)": "numeric", DOUBLE: "real", DATETIME: "date", BOOLEAN: "boolean", BLOB: "blob", "": "any" };
   for (const [type, kind] of Object.entries(kinds)) assert.equal(columnKind(type).kind, kind, type);
 });
+
+test("arquivo de banco SQLite tem o ícone próprio (camadas com a pena)", async () => {
+  const { fileIcon } = await import("../js/icons.js");
+  for (const name of ["escola.db", "notas.sqlite", "dados.SQLITE3"]) assert.equal(fileIcon(name)[2], "icon-sqlite", name);
+  // o .sql (texto com comandos) continua com o ícone do Seti
+  assert.equal(fileIcon("consultas.sql")[2], undefined);
+});

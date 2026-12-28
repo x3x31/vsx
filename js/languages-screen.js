@@ -14,8 +14,8 @@ const size = (bytes) => (bytes < 1e6 ? `${Math.ceil(bytes / 1e5) * 100} KB` : `$
 export const downloadSize = (lang) => size(lang.download);
 
 function row(lang, { onInstall, onRemove }) {
-  const [char, color] = fileIcon(`x.${lang.ext[0]}`);
-  const icon = el("span", { class: "lang-icon seti-icon", "aria-hidden": "true", text: char });
+  const [char, color, extra] = fileIcon(`x.${lang.ext[0]}`);
+  const icon = el("span", { class: `lang-icon seti-icon${extra ? ` ${extra}` : ""}`, "aria-hidden": "true", text: char });
   icon.style.color = color;
   const progress = installProgress(lang);
   const percent = Math.round((progress || 0) * 100);

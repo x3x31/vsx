@@ -38,8 +38,8 @@ const plain = (text) =>
     .replace(/\b0+(\d)/g, "$1");
 
 function icon(ext) {
-  const [char, color] = fileIcon(`x.${ext}`);
-  const node = el("span", { class: "lang-icon seti-icon", "aria-hidden": "true", text: char });
+  const [char, color, extra] = fileIcon(`x.${ext}`);
+  const node = el("span", { class: `lang-icon seti-icon${extra ? ` ${extra}` : ""}`, "aria-hidden": "true", text: char });
   node.style.color = color;
   return node;
 }

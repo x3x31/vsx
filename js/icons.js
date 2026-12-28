@@ -3,7 +3,7 @@
  * diferenciar os tipos de arquivo (extensions/theme-seti no repositório
  * microsoft/vscode, licença MIT).
  *
- * Cada entrada é [caractere no seti.woff, cor] — os valores foram extraídos
+ * Cada entrada é [caractere no seti.woff, cor, classe extra opcional] — os valores foram extraídos
  * de vs-seti-icon-theme.json. A fonte fica em vendor/seti/.
  */
 
@@ -41,6 +41,11 @@ const NAMES = {
 
 /** Extensão (em minúsculas, sem o ponto) -> ícone. */
 const EXTENSIONS = {
+  // banco SQLite: o Seti não tem; um desenho próprio, as camadas do banco com a pena
+  // (css: .icon-sqlite). O caractere fica invisível, só para manter o tamanho
+  "db": ["\uE023", "transparent", "icon-sqlite"],
+  "sqlite": ["\uE023", "transparent", "icon-sqlite"],
+  "sqlite3": ["\uE023", "transparent", "icon-sqlite"],
   "js": ["\uE051", "#cbcb41"],
   "mjs": ["\uE051", "#cbcb41"],
   "cjs": ["\uE051", "#cbcb41"],
