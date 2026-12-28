@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 06 · Spec, plano e tarefas · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 06 · Spec, plano e tarefas</span>
+  <div class="bar-actions">
+    <a href="06-spec.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 06</p>
+    <h1>Spec, plano e tarefas</h1>
+    <div class="rule"></div>
+    <p class="sub">Desenvolvimento guiado por especificação, do requisito ao critério de aceitação, com o plano e as tarefas que o agente segue uma de cada vez.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>criterios.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 06</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Escrever <b>requisitos</b> e <b>critérios de aceitação</b> que dá para conferir.</li><li>Montar a <b>spec</b> de uma funcionalidade, com o que fica <b>fora do escopo</b>.</li><li>Transformar a spec em <b>plano</b> e em <b>tarefas</b> pequenas.</li><li>Seguir o fluxo do <b>spec-driven development</b> com o OpenCode.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">2 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>Do pedido ao contrato</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Na aula 1, o vibe coding pediu "faz um sistema de notas aí" e recebeu uma média de 293. O pedido vago obriga o agente a <b>adivinhar</b>, e cada adivinhação é uma chance de erro.</p>
+<p>No <b>spec-driven development</b> (SDD, desenvolvimento guiado por especificação), a pessoa escreve <b>antes</b> o que o sistema deve fazer e como saber se está certo. A <b>spec</b> vira o <b>contrato</b>: o agente implementa a partir dela, e a pessoa confere contra ela.</p></div><div class="col"><img class="shot" src="img/sdd.svg" alt="Fluxo do spec-driven development: spec, plano, tarefas, implementar uma tarefa, verificar os critérios e voltar para a próxima tarefa; se o requisito mudar, a spec muda primeiro"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">3 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>Requisitos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>requisito</b> é uma coisa que o sistema <b>deve</b> fazer ou respeitar. Os <b>funcionais</b> dizem o que ele faz: "calcular a frequência". Os <b>não funcionais</b> dizem <b>como</b> ele deve ser: rápido, seguro, acessível.</p>
+<p>Um bom requisito é <b>curto</b>, tem <b>um assunto</b> só e recebe um <b>número</b> (R1, R2), para ser citado no plano, nas tarefas e nos pedidos ao agente.</p></div><div class="col"><div class="box fora"><b>Requisito ruim</b><p>"O sistema deve ser bom e fácil de usar."</p></div>
+<div class="box goal"><b>Requisito bom</b><p>"R2. Abaixo de 75%, a situação é <b>em risco</b>; senão, <b>regular</b>."</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">4 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>Critérios de aceitação</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>critério de aceitação</b> é um <b>exemplo concreto</b> com o resultado esperado: com tal entrada, deve sair tal saída. Ele diz como <b>saber</b> se o requisito foi cumprido.</p>
+<p>Um formato muito usado é <b>Dado, Quando, Então</b>: o que já existe, o que acontece e o resultado. Cada critério vira um <b>teste</b>: é o que o exemplo desta aula faz.</p></div><div class="col"><pre class="">C2.
+Dado    14 presenças em 20 aulas
+Quando  calculo a frequência
+Então   aparece 70.0% em risco</pre>
+<div class="box tip"><b>Inclua os casos de erro</b><p>Zero aulas, valores negativos, dados faltando: é onde o agente mais erra.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">5 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>A spec</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A <b>spec</b> (especificação) junta tudo num arquivo Markdown em <code>specs/</code>, <b>uma por funcionalidade</b>: o <b>objetivo</b> (para quem e por quê), os <b>requisitos</b>, os <b>critérios</b> e o que fica <b>fora do escopo</b>.</p>
+<p>Ela diz <b>o quê</b>, nunca <b>como</b>: nada de nomes de arquivos ou de funções. O como é o plano.</p></div><div class="col"><pre># Spec · Frequência do aluno
+
+## Objetivo
+A professora vê a frequência de cada
+aluno e sabe quem está em risco.
+
+## Requisitos
+- R1. Frequência = presenças ÷ aulas,
+  em porcentagem, com uma casa.
+- R2. Abaixo de 75%: "em risco";
+  senão, "regular".
+- R3. Zero aulas, ou mais presenças
+  que aulas: erro.</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">6 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>Fora do escopo</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>Escopo</b> é o que entra no trabalho. A seção <b>fora do escopo</b> diz o que <b>não</b> fazer agora, mesmo parecendo uma boa ideia.</p>
+<p>Sem ela, o agente costuma fazer <b>a mais</b>: inventa a justificativa de faltas, mexe no banco, muda telas. Cada coisa a mais é código que ninguém pediu e que alguém vai ter de conferir.</p></div><div class="col"><pre>## Critérios de aceitação
+- C1. 15 de 20 aulas → 75.0% regular
+- C2. 14 de 20 aulas → 70.0% em risco
+- C3. 0 de 0 aulas → erro
+- C4. 21 de 20 aulas → erro
+
+## Fora do escopo
+- Justificar faltas
+- Guardar no banco (outra spec)</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">7 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>O plano (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>plano</b> diz <b>como</b> a spec será feita: os <b>arquivos</b>, as <b>funções</b>, as <b>decisões</b> técnicas e os <b>riscos</b>.</p>
+<p>É aqui que o agente mais ajuda: no <b>Plan</b>, peça para ler a spec e o projeto e <b>propor</b> o plano. Você revisa: respeita o AGENTS.md? Mexe só no necessário?</p></div><div class="col"><pre># Plano · Frequência do aluno
+
+Atende: specs/spec.md
+
+## Arquivos
+- `src/frequencia.ts`: as funções
+  `frequencia` e `situacao`
+- `tests/frequencia.test.ts`: um teste
+  para cada critério (C1 a C4)</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">8 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>O plano (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As <b>decisões</b> registram as escolhas, para o agente não escolher outra coisa na próxima sessão. Os <b>riscos</b> são o que pode dar errado, anotado <b>antes</b>: aqui, um arredondamento que engana a regra.</p></div><div class="col"><pre>## Decisões
+- Erro com `throw`, como em `media.ts`.
+- O limite de 75 numa constante.
+- Sem mudar `media.ts` nem `main.ts`.
+
+## Riscos
+- 74.96% arredonda para 75.0 na tela:
+  a regra usa o valor sem arredondar.
+</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">9 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>As tarefas</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As <b>tarefas</b> quebram o plano em passos <b>pequenos</b> e <b>ordenados</b>, cada um com a sua <b>verificação</b>: como saber que terminou.</p>
+<p>Uma tarefa boa cabe num pedido ao agente e num commit. A checklist mostra o progresso, e o arquivo, ao contrário da conversa, <b>não é esquecido</b> entre sessões.</p></div><div class="col"><pre># Tarefas · Frequência do aluno
+
+Uma por vez; marque ao terminar.
+
+- [x] T1. `frequencia` com R1 e R3
+  Confere: C3 e C4 passam
+- [x] T2. `situacao` com R2
+  Confere: C1 e C2 passam
+- [ ] T3. Testes em `tests/`
+  Confere: `npm test` passa
+- [ ] T4. Mostrar no `main.ts`
+  Confere: a professora vê a lista</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">10 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>O fluxo com o OpenCode</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol><li>Você escreve a <b>spec</b>.</li><li>No <b>Plan</b>: <i>Leia @specs/spec.md e proponha o plano</i>. Revise.</li><li>O Plan <b>não grava</b> arquivos: passe ao <b>Build</b> e peça para salvar o plano e as tarefas.</li><li>No Build, <b>uma tarefa por vez</b>: <i>Faça a T1 de @specs/tarefas.md</i>.</li><li><b>Verifique</b> os critérios, faça o commit e marque <code>[x]</code>.</li></ol></div><div class="col"><div class="box goal"><b>Cite os números</b><p>"Faça a T2, que atende o R2; confira com o C1 e o C2." O agente sabe <b>o que</b> fazer e <b>como</b> conferir.</p></div>
+<div class="box tip"><b>A spec é viva</b><p>Mudou o requisito? Mude a <b>spec primeiro</b>, depois o plano, as tarefas e o código.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">11 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 06</span></div>
+  <h2>Quem escreve o quê</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A <b>spec</b> é da <b>pessoa</b>: ela conhece o problema, conversa com quem vai usar o sistema e decide o que é certo. O agente pode <b>revisar</b> a spec, apontando casos esquecidos, mas não decide o que o sistema deve fazer.</p>
+<p>O <b>plano</b> e as <b>tarefas</b> podem ser <b>propostos</b> pelo agente, sempre revisados. O <b>código</b> é do agente, conferido pelos <b>critérios</b>.</p></div><div class="col"><table><tr><th>Arquivo</th><th>Escreve</th><th>Revisa</th></tr><tr><td>spec.md</td><td>a pessoa</td><td>o agente aponta lacunas</td></tr><tr><td>plano.md</td><td>o agente propõe</td><td>a pessoa</td></tr><tr><td>tarefas.md</td><td>o agente propõe</td><td>a pessoa</td></tr><tr><td>código</td><td>o agente</td><td>os critérios e a pessoa</td></tr></table></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">12 / 27</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 06</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>SDD</b></td><td><i>spec-driven development</i>, guiado por especificação</td></tr><tr><td><b>Spec</b></td><td>o que o sistema faz e como saber se está certo</td></tr><tr><td><b>Requisito</b></td><td>o que o sistema deve fazer ou respeitar</td></tr><tr><td><b>Funcional / não funcional</b></td><td>o que faz / como deve ser (rápido, seguro)</td></tr><tr><td><b>Critério de aceitação</b></td><td>exemplo concreto com o resultado esperado</td></tr><tr><td><b>Dado, Quando, Então</b></td><td>formato de critério: situação, ação, resultado</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">13 / 27</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 06</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Escopo</b></td><td>o que entra no trabalho</td></tr><tr><td><b>Fora do escopo</b></td><td>o que não fazer agora</td></tr><tr><td><b>Plano</b></td><td>como a spec será feita: arquivos, decisões, riscos</td></tr><tr><td><b>Risco</b></td><td>algo que pode dar errado, anotado antes</td></tr><tr><td><b>Tarefa</b></td><td>passo pequeno, com a sua verificação</td></tr><tr><td><b>Contrato</b></td><td>acordo escrito do que será entregue</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">14 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 06</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>A spec</h4> <p>· o quê, nunca o como</p></div></div><div class="srow"><div class="node"><h4>Requisito</h4><p>o que deve fazer</p><p>R1, R2 numerados</p></div><div class="node"><h4>Critério</h4><p>exemplo com o esperado</p><p>Dado, Quando, Então</p></div><div class="node"><h4>Fora do escopo</h4><p>o que não fazer</p><p>evita o a mais</p></div></div><div class="srow"><div class="node"><h4>Uma por funcionalidade</h4><p>em specs/</p></div><div class="node"><h4>Escreve</h4><p>a pessoa</p></div><div class="node"><h4>Agente</h4><p>aponta lacunas</p><p>não decide</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">15 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 06</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Do plano ao código</h4> <p>· uma tarefa por vez</p></div></div><div class="srow"><div class="node"><h4>Plano</h4><p>arquivos, decisões, riscos</p><p>o Plan propõe</p></div><div class="node"><h4>Tarefas</h4><p>pequenas e ordenadas</p><p>cada uma com verificação</p></div><div class="node"><h4>Build</h4><p>uma tarefa</p><p>cite R e C</p></div></div><div class="srow"><div class="node"><h4>Verificar</h4><p>os critérios</p><p>testes</p></div><div class="node"><h4>Commit</h4><p>e marca [x]</p></div><div class="node"><h4>Mudou?</h4><p>a spec primeiro</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">16 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 06</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula06</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">✔ C1: 75.0% regular
+✔ C2: 70.0% em risco
+✔ C3: erro
+✔ C4: erro
+4 de 4</pre>
+<div class="box tip"><b>Leia a spec também</b><p>Abra <code>specs/spec.md</code> e veja a prévia.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">17 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>R1</b> (a conta) e o <b>R3</b> (os erros). Os comentários citam os requisitos: quem lê sabe <b>por que</b> cada linha existe.</p></div><div class="col"><pre><span class="c">// R1 e R3: frequência em porcentagem</span>
+<span class="k">function</span> frequencia(
+  presencas: <span class="t">number</span>,
+  aulas: <span class="t">number</span>,
+) {
+  <span class="k">if</span> (aulas &lt;= <span class="n">0</span> || presencas &lt; <span class="n">0</span>) {
+    <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"Dados inválidos"</span>);
+  }
+  <span class="k">if</span> (presencas &gt; aulas) {
+    <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"Presenças demais"</span>);
+  }
+  <span class="k">return</span> (presencas / aulas) * <span class="n">100</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">18 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>R2</b>: o limite de 75 numa constante, como o plano decidiu.</p></div><div class="col"><pre><span class="c">// R2: abaixo de 75% está em risco</span>
+<span class="k">const</span> MINIMA = <span class="n">75</span>;
+<span class="k">function</span> situacao(freq: <span class="t">number</span>) {
+  <span class="k">return</span> freq &lt; MINIMA
+    ? <span class="s">"em risco"</span>
+    : <span class="s">"regular"</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">19 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os <b>critérios</b> da spec viram dados: cada um com as entradas e o resultado <b>esperado</b>.</p></div><div class="col"><pre><span class="c">// os critérios de aceitação da spec</span>
+<span class="k">type</span> Criterio = {
+  id: <span class="t">string</span>;
+  presencas: <span class="t">number</span>;
+  aulas: <span class="t">number</span>;
+  espera: <span class="t">string</span>;
+};</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">20 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os quatro critérios, <b>iguais</b> aos da spec, do C1 ao C4.</p></div><div class="col"><pre><span class="k">const</span> criterios: Criterio[] = [
+  { id: <span class="s">"C1"</span>, presencas: <span class="n">15</span>, aulas: <span class="n">20</span>,
+    espera: <span class="s">"75.0% regular"</span> },
+  { id: <span class="s">"C2"</span>, presencas: <span class="n">14</span>, aulas: <span class="n">20</span>,
+    espera: <span class="s">"70.0% em risco"</span> },
+  { id: <span class="s">"C3"</span>, presencas: <span class="n">0</span>, aulas: <span class="n">0</span>,
+    espera: <span class="s">"erro"</span> },
+  { id: <span class="s">"C4"</span>, presencas: <span class="n">21</span>, aulas: <span class="n">20</span>,
+    espera: <span class="s">"erro"</span> },
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">21 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>obter</code> roda as funções e descreve o resultado em texto; se houver erro, o <code>catch</code> devolve <code>"erro"</code>.</p></div><div class="col"><pre><span class="c">// roda a regra e descreve o resultado</span>
+<span class="k">function</span> obter(c: Criterio) {
+  <span class="k">try</span> {
+    <span class="k">const</span> p = c.presencas;
+    <span class="k">const</span> f = frequencia(p, c.aulas);
+    <span class="k">const</span> texto = f.toFixed(<span class="n">1</span>);
+    <span class="k">return</span> <span class="s">`${texto}% ${situacao(f)}`</span>;
+  } <span class="k">catch</span> {
+    <span class="k">return</span> <span class="s">"erro"</span>;
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">22 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 06</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para cada critério, compara o obtido com o <b>esperado</b> e conta os cumpridos. É o que um teste faz: a spec virou <b>verificação automática</b>.</p></div><div class="col"><pre><span class="k">let</span> cumpridos = <span class="n">0</span>;
+<span class="k">for</span> (<span class="k">const</span> c <span class="k">of</span> criterios) {
+  <span class="k">const</span> obtido = obter(c);
+  <span class="k">const</span> ok = obtido === c.espera;
+  <span class="k">if</span> (ok) cumpridos++;
+  <span class="k">const</span> marca = ok ? <span class="s">"✔"</span> : <span class="s">"✘"</span>;
+  <span class="k">const</span> linha = <span class="s">`${c.id}: ${obtido}`</span>;
+  console.log(<span class="s">`${marca} ${linha}`</span>);
+}
+<span class="k">const</span> total = criterios.length;
+console.log(<span class="s">`${cumpridos} de ${total}`</span>);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">23 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 06</span></div>
+  <h2>Parte 1 · O que é cada frase? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Diga se é <b>requisito</b>, <b>critério de aceitação</b>, <b>fora do escopo</b>, <b>plano</b> ou <b>tarefa</b>:</p>
+<div class="fill"><div>a) "Com 18 presenças em 20 aulas, aparece 90.0% regular"</div><div class="blank"></div><div>b) "A situação é em risco abaixo de 75%"</div><div class="blank"></div><div>c) "Criar <code>src/frequencia.ts</code> com a função <code>frequencia</code>"</div><div class="blank"></div></div></div><div class="col"><div class="box goal"><b>Pergunte</b><ul><li>Diz <b>o quê</b> ou <b>como</b>?</li><li>Tem um <b>resultado esperado</b>?</li><li>É um <b>passo</b> a fazer?</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">24 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 06</span></div>
+  <h2>Parte 1 · O que é cada frase? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue:</p>
+<div class="fill"><div>d) "Enviar e-mail aos pais de quem está em risco" (agora não)</div><div class="blank"></div><div>e) "T3. Testes em <code>tests/</code>; confere: <code>npm test</code> passa"</div><div class="blank"></div><div>f) "O sistema deve ser rápido"</div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Atenção</b><p>Uma delas é um requisito <b>ruim</b>: reescreva de um jeito que dê para conferir.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">25 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 06</span></div>
+  <h2>Parte 2 · A spec da sua funcionalidade</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No seu repositório, escreva <code>specs/spec.md</code> para a frequência, com <b>objetivo</b>, <b>requisitos</b> numerados, <b>quatro critérios</b> e <b>fora do escopo</b>.</p>
+<p>No OpenCode, peça ao <b>Plan</b> o plano a partir da spec; revise. No <b>Build</b>, salve <code>specs/plano.md</code> e <code>specs/tarefas.md</code> e faça <b>só a T1</b>. Confira os critérios e anote no diário.</p></div><div class="col"><pre class="">## Aula 06 · Spec
+- O que o Plan propôs e eu mudei:
+- A T1 cumpriu quais critérios?
+- O agente fez algo fora do
+  escopo? O quê?</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">26 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 06</span></div>
+  <h2>Um requisito novo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A escola decidiu: com frequência <b>de 50% ou menos</b>, a situação é <b>reprovado por falta</b>.</p>
+<p>Faça como no SDD: primeiro mude a <b>spec</b> (um R4 e um critério C5), depois o <b>código</b> do exemplo, com o critério novo na lista. Todos os critérios devem passar.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Os critérios antigos continuam ✔?</li></ul></div><div class="col"><div class="box tip"><b>Pense</b><ul><li>10 de 20 aulas dá exatamente 50%: qual situação?</li><li>Em que <b>ordem</b> testar os limites dentro de <code>situacao</code>?</li><li>O plano precisa mudar? E as tarefas?</li></ul></div>
+<div class="box goal"><b>Fim da disciplina</b><p>Esta foi a última aula de Engenharia de Software com IA.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 06</span><span class="pg">27 / 27</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

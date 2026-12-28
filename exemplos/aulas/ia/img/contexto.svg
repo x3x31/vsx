@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 340" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="520" height="340" rx="12" fill="#f6f7fd"/>
+  <text x="24" y="36" font-size="15" font-weight="700" fill="#2e3477">A JANELA DE CONTEXTO DE UM PEDIDO</text>
+  <!-- barra -->
+  <rect x="24" y="52" width="472" height="250" rx="10" fill="#fff" stroke="#2e3477" stroke-width="2"/>
+  <rect x="26" y="54" width="468" height="34" rx="8" fill="#868bb2"/>
+  <text x="40" y="77" font-size="15" fill="#fff" font-weight="700">Instruções do agente</text>
+  <text x="482" y="77" text-anchor="end" font-size="13" fill="#fff">do OpenCode</text>
+  <rect x="26" y="90" width="468" height="30" fill="#2e3477"/>
+  <text x="40" y="111" font-size="15" fill="#fff" font-weight="700">Ferramentas</text>
+  <text x="482" y="111" text-anchor="end" font-size="13" fill="#fff">read, edit, shell…</text>
+  <rect x="26" y="122" width="468" height="30" fill="#e8202a"/>
+  <text x="40" y="143" font-size="15" fill="#fff" font-weight="700">AGENTS.md</text>
+  <text x="482" y="143" text-anchor="end" font-size="13" fill="#fff">as regras do projeto</text>
+  <rect x="26" y="154" width="468" height="46" fill="#9b5de5"/>
+  <text x="40" y="182" font-size="15" fill="#fff" font-weight="700">Conversa</text>
+  <text x="482" y="182" text-anchor="end" font-size="13" fill="#fff">cresce a cada mensagem</text>
+  <rect x="26" y="202" width="468" height="38" fill="#4f7cff"/>
+  <text x="40" y="226" font-size="15" fill="#fff" font-weight="700">Arquivos lidos</text>
+  <text x="482" y="226" text-anchor="end" font-size="13" fill="#fff">src/media.ts…</text>
+  <rect x="26" y="242" width="468" height="26" fill="#1f9d55"/>
+  <text x="40" y="260" font-size="15" fill="#fff" font-weight="700">Saídas dos comandos</text>
+  <text x="482" y="260" text-anchor="end" font-size="13" fill="#fff">npm test</text>
+  <rect x="26" y="270" width="468" height="30" rx="8" fill="#fff" stroke="#868bb2" stroke-dasharray="5 4"/>
+  <text x="260" y="290" text-anchor="middle" font-size="14" fill="#868bb2">livre · quando acaba, vem a compactação</text>
+  <text x="500" y="326" text-anchor="end" fill="#868bb2" font-size="11" font-style="italic">ilustração · tamanhos fora de escala</text>
+</svg>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 02 · LLM, chatbot e agente · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 02 · LLM, chatbot e agente</span>
+  <div class="bar-actions">
+    <a href="02-agente.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 02</p>
+    <h1>LLM, chatbot e agente</h1>
+    <div class="rule"></div>
+    <p class="sub">O que é um modelo de linguagem, por que ele erra, o que um agente acrescenta e o ciclo percepção, planejamento e execução, com os agentes Build e Plan do OpenCode.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>agente.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 02</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar o que é um <b>LLM</b> e por que ele <b>prevê</b> em vez de <b>saber</b>.</li><li>Diferenciar <b>LLM</b>, <b>chatbot</b> e <b>agente</b>.</li><li>Descrever o ciclo do agente: <b>percepção</b>, <b>planejamento</b> e <b>execução</b>.</li><li>Usar os agentes <b>Build</b> e <b>Plan</b> do OpenCode e saber quando usar cada um.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">2 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>O que é um LLM</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>LLM</b> (<i>Large Language Model</i>, modelo de linguagem grande) é um programa treinado com uma quantidade enorme de textos para uma única tarefa: <b>prever o próximo pedaço de texto</b>.</p>
+<p>Ele não consulta um banco de respostas: calcula a <b>probabilidade</b> de cada continuação e escolhe uma das mais prováveis, pedaço por pedaço, até a resposta ficar pronta.</p></div><div class="col"><img class="shot" src="img/proximo-token.svg" alt="A frase A média de 8, 7 e 9 é, com as continuações possíveis e a probabilidade de cada uma em barras"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">3 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Tokens</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O pedaço de texto que o modelo lê e escreve se chama <b>token</b>: uma palavra curta, parte de uma palavra ou um sinal. Uma palavra longa pode virar dois ou três tokens.</p>
+<p>Tudo no modelo é contado em tokens: o tamanho do pedido, o tamanho da resposta, o <b>limite</b> de uso e o <b>preço</b>.</p></div><div class="col"><pre class="">Frase:  A média de 8, 7 e 9 é 8
+Tokens: A | média | de | 8 | , | 7
+        | e | 9 | é | 8
+
+Palavra: aprovado
+Tokens:  apro | vado</pre>
+<div class="box tip"><b>Por exemplo</b><p>Cada modelo corta o texto do seu jeito; a divisão acima é só uma ilustração.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">4 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Contexto e janela de contexto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Contexto</b> é tudo o que o modelo enxerga num pedido: as instruções, a conversa até ali e os arquivos lidos. A <b>janela de contexto</b> é o limite de tokens que cabe nesse pedido.</p>
+<p>O modelo <b>não tem memória</b> entre um pedido e outro: o programa reenvia a conversa toda a cada mensagem. O que ficou fora do contexto, para o modelo, <b>não existe</b>.</p></div><div class="col"><div class="box goal"><b>O que o modelo sabe</b><ul><li>O que estava nos textos do <b>treino</b>, até a <b>data de corte</b> (o último dia dos textos usados)</li><li>O que está no <b>contexto</b> do pedido</li></ul></div>
+<div class="box fora"><b>O que ele não sabe</b><ul><li>O seu projeto, se ninguém mostrar</li><li>O que aconteceu depois da data de corte</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">5 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Por que ele erra</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O modelo escolhe o <b>provável</b>, não o <b>verdadeiro</b>. Quando não sabe, ele não fica em silêncio: inventa uma resposta com a mesma confiança. Isso se chama <b>alucinação</b>.</p>
+<p>E a mesma pergunta pode ter respostas <b>diferentes</b>, porque há um sorteio entre as continuações prováveis. Por isso, em código, quem decide se está certo são os <b>testes</b>, não o tom da resposta.</p></div><div class="col"><div class="box fora"><b>Alucinações comuns em código</b><ul><li>Uma função ou biblioteca que <b>não existe</b></li><li>Uma opção de comando <b>inventada</b></li><li>O jeito <b>antigo</b> de usar uma biblioteca</li><li>"Testei e funciona", sem ter rodado nada</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">6 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Chatbot e agente (1/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um <b>chatbot</b> é o LLM com uma <b>conversa</b>: entra texto, sai texto. Ele não abre os seus arquivos nem roda o programa. Quem copia, cola e testa é você, como na programação por conversa da aula 1.</p>
+<p>Um <b>agente</b> é o LLM com <b>ferramentas</b> e um <b>laço</b>. <b>Ferramenta</b> (<i>tool</i>) é uma função que o programa do agente oferece ao modelo: ler um arquivo, editar, rodar um comando.</p></div><div class="col"><img class="shot" src="img/chatbot-agente.svg" alt="À esquerda o chatbot, em que texto entra e texto sai; à direita o agente, em que o modelo pede ferramentas que leem e editam o projeto e rodam comandos"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">7 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Chatbot e agente (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O modelo <b>não executa</b> nada. Ele responde com um <b>pedido de ferramenta</b>, a <b>chamada de ferramenta</b> (<i>tool calling</i>): o nome da ferramenta e os argumentos, num formato combinado, como o JSON.</p>
+<p>O programa do agente <b>executa</b> a ferramenta, devolve o <b>resultado</b> ao modelo, e o modelo decide o próximo passo. É assim que o OpenCode lê e edita o seu projeto.</p></div><div class="col"><pre class="">{
+  "ferramenta": "read",
+  "argumentos": {
+    "caminho": "src/media.ts"
+  }
+}</pre>
+<pre class="term">O programa executa e devolve
+o conteúdo de src/media.ts</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">8 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>O ciclo do agente</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O agente trabalha num <b>ciclo</b>: na <b>percepção</b>, lê o pedido, os arquivos e as saídas; no <b>planejamento</b>, decide o próximo passo; na <b>execução</b>, chama a ferramenta.</p>
+<p>O resultado vira <b>nova percepção</b>, e o ciclo recomeça. Ele <b>para</b> quando cumpre o objetivo, quando precisa de você ou num <b>limite</b> de passos.</p></div><div class="col"><img class="shot" src="img/ciclo.svg" alt="Ciclo com percepção, planejamento e execução ligados por setas, com o resultado voltando para a percepção e as três saídas: objetivo cumprido, pedir ajuda e limite"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">9 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>LLM, chatbot e agente</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Os três usam o <b>mesmo</b> tipo de modelo. O que muda é o que existe <b>em volta</b> dele.</p>
+<p>Quanto mais o sistema <b>age</b> sozinho, mais importa <b>conferir</b>: o chatbot erra numa resposta que você lê; o agente pode errar num arquivo que você <b>não</b> abriu.</p></div><div class="col"><table><tr><th></th><th>Entra</th><th>Sai</th><th>Age no projeto?</th></tr><tr><td><b>LLM</b></td><td>texto</td><td>o próximo token</td><td>não</td></tr><tr><td><b>Chatbot</b></td><td>conversa</td><td>resposta em texto</td><td>não: você copia</td></tr><tr><td><b>Agente</b></td><td>pedido + projeto</td><td>arquivos e comandos</td><td>sim, com ferramentas</td></tr></table></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">10 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>OpenCode: Build e Plan</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O OpenCode tem <b>agentes primários</b>, os que conversam com você. Dois vêm prontos:</p>
+<ul><li><b>Build</b>, o padrão: usa todas as ferramentas, <b>edita</b> arquivos e <b>roda</b> comandos;</li><li><b>Plan</b>, para <b>planejar e analisar</b>: lê o projeto e propõe um plano, mas <b>não edita</b> os arquivos.</li></ul>
+<p>A tecla <b>Tab</b> (ou <code>/agents</code>) alterna entre os dois; o nome do agente ativo aparece na tela.</p></div><div class="col"><img class="shot" src="img/build-plan.svg" alt="Terminal do OpenCode com o agente Plan respondendo com um plano em passos, sem editar arquivos, e a dica Tab para alternar para o Build"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">11 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Subagentes</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Um <b>subagente</b> é um agente que o primário chama para uma tarefa <b>à parte</b>, com um contexto próprio, e que devolve só o resultado. Assim o contexto principal não enche com a busca inteira.</p>
+<p>Dois vêm prontos: <b>General</b>, para pesquisas e tarefas de vários passos, e <b>Explore</b>, que explora o projeto <b>sem editar</b> nada, para encontrar coisas depressa. Você também pode chamar um subagente com <b>@</b> e o nome.</p></div><div class="col"><pre class="">@explore onde a média das notas
+é calculada neste projeto?</pre>
+<div class="box tip"><b>Na aula 10</b><p>Você vai criar os seus próprios agentes e subagentes, cada um com uma função.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">12 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Boas práticas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol><li><b>Comece no Plan</b>: peça para entender o projeto e propor um plano.</li><li><b>Leia o plano</b> e corrija o que estiver errado, antes de qualquer edição.</li><li>Passe para o <b>Build</b> com <b>Tab</b> e peça <b>um passo de cada vez</b>.</li><li><b>Confira</b> cada edição e rode os <b>testes</b>.</li><li>Anote no <b>diário</b> o que deu certo e o que deu errado.</li></ol></div><div class="col"><div class="box goal"><b>A regra</b><p><b>Plan</b> para pensar, <b>Build</b> para fazer, <b>você</b> para conferir.</p></div>
+<div class="box fora"><b>Evite</b><p>Um pedido enorme no Build, aceitando tudo sem ler: é o vibe coding da aula 1.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">13 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 02</span></div>
+  <h2>Abrir o OpenCode</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O OpenCode roda no <b>Codespace</b>, a máquina na nuvem do seu repositório. No vsx, ligue o Codespace e abra o <b>Terminal</b>.</p>
+<p>Digite <code>opencode</code> para abrir. Na primeira vez, escolha um modelo com o comando <code>/models</code>. Depois, escreva o pedido e tecle Enter; o <b>Tab</b> troca de agente.</p></div><div class="col"><pre class=""># no Terminal do Codespace
+opencode</pre>
+<pre class="">/models    escolher o modelo
+Tab        alternar Build e Plan
+@explore   chamar um subagente</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">14 / 29</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 02</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>LLM</b></td><td>modelo de linguagem grande: prevê o próximo pedaço de texto</td></tr><tr><td><b>Token</b></td><td>o pedaço de texto que o modelo lê e escreve</td></tr><tr><td><b>Contexto</b></td><td>tudo o que o modelo enxerga num pedido</td></tr><tr><td><b>Janela de contexto</b></td><td>o limite de tokens que cabe num pedido</td></tr><tr><td><b>Data de corte</b></td><td>o último dia dos textos usados no treino</td></tr><tr><td><b>Alucinação</b></td><td>resposta inventada com confiança</td></tr><tr><td><b>Chatbot</b></td><td>LLM com conversa: entra texto, sai texto</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">15 / 29</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 02</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Agente</b></td><td>LLM com ferramentas e um laço</td></tr><tr><td><b>Ferramenta</b> (<i>tool</i>)</td><td>função que o agente oferece ao modelo, como ler um arquivo</td></tr><tr><td><b>Chamada de ferramenta</b></td><td>o pedido do modelo: nome da ferramenta e argumentos</td></tr><tr><td><b>Percepção, planejamento, execução</b></td><td>as três etapas do ciclo do agente</td></tr><tr><td><b>Agente primário</b></td><td>o que conversa com você: Build e Plan</td></tr><tr><td><b>Subagente</b></td><td>agente chamado pelo primário para uma tarefa à parte</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">16 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 02</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>O modelo</h4> <p>· prevê, não sabe</p></div></div><div class="srow"><div class="node"><h4>LLM</h4><p>o próximo token</p><p>o mais provável</p></div><div class="node"><h4>Contexto</h4><p>o que ele enxerga</p><p>sem memória entre pedidos</p></div><div class="node"><h4>Alucinação</h4><p>inventa com confiança</p><p>quem decide são os testes</p></div></div><div class="srow"><div class="node"><h4>Chatbot</h4><p>texto entra, texto sai</p><p>você copia e testa</p></div><div class="node"><h4>Agente</h4><p>LLM + ferramentas + laço</p><p>lê, edita, roda</p></div><div class="node"><h4>Tool calling</h4><p>o modelo pede</p><p>o programa executa</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">17 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 02</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>O agente</h4> <p>· o ciclo e o OpenCode</p></div></div><div class="srow"><div class="node"><h4>Percepção</h4><p>lê pedido, arquivos e saídas</p></div><div class="node"><h4>Planejamento</h4><p>decide o próximo passo</p></div><div class="node"><h4>Execução</h4><p>chama a ferramenta</p></div></div><div class="srow"><div class="node"><h4>Build</h4><p>edita e roda</p><p>o padrão</p></div><div class="node"><h4>Plan</h4><p>planeja</p><p>não edita o projeto</p></div><div class="node"><h4>Subagentes</h4><p>General e Explore</p><p>chamados com @</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">18 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 02</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula02</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">1. testar: falhou
+2. ler: soma / 2
+3. editar: editado
+4. testar: passou
+Objetivo cumprido</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">19 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma <b>simulação</b> do ciclo, sem IA de verdade. A <code>Acao</code> é a chamada de ferramenta: o nome (<code>usar</code>) e o argumento opcional (<code>?</code>). O "projeto" é uma linha com um erro: divide por 2 em vez de 3.</p></div><div class="col"><pre><span class="c">// Aula 02 · O ciclo de um agente</span>
+<span class="c">// (aqui, o "modelo" é uma função)</span>
+<span class="k">type</span> Acao = {
+  usar: <span class="t">string</span>;
+  arg?: <span class="t">string</span>;
+};
+
+<span class="c">// o projeto: uma linha com um erro</span>
+<span class="k">let</span> codigo = <span class="s">"soma / 2"</span>;</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">20 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A <b>execução</b>: o programa roda a ferramenta pedida e devolve o resultado em texto. <code>ler</code> devolve o código; <code>editar</code> troca o código. O operador <code>??</code> usa o código antigo quando não vem argumento.</p></div><div class="col"><pre><span class="c">// execução: roda a ferramenta pedida</span>
+<span class="k">function</span> executar(acao: Acao): <span class="t">string</span> {
+  <span class="k">switch</span> (acao.usar) {
+    <span class="k">case</span> <span class="s">"ler"</span>:
+      <span class="k">return</span> codigo;
+    <span class="k">case</span> <span class="s">"editar"</span>:
+      codigo = acao.arg ?? codigo;
+      <span class="k">return</span> <span class="s">"editado"</span>;</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">21 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>testar</code> confere se o código ficou certo. Uma ferramenta que o programa não conhece não roda: o modelo só pode usar o que foi <b>oferecido</b>.</p></div><div class="col"><pre>    <span class="k">case</span> <span class="s">"testar"</span>:
+      <span class="k">return</span> codigo === <span class="s">"soma / 3"</span>
+        ? <span class="s">"passou"</span>
+        : <span class="s">"falhou"</span>;
+  }
+  <span class="k">return</span> <span class="s">"ferramenta desconhecida"</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">22 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>planejamento</b>: o "modelo" olha a <b>última</b> linha do contexto e escolhe a próxima ação. Num LLM de verdade, essa escolha é a previsão; aqui são regras fixas. Sem nada no contexto, ele começa testando.</p></div><div class="col"><pre><span class="c">// planejamento: o "modelo" escolhe a</span>
+<span class="c">// próxima ação pelo que já aconteceu</span>
+<span class="k">function</span> modelo(
+  contexto: <span class="t">string</span>[],
+): Acao | <span class="n">null</span> {
+  <span class="k">const</span> n = contexto.length;
+  <span class="k">const</span> ultimo = contexto[n - <span class="n">1</span>];
+  <span class="k">if</span> (n === <span class="n">0</span>) {
+    <span class="k">return</span> { usar: <span class="s">"testar"</span> };
+  }
+  <span class="k">if</span> (ultimo === <span class="s">"testar: falhou"</span>) {
+    <span class="k">return</span> { usar: <span class="s">"ler"</span> };
+  }</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">23 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Depois de ler, edita; depois de editar, testa de novo. <code>null</code> quer dizer "não há mais nada a fazer": os testes passaram.</p></div><div class="col"><pre>  <span class="k">if</span> (ultimo.startsWith(<span class="s">"ler"</span>)) {
+    <span class="k">const</span> arg = <span class="s">"soma / 3"</span>;
+    <span class="k">return</span> { usar: <span class="s">"editar"</span>, arg };
+  }
+  <span class="k">if</span> (ultimo === <span class="s">"editar: editado"</span>) {
+    <span class="k">return</span> { usar: <span class="s">"testar"</span> };
+  }
+  <span class="k">return</span> <span class="n">null</span>; <span class="c">// os testes passaram</span>
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">24 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 02</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <b>ciclo</b>: planeja, executa e guarda o resultado no contexto, que é a <b>percepção</b> da volta seguinte. O <code>LIMITE</code> garante que o laço <b>nunca</b> roda para sempre.</p></div><div class="col"><pre><span class="c">// o ciclo: planejar, executar, perceber</span>
+<span class="k">const</span> LIMITE = <span class="n">5</span>; <span class="c">// nunca para sempre</span>
+<span class="k">const</span> contexto: <span class="t">string</span>[] = [];
+<span class="k">for</span> (<span class="k">let</span> i = <span class="n">1</span>; i &lt;= LIMITE; i++) {
+  <span class="k">const</span> acao = modelo(contexto);
+  <span class="k">if</span> (acao === <span class="n">null</span>) {
+    console.log(<span class="s">"Objetivo cumprido"</span>);
+    <span class="k">break</span>;
+  }
+  <span class="k">const</span> obs = executar(acao);
+  <span class="k">const</span> linha = <span class="s">`${acao.usar}: ${obs}`</span>;
+  contexto.push(linha);
+  console.log(<span class="s">`${i}. ${linha}`</span>);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">25 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 02</span></div>
+  <h2>Parte 1 · LLM, chatbot ou agente? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Diga quem faz cada coisa: o <b>LLM</b> sozinho, o <b>chatbot</b> ou o <b>agente</b>:</p>
+<div class="fill"><div>a) Recebe "A média de 8, 7 e 9 é" e devolve o próximo token</div><div class="blank"></div><div>b) Responde com um código que você copia para o projeto</div><div class="blank"></div><div>c) Lê <code>src/media.ts</code>, edita a linha e roda <code>npm test</code></div><div class="blank"></div></div></div><div class="col"><div class="box goal"><b>Use a tabela</b><ul><li>Ele <b>age</b> no projeto?</li><li>Ele usa <b>ferramentas</b>?</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">26 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 02</span></div>
+  <h2>Parte 1 · LLM, chatbot ou agente? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue:</p>
+<div class="fill"><div>d) Pede uma ferramenta e espera o resultado para decidir</div><div class="blank"></div><div>e) Esquece a conversa se o programa não reenviar o histórico</div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Atenção</b><p>A <b>e)</b> vale para mais de um.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">27 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 02</span></div>
+  <h2>Parte 2 · Plan e Build no OpenCode</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No Codespace, abra o OpenCode na pasta da aula 1. No <b>Plan</b>, peça: <i>Explique o que faz media.ts e proponha um teste para a nota inválida</i>. Leia o plano: o Plan não muda nenhum arquivo.</p>
+<p>Depois, com <b>Tab</b>, passe para o <b>Build</b> e peça só o <b>primeiro passo</b> do plano. No <code>docs/diario.md</code>, anote as ferramentas que o agente chamou, em ordem, e em que etapa do ciclo estava cada uma.</p></div><div class="col"><pre class="">## Aula 02 · O agente
+- Pedido no Plan:
+- Ferramentas chamadas (em ordem):
+  1. read: percepção
+  2. ...
+- O que o Build mudou:
+- Precisei corrigir algo?</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">28 / 29</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 02</span></div>
+  <h2>O agente que pede ajuda</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No exemplo, troque a correção do modelo para <code>"soma / 4"</code>. O teste nunca passa, o ciclo dá voltas e acaba no <code>LIMITE</code> <b>sem avisar</b> nada.</p>
+<p>Mude o programa para que, quando o limite acabar sem cumprir o objetivo, ele escreva <code>Limite atingido: preciso de ajuda</code>. Rode com <code>"soma / 4"</code> e com <code>"soma / 3"</code>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Com <code>"soma / 3"</code>, a saída continua igual à do exemplo?</li></ul></div><div class="col"><div class="box tip"><b>Pense</b><ul><li>Como saber, <b>depois</b> do <code>for</code>, se o laço parou pelo <code>break</code>?</li><li>Uma variável <code>cumprido</code> ajuda?</li><li>Por que um agente de verdade deve <b>parar e perguntar</b>, em vez de continuar tentando?</li></ul></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 03 · Engenharia de contexto e AGENTS.md</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 02</span><span class="pg">29 / 29</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

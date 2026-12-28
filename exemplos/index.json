@@ -2655,6 +2655,91 @@
           "roda": "sim",
           "page": "aulas/ia/01-evolucao.html",
           "pdf": "aulas/ia/01-evolucao.pdf"
+        },
+        {
+          "name": "Aula 02 · LLM, chatbot e agente",
+          "about": "O que é um modelo de linguagem, por que ele erra, o que um agente acrescenta e o ciclo percepção, planejamento e execução, com os agentes Build e Plan do OpenCode.",
+          "path": "aulas/ia/02-agente",
+          "folder": "IAAula02",
+          "open": "agente.ts",
+          "files": [
+            "agente.ts"
+          ],
+          "aula": 2,
+          "roda": "sim",
+          "page": "aulas/ia/02-agente.html",
+          "pdf": "aulas/ia/02-agente.pdf"
+        },
+        {
+          "name": "Aula 03 · Engenharia de contexto e AGENTS.md",
+          "about": "O que o agente enxerga em cada pedido, por que contexto demais também atrapalha e como o AGENTS.md e a hierarquia de instruções dão ao agente as regras do projeto.",
+          "path": "aulas/ia/03-contexto",
+          "folder": "IAAula03",
+          "open": "contexto.ts",
+          "files": [
+            "AGENTS.md",
+            "contexto.ts"
+          ],
+          "aula": 3,
+          "roda": "sim",
+          "page": "aulas/ia/03-contexto.html",
+          "pdf": "aulas/ia/03-contexto.pdf"
+        },
+        {
+          "name": "Aula 04 · Organização de pastas e Markdown",
+          "about": "Um lugar para cada coisa, src, tests, docs, specs e os arquivos da raiz, e o Markdown que pessoas e agentes leem, do README ao diário.",
+          "path": "aulas/ia/04-organizacao",
+          "folder": "IAAula04",
+          "open": "src/main.ts",
+          "files": [
+            ".env.example",
+            ".gitignore",
+            "AGENTS.md",
+            "README.md",
+            "docs/diario.md",
+            "specs/spec.md",
+            "src/main.ts",
+            "src/media.ts",
+            "src/situacao.ts",
+            "tests/media.test.ts"
+          ],
+          "aula": 4,
+          "roda": "sim",
+          "page": "aulas/ia/04-organizacao.html",
+          "pdf": "aulas/ia/04-organizacao.pdf"
+        },
+        {
+          "name": "Aula 05 · Permissões e Git como rede de segurança",
+          "about": "O que o agente pode fazer sem perguntar, as regras allow, ask e deny do opencode.jsonc, e o Git, o /undo e o /redo para desfazer o que der errado.",
+          "path": "aulas/ia/05-permissoes",
+          "folder": "IAAula05",
+          "open": "permissoes.ts",
+          "files": [
+            "docs/politica.md",
+            "opencode.jsonc",
+            "permissoes.ts"
+          ],
+          "aula": 5,
+          "roda": "sim",
+          "page": "aulas/ia/05-permissoes.html",
+          "pdf": "aulas/ia/05-permissoes.pdf"
+        },
+        {
+          "name": "Aula 06 · Spec, plano e tarefas",
+          "about": "Desenvolvimento guiado por especificação, do requisito ao critério de aceitação, com o plano e as tarefas que o agente segue uma de cada vez.",
+          "path": "aulas/ia/06-spec",
+          "folder": "IAAula06",
+          "open": "criterios.ts",
+          "files": [
+            "criterios.ts",
+            "specs/plano.md",
+            "specs/spec.md",
+            "specs/tarefas.md"
+          ],
+          "aula": 6,
+          "roda": "sim",
+          "page": "aulas/ia/06-spec.html",
+          "pdf": "aulas/ia/06-spec.pdf"
         }
       ]
     }

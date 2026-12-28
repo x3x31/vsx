@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e3477"/></marker>
+  </defs>
+  <rect width="540" height="340" rx="12" fill="#f6f7fd"/>
+  <!-- etapas -->
+  <rect x="20" y="40" width="150" height="70" rx="10" fill="#e8202a"/>
+  <text x="95" y="68" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">1 · Spec</text>
+  <text x="95" y="90" text-anchor="middle" font-size="13" fill="#fff">o quê · a pessoa</text>
+  <rect x="195" y="40" width="150" height="70" rx="10" fill="#9b5de5"/>
+  <text x="270" y="68" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">2 · Plano</text>
+  <text x="270" y="90" text-anchor="middle" font-size="13" fill="#fff">o como · Plan propõe</text>
+  <rect x="370" y="40" width="150" height="70" rx="10" fill="#4f7cff"/>
+  <text x="445" y="68" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">3 · Tarefas</text>
+  <text x="445" y="90" text-anchor="middle" font-size="13" fill="#fff">passos pequenos</text>
+  <line x1="172" y1="75" x2="191" y2="75" stroke="#2e3477" stroke-width="3" marker-end="url(#s)"/>
+  <line x1="347" y1="75" x2="366" y2="75" stroke="#2e3477" stroke-width="3" marker-end="url(#s)"/>
+  <!-- revisão humana -->
+  <text x="182" y="134" text-anchor="middle" font-size="12" fill="#2a2e52">a pessoa revisa cada um</text>
+  <!-- implementação -->
+  <line x1="445" y1="112" x2="445" y2="176" stroke="#2e3477" stroke-width="3" marker-end="url(#s)"/>
+  <rect x="345" y="180" width="175" height="70" rx="10" fill="#11142e"/>
+  <text x="432" y="208" text-anchor="middle" font-size="17" font-weight="700" fill="#ffe600">4 · Implementar</text>
+  <text x="432" y="230" text-anchor="middle" font-size="13" fill="#fff">uma tarefa · Build</text>
+  <line x1="343" y1="215" x2="254" y2="215" stroke="#2e3477" stroke-width="3" marker-end="url(#s)"/>
+  <rect x="100" y="180" width="150" height="70" rx="10" fill="#1f9d55"/>
+  <text x="175" y="208" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">5 · Verificar</text>
+  <text x="175" y="230" text-anchor="middle" font-size="13" fill="#fff">os critérios ✔</text>
+  <!-- volta -->
+  <path d="M175 252 Q 175 300 300 300 Q 432 300 432 256" fill="none" stroke="#2e3477" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#s)"/>
+  <text x="300" y="292" text-anchor="middle" font-size="13" fill="#2a2e52">próxima tarefa · marca [x]</text>
+  <path d="M98 215 Q 40 215 40 160 Q 40 130 60 114" fill="none" stroke="#e8202a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#s)"/>
+  <text x="24" y="270" font-size="12" fill="#e8202a">mudou o requisito?</text>
+  <text x="24" y="286" font-size="12" fill="#e8202a">a spec primeiro</text>
+  <text x="520" y="330" text-anchor="end" fill="#868bb2" font-size="11" font-style="italic">ilustração</text>
+</svg>

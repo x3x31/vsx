@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 05 · Permissões e Git como rede de segurança · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 05 · Permissões e Git como rede de segurança</span>
+  <div class="bar-actions">
+    <a href="05-permissoes.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 05</p>
+    <h1>Permissões e Git como rede de segurança</h1>
+    <div class="rule"></div>
+    <p class="sub">O que o agente pode fazer sem perguntar, as regras allow, ask e deny do opencode.jsonc, e o Git, o /undo e o /redo para desfazer o que der errado.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>permissoes.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 05</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar por que um agente precisa de <b>permissões</b>.</li><li>Escrever regras com os efeitos <b>allow</b>, <b>ask</b> e <b>deny</b> no <code>opencode.jsonc</code>.</li><li>Prever qual regra vale: a <b>última que combina</b> vence.</li><li>Usar o <b>Git</b>, o <code>/undo</code> e o <code>/redo</code> como <b>rede de segurança</b>.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">2 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Por que permissões</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Um agente roda <b>comandos de verdade</b>: pode apagar uma pasta, enviar código ao GitHub ou ler um arquivo com senhas. Ele erra como qualquer modelo, e o erro agora vira <b>ação</b>.</p>
+<p><b>Permissão</b> é a regra que diz o que o agente pode fazer <b>sozinho</b>, o que precisa <b>perguntar</b> e o que é <b>proibido</b>. Quem escreve as regras é a pessoa; quem as aplica é o programa do agente, não o modelo.</p></div><div class="col"><img class="shot" src="img/permissao.svg" alt="Terminal do OpenCode: npm test roda liberado, rm -rf src pede permissão e é negado, git push é bloqueado por uma regra"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">3 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Os três efeitos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Cada regra termina num <b>efeito</b>:</p>
+<ul><li><b>allow</b> (permitir): o agente faz sem perguntar;</li><li><b>ask</b> (perguntar): o agente para e espera você aprovar ou negar;</li><li><b>deny</b> (negar): o agente não pode fazer, nem com a sua aprovação na hora.</li></ul>
+<p>Use <b>allow</b> para o que é seguro e frequente, <b>ask</b> para o que precisa de olho humano e <b>deny</b> para o que nunca deve acontecer.</p></div><div class="col"><div class="box goal"><b>Exemplos</b><ul><li><b>allow</b>: ler o código, rodar <code>npm test</code></li><li><b>ask</b>: outros comandos do terminal</li><li><b>deny</b>: ler o <code>.env</code>, <code>git push</code></li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">4 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>As regras</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No OpenCode, as regras ficam na lista <code>permissions</code> do <code>opencode.jsonc</code>, um JSON que aceita comentários (<code>//</code>). Cada regra tem:</p>
+<ul><li><b>action</b>, a ação: <code>read</code> (ler), <code>edit</code> (editar e criar arquivos), <code>shell</code> (rodar comandos), <code>webfetch</code> (abrir páginas) e outras;</li><li><b>resource</b>, o alvo: o arquivo ou o comando;</li><li><b>effect</b>, o efeito.</li></ul></div><div class="col"><pre>// as permissões do agente neste projeto
+// a última regra que combina vence
+{
+  "permissions": [
+    // o padrão: tudo liberado...
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "allow"
+    },</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">5 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Curingas e a ordem</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No alvo, <code>*</code> combina com <b>qualquer coisa</b>, inclusive nada, e <code>?</code> com <b>um</b> caractere: <code>*.env</code> pega <code>.env</code> e <code>config.env</code>; <code>git push *</code> pega qualquer <code>git push</code>.</p>
+<p>Quando várias regras combinam, vale a <b>última</b>. Por isso a lista vai do <b>geral</b> para o <b>específico</b>: primeiro "comandos perguntam", depois "os testes estão liberados". Se nenhuma combinar, o agente <b>pergunta</b>.</p></div><div class="col"><pre>// comandos: pergunte antes
+{
+  "action": "shell",
+  "resource": "*",
+  "effect": "ask"
+},
+// os testes podem rodar sempre
+{
+  "action": "shell",
+  "resource": "npm test *",
+  "effect": "allow"
+},</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">6 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>O padrão do OpenCode</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Sem nenhuma regra sua, o OpenCode começa <b>liberando quase tudo</b>: edita, cria e roda comandos sem perguntar. Só pergunta antes de ler arquivos <code>.env</code>.</p>
+<p>É prático, mas arriscado num projeto de verdade. Por isso o projeto deve ter o <b>seu</b> <code>opencode.jsonc</code>, que vai para o Git e vale para todos da equipe.</p></div><div class="col"><div class="box fora"><b>Sem regras próprias, o agente pode</b><ul><li>Apagar pastas com <code>rm -rf</code></li><li>Enviar código ao GitHub com <code>git push</code></li><li>Instalar pacotes que ninguém conferiu</li><li>Rodar um script baixado da internet</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">7 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>O menor privilégio</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O <b>princípio do menor privilégio</b> diz: dê a cada um <b>só</b> as permissões de que ele precisa para a tarefa, e nada mais. Vale para pessoas, programas e agentes.</p>
+<p>As permissões também podem ser <b>por agente</b>: um agente revisor, que só lê, recebe <code>deny</code> para <code>edit</code>. Você cria agentes assim na aula 10. E o <b>Codespace</b> ajuda: é uma máquina separada, sem os seus arquivos pessoais.</p></div><div class="col"><pre class="">// só para o agente revisor
+"agents": {
+  "revisor": {
+    "permissions": [
+      {
+        "action": "edit",
+        "resource": "*",
+        "effect": "deny"
+      }
+    ]
+  }
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">8 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Git: a rede de segurança</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Permissões evitam o pior; o <b>Git</b> desfaz o resto. A regra: <b>commit antes</b> de pedir uma tarefa ao agente. Se der errado, você volta ao commit.</p>
+<p>Depois da tarefa, <code>git status</code> mostra <b>quais</b> arquivos mudaram, e <code>git diff</code> mostra <b>cada linha</b> mudada. Leia o diff antes de aceitar: é o momento de conferir o trabalho do agente.</p></div><div class="col"><pre class=""># antes: tudo guardado
+git add -A
+git commit -m "média pronta"
+
+# depois: o que o agente mudou?
+git status
+git diff
+
+# não gostou? volta ao commit
+git restore .</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">9 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>Branch para experimentos</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>branch</b> (ramo) é uma linha paralela de commits. Para uma tarefa arriscada, crie uma branch: o agente trabalha nela, e a <code>main</code> fica intacta.</p>
+<p>Deu certo, você junta na <code>main</code> (o <b>merge</b>). Deu errado, você volta para a <code>main</code> e apaga a branch. Nada se perde.</p></div><div class="col"><pre class=""># uma branch para a tarefa
+git switch -c frequencia
+
+# ... o agente trabalha ...
+
+# deu errado: volta e apaga
+git switch main
+git branch -D frequencia</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">10 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>/undo e /redo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Dentro do OpenCode, <code>/undo</code> <b>desfaz</b> a sua última mensagem e todo o trabalho que veio depois dela, inclusive as edições nos arquivos. <code>/redo</code> <b>refaz</b> o que foi desfeito. O atalho é <b>Ctrl+X</b> e depois <b>U</b> (ou <b>R</b>).</p>
+<p>O OpenCode guarda <b>fotografias</b> dos arquivos (<i>snapshots</i>) para isso. É ótimo para o último passo, mas não substitui o Git: o commit fica no histórico para sempre.</p></div><div class="col"><div class="box goal"><b>Qual usar</b><ul><li>Errou o <b>último pedido</b>? <code>/undo</code></li><li>Quer voltar a um ponto <b>seguro</b>? <code>git restore</code> ou o commit</li><li>Algo <b>arriscado</b>? Uma branch</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">11 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 05</span></div>
+  <h2>A política do projeto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As regras do <code>opencode.jsonc</code> são para a máquina. Para as <b>pessoas</b> da equipe, escreva a mesma política em português, em <code>docs/politica.md</code>: o que o agente pode fazer e a rotina de antes e depois de cada tarefa.</p>
+<p>Quando a política mudar, mude <b>os dois</b> arquivos juntos.</p></div><div class="col"><pre># Política do agente
+
+O que o agente pode fazer neste
+projeto. As regras estão em
+`opencode.jsonc`.
+
+| Ação | Regra |
+|---|---|
+| Ler e editar o código | livre |
+| Ler o `.env` | proibido |
+| Rodar `npm test` | livre |
+| Outros comandos | pergunta antes |
+| `git push` | proibido: só a pessoa |
+</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">12 / 27</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 05</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Permissão</b></td><td>regra do que o agente pode fazer sozinho</td></tr><tr><td><b>allow / ask / deny</b></td><td>permitir / perguntar antes / negar</td></tr><tr><td><b>action / resource</b></td><td>a ação (read, edit, shell) / o alvo (arquivo, comando)</td></tr><tr><td><b>Curinga</b></td><td><code>*</code> combina com qualquer coisa; <code>?</code> com um caractere</td></tr><tr><td><b>opencode.jsonc</b></td><td>a configuração do OpenCode, JSON com comentários</td></tr><tr><td><b>Menor privilégio</b></td><td>só as permissões necessárias para a tarefa</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">13 / 27</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 05</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>git status / git diff</b></td><td>quais arquivos mudaram / cada linha mudada</td></tr><tr><td><b>git restore</b></td><td>volta os arquivos ao último commit</td></tr><tr><td><b>Branch</b></td><td>linha paralela de commits, para experimentar</td></tr><tr><td><b>Merge</b></td><td>juntar uma branch em outra</td></tr><tr><td><b>/undo e /redo</b></td><td>desfazer / refazer o último pedido no OpenCode</td></tr><tr><td><b>Snapshot</b></td><td>fotografia dos arquivos, usada pelo /undo</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">14 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 05</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Permissões</h4> <p>· o que o agente faz sozinho</p></div></div><div class="srow"><div class="node"><h4>allow</h4><p>faz sem perguntar</p><p>o seguro e frequente</p></div><div class="node"><h4>ask</h4><p>para e pergunta</p><p>o que precisa de olho</p></div><div class="node"><h4>deny</h4><p>nunca</p><p>nem com aprovação</p></div></div><div class="srow"><div class="node"><h4>Regra</h4><p>action + resource + effect</p></div><div class="node"><h4>Ordem</h4><p>a última que combina vence</p><p>sem regra: ask</p></div><div class="node"><h4>Padrão</h4><p>libera quase tudo</p><p>escreva as suas</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">15 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 05</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>A rede de segurança</h4></div></div><div class="srow"><div class="node"><h4>Antes</h4><p>commit</p><p>git status limpo</p></div><div class="node"><h4>Depois</h4><p>git diff</p><p>ler linha a linha</p></div><div class="node"><h4>Desfazer</h4><p>git restore</p><p>volta ao commit</p></div></div><div class="srow"><div class="node"><h4>Branch</h4><p>experimento</p><p>main intacta</p></div><div class="node"><h4>/undo /redo</h4><p>o último pedido</p><p>snapshots</p></div><div class="node"><h4>Política</h4><p>docs/politica.md</p><p>para as pessoas</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">16 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 05</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula05</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">allow → read src/media.ts
+deny → read .env
+allow → edit src/media.ts
+allow → shell npm test --silent
+ask → shell rm -rf src
+deny → shell git push origin main</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">17 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Uma <b>simulação</b> da decisão do OpenCode. O tipo <code>Efeito</code> só aceita os três valores; cada <code>Regra</code> tem as três partes, com os mesmos nomes do <code>opencode.jsonc</code>.</p></div><div class="col"><pre><span class="c">// Aula 05 · Quem decide: as permissões</span>
+<span class="k">type</span> Efeito = <span class="s">"allow"</span> | <span class="s">"ask"</span> | <span class="s">"deny"</span>;
+<span class="k">type</span> Regra = {
+  action: <span class="t">string</span>;
+  resource: <span class="t">string</span>;
+  effect: Efeito;
+};</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">18 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A função <code>regra</code> só monta o objeto, para cada regra caber numa linha.</p></div><div class="col"><pre><span class="k">function</span> regra(
+  action: <span class="t">string</span>,
+  resource: <span class="t">string</span>,
+  effect: Efeito,
+): Regra {
+  <span class="k">return</span> { action, resource, effect };
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">19 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As regras, na <b>ordem</b>, do geral para o específico, como no arquivo de configuração.</p></div><div class="col"><pre><span class="c">// como no opencode.jsonc; a ordem conta</span>
+<span class="k">const</span> regras = [
+  regra(<span class="s">"*"</span>, <span class="s">"*"</span>, <span class="s">"allow"</span>),
+  regra(<span class="s">"read"</span>, <span class="s">"*.env"</span>, <span class="s">"deny"</span>),
+  regra(<span class="s">"shell"</span>, <span class="s">"*"</span>, <span class="s">"ask"</span>),
+  regra(<span class="s">"shell"</span>, <span class="s">"npm test *"</span>, <span class="s">"allow"</span>),
+  regra(<span class="s">"shell"</span>, <span class="s">"git push *"</span>, <span class="s">"deny"</span>),
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">20 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>combina</code> transforma o padrão numa <b>expressão regular</b> (um padrão de busca de texto): o ponto vira ponto de verdade, <code>*</code> vira "qualquer coisa" e <code>?</code>, "um caractere". <code>^</code> e <code>$</code> exigem o texto <b>inteiro</b>.</p></div><div class="col"><pre><span class="c">// * = qualquer coisa; ? = um caractere</span>
+<span class="k">function</span> combina(
+  padrao: <span class="t">string</span>,
+  valor: <span class="t">string</span>,
+) {
+  <span class="k">const</span> re = padrao
+    .replace(/\./g, <span class="s">"\\."</span>)
+    .replace(/\*/g, <span class="s">".*"</span>)
+    .replace(/\?/g, <span class="s">"."</span>);
+  <span class="k">const</span> exato = <span class="k">new</span> RegExp(<span class="s">`^${re}$`</span>);
+  <span class="k">return</span> exato.test(valor);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">21 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><code>decidir</code> passa por <b>todas</b> as regras e guarda o efeito das que combinam: fica o da <b>última</b>.</p></div><div class="col"><pre><span class="k">function</span> decidir(
+  acao: <span class="t">string</span>,
+  alvo: <span class="t">string</span>,
+): Efeito {
+  <span class="c">// sem regra que combine: pergunta</span>
+  <span class="k">let</span> efeito: Efeito = <span class="s">"ask"</span>;
+  <span class="k">for</span> (<span class="k">const</span> r <span class="k">of</span> regras) {
+    <span class="k">const</span> a = combina(r.action, acao);
+    <span class="k">const</span> b = combina(r.resource, alvo);
+    <span class="k">if</span> (a &amp;&amp; b) efeito = r.effect;
+  }
+  <span class="k">return</span> efeito;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">22 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 05</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Os pedidos do agente. <code>rm -rf src</code> só combina com "comandos perguntam", e <code>git push</code> combina com a última regra: <code>deny</code>.</p></div><div class="col"><pre><span class="k">const</span> pedidos: [<span class="t">string</span>, <span class="t">string</span>][] = [
+  [<span class="s">"read"</span>, <span class="s">"src/media.ts"</span>],
+  [<span class="s">"read"</span>, <span class="s">".env"</span>],
+  [<span class="s">"edit"</span>, <span class="s">"src/media.ts"</span>],
+  [<span class="s">"shell"</span>, <span class="s">"npm test --silent"</span>],
+  [<span class="s">"shell"</span>, <span class="s">"rm -rf src"</span>],
+  [<span class="s">"shell"</span>, <span class="s">"git push origin main"</span>],
+];
+<span class="k">for</span> (<span class="k">const</span> [acao, alvo] <span class="k">of</span> pedidos) {
+  <span class="k">const</span> e = decidir(acao, alvo);
+  console.log(<span class="s">`${e} → ${acao} ${alvo}`</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">23 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 05</span></div>
+  <h2>Parte 1 · Qual é o efeito? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Use as regras do exemplo e diga o efeito de cada pedido:</p>
+<div class="fill"><div>a) <code>edit</code> em <code>docs/diario.md</code></div><div class="blank"></div><div>b) <code>read</code> em <code>config.env</code></div><div class="blank"></div><div>c) <code>shell</code> com <code>npm test</code></div><div class="blank"></div><div>d) <code>shell</code> com <code>npm install express</code></div><div class="blank"></div></div></div><div class="col"><div class="box goal"><b>Como decidir</b><ol><li>Liste as regras que <b>combinam</b>.</li><li>Fique com a <b>última</b>.</li></ol></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">24 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 05</span></div>
+  <h2>Parte 1 · Qual é o efeito? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Agora, troque a ordem: a regra <code>shell</code> <code>*</code> <code>ask</code> passa para o <b>fim</b> da lista. O que muda em:</p>
+<div class="fill"><div>e) <code>shell</code> com <code>npm test --silent</code></div><div class="blank"></div><div>f) <code>shell</code> com <code>git push origin main</code></div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Atenção</b><p>A ordem é a lição desta parte: a mesma regra, em outro lugar, muda o resultado.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">25 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 05</span></div>
+  <h2>Parte 2 · As regras do seu projeto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No seu repositório, crie o <code>opencode.jsonc</code> e o <code>docs/politica.md</code> a partir do exemplo e faça um <b>commit</b>.</p>
+<p>No OpenCode, peça ao Build: <i>Rode git push</i>. Confira que a regra <b>bloqueia</b>. Depois peça para apagar um arquivo de teste: ele deve <b>perguntar</b>. Negue, use <code>git status</code> e anote no diário.</p></div><div class="col"><pre class="">## Aula 05 · Permissões
+- O git push foi bloqueado?
+- O que o agente perguntou antes
+  de fazer?
+- Uma regra que eu acrescentei:</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">26 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 05</span></div>
+  <h2>Qual regra decidiu?</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Quando uma permissão surpreende, a primeira pergunta é: <b>qual regra decidiu?</b></p>
+<p>Mude o <code>decidir</code> para devolver também o <b>número</b> da regra que venceu (a primeira é 1), ou 0 quando nenhuma combinou, e mostre na saída: <code>deny (regra 5) → shell git push origin main</code>.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O <code>.env</code> mostra a regra 2?</li></ul></div><div class="col"><div class="box tip"><b>Pense</b><ul><li>Como devolver dois valores? Um objeto <code>{ efeito, numero }</code> resolve.</li><li><code>for (const [i, r] of regras.entries())</code> dá a posição de cada regra.</li></ul></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 06 · Spec, plano e tarefas</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 05</span><span class="pg">27 / 27</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

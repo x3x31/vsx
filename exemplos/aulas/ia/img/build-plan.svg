@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" font-family="Consolas, Menlo, monospace" font-size="14">
+  <rect width="540" height="340" rx="10" fill="#0f1020"/>
+  <path d="M0 10a10 10 0 0 1 10-10h520a10 10 0 0 1 10 10v20H0z" fill="#1b1d33"/>
+  <circle cx="16" cy="15" r="5" fill="#ff5f57"/><circle cx="32" cy="15" r="5" fill="#febc2e"/><circle cx="48" cy="15" r="5" fill="#28c840"/>
+  <text x="270" y="19" text-anchor="middle" fill="#c8c8d8" font-size="11" font-family="Segoe UI, Arial, sans-serif">Terminal do Codespace · OpenCode</text>
+  <rect x="12" y="40" width="80" height="22" rx="4" fill="#4f7cff"/><text x="52" y="56" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">PLAN</text>
+  <text x="102" y="56" fill="#8f93a8" font-size="12">planeja · não edita os arquivos</text>
+  <text x="14" y="90" fill="#ffe600">&gt;</text>
+  <text x="32" y="90" fill="#f8f8f2">Explique media.ts e proponha</text>
+  <text x="32" y="110" fill="#f8f8f2">um teste para a nota inválida.</text>
+  <text x="14" y="140" fill="#50fa7b">●</text><text x="32" y="140" fill="#8be9fd">read</text><text x="80" y="140" fill="#f8f8f2">media.ts</text>
+  <text x="32" y="168" fill="#f8f8f2">Calcula a média e recusa nota fora</text>
+  <text x="32" y="188" fill="#f8f8f2">de 0 a 10. Plano:</text>
+  <text x="32" y="210" fill="#f8f8f2">1. Criar tests/media.test.ts</text>
+  <text x="32" y="230" fill="#f8f8f2">2. Testar [8, 7, 9] → 8</text>
+  <text x="32" y="250" fill="#f8f8f2">3. Testar que a nota 11 dá erro</text>
+  <text x="32" y="276" fill="#8f93a8">Nenhum arquivo foi alterado.</text>
+  <rect x="0" y="296" width="540" height="44" fill="#1b1d33"/>
+  <rect x="14" y="306" width="46" height="24" rx="4" fill="none" stroke="#ffe600" stroke-width="1.5"/>
+  <text x="37" y="323" text-anchor="middle" fill="#ffe600" font-weight="700">Tab</text>
+  <text x="70" y="323" fill="#f8f8f2">alterna</text>
+  <text x="140" y="323" fill="#e8202a" font-weight="700">BUILD</text><text x="192" y="323" fill="#f8f8f2">↔</text><text x="212" y="323" fill="#4f7cff" font-weight="700">PLAN</text>
+  <text x="526" y="323" text-anchor="end" fill="#8f93a8" font-size="11" font-style="italic" font-family="Segoe UI, Arial, sans-serif">ilustração</text>
+</svg>

@@ -1,0 +1,36 @@
+// as permissões do agente neste projeto
+// a última regra que combina vence
+{
+  "permissions": [
+    // o padrão: tudo liberado...
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "allow"
+    },
+    // ...menos ler os segredos
+    {
+      "action": "read",
+      "resource": "*.env",
+      "effect": "deny"
+    },
+    // comandos: pergunte antes
+    {
+      "action": "shell",
+      "resource": "*",
+      "effect": "ask"
+    },
+    // os testes podem rodar sempre
+    {
+      "action": "shell",
+      "resource": "npm test *",
+      "effect": "allow"
+    },
+    // enviar ao GitHub: nunca
+    {
+      "action": "shell",
+      "resource": "git push *",
+      "effect": "deny"
+    }
+  ]
+}

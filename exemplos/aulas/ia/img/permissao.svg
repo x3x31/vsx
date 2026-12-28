@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" font-family="Consolas, Menlo, monospace" font-size="14">
+  <rect width="540" height="340" rx="10" fill="#0f1020"/>
+  <path d="M0 10a10 10 0 0 1 10-10h520a10 10 0 0 1 10 10v20H0z" fill="#1b1d33"/>
+  <circle cx="16" cy="15" r="5" fill="#ff5f57"/><circle cx="32" cy="15" r="5" fill="#febc2e"/><circle cx="48" cy="15" r="5" fill="#28c840"/>
+  <text x="270" y="19" text-anchor="middle" fill="#c8c8d8" font-size="11" font-family="Segoe UI, Arial, sans-serif">Terminal do Codespace · OpenCode</text>
+  <rect x="12" y="40" width="80" height="22" rx="4" fill="#e8202a"/><text x="52" y="56" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">BUILD</text>
+  <text x="14" y="90" fill="#ffe600">&gt;</text>
+  <text x="32" y="90" fill="#f8f8f2">Limpe o projeto e envie ao GitHub.</text>
+  <text x="14" y="120" fill="#50fa7b">●</text><text x="32" y="120" fill="#8be9fd">shell</text><text x="86" y="120" fill="#f8f8f2">npm test</text><text x="420" y="120" fill="#50fa7b">allow ✔</text>
+  <text x="14" y="146" fill="#ffe600">●</text><text x="32" y="146" fill="#8be9fd">shell</text><text x="86" y="146" fill="#f8f8f2">rm -rf src</text>
+  <rect x="30" y="156" width="496" height="70" rx="6" fill="none" stroke="#ffe600" stroke-width="1.5"/>
+  <text x="44" y="180" fill="#ffe600" font-weight="700">ask · Permitir este comando?</text>
+  <text x="44" y="204" fill="#f8f8f2">rm -rf src</text>
+  <text x="300" y="214" fill="#f8f8f2">[permitir]</text><text x="410" y="214" fill="#50fa7b" font-weight="700">[negar] ✔</text>
+  <text x="14" y="256" fill="#ff5f57">●</text><text x="32" y="256" fill="#8be9fd">shell</text><text x="86" y="256" fill="#f8f8f2">git push origin main</text>
+  <text x="44" y="280" fill="#ff5f57">deny · bloqueado pela regra</text>
+  <text x="44" y="300" fill="#ff5f57">"git push *"</text>
+  <text x="526" y="328" text-anchor="end" fill="#8f93a8" font-size="11" font-style="italic" font-family="Segoe UI, Arial, sans-serif">ilustração</text>
+</svg>

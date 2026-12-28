@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 340" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="520" height="340" rx="12" fill="#f6f7fd"/>
+  <text x="24" y="36" font-size="15" font-weight="700" fill="#2e3477">O TEXTO ATÉ AGORA</text>
+  <rect x="24" y="48" width="472" height="46" rx="8" fill="#fff" stroke="#2e3477" stroke-width="2"/>
+  <text x="40" y="78" font-size="20" fill="#11142e">A média de 8, 7 e 9 é</text>
+  <rect x="246" y="60" width="3" height="24" fill="#e8202a"/>
+  <text x="24" y="132" font-size="15" font-weight="700" fill="#2e3477">O PRÓXIMO TOKEN: A PROBABILIDADE DE CADA UM</text>
+  <!-- barras -->
+  <text x="94" y="168" text-anchor="end" font-size="18" font-weight="700" fill="#11142e">8</text>
+  <rect x="108" y="150" width="288" height="26" rx="5" fill="#1f9d55"/>
+  <text x="404" y="169" font-size="16" font-weight="700" fill="#1f9d55">72% ✔</text>
+  <text x="94" y="208" text-anchor="end" font-size="18" fill="#11142e">oito</text>
+  <rect x="108" y="190" width="56" height="26" rx="5" fill="#4f7cff"/>
+  <text x="172" y="209" font-size="16" fill="#2a2e52">14%</text>
+  <text x="94" y="248" text-anchor="end" font-size="18" fill="#11142e">8,0</text>
+  <rect x="108" y="230" width="36" height="26" rx="5" fill="#4f7cff"/>
+  <text x="152" y="249" font-size="16" fill="#2a2e52">9%</text>
+  <text x="94" y="288" text-anchor="end" font-size="18" fill="#11142e">7</text>
+  <rect x="108" y="270" width="12" height="26" rx="4" fill="#4f7cff"/>
+  <text x="128" y="289" font-size="16" fill="#2a2e52">3%</text>
+  <text x="300" y="214" font-size="15" fill="#2a2e52">o modelo escolhe</text>
+  <text x="300" y="234" font-size="15" fill="#2a2e52">um dos mais prováveis</text>
+  <text x="300" y="254" font-size="15" fill="#2a2e52">e repete, token</text>
+  <text x="300" y="274" font-size="15" fill="#2a2e52">por token</text>
+  <text x="500" y="326" text-anchor="end" fill="#868bb2" font-size="11" font-style="italic">ilustração · valores inventados</text>
+</svg>

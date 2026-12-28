@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 04 · Organização de pastas e Markdown · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 04 · Organização de pastas e Markdown</span>
+  <div class="bar-actions">
+    <a href="04-organizacao.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 04</p>
+    <h1>Organização de pastas e Markdown</h1>
+    <div class="rule"></div>
+    <p class="sub">Um lugar para cada coisa, src, tests, docs, specs e os arquivos da raiz, e o Markdown que pessoas e agentes leem, do README ao diário.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>src/main.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 04</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Organizar um projeto em <b>pastas</b> com papéis claros: <code>src</code>, <code>tests</code>, <code>docs</code>, <code>specs</code>.</li><li>Explicar para que servem os arquivos da <b>raiz</b>: README.md, AGENTS.md, <code>.gitignore</code>, <code>.env.example</code>.</li><li>Escrever <b>Markdown</b>: títulos, listas, código, tabelas, links e checklists.</li><li>Usar a organização para dar ao agente <b>menos adivinhação</b> e <b>menos contexto</b>.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">2 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Por que organizar</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Num projeto organizado, cada coisa tem <b>um lugar</b> e um <b>nome</b> que diz o que ela é. Quem chega, pessoa ou agente, acha o que procura sem abrir tudo.</p>
+<p>Para o agente, isso é <b>engenharia de contexto</b>: em vez de ler o projeto inteiro, ele lê <code>src/media.ts</code> e <code>tests/media.test.ts</code>. Menos leitura, menos tokens, menos chance de mexer no lugar errado.</p></div><div class="col"><div class="box fora"><b>Projeto bagunçado</b><ul><li><code>teste2_final_AGORAVAI.ts</code> na raiz</li><li>Código, testes e anotações misturados</li><li>Ninguém sabe qual arquivo é o certo</li><li>O agente lê tudo para achar uma função</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">3 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>A estrutura do projeto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>A agenda escolar segue uma estrutura comum em projetos TypeScript. Cada pasta tem <b>um papel</b>, escrito no README e no AGENTS.md.</p>
+<p>A pasta <code>.opencode/</code> chega nas aulas 10 a 12, com os agentes, comandos, skills e plugins do projeto.</p></div><div class="col"><pre class="">agenda/
+├── src/          o código
+│   ├── main.ts
+│   ├── media.ts
+│   └── situacao.ts
+├── tests/        os testes
+├── docs/         diário e decisões
+├── specs/        o que o sistema faz
+├── README.md
+├── AGENTS.md
+├── .gitignore
+└── .env.example</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">4 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>src: o código</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Em <code>src/</code> (de <i>source</i>, fonte) fica o código, <b>um assunto por arquivo</b>. Cada arquivo é um <b>módulo</b>: ele <b>exporta</b> (<code>export</code>) o que os outros podem usar.</p>
+<p>O <code>main.ts</code> é o <b>ponto de entrada</b>, o arquivo que começa o programa: ele <b>importa</b> (<code>import</code>) os módulos. Com arquivos pequenos, o agente lê só o que precisa.</p></div><div class="col"><pre><span class="c">// Aula 04 · O ponto de entrada</span>
+<span class="k">import</span> { media } <span class="k">from</span> <span class="s">"./media"</span>;
+<span class="k">import</span> { situacao } <span class="k">from</span> <span class="s">"./situacao"</span>;</pre>
+<pre><span class="c">// a situação do aluno pela média</span>
+<span class="k">export</span> <span class="k">const</span> MINIMA = <span class="n">6</span>;
+
+<span class="k">export</span> <span class="k">function</span> situacao(m: <span class="t">number</span>) {
+  <span class="k">return</span> m &gt;= MINIMA
+    ? <span class="s">"aprovado"</span>
+    : <span class="s">"recuperação"</span>;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">5 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>tests: os testes</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Em <code>tests/</code> ficam os testes, <b>espelhando</b> o <code>src/</code>: para <code>src/media.ts</code>, <code>tests/media.test.ts</code>. Quem procura o teste de um arquivo sabe onde ele está.</p>
+<p>O teste <b>usa</b> o módulo e confere o resultado. Aqui ele roda sozinho no vsx; na aula 8, os testes rodam com <code>npm test</code>, e o agente roda os testes para conferir o próprio trabalho.</p></div><div class="col"><pre><span class="c">// os testes de src/media.ts</span>
+<span class="k">import</span> { media } <span class="k">from</span> <span class="s">"../src/media"</span>;</pre>
+<pre><span class="k">let</span> recusou = <span class="n">false</span>;
+<span class="k">try</span> {
+  media([<span class="n">11</span>]);
+} <span class="k">catch</span> {
+  recusou = <span class="n">true</span>;
+}
+teste(<span class="s">"nota 11 é recusada"</span>, recusou);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">6 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>docs e specs</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Em <code>docs/</code> fica o que conta a <b>história</b> do projeto para pessoas: o <b>diário de bordo</b> e as <b>decisões</b> tomadas, com o motivo de cada uma.</p>
+<p>Em <code>specs/</code> fica o que o sistema <b>deve fazer</b> e como saber se está certo: a <b>spec</b>, o plano e as tarefas, que você escreve na aula 6. O agente lê as specs antes de programar.</p></div><div class="col"><div class="box goal"><b>A diferença</b><ul><li><b>docs/</b>: o que <b>aconteceu</b> e por quê</li><li><b>specs/</b>: o que <b>deve</b> acontecer</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">7 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Os arquivos da raiz</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Na <b>raiz</b>, a pasta principal do projeto, ficam os arquivos que valem para tudo:</p>
+<ul><li><b>README.md</b>: a porta de entrada para <b>pessoas</b>: o que é o projeto e como rodar;</li><li><b>AGENTS.md</b>: as regras para os <b>agentes</b> (aula 3);</li><li><b>.gitignore</b>: o que o Git deve <b>ignorar</b>;</li><li><b>.env.example</b>: as <b>variáveis de ambiente</b> que o projeto usa, sem os valores.</li></ul></div><div class="col"><pre># Agenda escolar
+
+Notas e frequência de uma turma, feito
+na disciplina Engenharia de Software
+com IA.
+
+## Como rodar
+1. Instale: `npm install`
+2. Teste: `npm test`</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">8 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>.gitignore e .env</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Uma <b>variável de ambiente</b> é um valor que o programa lê do sistema, fora do código, como uma chave de API. Os valores ficam no arquivo <code>.env</code>, que <b>nunca</b> vai para o Git: o <code>.gitignore</code> o deixa de fora.</p>
+<p>O <code>.env.example</code> vai para o Git <b>sem os valores</b>: mostra quais variáveis existem. Quem baixa o projeto copia para <code>.env</code> e preenche.</p></div><div class="col"><pre class=""># .gitignore
+node_modules/
+dist/
+.env</pre>
+<pre class=""># .env.example
+CHAVE_DA_API=
+BANCO=banco/agenda.db</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">9 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Nomes de arquivos e pastas</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Bons nomes dizem o <b>conteúdo</b>: <code>frequencia.ts</code>, e não <code>arquivo2.ts</code>. Use <b>minúsculas</b>, sem espaços nem acentos, que dão problema em comandos e na internet. Para separar palavras, use o hífen: <code>nota-final.ts</code>.</p>
+<p>Mantenha as pastas <b>rasas</b>: duas ou três camadas bastam. Cada nível a mais é mais caminho para digitar, e para o agente adivinhar.</p></div><div class="col"><table><tr><th>✘ Evite</th><th>✔ Prefira</th></tr><tr><td><code>Média Final.ts</code></td><td><code>media.ts</code></td></tr><tr><td><code>teste2.ts</code></td><td><code>media.test.ts</code></td></tr><tr><td><code>coisas/</code></td><td><code>docs/</code></td></tr><tr><td><code>src/a/b/c/d/</code></td><td><code>src/</code></td></tr></table></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">10 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Markdown (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Markdown</b> é um jeito de escrever texto com formatação usando só símbolos: <code>#</code> para títulos, <code>-</code> para listas, <code>**</code> para negrito. O arquivo termina em <code>.md</code> e é texto puro.</p>
+<p>Pessoas leem fácil, o GitHub mostra formatado, e os agentes leem e escrevem Markdown muito bem. Por isso README, AGENTS.md, specs e diário são <code>.md</code>.</p></div><div class="col"><pre class=""># Título
+## Subtítulo
+
+Texto com **negrito** e *itálico*.
+
+- item de lista
+- outro item
+
+1. passo um
+2. passo dois
+
+Código: `npm test`</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">11 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>Markdown (2/2)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Três recursos muito usados em projetos: a <b>tabela</b>, com <code>|</code> separando as colunas; o <b>link</b>, com o texto entre colchetes e o endereço entre parênteses; e a <b>checklist</b>, com <code>[ ]</code> para o que falta e <code>[x]</code> para o que está feito.</p>
+<p>No vsx, um arquivo <code>.md</code> tem <b>prévia</b>: você vê o texto formatado, como no GitHub.</p></div><div class="col"><pre>## Pastas
+| Pasta | O que guarda |
+|---|---|
+| `src/` | o código |
+| `tests/` | os testes |
+| `specs/` | o que o sistema faz |
+| `docs/` | diário e decisões |
+
+## Situação
+- [x] Média das notas
+- [ ] Frequência
+
+Regras do agente: [AGENTS.md](AGENTS.md)</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">12 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 04</span></div>
+  <h2>O agente e a organização</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Com a estrutura no AGENTS.md, o agente sabe <b>onde</b> criar cada coisa. Peça no <b>Plan</b>: <i>Proponha onde criar a frequência, seguindo as pastas do AGENTS.md</i>.</p>
+<p>Confira se ele respeitou o padrão: módulo em <code>src/</code>, teste em <code>tests/</code>, nada solto na raiz. Se ele criar fora do lugar, <b>corrija o AGENTS.md</b>, não só o arquivo: assim o erro não volta.</p></div><div class="col"><div class="box goal"><b>A regra</b><p>Organização que só existe na sua cabeça <b>não existe</b> para o agente. Escreva no AGENTS.md.</p></div>
+<div class="box tip"><b>Pastas vazias</b><p>O Git não guarda pasta vazia. Para guardar <code>specs/</code> antes da spec, crie um arquivo dentro dela.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">13 / 27</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 04</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Raiz</b></td><td>a pasta principal do projeto</td></tr><tr><td><b>src</b></td><td>de <i>source</i> (fonte): a pasta do código</td></tr><tr><td><b>Módulo</b></td><td>arquivo que exporta funções para outros usarem</td></tr><tr><td><b>import / export</b></td><td>trazer de outro módulo / oferecer para outros</td></tr><tr><td><b>Ponto de entrada</b></td><td>o arquivo que começa o programa: <code>main.ts</code></td></tr><tr><td><b>README.md</b></td><td>a porta de entrada do projeto para pessoas</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">14 / 27</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 04</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>.gitignore</b></td><td>lista do que o Git deve ignorar</td></tr><tr><td><b>Variável de ambiente</b></td><td>valor lido do sistema, fora do código</td></tr><tr><td><b>.env / .env.example</b></td><td>os valores (fora do Git) / os nomes, sem valores</td></tr><tr><td><b>Markdown</b></td><td>texto formatado com símbolos: <code>#</code>, <code>-</code>, <code>**</code></td></tr><tr><td><b>Checklist</b></td><td>lista com <code>[ ]</code> a fazer e <code>[x]</code> feito</td></tr><tr><td><b>Prévia</b></td><td>o Markdown mostrado já formatado</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">15 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 04</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>As pastas</h4> <p>· um lugar para cada coisa</p></div></div><div class="srow"><div class="node"><h4>src</h4><p>o código</p><p>um assunto por arquivo</p></div><div class="node"><h4>tests</h4><p>os testes</p><p>espelham o src</p></div><div class="node"><h4>docs</h4><p>o que aconteceu</p><p>diário e decisões</p></div></div><div class="srow"><div class="node"><h4>specs</h4><p>o que deve acontecer</p><p>aula 6</p></div><div class="node"><h4>.opencode</h4><p>agentes e skills</p><p>aulas 10 a 12</p></div><div class="node"><h4>Para o agente</h4><p>menos leitura</p><p>menos adivinhação</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">16 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 04</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>A raiz e o Markdown</h4></div></div><div class="srow"><div class="node"><h4>README.md</h4><p>para pessoas</p><p>o que é e como rodar</p></div><div class="node"><h4>AGENTS.md</h4><p>para agentes</p><p>as regras</p></div><div class="node"><h4>.gitignore + .env</h4><p>segredos fora do Git</p><p>.env.example sem valores</p></div></div><div class="srow"><div class="node"><h4>Nomes</h4><p>minúsculas, sem acento</p><p>dizem o conteúdo</p></div><div class="node"><h4>Markdown</h4><p># títulos, - listas</p><p><b>negrito</b></p></div><div class="node"><h4>Mais Markdown</h4><p>tabelas, links</p><p>checklists</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">17 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 04</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula04</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Ana: 8.0 (aprovado)
+Rui: 5.0 (recuperação)</pre>
+<div class="box tip"><b>Rode também o teste</b><p>Abra <code>tests/media.test.ts</code> e toque em ▶ Executar.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">18 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (1/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O <code>main.ts</code> importa as duas funções. O caminho <code>"./media"</code> quer dizer "o arquivo <code>media.ts</code> <b>nesta</b> pasta"; não precisa escrever o <code>.ts</code>.</p></div><div class="col"><pre><span class="c">// Aula 04 · O ponto de entrada</span>
+<span class="k">import</span> { media } <span class="k">from</span> <span class="s">"./media"</span>;
+<span class="k">import</span> { situacao } <span class="k">from</span> <span class="s">"./situacao"</span>;
+
+<span class="k">const</span> turma = [
+  { nome: <span class="s">"Ana"</span>, notas: [<span class="n">8</span>, <span class="n">7</span>, <span class="n">9</span>] },
+  { nome: <span class="s">"Rui"</span>, notas: [<span class="n">5</span>, <span class="n">6</span>, <span class="n">4</span>] },
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">19 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (2/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Para cada aluno, <code>main.ts</code> só <b>junta</b> as peças: a média vem de um módulo, a situação de outro.</p></div><div class="col"><pre><span class="k">for</span> (<span class="k">const</span> aluno <span class="k">of</span> turma) {
+  <span class="k">const</span> m = media(aluno.notas);
+  <span class="k">const</span> nota = m.toFixed(<span class="n">1</span>);
+  <span class="k">const</span> sit = situacao(m);
+  console.log(
+    <span class="s">`${aluno.nome}: ${nota} (${sit})`</span>,
+  );
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">20 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (3/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O módulo <code>media.ts</code> só calcula a média e recusa nota inválida. O <code>export</code> deixa a função ser importada por outros arquivos.</p></div><div class="col"><pre><span class="c">// a média de uma lista de notas</span>
+<span class="k">export</span> <span class="k">function</span> media(notas: <span class="t">number</span>[]) {
+  <span class="k">let</span> soma = <span class="n">0</span>;
+  <span class="k">for</span> (<span class="k">const</span> nota <span class="k">of</span> notas) {
+    <span class="k">if</span> (nota &lt; <span class="n">0</span> || nota &gt; <span class="n">10</span>) {
+      <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"Nota inválida"</span>);
+    }
+    soma += nota;
+  }
+  <span class="k">return</span> soma / notas.length;
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">21 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (4/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A função <code>teste</code> mostra ✔ ou ✘ com o nome do teste. O caminho <code>"../src/media"</code> <b>sobe</b> uma pasta (<code>..</code>) e entra em <code>src</code>.</p></div><div class="col"><pre><span class="c">// os testes de src/media.ts</span>
+<span class="k">import</span> { media } <span class="k">from</span> <span class="s">"../src/media"</span>;
+
+<span class="k">function</span> teste(
+  nome: <span class="t">string</span>,
+  ok: <span class="t">boolean</span>,
+) {
+  <span class="k">const</span> marca = ok ? <span class="s">"✔"</span> : <span class="s">"✘"</span>;
+  console.log(<span class="s">`${marca} ${nome}`</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">22 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 04</span></div>
+  <h2>O coração do exemplo (5/5)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O primeiro teste confere a conta. O segundo confere o erro: <code>try</code> tenta a média com a nota 11; se ela lançar o erro, o <code>catch</code> marca que a nota foi <b>recusada</b>.</p></div><div class="col"><pre>teste(
+  <span class="s">"média de 8, 7 e 9 é 8"</span>,
+  media([<span class="n">8</span>, <span class="n">7</span>, <span class="n">9</span>]) === <span class="n">8</span>,
+);
+
+<span class="k">let</span> recusou = <span class="n">false</span>;
+<span class="k">try</span> {
+  media([<span class="n">11</span>]);
+} <span class="k">catch</span> {
+  recusou = <span class="n">true</span>;
+}
+teste(<span class="s">"nota 11 é recusada"</span>, recusou);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">23 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 04</span></div>
+  <h2>Parte 1 · Onde fica cada arquivo? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Diga a pasta ou o arquivo de cada item:</p>
+<div class="fill"><div>a) A função <code>frequencia</code></div><div class="blank"></div><div>b) O teste da função <code>frequencia</code></div><div class="blank"></div><div>c) A chave da API, com o valor</div><div class="blank"></div><div>d) Como instalar e rodar o projeto</div><div class="blank"></div></div></div><div class="col"><div class="box goal"><b>Pergunte</b><ul><li>É código, teste ou texto?</li><li>É para pessoas ou para agentes?</li><li>Pode ir para o Git?</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">24 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 04</span></div>
+  <h2>Parte 1 · Onde fica cada arquivo? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue:</p>
+<div class="fill"><div>e) "A frequência acima de 100% deve ser recusada"</div><div class="blank"></div><div>f) "Escolhemos SQLite porque roda sem servidor"</div><div class="blank"></div><div>g) O agente revisor da equipe, <code>revisor.md</code></div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Atenção</b><p>Uma delas é uma <b>decisão</b> que já foi tomada, e outra é algo que o sistema <b>deve</b> fazer.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">25 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 04</span></div>
+  <h2>Parte 2 · Organize o seu repositório</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No seu repositório, crie as pastas <code>src</code>, <code>tests</code>, <code>docs</code> e <code>specs</code>, com o README.md, o <code>.gitignore</code> e o <code>.env.example</code> a partir do exemplo. Mova o <code>media.ts</code> da aula 1 para <code>src/</code> e o diário para <code>docs/</code>.</p>
+<p>No OpenCode, no <b>Plan</b>, peça: <i>Confira se o projeto segue as pastas do AGENTS.md e liste o que está fora do lugar</i>. Corrija e anote no diário.</p></div><div class="col"><pre class="">## Aula 04 · Organização
+- O que mudei de lugar:
+- O agente achou algo fora
+  do lugar? O quê?
+- Uma regra que acrescentei
+  ao AGENTS.md:</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">26 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 04</span></div>
+  <h2>O módulo da frequência</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Crie <code>src/frequencia.ts</code> com <code>frequencia(presencas, aulas)</code>, que devolve a <b>porcentagem</b> de presença. Com zero aulas ou presenças a mais que as aulas, lance um erro.</p>
+<p>Crie <code>tests/frequencia.test.ts</code> com três testes, como em <code>media.test.ts</code>, e marque a frequência como feita no README.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>Os três testes mostram ✔?</li></ul></div><div class="col"><div class="box tip"><b>Pense</b><ul><li>15 presenças em 20 aulas dão quanto?</li><li>Que nome de teste explica o caso do erro?</li><li>O <code>main.ts</code> precisa mudar? Por quê?</li></ul></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 05 · Permissões e Git como rede de segurança</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 04</span><span class="pg">27 / 27</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>

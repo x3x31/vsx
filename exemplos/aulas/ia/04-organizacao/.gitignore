@@ -1,0 +1,6 @@
+# dependências e arquivos gerados
+node_modules/
+dist/
+
+# segredos: nunca no Git
+.env

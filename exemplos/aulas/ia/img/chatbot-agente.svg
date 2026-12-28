@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2a2e52"/></marker>
+  </defs>
+  <rect width="540" height="340" rx="12" fill="#f6f7fd"/>
+  <!-- chatbot -->
+  <text x="110" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#9b5de5">CHATBOT</text>
+  <rect x="40" y="52" width="140" height="44" rx="8" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="110" y="80" text-anchor="middle" font-size="16" fill="#11142e">Você</text>
+  <line x1="94" y1="98" x2="94" y2="142" stroke="#2a2e52" stroke-width="2" marker-end="url(#s)"/>
+  <line x1="126" y1="142" x2="126" y2="98" stroke="#2a2e52" stroke-width="2" marker-end="url(#s)"/>
+  <text x="88" y="126" text-anchor="end" font-size="13" fill="#2a2e52">texto</text>
+  <text x="132" y="126" font-size="13" fill="#2a2e52">texto</text>
+  <rect x="40" y="146" width="140" height="44" rx="8" fill="#9b5de5"/>
+  <text x="110" y="174" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">LLM</text>
+  <rect x="28" y="232" width="164" height="60" rx="8" fill="none" stroke="#868bb2" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="110" y="256" text-anchor="middle" font-size="14" fill="#868bb2">Projeto</text>
+  <text x="110" y="278" text-anchor="middle" font-size="13" fill="#868bb2">você copia e cola</text>
+  <line x1="270" y1="20" x2="270" y2="320" stroke="#e2e4f2" stroke-width="2"/>
+  <!-- agente -->
+  <text x="405" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#e8202a">AGENTE</text>
+  <rect x="335" y="52" width="140" height="44" rx="8" fill="#fff" stroke="#2a2e52" stroke-width="1.5"/>
+  <text x="405" y="80" text-anchor="middle" font-size="16" fill="#11142e">Você</text>
+  <line x1="405" y1="98" x2="405" y2="132" stroke="#2a2e52" stroke-width="2" marker-end="url(#s)"/>
+  <text x="412" y="120" font-size="13" fill="#2a2e52">pedido</text>
+  <rect x="300" y="136" width="210" height="58" rx="8" fill="#e8202a"/>
+  <text x="405" y="160" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">LLM + laço</text>
+  <text x="405" y="182" text-anchor="middle" font-size="13" fill="#fff">pede a ferramenta</text>
+  <line x1="372" y1="196" x2="372" y2="226" stroke="#2a2e52" stroke-width="2" marker-end="url(#s)"/>
+  <line x1="438" y1="226" x2="438" y2="196" stroke="#2a2e52" stroke-width="2" marker-end="url(#s)"/>
+  <text x="362" y="216" text-anchor="end" font-size="13" fill="#2a2e52">chamada</text>
+  <text x="444" y="216" font-size="13" fill="#2a2e52">resultado</text>
+  <rect x="300" y="230" width="210" height="34" rx="8" fill="#11142e"/>
+  <text x="405" y="252" text-anchor="middle" font-size="14" fill="#ffe600" font-family="Consolas, Menlo, monospace">read · edit · shell</text>
+  <line x1="405" y1="266" x2="405" y2="284" stroke="#2a2e52" stroke-width="2" marker-end="url(#s)"/>
+  <rect x="300" y="288" width="210" height="34" rx="8" fill="#fff" stroke="#1f9d55" stroke-width="2"/>
+  <text x="405" y="310" text-anchor="middle" font-size="14" fill="#1f9d55">Projeto: arquivos e testes</text>
+  <text x="258" y="330" text-anchor="end" fill="#868bb2" font-size="11" font-style="italic">ilustração</text>
+</svg>

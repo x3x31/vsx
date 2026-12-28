@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#11142e" />
+<title>Aula 03 · Engenharia de contexto e AGENTS.md · vsx</title>
+<link rel="stylesheet" href="../aula.css" />
+</head>
+<body>
+<header class="screen-bar">
+  <span>Aula 03 · Engenharia de contexto e AGENTS.md</span>
+  <div class="bar-actions">
+    <a href="03-contexto.pdf" download>Baixar PDF</a>
+    <button class="bar-close" id="bar-close" type="button" title="Fechar a aula" aria-label="Fechar a aula" hidden>×</button>
+  </div>
+</header>
+<section class="slide cover">
+  <div class="left"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg></div>
+  <div class="right">
+    <p class="disc">Engenharia de Software com IA</p>
+    <p class="num">Aula 03</p>
+    <h1>Engenharia de contexto e AGENTS.md</h1>
+    <div class="rule"></div>
+    <p class="sub">O que o agente enxerga em cada pedido, por que contexto demais também atrapalha e como o AGENTS.md e a hierarquia de instruções dão ao agente as regras do projeto.</p>
+    <div class="meta"><span>Linguagem <b>TypeScript · IA</b></span><span>Exemplo <b>contexto.ts</b></span><span>Roda no <b>vsx</b></span></div>
+    
+    <div class="who"><p class="url">x3x31.github.io/vsx</p>vsx · criado por <b>Michel Alves</b></div>
+  </div>
+</section>
+<section class="slide goals">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Objetivos</span><span class="num">Aula 03</span></div>
+  <h2>Ao final desta aula você vai saber</h2>
+  <div class="body"><ol class="goals"><li>Explicar a diferença entre <b>engenharia de prompt</b> e <b>engenharia de contexto</b>.</li><li>Dizer o que entra no <b>contexto</b> do agente e por que <b>contexto demais</b> atrapalha.</li><li>Escrever um <b>AGENTS.md</b> curto, específico e sem segredos.</li><li>Usar a <b>hierarquia de instruções</b>: global, projeto, pasta e <code>instructions</code>.</li></ol></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">2 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Do prompt ao contexto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p><b>Engenharia de prompt</b> é cuidar do <b>pedido</b>: as palavras de uma mensagem. Ajuda, mas um agente enxerga muito mais que o pedido.</p>
+<p><b>Engenharia de contexto</b> é decidir <b>tudo</b> o que o modelo vê: o que entra, em que ordem e o que <b>fica de fora</b>, para ele ter o necessário e nada de sobra. Na aula 2, vimos que, para o modelo, o que está fora do contexto <b>não existe</b>.</p></div><div class="col"><div class="box goal"><b>A pergunta da engenharia de contexto</b><p>O modelo tem, <b>neste pedido</b>, tudo o que precisa para acertar, e <b>só</b> isso?</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">3 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>O que entra no contexto</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A cada pedido, o programa do agente monta o contexto com várias partes:</p>
+<ul><li>as <b>instruções</b> do próprio agente e a descrição das <b>ferramentas</b>;</li><li>as <b>regras do projeto</b>, como o AGENTS.md;</li><li>a <b>conversa</b> até ali;</li><li>os <b>arquivos</b> lidos e as <b>saídas</b> dos comandos.</li></ul>
+<p>Tudo divide a mesma <b>janela de contexto</b>.</p></div><div class="col"><img class="shot" src="img/contexto.svg" alt="A janela de contexto como uma barra dividida em instruções do agente, ferramentas, AGENTS.md, conversa, arquivos lidos, saídas dos comandos e espaço livre"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">4 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Contexto demais atrapalha</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Encher a janela não deixa o agente mais esperto. Com muito texto, a <b>atenção se dilui</b>: o modelo dá menos peso a cada parte e pode ignorar justo a regra importante. Cada token também custa <b>tempo</b> e <b>dinheiro</b>.</p>
+<p>Quando a janela enche, o agente faz a <b>compactação</b>: troca a conversa antiga por um <b>resumo</b>. Os detalhes do começo, como a decisão que você explicou, <b>se perdem</b>.</p></div><div class="col"><div class="box fora"><b>Sinais de contexto ruim</b><ul><li>O agente esquece uma regra que você disse no começo</li><li>Mistura assuntos de tarefas diferentes</li><li>Lê o projeto inteiro para uma mudança pequena</li><li>Repete um erro que já tinha sido corrigido</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">5 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Boas práticas de contexto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol><li><b>Uma sessão por tarefa</b>: terminou, comece outra, sem a conversa velha.</li><li><b>Aponte os arquivos</b>: no OpenCode, <code>@</code> e o nome inclui o arquivo no pedido.</li><li><b>Guarde as decisões em arquivo</b> (AGENTS.md, specs, diário), não só na conversa: o arquivo não é esquecido.</li><li><b>Peça pouco de cada vez</b>: um passo, conferido, depois o próximo.</li></ol></div><div class="col"><div class="box tip"><b>Um bom pedido tem</b><ul><li><b>Objetivo</b>: o que fazer</li><li><b>Onde</b>: os arquivos</li><li><b>Restrições</b>: o que não mudar</li><li><b>Como conferir</b>: o teste ou o resultado esperado</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">6 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Pedido vago × pedido com contexto</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>O pedido vago obriga o agente a <b>adivinhar</b>: em que arquivo, com que regra, como saber se deu certo. Cada adivinhação é uma chance de erro.</p>
+<p>O pedido com contexto diz o <b>objetivo</b>, o <b>arquivo</b>, a <b>restrição</b> e <b>como conferir</b>. Ele é maior, mas economiza voltas de correção.</p></div><div class="col"><pre class="">✘ faz a frequência aí
+
+✔ Em @src/frequencia.ts, crie
+  frequencia(presencas, aulas),
+  que devolve a porcentagem com
+  uma casa decimal. Com 0 aulas,
+  lance um erro. Não mude outros
+  arquivos. Rode npm test.</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">7 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>O AGENTS.md</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p><b>AGENTS.md</b> é um arquivo Markdown, na <b>raiz</b> do projeto, com as <b>regras</b> que o agente deve seguir. O OpenCode o coloca no contexto <b>no começo de toda sessão</b>, sem você pedir.</p>
+<p>É um padrão aberto, lido por vários agentes de código. Em geral tem: o que é o projeto, os <b>comandos</b> (como testar), as <b>pastas</b> e as <b>regras</b>.</p></div><div class="col"><pre># Agenda escolar
+
+Sistema de notas e frequência de uma
+turma, em TypeScript, com SQLite.
+
+## Comandos
+- Testes: `npm test`
+- Rode os testes antes de terminar.</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">8 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Um bom AGENTS.md</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As regras dizem coisas <b>verificáveis</b>: "rode npm test", "nota de 0 a 10". Uma regra vaga, como "escreva código bom", não muda nada, porque o modelo já tenta fazer isso.</p>
+<p>Cada linha entra em <b>toda</b> sessão e gasta tokens: ele deve ser <b>curto</b>. E vai para o Git: <b>nunca</b> coloque senhas, chaves ou dados de alunos. O pedido do dia também fica fora: ele vai no prompt.</p></div><div class="col"><pre>## Pastas
+- `src/`: código, um assunto por arquivo
+- `tests/`: um teste para cada arquivo
+- `specs/`: o que o sistema deve fazer
+- `docs/`: diário e decisões
+
+## Regras
+- Responda em português.
+- Funções pequenas e com nomes claros.
+- Nota vai de 0 a 10; recuse o resto.
+- Nunca altere `banco/` sem pedir.</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">9 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>A hierarquia de instruções</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As instruções vêm em <b>camadas</b>, da mais geral à mais específica:</p>
+<ol><li><b>Global</b>: as suas preferências, em todos os projetos;</li><li><b>Projeto</b>, o AGENTS.md da raiz: as regras da equipe;</li><li><b>Pasta</b>, um AGENTS.md numa subpasta: regras só daquela parte;</li><li><b><code>instructions</code></b>: arquivos extras do <code>opencode.json</code>.</li></ol></div><div class="col"><img class="shot" src="img/hierarquia.svg" alt="Quatro camadas de instruções, da global à mais específica: global, projeto, pasta e instructions, somadas no contexto"></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">10 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Camadas que se somam</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As camadas <b>se somam</b> no contexto: a pasta <b>completa</b> o projeto, que completa o global. Por isso uma camada não deve <b>contradizer</b> outra: diante de duas regras opostas, o modelo escolhe uma, e você não sabe qual.</p>
+<p>Com <code>instructions</code>, no <code>opencode.json</code> da raiz, o AGENTS.md continua curto e aponta para documentos maiores, como o guia de estilo.</p></div><div class="col"><pre class="">{
+  "instructions": [
+    "docs/estilo.md"
+  ]
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">11 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Explicação</span><span class="num">Aula 03</span></div>
+  <h2>Quem escreve o AGENTS.md</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Você pode escrever do zero ou pedir um <b>rascunho</b> ao agente, no <b>Plan</b>: <i>Leia o projeto e proponha um AGENTS.md curto, com comandos, pastas e regras</i>.</p>
+<p>O rascunho é um ponto de partida: <b>leia</b>, corte o que é vago, acrescente o que só você sabe e <b>confira</b> se os comandos funcionam. O AGENTS.md é do projeto e muda junto com ele.</p></div><div class="col"><div class="box goal"><b>Teste o seu AGENTS.md</b><p>Numa sessão nova, pergunte ao agente: <i>Quais são as regras deste projeto?</i> Se ele não souber responder, o arquivo não está sendo lido.</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">12 / 27</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 03</span></div>
+  <h2>Palavras da aula (1/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>Engenharia de prompt</b></td><td>cuidar das palavras do pedido</td></tr><tr><td><b>Engenharia de contexto</b></td><td>decidir tudo o que o modelo vê, e o que fica de fora</td></tr><tr><td><b>Sessão</b></td><td>uma conversa com o agente, do começo ao fim</td></tr><tr><td><b>Compactação</b></td><td>trocar a conversa antiga por um resumo quando a janela enche</td></tr><tr><td><b>Atenção</b></td><td>o peso que o modelo dá a cada parte do contexto</td></tr><tr><td><b>Referência a arquivo</b></td><td><code>@arquivo</code> no pedido, que inclui o arquivo no contexto</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">13 / 27</span></div>
+</section>
+<section class="slide compact">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Vocabulário</span><span class="num">Aula 03</span></div>
+  <h2>Palavras da aula (2/2)</h2>
+  <div class="body"><table><tr><th>Termo</th><th>O que quer dizer</th></tr><tr><td><b>AGENTS.md</b></td><td>arquivo com as regras do projeto, lido em toda sessão</td></tr><tr><td><b>Padrão aberto</b></td><td>formato público, que várias ferramentas seguem</td></tr><tr><td><b>Instrução global</b></td><td>regras suas, em <code>~/.config/opencode/AGENTS.md</code></td></tr><tr><td><b>Instrução de pasta</b></td><td>um AGENTS.md numa subpasta, só para aquela parte</td></tr><tr><td><b><code>instructions</code></b></td><td>lista de arquivos extras no <code>opencode.json</code></td></tr><tr><td><b>Regra verificável</b></td><td>regra que dá para conferir, como "rode npm test"</td></tr></table></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">14 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 03</span></div>
+  <h2>A aula em um slide (1/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>Contexto</h4> <p>· o que o modelo vê</p></div></div><div class="srow"><div class="node"><h4>Prompt</h4><p>as palavras do pedido</p></div><div class="node"><h4>Contexto</h4><p>regras, conversa, arquivos, saídas</p></div><div class="node"><h4>Janela</h4><p>todos dividem o mesmo espaço</p></div></div><div class="srow"><div class="node"><h4>Demais atrapalha</h4><p>atenção dilui</p><p>custa tempo</p></div><div class="node"><h4>Compactação</h4><p>resume o antigo</p><p>detalhes se perdem</p></div><div class="node"><h4>Boas práticas</h4><p>sessão por tarefa</p><p>@arquivo</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">15 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Resumo esquematizado</span><span class="num">Aula 03</span></div>
+  <h2>A aula em um slide (2/2)</h2>
+  <div class="body"><div class="scheme"><div class="srow"><div class="node root"><h4>AGENTS.md</h4> <p>· as regras do projeto</p></div></div><div class="srow"><div class="node"><h4>O que tem</h4><p>projeto, comandos</p><p>pastas, regras</p></div><div class="node"><h4>Como é</h4><p>curto, verificável</p><p>sem segredos</p></div><div class="node"><h4>Teste</h4><p>sessão nova</p><p>"quais as regras?"</p></div></div><div class="srow"><div class="node"><h4>Global</h4><p>~/.config/opencode</p></div><div class="node"><h4>Projeto e pasta</h4><p>raiz e subpastas</p></div><div class="node"><h4>instructions</h4><p>opencode.json</p><p>arquivos extras</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">16 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>Abra e rode o exemplo</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><ol class="steps"><li>Em <span class="btn">Exemplos</span>, pesquise <b>Aula 03</b> e toque em <span class="btn">Baixar</span>.</li><li>Escolha <span class="btn">Baixar o código</span>: a pasta <b>IAAula03</b> vem para Local.</li><li>Leia o código e os comentários.</li><li>Na primeira vez, toque em <span class="btn">Instalar TypeScript e React</span>. Depois, toque em <span class="btn">▶ Executar</span>: o console aparece na tela.</li></ol></div><div class="col"><pre class="term">Regras: 22 tokens
+Lembrada: Crie a função frequencia.
+Lembrada: O teste falhou.
+Esquecida: Agora a função media.
+Esquecida: Crie o tipo Aluno.
+Total: 33 de 36 tokens</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">17 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (1/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>O programa simula a <b>janela de contexto</b>. A função <code>tokens</code> estima o tamanho de um texto: cerca de 1 token a cada 4 caracteres. <code>Math.ceil</code> arredonda para cima.</p></div><div class="col"><pre><span class="c">// Aula 03 · O que cabe no contexto</span>
+<span class="c">// estimativa: 1 token ≈ 4 caracteres</span>
+<span class="k">function</span> tokens(texto: <span class="t">string</span>): <span class="t">number</span> {
+  <span class="k">return</span> Math.ceil(texto.length / <span class="n">4</span>);
+}</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">18 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (2/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>As <b>regras</b>, como as do AGENTS.md. Elas entram em todo pedido.</p></div><div class="col"><pre><span class="c">// sempre entram: as regras do AGENTS.md</span>
+<span class="k">const</span> regras = [
+  <span class="s">"Responda em português."</span>,
+  <span class="s">"Agenda escolar em TypeScript."</span>,
+  <span class="s">"Rode npm test antes de terminar."</span>,
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">19 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (3/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A <b>conversa</b>, da mensagem mais antiga à mais nova.</p></div><div class="col"><pre><span class="c">// da mais antiga à mais nova</span>
+<span class="k">const</span> conversa = [
+  <span class="s">"Crie o tipo Aluno."</span>,
+  <span class="s">"Agora a função media."</span>,
+  <span class="s">"O teste falhou."</span>,
+  <span class="s">"Crie a função frequencia."</span>,
+];</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">20 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (4/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A janela tem só 36 tokens, para caber na aula; um modelo de verdade tem centenas de milhares. As regras entram <b>sempre</b>, primeiro.</p></div><div class="col"><pre><span class="k">const</span> JANELA = <span class="n">36</span>; <span class="c">// só para a aula</span>
+<span class="k">let</span> usados = <span class="n">0</span>;
+<span class="k">for</span> (<span class="k">const</span> regra <span class="k">of</span> regras) {
+  usados += tokens(regra);
+}
+console.log(<span class="s">`Regras: ${usados} tokens`</span>);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">21 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (5/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>A conversa entra da mais <b>nova</b> para a mais <b>antiga</b>: <code>reverse</code> inverte a cópia feita com <code>[...conversa]</code>. Quando uma mensagem não cabe, <code>cheio</code> vira <code>true</code>.</p></div><div class="col"><pre><span class="c">// da mais nova para a mais antiga:</span>
+<span class="c">// quando a janela enche, o resto some</span>
+<span class="k">const</span> novas = [...conversa].reverse();
+<span class="k">let</span> cheio = <span class="n">false</span>;
+<span class="k">for</span> (<span class="k">const</span> msg <span class="k">of</span> novas) {
+  <span class="k">const</span> t = tokens(msg);
+  <span class="k">if</span> (cheio || usados + t &gt; JANELA) {
+    cheio = <span class="n">true</span>;
+    console.log(<span class="s">`Esquecida: ${msg}`</span>);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">22 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">No vsx</span><span class="num">Aula 03</span></div>
+  <h2>O coração do exemplo (6/6)</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>Depois de cheio, as mais antigas são <b>esquecidas</b>: o agente perdeu o pedido da função <code>media</code>. As regras, não: elas entraram primeiro.</p></div><div class="col"><pre>  } <span class="k">else</span> {
+    usados += t;
+    console.log(<span class="s">`Lembrada: ${msg}`</span>);
+  }
+}
+<span class="k">const</span> total = <span class="s">`${usados} de ${JANELA}`</span>;
+console.log(<span class="s">`Total: ${total} tokens`</span>);</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">23 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 03</span></div>
+  <h2>Parte 1 · Onde vai cada coisa? (1/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Diga onde cada informação deve ficar: no <b>AGENTS.md</b> da raiz, num <b>AGENTS.md de pasta</b>, no <b>pedido</b> do dia ou em <b>lugar nenhum</b>:</p>
+<div class="fill"><div>a) "Para testar, rode <code>npm test</code>"</div><div class="blank"></div><div>b) "Crie a função frequencia em src/frequencia.ts"</div><div class="blank"></div><div>c) A senha do banco de dados da escola</div><div class="blank"></div></div></div><div class="col"><div class="box goal"><b>Pergunte</b><ul><li>Vale para <b>toda</b> sessão?</li><li>Vale só para <b>uma parte</b> do projeto?</li><li>Pode ir para o <b>Git</b>?</li></ul></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">24 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 03</span></div>
+  <h2>Parte 1 · Onde vai cada coisa? (2/2)</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>Continue:</p>
+<div class="fill"><div>d) "Escreva sempre um código bom e limpo"</div><div class="blank"></div><div>e) "Em <code>src/</code>, as funções não usam <code>console.log</code>"</div><div class="blank"></div><div>f) "Prefiro respostas curtas, em português", para todos os seus projetos</div><div class="blank"></div></div></div><div class="col"><div class="box tip"><b>Atenção</b><p>Uma das respostas é "reescrever a regra".</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">25 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Exercício</span><span class="num">Aula 03</span></div>
+  <h2>Parte 2 · O AGENTS.md da agenda</h2>
+  <div class="body"><div class="cols wider-right"><div class="col"><p>No seu repositório, crie o <code>AGENTS.md</code> na raiz, a partir do modelo do exemplo, com <b>comandos</b>, <b>pastas</b> e pelo menos <b>três regras verificáveis</b>.</p>
+<p>No Codespace, abra o OpenCode numa <b>sessão nova</b> e pergunte: <i>Quais são as regras deste projeto?</i> Confira se a resposta bate com o arquivo e anote no diário.</p></div><div class="col"><pre class="">## Aula 03 · O contexto
+- Regras que escrevi no AGENTS.md:
+- O agente respondeu as regras?
+- Uma regra vaga que eu cortei:</pre></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">26 / 27</span></div>
+</section>
+<section class="slide ">
+  <div class="band"><svg viewBox="118 136 280 240" aria-hidden="true"><path d="M150 168l104 88-104 88" fill="none" stroke="#ffe600" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /><rect x="282" y="312" width="104" height="44" rx="12" fill="#e8202a" /></svg><b>vsx</b><span class="sep">·</span>Engenharia de Software com IA<span class="sec">Desafio</span><span class="num">Aula 03</span></div>
+  <h2>O objetivo nunca esquecido</h2>
+  <div class="body"><div class="cols wide-right"><div class="col"><p>No exemplo, a mensagem mais antiga é esquecida primeiro, mas às vezes é ela que diz o <b>objetivo</b> da tarefa.</p>
+<p>Mude o programa para que a <b>primeira</b> mensagem da conversa entre <b>sempre</b>, logo depois das regras, e as outras sigam a regra das mais novas enquanto couber. Mostre o total de tokens no fim.</p>
+<h3>Antes de entregar, confira</h3>
+<ul class="check"><li>O total nunca passa da janela?</li></ul></div><div class="col"><div class="box tip"><b>Pense</b><ul><li>Separe a primeira mensagem das outras com <code>conversa[0]</code> e <code>conversa.slice(1)</code>.</li><li>Que arquivo faz esse papel no OpenCode? Pense em onde o objetivo deveria morar.</li></ul></div>
+<div class="box goal"><b>Próxima aula</b><p>Aula 04 · Organização de pastas e Markdown</p></div></div></div></div>
+  <div class="foot"><span>Engenharia de Software com IA · Aula 03</span><span class="pg">27 / 27</span></div>
+</section>
+<script>
+  // o slide (254 mm) encolhe para caber na largura da tela
+  function fit() {
+    const value = Math.min(1, (window.innerWidth - 16) / (254 * 96 / 25.4));
+    document.documentElement.style.setProperty("--fit", value.toFixed(3));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  // dentro do vsx: o x fecha a aula, e a pinça (ou Ctrl+roda) aumenta os slides
+  if (window.parent !== window) {
+    const close = document.getElementById("bar-close");
+    close.hidden = false;
+    close.addEventListener("click", () => window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    document.addEventListener("keydown", (event) => event.key === "Escape" && window.parent.postMessage({ vsx: "close-aula" }, location.origin));
+    let zoom = 1;
+    const setZoom = (value) => {
+      zoom = Math.min(3, Math.max(1, value));
+      requestAnimationFrame(() => document.documentElement.style.setProperty("--zoom", zoom.toFixed(3)));
+    };
+    const distance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null;
+    document.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 2) return;
+      event.preventDefault();
+      pinch = { from: distance(event.touches), zoom };
+    }, { passive: false });
+    document.addEventListener("touchmove", (event) => {
+      if (event.touches.length < 2 || !pinch) return;
+      event.preventDefault();
+      setZoom(pinch.zoom * (distance(event.touches) / pinch.from));
+    }, { passive: false });
+    document.addEventListener("touchend", (event) => event.touches.length < 2 && (pinch = null));
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+  }
+</script>
+</body>
+</html>
