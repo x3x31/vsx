@@ -2974,21 +2974,34 @@ button.lang-choice:hover {
   display: none;
 }
 
-/* card discreto: o fundo do painel, borda fina, e a cor da linguagem só no ícone */
+/* o card: fundo liso um pouco mais claro que a tela, borda fina, uma faixa fina
+   na cor da linguagem à esquerda; sem sombra e sem degradê */
 .card {
+  --card-bg: color-mix(in srgb, var(--bg-panel) 94%, #fff);
   position: relative;
   flex: 1 1 auto;
   display: flex;
   align-items: center;
   gap: 14px;
   min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg-panel);
+  padding: 12px 14px 12px 16px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--border) 60%, #6b74d6);
+  border-radius: 12px;
+  background: var(--card-bg);
   color: inherit;
   font: inherit;
   text-align: left;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--tint, var(--accent));
 }
 
 button.card {
@@ -2998,7 +3011,7 @@ button.card {
 
 button.card:hover,
 button.card:focus-visible {
-  border-color: var(--tint, var(--accent));
+  border-color: var(--accent);
   outline: none;
 }
 
@@ -3011,15 +3024,17 @@ button.card:active {
   opacity: 0.72;
 }
 
+.card.is-static::before {
+  opacity: 0.4;
+}
+
 .card-left {
-  flex: 0 0 46px;
-  height: 46px;
+  flex: 0 0 56px;
+  height: 56px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--tint, var(--accent)) 10%, var(--bg));
   color: var(--tint, var(--accent));
   line-height: 1;
 }
@@ -3027,20 +3042,20 @@ button.card:active {
 .card-left .lang-icon {
   flex: none;
   width: auto;
-  font-size: 26px;
+  font-size: 38px;
 }
 
 .card-left small {
   color: var(--text-dim);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .card-left b {
-  margin-top: 3px;
+  margin-top: 2px;
   font-family: var(--font-mono);
-  font-size: 20px;
+  font-size: 26px;
 }
 
 .card-text {
@@ -3090,12 +3105,19 @@ button.card:active {
 
 /* o círculo da direita: o que o toque faz */
 .card-go {
-  flex: 0 0 30px;
-  height: 30px;
+  flex: 0 0 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: var(--text-faint);
+  background: var(--accent);
+  color: #21222c;
+}
+
+.card-go.is-next {
+  border: 1px solid color-mix(in srgb, var(--tint, var(--accent)) 45%, var(--border));
+  background: transparent;
+  color: var(--text-dim);
 }
 
 .card-go .i {
@@ -3104,7 +3126,8 @@ button.card:active {
 }
 
 .card-go.is-check {
-  color: var(--green);
+  background: var(--green);
+  color: #10331c;
 }
 
 .card-go.is-progress {
@@ -3118,7 +3141,7 @@ button.card:active {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--bg-panel);
+  background: var(--card-bg);
   font-size: 9px;
 }
 
@@ -3543,7 +3566,7 @@ button.card:active {
   z-index: 40;
   width: 280px;
   max-width: calc(100vw - 20px);
-  padding: 6px;
+  padding: 8px;
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
   border-radius: 8px;
@@ -3556,11 +3579,11 @@ button.card:active {
 
 .user-menu-head {
   margin: 0;
-  padding: 6px 10px 8px;
+  padding: 8px 12px 12px;
   color: var(--text-faint);
   font-size: 12px;
   border-bottom: 1px solid var(--border);
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .user-menu-head b {
@@ -3569,10 +3592,10 @@ button.card:active {
 
 .user-menu-item {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
   width: 100%;
-  padding: 9px 10px;
+  padding: 13px 12px;
   border: 0;
   border-radius: var(--radius);
   background: transparent;
@@ -3585,6 +3608,10 @@ a.user-menu-item {
   text-decoration: none;
 }
 
+.user-menu-item + .user-menu-item {
+  margin-top: 2px;
+}
+
 .user-menu-item:hover,
 .user-menu-item:focus-visible {
   background: var(--bg-hover);
@@ -3592,7 +3619,6 @@ a.user-menu-item {
 }
 
 .user-menu-item .i {
-  margin-top: 2px;
   color: var(--text-dim);
 }
 

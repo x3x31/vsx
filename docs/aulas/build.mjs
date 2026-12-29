@@ -248,7 +248,7 @@ async function buildStudent() {
   const index = JSON.parse(fs.readFileSync(indexFile, "utf8"));
   const entry = {
     id: disc.entry || disc.lang,
-    name: disc.langName,
+    name: disc.cardName || disc.langName,
     ext: disc.ext,
     discipline: disc.name,
     items: all.map((lesson) => ({

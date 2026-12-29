@@ -3,8 +3,8 @@
  *
  * À esquerda, um bloco com o ícone da linguagem (ou o número da aula); no meio,
  * o título, uma linha menor (extensões ou disciplina), a descrição e o estado;
- * à direita, um círculo que mostra o que o toque faz. A faixa da borda, o
- * detalhe do canto e o fundo do bloco ficam na cor da linguagem.
+ * à direita, um círculo que mostra o que o toque faz (a aula com slides não tem:
+ * o card todo abre). A faixa fina da borda e o ícone ficam na cor da linguagem.
  *
  * Com `onClick`, o card todo é o botão; sem ele, é só para ler.
  */
@@ -32,12 +32,11 @@ const PATHS = {
   next: '<path d="M9 5l7 7-7 7" />',
   download: '<path d="M12 4v11M6.5 10.5 12 16l5.5-5.5M5 20h14" />',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5" />',
-  book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" /><path d="M9 9h6M9 13h6" />',
 };
 
 /**
  * `go`: o que o toque faz, no círculo da direita: "next" (abrir), "download",
- * "check" (instalado), "book" (aula) ou { percent } enquanto instala.
+ * "check" (instalado) ou { percent } enquanto instala.
  */
 export function card({ ext, number, title, meta, about, states = [], go, onClick, label, data = {}, progress = null }) {
   const left = number

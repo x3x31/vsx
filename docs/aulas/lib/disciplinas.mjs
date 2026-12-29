@@ -5,7 +5,7 @@ export const DISCIPLINES = {
   css: { name: "Desenvolvimento Web · CSS", lang: "css", langName: "CSS", ext: "css", prefix: "CSS" },
   javascript: { name: "JavaScript", lang: "javascript", langName: "JavaScript", ext: "js", prefix: "JS" },
   poo: { name: "Programação Orientada a Objetos", lang: "typescript", langName: "TypeScript", ext: "ts", prefix: "POO" },
-  banco: { name: "Banco de Dados e SQL", lang: "sql", langName: "SQLite", ext: "sql", prefix: "Banco" },
+  banco: { name: "Banco de Dados e SQL", lang: "sql", langName: "SQLite", cardName: "SQL", ext: "sql", prefix: "Banco" },
   // a mesma linguagem da POO: `entry` separa as duas na lista dos Exemplos
   ia: { name: "Engenharia de Software com IA", lang: "typescript", langName: "TypeScript · IA", ext: "ts", prefix: "IA", entry: "ia" },
 };

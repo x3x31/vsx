@@ -160,7 +160,7 @@ export function setupExamples({ onDownload, inLocal }) {
           RODA[item.roda] && ["warn", RODA[item.roda]],
           inLocal(item.folder) && ["on", `Já está em Local, na pasta ${item.folder}`],
         ],
-        go: item.page ? "book" : "download",
+        go: item.page ? null : "download",
         label: item.page ? `${item.name}: ver a aula ou baixar o código` : `Baixar ${item.name}`,
         data: { example: item.folder },
         onClick: (event, node) => (item.page ? offer(item, lang, node) : download(item, node)),
