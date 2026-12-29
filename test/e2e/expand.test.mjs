@@ -6,8 +6,8 @@
  * para a pilha de botões, onde o Salvar sempre está. Sem o GitHub conectado, o
  * celular fica sem a segunda linha da barra (Local e os botões). Alteração não
  * salva põe no + o pontinho do Salvar, que pulsa ao aparecer. O cursor continua à vista quando o teclado sobe.
- * A página não dá zoom; com o editor expandido, a pinça e o Ctrl+roda mudam só o
- * tamanho do código. O botão e o voltar do celular devolvem o tamanho.
+ * A página não dá zoom; no Editor, expandido ou não, a pinça e o Ctrl+roda mudam
+ * só o tamanho do código. O botão e o voltar do celular devolvem o tamanho.
  *
  * Commit & Push pergunta antes de salvar. O menu da conta abre por cima das
  * telas abaixo da barra (Linguagens, Exemplos e Manual).
@@ -19,7 +19,7 @@ import assert from "node:assert/strict";
 import pw from "playwright";
 import { launchBrowser, openFloat, skipSteps, startStaticServer } from "../helpers.mjs";
 
-test("editor expandido: só a barra superior; zoom só no código", async () => {
+test("editor expandido: só a barra superior; zoom só no código, expandido ou não", async () => {
   const site = await startStaticServer();
   const browser = await launchBrowser();
   try {
@@ -49,11 +49,19 @@ test("editor expandido: só a barra superior; zoom só no código", async () => 
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     };
 
-    // fora do expandido, a pinça não muda nada
+    // fora do expandido, a pinça no código também muda só a letra; a página não
     const box = await page.locator("#editor-host").boundingBox();
-    await pinch(195, box.y + box.height / 2, 40, 120);
-    assert.equal(await size(), 13);
+    await pinch(195, box.y + box.height / 2, 40, 80);
+    await page.waitForFunction(() => parseFloat(getComputedStyle(document.querySelector("#editor-host .CodeMirror")).fontSize) > 20);
     assert.equal(await scale(), 1);
+    // fora do código (na barra superior), a pinça não muda nada
+    const grown = await size();
+    await pinch(195, 24, 40, 80);
+    assert.equal(await size(), grown);
+    assert.equal(await scale(), 1);
+    // e volta à letra normal para o resto do teste
+    await pinch(195, box.y + box.height / 2, 80, 40);
+    await page.waitForFunction(() => parseFloat(getComputedStyle(document.querySelector("#editor-host .CodeMirror")).fontSize) <= 13.5);
 
     await openFloat(page);
     await page.waitForTimeout(400);
@@ -136,10 +144,10 @@ test("editor expandido: só a barra superior; zoom só no código", async () => 
     const gutter = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".CodeMirror-linenumber")).fontSize));
     assert.equal(gutter, bigger);
 
-    // o voltar do celular devolve o tamanho; o código volta à letra normal
+    // o voltar do celular devolve o tamanho; a letra escolhida continua
     await page.goBack().catch(() => {});
     await page.waitForFunction(() => !document.documentElement.classList.contains("editor-max"));
-    assert.equal(await size(), 13);
+    assert.equal(await size(), bigger);
     assert.ok(await page.isHidden("#modal-dialog").catch(() => true));
 
     // de novo expandido, a letra escolhida continua; a sanfona volta fechada
@@ -163,7 +171,7 @@ test("editor expandido: só a barra superior; zoom só no código", async () => 
   }
 });
 
-test("no computador: Ctrl+roda só muda o código expandido", async () => {
+test("no computador: Ctrl+roda muda o código, expandido ou não", async () => {
   const site = await startStaticServer();
   const browser = await launchBrowser();
   try {

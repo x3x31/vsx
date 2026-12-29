@@ -4776,8 +4776,8 @@ html.editor-max [data-fill="editor-area"] {
   pointer-events: none;
 }
 
-/* só aqui o código muda de tamanho (pinça, Ctrl+roda, Ctrl + e Ctrl -) */
-html.editor-max #editor-host .CodeMirror {
+/* o código muda de tamanho (pinça, Ctrl+roda, Ctrl + e Ctrl -), expandido ou não */
+#editor-host .CodeMirror {
   font-size: var(--code-size, 13px);
 }
 

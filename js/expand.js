@@ -8,8 +8,8 @@
  * tamanho de antes.
  *
  * O vsx não aumenta nem diminui: a pinça, o toque duplo, o Ctrl+roda e o
- * Ctrl + / Ctrl - não mudam a página. Com o editor expandido, esses gestos
- * mudam só o tamanho do código e dos números das linhas, guardado no aparelho.
+ * Ctrl + / Ctrl - não mudam a página. Sobre o Editor, expandido ou não, esses
+ * gestos mudam só o tamanho do código e dos números das linhas, guardado no aparelho.
  */
 const KEY = "vsx.codeSize";
 const MIN = 10;
@@ -183,7 +183,7 @@ export function setupExpand({ button, area, editor, layout, saveButton, commitBu
 
   /* ---------------------------------------------------------------- zoom */
 
-  const onCode = (target) => expanded() && area.contains(target);
+  const onCode = (target) => target instanceof Node && area.contains(target);
 
   document.addEventListener(
     "wheel",
@@ -204,14 +204,14 @@ export function setupExpand({ button, area, editor, layout, saveButton, commitBu
       const step = { "+": 1, "=": 1, "-": -1, _: -1, 0: 0 }[event.key];
       if (step === undefined) return;
       event.preventDefault();
-      if (!expanded()) return;
+      if (!expanded() && !onCode(document.activeElement)) return;
       resize(step === 0 ? NORMAL : size + step);
       save();
     },
     true,
   );
 
-  // pinça: no código expandido, muda a letra; no resto, nada
+  // pinça: no código, muda a letra; no resto, nada
   let pinch = null;
   let movedAt = -1;
   const move = (event) => {
