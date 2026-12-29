@@ -25,7 +25,7 @@ test("exemplos: escolhe a linguagem e o tipo, baixa, executa e guarda o banco", 
     const get = async (lang, folder) => {
       await menu("#btn-examples");
       await page.click(`#examples-list [data-lang="${lang}"]`);
-      await page.click(`[data-example="${folder}"] .btn`);
+      await page.click(`[data-example="${folder}"]`);
       if (lang !== "portugol") await page.waitForSelector("#modal-examples", { state: "hidden" });
     };
     const frame = page.frameLocator("#runner-frame");
@@ -66,7 +66,7 @@ test("exemplos: escolhe a linguagem e o tipo, baixa, executa e guarda o banco", 
     await page.fill("#examples-search", "aula 1 variaveis");
     await page.waitForSelector('#examples-list [data-example="EstruturadaAula01"]');
     assert.match(await page.textContent("#examples-list"), /Portugol · Programação Estruturada/);
-    await page.click('[data-example="EstruturadaAula01"] .btn');
+    await page.click('[data-example="EstruturadaAula01"]');
     await page.waitForSelector("#modal-menu:not([hidden])");
     await page.click('#menu-options [data-id="aula"]');
     // a aula abre por cima; fechar (pelo x da própria aula) traz a escolha de volta
@@ -99,7 +99,7 @@ test("exemplos: escolhe a linguagem e o tipo, baixa, executa e guarda o banco", 
     // SQL: precisa instalar; o banco é um arquivo binário e continua de uma execução para outra
     await menu("#btn-examples");
     await page.click('#examples-list [data-lang="sql"]');
-    await page.click('[data-example="BancoAula02"] .btn');
+    await page.click('[data-example="BancoAula02"]');
     await page.waitForSelector("#modal-menu:not([hidden])");
     await page.click('#menu-options [data-id="codigo"]');
     await page.waitForSelector("#modal-examples", { state: "hidden" });

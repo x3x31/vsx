@@ -143,24 +143,36 @@ export function setupExamples({ onDownload, inLocal }) {
     }
   }
 
+  /**
+   * O card do exemplo, todo clicável: a aula pergunta se é para ver os slides ou
+   * baixar o código; o exemplo avulso já baixa. Nas aulas, o número fica em destaque.
+   */
   const example = (item, lang, withLang = false) => {
-    const button = el("button", {
-      class: "btn btn-primary",
-      type: "button",
-      text: "Baixar",
-      "aria-label": `Baixar ${item.name}`,
-      onclick: () => (item.page ? offer(item, lang, button) : download(item, button)),
-    });
-    return el("li", { class: "lang-row", dataset: { example: item.folder } }, [
-      el("div", { class: "lang-text" }, [
-        el("div", { class: "lang-name" }, [el("b", { text: item.name })]),
-        withLang && el("small", { class: "lang-of", text: lang.discipline ? `${lang.name} · ${lang.discipline}` : lang.name }),
-        el("small", { text: item.about }),
-        RODA[item.roda] && el("small", { class: "lang-state warn", text: RODA[item.roda] }),
-        inLocal(item.folder) && el("small", { class: "lang-state on", text: `Já está em Local, na pasta ${item.folder}` }),
-      ]),
-      button,
-    ]);
+    const lesson = /^Aula\s+(\d+)\s*·\s*(.+)$/.exec(item.name);
+    const card = el(
+      "button",
+      {
+        class: `example-card${item.page ? " is-lesson" : ""}`,
+        type: "button",
+        dataset: { example: item.folder },
+        "aria-label": item.page ? `${item.name}: ver a aula ou baixar o código` : `Baixar ${item.name}`,
+        onclick: () => (item.page ? offer(item, lang, card) : download(item, card)),
+      },
+      [
+        lesson
+          ? el("span", { class: "example-num", "aria-hidden": "true" }, [el("small", { text: "Aula" }), el("b", { text: lesson[1] })])
+          : el("span", { class: "example-num is-icon", "aria-hidden": "true" }, [icon(lang.ext)]),
+        el("span", { class: "example-text" }, [
+          withLang && el("small", { class: "example-of", text: lang.discipline ? `${lang.name} · ${lang.discipline}` : lang.name }),
+          el("b", { class: "example-title", text: lesson ? lesson[2] : item.name }),
+          item.about && el("small", { class: "example-about", text: item.about }),
+          RODA[item.roda] && el("small", { class: "example-state warn", text: RODA[item.roda] }),
+          inLocal(item.folder) && el("small", { class: "example-state on", text: `Já está em Local, na pasta ${item.folder}` }),
+        ]),
+        el("span", { class: "example-go", "aria-hidden": "true", html: `<svg class="i"><use href="#${item.page ? "i-book" : "i-download"}" /></svg>` }),
+      ],
+    );
+    return el("li", {}, [card]);
   };
 
   const titleOf = (lang) => (lang ? (lang.discipline ? `Aulas de ${lang.name}` : `Exemplos de ${lang.name}`) : "Exemplos");
@@ -195,7 +207,7 @@ export function setupExamples({ onDownload, inLocal }) {
     $("examples-title").textContent = titleOf(lang);
     $("examples-text").textContent = lang
       ? lang.discipline
-        ? `${lang.discipline}. Em Baixar, veja a aula ou baixe o código para Local.`
+        ? `${lang.discipline}. Toque na aula para ver os slides ou baixar o código para Local.`
         : "O projeto vem para Local, pronto para executar e mudar."
       : "";
     if (lang) list.replaceChildren(el("ul", {}, lang.items.map((item) => example(item, lang))));

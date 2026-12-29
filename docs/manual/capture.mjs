@@ -367,7 +367,7 @@ try {
   await page.click('#examples-list [data-lang="portugol"]');
   await page.waitForSelector("[data-example]");
   await shot("18-exemplos");
-  await page.click('[data-example="ProjetoExemploPortugolCondicionais"] .btn');
+  await page.click('[data-example="ProjetoExemploPortugolCondicionais"]');
   await page.waitForSelector("#modal-examples", { state: "hidden" });
   await page.waitForTimeout(600);
   await shot("19-exemplo-aberto");

@@ -47,7 +47,7 @@ test("voltar: janela, menu, banco, execução, sair e página anterior", async (
     await page.click("#btn-user");
     await page.click("#btn-examples");
     await page.click('#examples-list [data-lang="javascript"]');
-    await page.locator("#examples-list .btn-primary").first().click();
+    await page.locator("#examples-list .example-card").first().click();
     await page.click('#menu-options [data-id="aula"]');
     await page.waitForSelector("#modal-aula:not([hidden])");
     await back();
