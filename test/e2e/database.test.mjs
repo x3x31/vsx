@@ -105,10 +105,34 @@ SELECT nome, nota FROM alunos;`);
     await page.keyboard.press("Control+0");
     assert.ok((await saved()).startsWith("\u0000vsx-base64,")); // já está no projeto
 
-    // a árvore se dobrou para dar lugar; o nome amplia, e tabelas e campos se expandem
-    assert.ok(await page.locator("#db-tables.collapsed").count());
-    await page.click("#db-tables .panel-name");
-    assert.ok(await page.locator("#db-sql.collapsed").count());
+    // a árvore se dobrou para dar lugar: saiu da página e ficou como botão na faixa da barra
+    assert.ok(await page.locator("#db-tables.docked").count());
+    assert.ok(await page.isVisible('#db-dock [data-db-open="tables"]'));
+    // sanfona: rolando, o título que passa por baixo da barra entra na faixa; no topo, a árvore volta
+    const layout = page.locator(".db-layout");
+    const chips = () => page.locator("#db-dock .dock-btn:not([hidden])").allInnerTexts();
+    await layout.evaluate((node) => (node.scrollTop = 0));
+    // a árvore se desdobra acima do SQL, sem a tela pular: o título dela fica na faixa até aparecer
+    await page.waitForFunction(() => !document.querySelector("#db-tables.docked"));
+    assert.deepEqual((await chips()).map((text) => text.toUpperCase()), ["TABELAS"]);
+    await layout.evaluate((node) => (node.scrollTop = 0));
+    await page.waitForFunction(() => document.querySelector('#db-dock [data-db-open="tables"]').hidden);
+    assert.deepEqual(await chips(), []);
+    for (const y of [60, 200, 500, 900]) await layout.evaluate((node, top) => node.scrollTo(0, top), y), await page.waitForTimeout(80);
+    await page.waitForFunction(() => document.querySelector("#db-tables.docked"));
+    assert.deepEqual((await chips()).map((text) => text.toUpperCase()), ["TABELAS", "SQL"]);
+    // o botão da faixa amplia o painel e rola até ele, com o título logo abaixo da barra
+    await page.click('#db-dock [data-db-open="sql"]');
+    const under = (id) => page.evaluate((panel) => Math.round(document.getElementById(panel).getBoundingClientRect().top - document.querySelector(".db-layout").getBoundingClientRect().top), id);
+    await page.waitForFunction(() => document.querySelector("#db-sql.full"));
+    assert.ok(Math.abs(await under("db-sql")) < 2, "SQL embaixo da barra");
+    assert.ok(Math.abs((await page.locator("#db-sql").boundingBox()).height - (await layout.evaluate((node) => node.clientHeight))) < 2, "SQL ocupa a área");
+    await page.click("#db-sql .panel-name"); // de novo: volta ao tamanho de antes
+    assert.equal(await page.locator("#db-sql.full").count(), 0);
+    // o nome amplia, e tabelas e campos se expandem
+    await page.click('#db-dock [data-db-open="tables"]');
+    await page.waitForFunction(() => document.querySelector("#db-tables.full:not(.docked)"));
+    assert.ok(Math.abs(await under("db-tables")) < 2, "tabelas embaixo da barra");
     await page.click('[data-table="alunos"]');
     assert.equal(await page.locator('[data-column="alunos.id"] .db-marks [title="Chave primária"]').count(), 1);
     assert.equal(await page.locator('[data-column="alunos.turma"] .db-marks [title="Chave estrangeira: turmas"]').count(), 1);
@@ -121,9 +145,9 @@ SELECT nome, nota FROM alunos;`);
     // INTEGER PRIMARY KEY: numeração automática; com AUTOINCREMENT, autoincremento
     assert.equal(await page.locator('[data-column="alunos.id"] .db-marks [title="Numeração automática"]').count(), 1);
     assert.equal(await page.locator('[data-column="alunos.nome"] .db-marks .db-i-list-ordered').count(), 0);
-    await page.click("#db-tables .panel-name"); // volta ao normal: o Executar aparece
+    await page.click("#db-tables .panel-name"); // volta ao normal
     await run("CREATE TABLE senha (id INTEGER PRIMARY KEY AUTOINCREMENT, valor TEXT);");
-    await page.click("#db-tables .panel-name");
+    await page.click('#db-dock [data-db-open="tables"]');
     await page.click('[data-table="senha"]');
     assert.equal(await page.locator('[data-column="senha.id"] .db-marks [title="Autoincremento"]').count(), 1);
     await page.click('[data-column="senha.id"]');
@@ -152,8 +176,13 @@ SELECT nome, nota FROM alunos;`);
     await page.click("#btn-db-history");
 
     // a logo não tapa o Executar nem os títulos, em nenhum arranjo
+    const tap = async (panel) => {
+      if (await page.isVisible(`#db-${panel} .panel-name`)) await page.click(`#db-${panel} .panel-name`);
+      else await page.click(`#db-dock [data-db-open="${panel}"]`);
+      await page.waitForTimeout(80);
+    };
     for (const panel of ["tables", "sql", "result"]) {
-      await page.click(`#db-${panel} .panel-name`);
+      await tap(panel);
       const hit = await page.evaluate(() => {
         const box = (node) => node.getBoundingClientRect();
         const logo = box(document.getElementById("btn-db-close"));
@@ -161,7 +190,7 @@ SELECT nome, nota FROM alunos;`);
         return [...document.querySelectorAll("#btn-db-run, #database .panel-head")].filter((node) => over(box(node))).map((node) => node.id || node.textContent.trim());
       });
       assert.deepEqual(hit, [], panel);
-      await page.click(`#db-${panel} .panel-name`);
+      await tap(panel);
     }
 
     // com o teclado aberto, fica só o editor, com o Executar à vista

@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.39.3" />
+    <meta name="vsx-version" content="2.40.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -923,6 +923,18 @@
         <span class="codicon codicon-database" aria-hidden="true"></span>
         <b id="db-name"></b>
         <span class="db-path" id="db-path"></span>
+        <!-- sanfona do celular: o painel cujo título passa por baixo da barra vira um botão aqui -->
+        <nav class="db-dock" id="db-dock" aria-label="Painéis do banco fora da tela" hidden>
+          <button class="dock-btn" data-db-open="tables" title="Mostrar as tabelas" hidden>
+            <span class="codicon codicon-database" aria-hidden="true"></span><span>Tabelas</span>
+          </button>
+          <button class="dock-btn" data-db-open="sql" title="Voltar ao editor de SQL" hidden>
+            <svg class="i" aria-hidden="true"><use href="#i-code" /></svg><span>SQL</span>
+          </button>
+          <button class="dock-btn" data-db-open="result" title="Voltar ao resultado" hidden>
+            <span class="codicon codicon-table" aria-hidden="true"></span><span>Resultado</span>
+          </button>
+        </nav>
       </header>
       <div class="db-layout">
         <aside class="panel db-panel" id="db-tables">

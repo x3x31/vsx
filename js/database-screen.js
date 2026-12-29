@@ -3,8 +3,9 @@
  *
  * Três painéis, com o comportamento dos painéis do vsx (recolher, ampliar pelo
  * nome, divisórias): a árvore das tabelas, o editor de SQL e o resultado. No
- * computador a árvore fica à esquerda; no celular os três ficam um embaixo do
- * outro, sempre com os títulos à vista.
+ * computador a árvore fica à esquerda; no celular os três ficam numa coluna que
+ * rola, com a sanfona da tela principal: o título que passa por baixo da barra
+ * vira um botão na faixa dela, e a árvore se dobra ao rolar.
  *
  * Cada execução que muda o banco já guarda o arquivo no projeto. Os últimos 10
  * scripts executados em cada banco ficam no localStorage, com o texto atual.
@@ -85,17 +86,28 @@ const TYPE_ICONS = {
 /* ---------------------------------------------------------------- painéis */
 
 const PANELS = {
-  tables: { node: "db-tables", title: "as tabelas" },
-  sql: { node: "db-sql", title: "o editor de SQL" },
-  result: { node: "db-result", title: "o resultado" },
+  tables: { node: "db-tables", title: "as tabelas", chip: "Tabelas" },
+  sql: { node: "db-sql", title: "o editor de SQL", chip: "SQL" },
+  result: { node: "db-result", title: "o resultado", chip: "Resultado" },
 };
 
-/** Recolher, ampliar e dividir o espaço entre os três painéis. */
+/**
+ * Recolher, ampliar e dividir o espaço entre os três painéis.
+ *
+ * No computador os três dividem a tela. No celular eles ficam numa coluna que
+ * rola, como a tela principal do vsx (js/dock.js): cada painel tem a sua
+ * altura (a divisória logo abaixo dele muda), o toque no nome amplia o painel
+ * para a área toda abaixo da barra e o painel cujo título passa por baixo da
+ * barra vira um botão na faixa dela. A árvore das tabelas, depois de passar
+ * inteira por baixo da barra, se dobra: sai da página e volta ao chegar ao topo.
+ */
 function setupPanels({ root, onResize }) {
   const saved = load(LAYOUT_KEY);
   const state = {
     width: saved.width || 300,
     weights: { tables: 1, sql: 1.3, result: 1.5, ...saved.weights },
+    /** No celular: a altura escolhida com a divisória (sem ela, uma parte da tela). */
+    heights: { ...saved.heights },
     collapsed: { ...saved.collapsed },
   };
   /** O painel ampliado pelo toque no nome e, com o teclado aberto, o do editor. */
@@ -103,15 +115,69 @@ function setupPanels({ root, onResize }) {
   let typing = false;
   const names = Object.keys(PANELS);
   const node = (name) => $(PANELS[name].node);
-  const solo = () => (typing ? "sql" : full);
-  const folded = (name) => (solo() ? solo() !== name : Boolean(state.collapsed[name]));
+  const page = root.querySelector(".db-layout");
+  const bar = root.querySelector(".db-bar");
+  const dock = $("db-dock");
+  const chips = Object.fromEntries(names.map((name) => [name, dock.querySelector(`[data-db-open="${name}"]`)]));
+  /** Celular: a árvore dobrada ao rolar e os painéis com o título atrás da barra. */
+  let docked = false;
+  let peek = new Set();
+  let quiet = false;
+  let lastY = 0;
+  const folded = (name) => (typing ? name !== "sql" : Boolean(state.collapsed[name]));
+  const gone = (name) => name === "tables" && docked && stacked() && !typing;
+
+  /** A altura de um painel aberto no celular. */
+  function heightOf(name, area) {
+    if (typing || full === name || name === "result") return area;
+    const part = name === "tables" ? 0.42 : 0.55;
+    return Math.round(Math.min(Math.max(state.heights[name] || area * part, MIN_HEIGHT), area));
+  }
+
+  function renderDock() {
+    const phone = stacked() && !typing;
+    let any = false;
+    for (const name of names) {
+      const show = phone && (peek.has(name) || gone(name));
+      chips[name].hidden = !show;
+      any ||= show;
+    }
+    dock.hidden = !any;
+  }
+
+  /** A logo flutua sobre o painel do fundo da tela, sem tapar os títulos recolhidos. */
+  function renderFloor() {
+    const phone = stacked();
+    const open = (phone ? names : ["sql", "result"]).filter((name) => !folded(name) && !gone(name));
+    const last = open.at(-1);
+    const box = root.getBoundingClientRect();
+    const floor = last ? node(last).getBoundingClientRect().bottom : box.bottom;
+    root.style.setProperty("--db-floor", `${Math.max(0, Math.round(box.bottom - floor))}px`);
+    // no celular, vale o painel que está no fundo da tela agora
+    let bottom = last;
+    if (phone && last) {
+      const y = Math.min(box.bottom, floor) - 40;
+      bottom = open.find((name) => {
+        const rect = node(name).getBoundingClientRect();
+        return rect.top <= y && y < rect.bottom;
+      });
+    }
+    root.classList.toggle("sql-last", bottom === "sql");
+  }
 
   function render() {
+    const phone = stacked();
+    renderDock(); // a faixa muda a altura da barra: vem antes de medir
+    const area = page.clientHeight;
     for (const name of names) {
       const panel = node(name);
       const off = folded(name);
       panel.classList.toggle("collapsed", off);
+      panel.classList.toggle("docked", gone(name));
+      panel.classList.toggle("full", phone && full === name && !off);
       panel.style.setProperty("--weight", state.weights[name]);
+      if (phone && !off) panel.style.setProperty("--db-h", `${heightOf(name, area)}px`);
+      else panel.style.removeProperty("--db-h");
       const button = panel.querySelector(".panel-toggle");
       button.textContent = off ? "▴" : "▾";
       button.setAttribute("aria-pressed", String(off));
@@ -119,38 +185,135 @@ function setupPanels({ root, onResize }) {
       button.setAttribute("aria-label", button.title);
     }
     root.style.setProperty("--db-width", `${state.width}px`);
-    const phone = stacked();
-    $("db-splitter-tables").hidden = phone && (folded("tables") || folded("sql"));
-    $("db-splitter-result").hidden = folded("sql") || folded("result");
+    // no celular, a divisória abaixo de um painel muda a altura dele
+    $("db-splitter-tables").hidden = phone ? folded("tables") || gone("tables") : false;
+    $("db-splitter-result").hidden = phone ? folded("sql") : folded("sql") || folded("result");
     root.classList.toggle("tables-collapsed", !phone && folded("tables"));
-    // a logo flutua sobre o último painel aberto, sem tapar os títulos recolhidos
-    const open = (phone ? names : ["sql", "result"]).filter((name) => !folded(name));
-    const last = open.at(-1);
-    const box = root.getBoundingClientRect();
-    const floor = last ? node(last).getBoundingClientRect().bottom : box.bottom;
-    root.style.setProperty("--db-floor", `${Math.max(0, Math.round(box.bottom - floor))}px`);
-    root.classList.toggle("sql-last", last === "sql");
     root.classList.toggle("typing", typing);
+    renderFloor();
     onResize();
   }
 
-  const save = () => store(LAYOUT_KEY, state);
+  const save = () => store(LAYOUT_KEY, { width: state.width, weights: state.weights, heights: state.heights, collapsed: state.collapsed });
+
+  /** Rola a coluna do celular sem disparar a dobra da árvore. */
+  function scrollBy(delta) {
+    if (Math.abs(delta) < 1) return;
+    quiet = true;
+    page.scrollTop += delta;
+    lastY = page.scrollTop;
+    requestAnimationFrame(() => (quiet = false));
+  }
+
+  const fromTop = (element) => element.getBoundingClientRect().top - page.getBoundingClientRect().top;
+
+  /** Faz a mudança sem a tela pular: `anchor` fica à mesma distância da barra. */
+  function keepPlace(change, anchor) {
+    const before = fromTop(anchor);
+    change();
+    render();
+    scrollBy(fromTop(anchor) - before);
+    // a faixa pode ter ganhado ou perdido um botão: o painel volta ao lugar
+    updatePeek();
+    scrollBy(fromTop(anchor) - before);
+  }
+
+  /** Os painéis com o título atrás da barra (só no celular). */
+  function underBar() {
+    const next = new Set();
+    if (!stacked() || typing) return next;
+    const limit = page.getBoundingClientRect().top - 4; // o respiro de 3 px do topo não conta
+    for (const name of names) {
+      if (gone(name)) continue;
+      if (node(name).querySelector(".panel-head").getBoundingClientRect().top < limit) next.add(name);
+    }
+    return next;
+  }
+
+  /** Põe na faixa os painéis cujo título passou por baixo da barra e tira os que voltaram. */
+  function updatePeek() {
+    const next = underBar();
+    if (next.size === peek.size && [...next].every((name) => peek.has(name))) return renderFloor();
+    const before = bar.offsetHeight;
+    peek = next;
+    renderDock();
+    // a barra cresceu ou encolheu: a rolagem compensa, e as alturas se refazem
+    scrollBy(bar.offsetHeight - before);
+    render();
+  }
+
+  /** Rola até o painel, com o título logo abaixo da barra. */
+  function scrollTo(name) {
+    const index = names.indexOf(name);
+    // o destino e o que vem depois dele vão ficar à vista: saem da faixa antes de medir
+    peek = new Set([...peek].filter((other) => names.indexOf(other) < index));
+    render();
+    scrollBy(fromTop(node(name)));
+    requestAnimationFrame(() => {
+      updatePeek();
+      scrollBy(fromTop(node(name))); // a faixa pode ter crescido por cima do título
+      requestAnimationFrame(updatePeek);
+    });
+  }
+
+  /**
+   * Dobra a árvore sem a tela pular. Fica um respiro de 3 px no topo: rolar
+   * para cima até o começo é o gesto que a desdobra.
+   */
+  function dockTables() {
+    keepPlace(() => (docked = true), node("sql"));
+    if (page.scrollTop < 3) scrollBy(3 - page.scrollTop);
+  }
+
+  page.addEventListener(
+    "scroll",
+    () => {
+      const y = page.scrollTop;
+      const down = y > lastY;
+      lastY = y;
+      if (quiet || !stacked() || typing) return renderFloor();
+      updatePeek();
+      if (down && !docked && !folded("tables")) {
+        // a árvore passou inteira por baixo da barra: se dobra
+        const limit = page.getBoundingClientRect().top;
+        if ($("db-splitter-tables").getBoundingClientRect().bottom <= limit) dockTables();
+      } else if (!down && docked && y <= 2) {
+        // chegou ao topo: a árvore se desdobra acima
+        keepPlace(() => (docked = false), node("sql"));
+      }
+      updatePeek();
+    },
+    { passive: true },
+  );
 
   function toggle(name) {
     const open = folded(name);
-    // ampliado: o botão de outro painel volta aos tamanhos de antes com ele aberto
     full = null;
     state.collapsed[name] = !open;
+    if (open && name === "tables") docked = false;
     save();
     render();
   }
 
+  /** Amplia o painel. No celular ele ocupa a área toda abaixo da barra, e a tela rola até ele. */
   function fill(name) {
-    if (stacked() && full !== name) full = name;
-    else full = null;
     state.collapsed[name] = false;
     save();
+    if (!stacked()) {
+      full = null;
+      return render();
+    }
+    if (name === "tables") docked = false;
+    full = name;
     render();
+    scrollTo(name);
+  }
+
+  /** O toque no nome: amplia; no ampliado e já no lugar, volta ao tamanho de antes. */
+  function tapName(name) {
+    const placed = stacked() && Math.abs(fromTop(node(name))) < 4;
+    if (full === name && placed) keepPlace(() => (full = null), node(name));
+    else fill(name);
   }
 
   /** Deixa o painel à vista, sem mexer nos outros. */
@@ -162,7 +325,24 @@ function setupPanels({ root, onResize }) {
 
   /** No celular, a árvore se dobra para dar lugar ao que o aluno foi ver. */
   function foldTables() {
-    if (stacked()) state.collapsed.tables = true;
+    if (stacked() && !docked && !folded("tables")) dockTables();
+    else render();
+  }
+
+  /** No celular, rola até o resultado se o título dele estiver fora da tela (ou quase). */
+  function reveal(name) {
+    if (!stacked() || typing) return;
+    const top = fromTop(node(name));
+    if (top < 0 || top > page.clientHeight - 120) scrollTo(name);
+  }
+
+  /** Ao abrir um banco, tudo volta ao começo da coluna. */
+  function reset() {
+    full = null;
+    docked = false;
+    peek = new Set();
+    page.scrollTop = 0;
+    lastY = 0;
     render();
   }
 
@@ -174,6 +354,12 @@ function setupPanels({ root, onResize }) {
     const weight = state.weights[above] + state.weights[below];
     state.weights[above] = weight * part;
     state.weights[below] = weight * (1 - part);
+    render();
+  }
+  /** No celular, a divisória muda só o painel de cima: o que vem abaixo desce. */
+  function resize(above, height) {
+    full = null;
+    state.heights[above] = Math.round(Math.min(Math.max(height, MIN_HEIGHT), page.clientHeight));
     render();
   }
   const widen = (width) => {
@@ -189,14 +375,17 @@ function setupPanels({ root, onResize }) {
       onStart: (event) => (grab = { x: event.clientX, y: event.clientY, height: node(above).offsetHeight, width: node(above).offsetWidth }),
       onMove: (event) => {
         if (vertical()) widen(grab.width + event.clientX - grab.x);
+        else if (stacked()) resize(above, grab.height + event.clientY - grab.y);
         else divide(above, below, grab.height + event.clientY - grab.y);
       },
       onStep: (delta) => {
         if (vertical()) widen(node(above).offsetWidth + delta);
+        else if (stacked()) resize(above, node(above).offsetHeight + delta);
         else divide(above, below, node(above).offsetHeight + delta);
       },
       onDone: (restore) => {
         if (restore && vertical()) state.width = 300;
+        else if (restore && stacked()) delete state.heights[above];
         else if (restore) Object.assign(state.weights, defaults);
         save();
         render();
@@ -206,19 +395,28 @@ function setupPanels({ root, onResize }) {
   splitter("db-splitter-tables", "tables", "sql", { tables: 1, sql: 1.3 });
   splitter("db-splitter-result", "sql", "result", { sql: 1.3, result: 1.5 });
 
-  for (const name of names) {
-    node(name).querySelector(".panel-toggle").addEventListener("click", () => toggle(name));
-    node(name).querySelector(".panel-name").addEventListener("click", () => fill(name));
+  for (const item of names) {
+    node(item).querySelector(".panel-toggle").addEventListener("click", () => toggle(item));
+    node(item).querySelector(".panel-name").addEventListener("click", () => tapName(item));
+    chips[item].addEventListener("click", () => fill(item));
   }
 
   return {
     render,
     show,
     fill,
+    tapName,
     foldTables,
+    reveal,
+    reset,
+    /** O nome da aba de SQL à vista, no botão da faixa. */
+    setSqlName(text) {
+      chips.sql.querySelector("span:last-child").textContent = text;
+    },
     setTyping(on) {
       if (typing === on) return;
       typing = on;
+      if (on) page.scrollTop = 0; // só o editor fica na coluna
       render();
     },
   };
@@ -375,12 +573,13 @@ export function setupDatabase({ read, save, idOf }) {
       const tab = el("button", { class: `panel-title db-tab${on ? " active" : ""}`, type: "button", title: on ? "Ampliar o editor de SQL" : `Ir para a aba ${session.name}`, dataset: { tab: session.name }, disabled: running && !on }, [el("span", { text: session.name }), close]);
       tab.addEventListener("click", (event) => {
         if (event.target === close) return closeTab(index);
-        if (on) panels.fill("sql");
+        if (on) panels.tapName("sql");
         else switchTab(index);
       });
       tabsBox.append(tab);
     });
     resultName.textContent = active === 0 ? "Resultado" : `Resultado ${sessions[active].name}`;
+    panels.setSqlName(sessions[active].name);
     tabsBox.querySelector(".db-tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
@@ -747,6 +946,7 @@ export function setupDatabase({ read, save, idOf }) {
     if (stacked()) cm.getInputField().blur(); // o teclado sai da frente do resultado
     panels.foldTables();
     panels.show("result");
+    panels.reveal("result");
     setRunning(true);
     let outcome;
     try {
@@ -839,7 +1039,7 @@ export function setupDatabase({ read, save, idOf }) {
     renderTree();
     setRunning(false);
     show(el("p", { class: "db-wait" }, [el("span", { class: "spinner", "aria-hidden": "true" }), "Abrindo o banco…"]));
-    panels.render();
+    panels.reset();
     $("btn-db-close").focus({ preventScroll: true });
     try {
       const data = await read(target);

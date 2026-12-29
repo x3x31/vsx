@@ -406,7 +406,7 @@ try {
   await page.click("#db-output"); // tira o foco do botão
   await runSql(QUERY);
   await shot("22-banco-resultado");
-  await page.click("#db-tables .panel-name");
+  await page.click('#db-dock [data-db-open="tables"]'); // a árvore se dobrou ao executar: volta pela faixa
   await page.click('[data-table="alunos"]');
   await page.click('[data-column="alunos.turma_id"]');
   await shot("21-banco-tabelas");

@@ -4621,6 +4621,22 @@ html.running body {
   color: var(--accent);
 }
 
+/* a primeira linha da barra tem sempre a mesma altura; a faixa da sanfona vem embaixo */
+.db-bar {
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+
+.db-bar > .codicon {
+  display: flex;
+  align-items: center;
+  height: 44px;
+}
+
+.db-dock[hidden] {
+  display: none;
+}
+
 .db-path {
   min-width: 0;
   overflow: hidden;
@@ -4708,6 +4724,7 @@ html.running body {
 
 #btn-db-close {
   border: 1px solid var(--border-strong);
+  z-index: 12; /* flutua sobre a lista de scripts, que pode chegar ao fundo da tela ao rolar */
   bottom: calc(16px + var(--db-floor, 0px) + env(safe-area-inset-bottom));
 }
 
@@ -5178,18 +5195,44 @@ html.running body {
   font-style: italic;
 }
 
-/* celular: os três painéis numa coluna, sempre com os títulos à vista */
+/* celular: os três painéis numa coluna que rola, como a tela principal: cada um
+   com a sua altura (js/database-screen.js) e a sanfona na barra de cima */
 @media (max-width: 860px) {
   .db-layout {
-    flex-direction: column;
+    display: block;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .db-main {
     display: contents;
   }
 
-  #db-tables:not(.collapsed) {
-    flex: var(--weight, 1) 1 0;
+  .db-panel:not(.collapsed) {
+    height: var(--db-h, 50%);
+  }
+
+  /* a árvore dobrada ao rolar sai da página: fica só o botão na faixa */
+  .db-panel.docked {
+    display: none !important;
+  }
+
+  .db-dock:not([hidden]) {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 6px;
+    width: calc(100% + 28px);
+    margin: 0 -14px;
+    padding: 6px 14px;
+    border-top: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .db-dock .dock-btn .codicon {
+    font-size: 15px;
+    color: inherit;
   }
 
   .db-panel .panel-head {
