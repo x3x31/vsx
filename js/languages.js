@@ -32,7 +32,9 @@ const own = (file) => new URL(`../vendor/langs/${file}`, import.meta.url).href;
 export const LANGUAGES = [
   { id: "html", name: "HTML", ext: ["html", "htm"], run: "page", about: "Páginas, com o CSS e o JavaScript do projeto" },
   { id: "javascript", name: "JavaScript", ext: ["js", "mjs"], run: "console", about: "O que o console.log mostra aparece na tela" },
-  { id: "portugol", name: "Portugol", ext: ["por", "alg"], run: "console", about: "Escrita do Portugol Studio ou do VisuAlg" },
+  { id: "portugol", name: "Portugol", ext: ["por"], run: "console", about: "Escrita do Portugol Studio" },
+  // o VisuAlg roda no mesmo interpretador do Portugol (js/portugol.js), que entende as duas escritas
+  { id: "visualg", name: "VisuAlg", ext: ["alg"], run: "console", engine: "portugol", about: "Escrita do VisuAlg" },
   { id: "svg", name: "SVG", ext: ["svg"], run: "page", about: "Desenhos feitos com código" },
   {
     id: "python",

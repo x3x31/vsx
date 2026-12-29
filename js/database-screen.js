@@ -839,7 +839,15 @@ export function setupDatabase({ read, save, idOf }) {
     $("db-count").textContent = ready ? plural(count, "tabela", "tabelas") : "";
     if (!ready) return;
     const name = path.split("/").pop();
-    tree.append(el("div", { class: "tree-row tree-root", role: "treeitem", title: path }, [el("span", { class: "tree-icon sqlite-mark", "aria-hidden": "true" }), el("span", { class: "tree-root-name", text: name })]));
+    // o banco e, na frente, a pasta onde ele está (BancoAula17/banco)
+    const folder = path.includes("/") ? path.slice(0, -name.length - 1) : "";
+    tree.append(
+      el("div", { class: "tree-row tree-root", role: "treeitem", title: path }, [
+        el("span", { class: "tree-icon sqlite-mark", "aria-hidden": "true" }),
+        el("span", { class: "tree-root-name", text: name }),
+        folder && el("span", { class: "db-folder", text: folder }),
+      ]),
+    );
     if (!tables.length) {
       tree.append(el("p", { class: "db-note" }, ["Este banco ainda não tem tabelas. Crie a primeira no SQL, por exemplo: ", el("code", { text: "CREATE TABLE alunos (id INTEGER PRIMARY KEY, nome TEXT);" })]));
       return;
@@ -1085,8 +1093,6 @@ export function setupDatabase({ read, save, idOf }) {
     tables = [];
     expanded.clear();
     const name = target.split("/").pop();
-    $("db-name").textContent = name;
-    $("db-path").textContent = target.includes("/") ? target.slice(0, -name.length - 1) : "";
     scripts = { text: "", unrun: "", runs: [], ...load(SCRIPTS_KEY)[idOf(target)] };
     root.hidden = false;
     document.documentElement.classList.add("running");
@@ -1172,6 +1178,7 @@ export function setupDatabase({ read, save, idOf }) {
   runButton.addEventListener("click", run);
   stopButton.addEventListener("click", stop);
   $("btn-db-close").addEventListener("click", close);
+  $("btn-db-home").addEventListener("click", close); // a logo da barra também volta ao vsx
   $("btn-db-history").addEventListener("click", () => {
     if (!history.hidden) return closeHistory();
     renderHistory();

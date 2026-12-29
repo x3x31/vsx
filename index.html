@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.41.1" />
+    <meta name="vsx-version" content="2.42.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -912,9 +912,16 @@
     <!-- Banco de dados: abre ao tocar num arquivo .db; a logo volta ao vsx -->
     <div class="database" id="database" role="dialog" aria-label="Banco de dados" hidden>
       <header class="db-bar">
-        <span class="sqlite-mark" aria-hidden="true"></span>
-        <b id="db-name"></b>
-        <span class="db-path" id="db-path"></span>
+        <!-- a mesma barra superior do vsx: a logo (que volta ao vsx), o nome e a conta -->
+        <button class="icon-btn titlebar-toggle" id="btn-db-home" title="Voltar ao vsx" aria-label="Fechar o banco de dados e voltar ao vsx">
+          <svg class="toggle-logo toggle-logo-vsx" viewBox="0 0 280 240" aria-hidden="true"><use href="#logo-vsx" /></svg>
+          <svg class="toggle-logo toggle-logo-escola" viewBox="0 0 280 240" aria-hidden="true"><use href="#logo-escola" /></svg>
+        </button>
+        <div class="brand">
+          <span class="brand-mark">vsx</span>
+          <span class="brand-sub">editor de repositórios</span>
+        </div>
+        <span class="db-spacer"></span>
         <!-- o mesmo botão da conta da barra superior: abre o menu por cima do banco -->
         <div class="db-account">
           <button class="btn btn-ghost btn-user" id="btn-db-user" title="Conta" aria-label="Conta" aria-haspopup="menu" aria-expanded="false">

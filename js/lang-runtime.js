@@ -773,8 +773,10 @@ export function languagePage(lang, path) {
     const body = page ? '<div id="root"></div>' : `<header>${title}</header><div id="out"></div>`;
     return `${head}${page ? "" : `<style>${STYLE}</style>`}</head><body>${body}<script>${inScript(`${PROJECT_FILES}(${typescriptHost})()`)}</script></body></html>`;
   }
-  const adapter = `({${ADAPTERS[lang.id]}})[${JSON.stringify(lang.id)}]`;
-  const worker = `${lang.id === "portugol" ? `${portugol}\n` : ""}(${workerCore})(${adapter});`;
+  // o VisuAlg usa o interpretador do Portugol (engine)
+  const engine = lang.engine || lang.id;
+  const adapter = `({${ADAPTERS[engine]}})[${JSON.stringify(engine)}]`;
+  const worker = `${engine === "portugol" ? `${portugol}\n` : ""}(${workerCore})(${adapter});`;
   const config = JSON.stringify({ worker, limit: MAX_OUTPUT });
   return (
     `${head}<style>${STYLE}</style></head><body>` +

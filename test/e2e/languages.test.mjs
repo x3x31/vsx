@@ -135,7 +135,7 @@ test("linguagens: lista, instala, executa sem internet e remove", async () => {
         ),
       );
     let lists = await groups();
-    assert.deepEqual(lists["Prontas para executar"], ["html", "javascript", "portugol", "svg", "lua"]);
+    assert.deepEqual(lists["Prontas para executar"], ["html", "javascript", "portugol", "visualg", "svg", "lua"]);
     assert.deepEqual(lists["Para instalar"], ["python", "sql", "typescript", "php", "ruby"]);
     assert.ok(lists["Só para editar"].includes("css"));
     for (const id of ["sql", "typescript"]) {

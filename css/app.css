@@ -4739,7 +4739,7 @@ html.running body {
   gap: 8px;
   min-height: 44px;
   padding: env(safe-area-inset-top) 14px 0;
-  border-bottom: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border);
   background: var(--bg-elevated);
   font-size: 13.5px;
   white-space: nowrap;
@@ -4755,20 +4755,16 @@ html.running body {
   align-content: flex-start;
 }
 
-.db-bar > .sqlite-mark {
+/* o espaço entre a marca e a conta; dá a altura da primeira linha */
+.db-spacer {
+  flex: 1 1 0;
   height: 44px;
-  font-size: 17px;
 }
 
 /* a barra (com o menu da conta) fica por cima dos painéis */
 .db-bar {
   position: relative;
   z-index: 20;
-}
-
-/* o caminho ocupa o que sobra da linha, sem empurrar o botão da conta para baixo */
-.db-path {
-  flex: 1 1 0;
 }
 
 .db-account {
@@ -4786,7 +4782,8 @@ html.running .modal-backdrop.under-bar {
   display: none;
 }
 
-.db-path {
+/* a pasta do banco, na frente do nome, na raiz da árvore das tabelas */
+.db-folder {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -5369,13 +5366,19 @@ html.running .modal-backdrop.under-bar {
     display: none !important;
   }
 
+  /* as mesmas margens da barra superior do vsx no celular */
+  .db-bar {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
   .db-dock:not([hidden]) {
     flex: 0 0 auto;
     display: flex;
     gap: 6px;
-    width: calc(100% + 28px);
-    margin: 0 -14px;
-    padding: 6px 14px;
+    width: calc(100% + 20px);
+    margin: 0 -10px;
+    padding: 6px 10px;
     border-top: 1px solid var(--border);
     overflow-x: auto;
     scrollbar-width: none;
