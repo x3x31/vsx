@@ -1,4 +1,5 @@
 /** Linguagens: os arquivos que se instala são exatamente os conferidos. */
+import { fileIcon } from "../js/icons.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -43,4 +44,9 @@ test("a linguagem sai da extensão; o que não vem no vsx precisa instalar", () 
   }
   const all = LANGUAGES.flatMap((lang) => lang.ext);
   assert.equal(new Set(all).size, all.length, "cada extensão é de uma linguagem só");
+});
+
+test("Portugol (.por) com a lâmpada amarela", () => {
+  assert.equal(fileIcon("programa.por")[2], "icon-portugol");
+  assert.equal(fileIcon("programa.alg")[2], undefined);
 });

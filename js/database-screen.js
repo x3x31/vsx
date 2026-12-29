@@ -212,6 +212,8 @@ function setupPanels({ root, onResize }) {
     const phone = stacked();
     renderDock(); // a faixa muda a altura da barra: vem antes de medir
     const space = area();
+    // as telas que abrem abaixo da barra (Linguagens, Exemplos, Manual) ficam abaixo desta
+    document.documentElement.style.setProperty("--db-bar-h", `${bar.offsetHeight}px`);
     for (const name of names) {
       const panel = node(name);
       const off = folded(name);
@@ -837,7 +839,7 @@ export function setupDatabase({ read, save, idOf }) {
     $("db-count").textContent = ready ? plural(count, "tabela", "tabelas") : "";
     if (!ready) return;
     const name = path.split("/").pop();
-    tree.append(el("div", { class: "tree-row tree-root", role: "treeitem", title: path }, [codicon("database", "tree-icon"), el("span", { class: "tree-root-name", text: name })]));
+    tree.append(el("div", { class: "tree-row tree-root", role: "treeitem", title: path }, [el("span", { class: "tree-icon sqlite-mark", "aria-hidden": "true" }), el("span", { class: "tree-root-name", text: name })]));
     if (!tables.length) {
       tree.append(el("p", { class: "db-note" }, ["Este banco ainda não tem tabelas. Crie a primeira no SQL, por exemplo: ", el("code", { text: "CREATE TABLE alunos (id INTEGER PRIMARY KEY, nome TEXT);" })]));
       return;
@@ -1181,6 +1183,8 @@ export function setupDatabase({ read, save, idOf }) {
   // o voltar do celular chega como Esc (js/back.js)
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !path || event.defaultPrevented || document.documentElement.classList.contains("modal-open")) return;
+    if ($("user-menu")?.hidden === false) return; // o Esc fecha só o menu da conta (js/main.js)
+    if (event.target.closest?.(".modal-backdrop")) return; // e só a tela aberta por cima (Linguagens, Exemplos...)
     if (!history.hidden) closeHistory();
     else close();
   });

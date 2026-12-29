@@ -163,17 +163,20 @@ export function setupExamples({ onDownload, inLocal }) {
     ]);
   };
 
+  const titleOf = (lang) => (lang ? (lang.discipline ? `Aulas de ${lang.name}` : `Exemplos de ${lang.name}`) : "Exemplos");
+
+  /** Pesquisa em tudo ou, com uma linguagem escolhida, só nas aulas e exemplos dela. */
   function find(query) {
     const words = plain(query).split(/\s+/).filter(Boolean);
     const found = [];
-    for (const lang of languages) {
+    for (const lang of current ? [current] : languages) {
       for (const item of lang.items) {
         const text = plain([item.name, item.about, lang.name, lang.discipline || ""].join(" "));
-        if (words.every((word) => text.includes(word))) found.push(example(item, lang, true));
+        if (words.every((word) => text.includes(word))) found.push(example(item, lang, !current));
       }
     }
-    $("examples-title").textContent = "Exemplos";
-    back.hidden = true;
+    $("examples-title").textContent = titleOf(current);
+    back.hidden = !current;
     $("examples-text").textContent = found.length ? `${found.length} resultado(s)` : "";
     list.replaceChildren(
       found.length
@@ -184,16 +187,17 @@ export function setupExamples({ onDownload, inLocal }) {
   }
 
   function show(lang = null) {
-    if (search.value.trim() && languages) return find(search.value);
     const from = current;
     current = lang;
     back.hidden = !lang;
-    $("examples-title").textContent = lang ? (lang.discipline ? `Aulas de ${lang.name}` : `Exemplos de ${lang.name}`) : "Exemplos";
+    search.placeholder = lang ? `Pesquisar ${lang.discipline ? "nas aulas" : "nos exemplos"} de ${lang.name}` : "Pesquisar: aula, assunto ou linguagem";
+    if (search.value.trim() && languages) return find(search.value);
+    $("examples-title").textContent = titleOf(lang);
     $("examples-text").textContent = lang
       ? lang.discipline
         ? `${lang.discipline}. Em Baixar, veja a aula ou baixe o código para Local.`
         : "O projeto vem para Local, pronto para executar e mudar."
-      : "Pesquise ou escolha a linguagem. Cada exemplo é baixado para uma pasta nova em Local.";
+      : "";
     if (lang) list.replaceChildren(el("ul", {}, lang.items.map((item) => example(item, lang))));
     else {
       // primeiro as disciplinas com aulas (slides + código), depois os exemplos avulsos

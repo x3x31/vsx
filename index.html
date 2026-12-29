@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.40.1" />
+    <meta name="vsx-version" content="2.41.0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -73,7 +73,7 @@
         <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M7 3v5h8V3" /><path d="M7 21v-7h10v7" /></symbol>
         <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16" /><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8" /><path d="M21 3v5h-5" /><path d="M3 21v-5h5" /></symbol>
         <symbol id="i-push" viewBox="0 0 24 24"><path d="M12 20V9" /><path d="m7 13 5-5 5 5" /><path d="M5 4h14" /></symbol>
-        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="10" r="3.5" /><path d="M6.2 18.8a7.2 7.2 0 0 1 11.6 0" /></symbol>
         <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></symbol>
         <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H8a5 5 0 1 1 1.1-9.9A6 6 0 0 1 20 11.5a3.75 3.75 0 0 1-2.5 7.5z" /></symbol>
         <!-- o GitHub só com as linhas (Feather Icons, MIT) -->
@@ -173,19 +173,19 @@
             </button>
             <button class="user-menu-item is-off" id="btn-menu-connect" role="menuitem">
               <svg class="i"><use href="#i-github" /></svg>
-              <span><b id="menu-connect-title">Conectar no GitHub</b><small id="menu-connect-text">Entrar para abrir os seus repositórios</small></span>
+              <span><b id="menu-connect-title">Conectar no GitHub</b></span>
             </button>
             <button class="user-menu-item is-off" id="btn-menu-codespace" role="menuitem">
               <svg class="i"><use href="#i-codespace" /></svg>
-              <span><b id="menu-codespace-title">Ligar o Codespace</b><small id="menu-codespace-text">O terminal na nuvem, com a IA</small></span>
+              <span><b id="menu-codespace-title">Ligar o Codespace</b><small id="menu-codespace-text"></small></span>
             </button>
             <button class="user-menu-item" id="btn-languages" role="menuitem">
               <svg class="i"><use href="#i-code" /></svg>
-              <span><b>Linguagens</b><small>O que dá para editar e executar, e o que instalar</small></span>
+              <span><b>Linguagens</b></span>
             </button>
             <button class="user-menu-item" id="btn-examples" role="menuitem">
               <svg class="i"><use href="#i-files" /></svg>
-              <span><b>Exemplos</b><small>Projetos prontos para baixar, em cada linguagem</small></span>
+              <span><b>Exemplos</b></span>
             </button>
             <button class="user-menu-item" id="btn-identity" role="menuitem" hidden>
               <svg class="i"><use href="#i-palette" /></svg>
@@ -193,7 +193,7 @@
             </button>
             <a class="user-menu-item" id="btn-manual" role="menuitem" href="./docs/manual/manual.html" target="_blank" rel="noopener">
               <svg class="i"><use href="#i-book" /></svg>
-              <span><b>Manual do aluno</b><small>Passo a passo do vsx, com as telas do app</small></span>
+              <span><b>Manual do aluno</b></span>
             </a>
             <button class="user-menu-item" id="btn-fork-vsx" role="menuitem">
               <svg class="i"><use href="#i-fork" /></svg>
@@ -201,7 +201,7 @@
             </button>
             <button class="user-menu-item danger" id="btn-logout" role="menuitem">
               <svg class="i"><use href="#i-logout" /></svg>
-              <span><b>Sair</b><small>Fechar o vsx</small></span>
+              <span><b>Sair</b></span>
             </button>
             <a class="credit" href="https://github.com/x3x31/vsx" target="_blank" rel="noopener">
               vsx · criado por <b>Michel Alves</b>
@@ -336,7 +336,7 @@
             <div class="tabbar">
               <button class="panel-title panel-name" data-fill="editor-area" title="Ampliar o editor">Editor</button>
               <div class="tabbar-tabs" id="tabbar">
-                <div class="tabbar-empty" id="tabbar-empty">Selecione um arquivo para editar</div>
+                <div class="tabbar-empty" id="tabbar-empty"></div>
               </div>
               <button
                 class="icon-btn tabbar-toggle"
@@ -355,7 +355,6 @@
               <div class="empty-state" id="editor-empty">
                 <div class="empty-icon">⌘</div>
                 <p>Nenhum arquivo aberto</p>
-                <span>Escolha um arquivo na árvore para começar a editar.</span>
               </div>
             </div>
             <!-- flutua no canto de baixo do código; no celular acompanha a parte visível -->
@@ -537,10 +536,6 @@
       <div class="modal">
         <p class="step-count" id="connect-step" hidden>Passo 1 de 3</p>
         <h2>Conectar ao GitHub</h2>
-        <p class="modal-text" id="connect-why" hidden>
-          Para guardar os seus projetos e publicar o seu site. Sem conta, toque em <b>Agora não</b>:
-          você já pode criar, editar e executar HTML, CSS e JavaScript.
-        </p>
 
         <div class="oauth-start">
           <button class="btn btn-primary btn-block" id="btn-oauth">Conectar com GitHub</button>
@@ -599,9 +594,6 @@
           <h2 id="languages-title">Linguagens</h2>
           <button class="icon-btn screen-close" id="btn-languages-close" title="Fechar" aria-label="Fechar">×</button>
         </div>
-        <p class="modal-text">
-          O que você instalar fica neste aparelho, funciona sem internet e não precisa do Codespace.
-        </p>
         <div class="languages-list" id="languages-list"></div>
       </div>
     </div>
@@ -920,13 +912,19 @@
     <!-- Banco de dados: abre ao tocar num arquivo .db; a logo volta ao vsx -->
     <div class="database" id="database" role="dialog" aria-label="Banco de dados" hidden>
       <header class="db-bar">
-        <span class="codicon codicon-database" aria-hidden="true"></span>
+        <span class="sqlite-mark" aria-hidden="true"></span>
         <b id="db-name"></b>
         <span class="db-path" id="db-path"></span>
+        <!-- o mesmo botão da conta da barra superior: abre o menu por cima do banco -->
+        <div class="db-account">
+          <button class="btn btn-ghost btn-user" id="btn-db-user" title="Conta" aria-label="Conta" aria-haspopup="menu" aria-expanded="false">
+            <svg class="i" aria-hidden="true"><use href="#i-user" /></svg>
+          </button>
+        </div>
         <!-- sanfona do celular: o painel cujo título passa por baixo da barra vira um botão aqui -->
         <nav class="db-dock" id="db-dock" aria-label="Painéis do banco fora da tela" hidden>
           <button class="dock-btn" data-db-open="tables" title="Mostrar as tabelas" hidden>
-            <span class="codicon codicon-database" aria-hidden="true"></span><span>Tabelas</span>
+            <span class="sqlite-mark" aria-hidden="true"></span><span>Tabelas</span>
           </button>
           <button class="dock-btn" data-db-open="sql" title="Voltar ao editor de SQL" hidden>
             <svg class="i" aria-hidden="true"><use href="#i-code" /></svg><span>SQL</span>
@@ -1007,7 +1005,7 @@
       <!-- sanfona de baixo: os painéis com o título ainda abaixo da tela -->
       <nav class="db-dock-bottom" id="db-dock-bottom" aria-label="Painéis do banco mais abaixo" hidden>
         <button class="dock-btn" data-db-goto="tables" title="Ir para as tabelas" hidden>
-          <span class="codicon codicon-database" aria-hidden="true"></span><span>Tabelas</span>
+          <span class="sqlite-mark" aria-hidden="true"></span><span>Tabelas</span>
         </button>
         <button class="dock-btn" data-db-goto="sql" title="Ir para o editor de SQL" hidden>
           <svg class="i" aria-hidden="true"><use href="#i-code" /></svg><span>SQL</span>

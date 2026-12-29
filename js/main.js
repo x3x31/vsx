@@ -1288,7 +1288,6 @@ function openConnectModal(message = "") {
   const step = true;
   endSteps();
   $("connect-step").hidden = !step;
-  $("connect-why").hidden = !step;
   $("btn-connect-cancel").textContent = step ? "Agora não" : "Cancelar";
   if (!state.user) inviteToConnect();
   const errorNode = $("connect-error");
@@ -1362,9 +1361,6 @@ function renderMenuStatus(kind = state.opencode.kind) {
   connect.classList.toggle("is-on", logged);
   connect.classList.toggle("is-off", !logged);
   $("menu-connect-title").textContent = logged ? "Desconectar do GitHub" : "Conectar no GitHub";
-  $("menu-connect-text").textContent = logged
-    ? "Conectado · tirar a sua conta deste aparelho"
-    : "Desconectado · entrar para abrir os seus repositórios";
 
   const { status } = state.opencode;
   const machine = kind === "local" || localApp ? "Computador" : "Codespace";
@@ -1378,30 +1374,39 @@ function renderMenuStatus(kind = state.opencode.kind) {
     stopped: `Ligar o ${machine}`,
   };
   const texts = {
-    off: localApp ? "Desligado · o terminal deste computador" : "Desligado · o terminal na nuvem, com a IA",
+    off: localApp ? "Desligado · o terminal deste computador" : "",
     starting: "Ligando · pode levar um minuto",
-    on: localApp ? "Ligado · o terminal deste computador" : "Ligado · desligue para economizar as horas gratuitas",
+    on: localApp ? "Ligado · o terminal deste computador" : "",
     stopped: `Parado · o ${machine.toLowerCase()} não está respondendo`,
   };
   $("menu-codespace-title").textContent = titles[status];
   $("menu-codespace-text").textContent = texts[status];
 }
 
-function openUserMenu() {
+/** O botão que abriu o menu da conta: o da barra superior ou o da tela do banco. */
+let menuOpener = null;
+
+function openUserMenu(opener = $("btn-user")) {
   const logged = Boolean(state.user);
+  // o menu vai para junto do botão que o abriu (na tela do banco, fica por cima dela)
+  const home = opener.closest(".db-account, .titlebar-account");
+  if (home && $("user-menu").parentElement !== home) home.append($("user-menu"));
+  menuOpener = opener;
   $("btn-fork-vsx").hidden = !logged;
   renderMenuStatus();
   renderIdentity();
   if (!logged) $("user-menu-head").textContent = "Você não está conectado";
   $("user-menu").hidden = false;
-  $("btn-user").setAttribute("aria-expanded", "true");
+  opener.setAttribute("aria-expanded", "true");
   const first = [...$("user-menu").querySelectorAll(".user-menu-item")].find((item) => !item.hidden);
   first?.focus();
 }
 
 function closeUserMenu() {
   $("user-menu").hidden = true;
-  $("btn-user").setAttribute("aria-expanded", "false");
+  for (const button of [$("btn-user"), $("btn-db-user")]) button?.setAttribute("aria-expanded", "false");
+  const home = document.querySelector(".titlebar-account");
+  if ($("user-menu").parentElement !== home) home.append($("user-menu"));
 }
 
 /* ---------------------------------------------------- identidade visual */
@@ -2220,7 +2225,10 @@ function oneScreenUnderBar() {
       // a janela por cima da tela (Ver a aula ou Baixar o código) fecha só ela
       if (event.target.closest?.(".modal-dialog")) return;
       const open = screens.find((node) => !node.hidden);
-      if (open && !open.contains(event.target)) open.hidden = true;
+      if (open && !open.contains(event.target)) {
+        open.hidden = true;
+        event.preventDefault(); // o Esc foi usado: a tela do banco, atrás, continua aberta
+      }
     },
     true,
   );
@@ -2299,11 +2307,13 @@ async function boot() {
   $("btn-exit-ok").addEventListener("click", confirmExit);
   setupHold($("file-tree"), ".tree-row[data-path]", (row) => fileMenu(row.dataset));
   setupHold($("repo-list"), ".repo-item", (item) => repoMenu(item.dataset.repo));
-  $("btn-user").addEventListener("click", (event) => {
-    event.stopPropagation();
-    if ($("user-menu").hidden) openUserMenu();
-    else closeUserMenu();
-  });
+  for (const button of [$("btn-user"), $("btn-db-user")]) {
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if ($("user-menu").hidden) openUserMenu(button);
+      else closeUserMenu();
+    });
+  }
   // o manual abre dentro do vsx, abaixo da barra superior (o link fica para abrir em outra aba)
   $("btn-manual").addEventListener("click", (event) => {
     closeUserMenu();
@@ -2412,8 +2422,9 @@ async function boot() {
     if (event.key === "Escape" && !$("user-menu").hidden) {
       // fecha só o menu: a tela aberta atrás dele (Manual, Linguagens...) continua
       event.stopPropagation();
+      const opener = menuOpener || $("btn-user");
       closeUserMenu();
-      $("btn-user").focus();
+      opener.focus();
     }
   });
   $("btn-save").addEventListener("click", () => editor.save());

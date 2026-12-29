@@ -103,7 +103,11 @@ export function setupLanguages(actions) {
   onLanguagesChange(render);
   $("btn-languages-close").addEventListener("click", close);
   modal.addEventListener("click", (event) => event.target === modal && close());
-  modal.addEventListener("keydown", (event) => event.key === "Escape" && close());
+  modal.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    event.preventDefault(); // fecha só esta tela (a do banco, atrás, continua)
+    close();
+  });
   return {
     open() {
       modal.hidden = false;

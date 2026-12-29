@@ -51,7 +51,6 @@ test("a abertura não mostra os passos: sem conta, com a volta do GitHub e com c
     await page.locator("#repo-list .empty-connect").evaluate((el) => el.click());
     await page.waitForSelector("#modal-connect:not([hidden])");
     assert.equal((await page.textContent("#connect-step")).trim(), "Passo 1 de 3");
-    assert.ok(await page.isVisible("#connect-why"));
     assert.equal(await page.textContent("#btn-connect-cancel"), "Agora não");
     await page.click("#btn-connect-cancel");
 
