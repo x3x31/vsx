@@ -151,8 +151,10 @@ banco tem três painéis:
   erro, a linha e o motivo.
 
 No celular, os três painéis ficam um embaixo do outro, como na tela principal. Ao rolar, o
-nome do painel que passa por baixo da barra de cima vira um botão nela: toque para voltar a ele.
-A árvore das tabelas sai da tela quando você desce e volta quando você chega ao topo.
+nome do painel que passa por baixo da barra de cima vira um botão nela, e o painel que ainda está
+mais abaixo aparece como botão na faixa do rodapé: toque para ir até ele. A árvore das tabelas
+sai da tela quando você desce e volta quando você chega ao topo. O **Executar** sempre leva ao
+**Resultado**, e abrir o teclado não muda o tamanho do SQL: a tela rola até o cursor.
 
 O banco é guardado no projeto a cada execução. Se você usar `BEGIN`, só depois do `COMMIT`. Para
 voltar ao vsx, toque na logo, embaixo à direita. Na primeira vez, a tela baixa o SQLite (400 KB).

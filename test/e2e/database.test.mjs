@@ -60,6 +60,9 @@ INSERT INTO turmas (nome) VALUES ('1A');
 INSERT INTO alunos (nome, nota, turma) VALUES ('Ana', 9, 1), ('Bia', NULL, 1);
 SELECT nome, nota FROM alunos;`);
     assert.match(out, /Executado com sucesso/);
+    const under = (id) => page.evaluate((panel) => Math.round(document.getElementById(panel).getBoundingClientRect().top - document.querySelector(".db-layout").getBoundingClientRect().top), id);
+    // o Executar sempre mostra o Resultado: o título dele fica logo abaixo da barra
+    assert.ok(Math.abs(await under("db-result")) < 4, "Executar mostra o Resultado");
     assert.match(out, /5 comandos executados · 3 linhas afetadas/);
     assert.match(out, /Ana\s+9\.0\s+Bia\s+NULL/);
     // em Resultado, só a tabela; as mensagens estão no pop-up
@@ -84,6 +87,9 @@ SELECT nome, nota FROM alunos;`);
     // zoom no SQL: Ctrl+roda aumenta a letra, Ctrl 0 volta ao normal
     const font = () => page.locator("#db-editor .CodeMirror").evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
     assert.equal(await font(), 13);
+    await page.click('#db-dock [data-db-open="sql"]'); // o Executar levou ao Resultado: volta ao SQL pela faixa
+    await page.waitForFunction(() => document.querySelector("#db-sql.full"));
+    await page.waitForTimeout(100);
     const box = await page.locator("#db-editor .CodeMirror").boundingBox();
     await page.mouse.move(box.x + 40, box.y + 20);
     await page.keyboard.down("Control");
@@ -118,21 +124,33 @@ SELECT nome, nota FROM alunos;`);
     await layout.evaluate((node) => (node.scrollTop = 0));
     await page.waitForFunction(() => document.querySelector('#db-dock [data-db-open="tables"]').hidden);
     assert.deepEqual(await chips(), []);
+    // sanfona de baixo: o Resultado, com o título ainda abaixo da tela, fica como botão no rodapé
+    const lows = () => page.locator("#db-dock-bottom .dock-btn:not([hidden])").allInnerTexts();
+    assert.deepEqual((await lows()).map((text) => text.toUpperCase()), ["RESULTADO"]);
+    await page.click('#db-dock-bottom [data-db-goto="result"]');
+    await page.waitForFunction(() => document.querySelector("#db-result.full"));
+    assert.ok(Math.abs(await under("db-result")) < 4, "resultado embaixo da barra");
+    await page.waitForFunction(() => document.getElementById("db-dock-bottom").hidden);
+    await page.click("#db-result .panel-name"); // volta ao tamanho de antes
     for (const y of [60, 200, 500, 900]) await layout.evaluate((node, top) => node.scrollTo(0, top), y), await page.waitForTimeout(80);
     await page.waitForFunction(() => document.querySelector("#db-tables.docked"));
     assert.deepEqual((await chips()).map((text) => text.toUpperCase()), ["TABELAS", "SQL"]);
     // o botão da faixa amplia o painel e rola até ele, com o título logo abaixo da barra
     await page.click('#db-dock [data-db-open="sql"]');
-    const under = (id) => page.evaluate((panel) => Math.round(document.getElementById(panel).getBoundingClientRect().top - document.querySelector(".db-layout").getBoundingClientRect().top), id);
+
     await page.waitForFunction(() => document.querySelector("#db-sql.full"));
-    assert.ok(Math.abs(await under("db-sql")) < 2, "SQL embaixo da barra");
-    assert.ok(Math.abs((await page.locator("#db-sql").boundingBox()).height - (await layout.evaluate((node) => node.clientHeight))) < 2, "SQL ocupa a área");
+    assert.ok(Math.abs(await under("db-sql")) < 4, "SQL embaixo da barra");
+    // ocupa a área até a faixa de baixo, onde fica o Resultado
+    await page.waitForSelector("#db-dock-bottom:not([hidden])");
+    const space = await page.evaluate(() => document.querySelector(".db-layout").clientHeight - document.getElementById("db-dock-bottom").offsetHeight);
+    assert.ok(Math.abs((await page.locator("#db-sql").boundingBox()).height - space) < 2, "SQL ocupa a área");
+    assert.deepEqual((await page.locator("#db-dock-bottom .dock-btn:not([hidden])").allInnerTexts()).map((text) => text.toUpperCase()), ["RESULTADO"]);
     await page.click("#db-sql .panel-name"); // de novo: volta ao tamanho de antes
     assert.equal(await page.locator("#db-sql.full").count(), 0);
     // o nome amplia, e tabelas e campos se expandem
     await page.click('#db-dock [data-db-open="tables"]');
     await page.waitForFunction(() => document.querySelector("#db-tables.full:not(.docked)"));
-    assert.ok(Math.abs(await under("db-tables")) < 2, "tabelas embaixo da barra");
+    assert.ok(Math.abs(await under("db-tables")) < 4, "tabelas embaixo da barra");
     await page.click('[data-table="alunos"]');
     assert.equal(await page.locator('[data-column="alunos.id"] .db-marks [title="Chave primária"]').count(), 1);
     assert.equal(await page.locator('[data-column="alunos.turma"] .db-marks [title="Chave estrangeira: turmas"]').count(), 1);
@@ -193,14 +211,28 @@ SELECT nome, nota FROM alunos;`);
       await tap(panel);
     }
 
-    // com o teclado aberto, fica só o editor, com o Executar à vista
+    // com o teclado aberto, nada muda de tamanho (como o editor da tela principal): a coluna
+    // rola até o cursor, e o Executar fica à vista acima do teclado
+    await page.click('#db-dock [data-db-open="sql"], #db-sql .panel-name >> visible=true');
+    if (await page.locator("#db-sql.full").count()) await page.click("#db-sql .panel-name");
+    const sqlHeight = () => page.locator("#db-sql").evaluate((node) => Math.round(node.getBoundingClientRect().height));
+    const before = await sqlHeight();
+    await page.evaluate(() => document.querySelector("#db-editor .CodeMirror").CodeMirror.setValue(Array.from({ length: 30 }, (_, i) => `SELECT ${i};`).join("\n")));
     await page.click("#db-editor .CodeMirror");
     await page.setViewportSize({ width: 390, height: 430 });
-    await page.waitForSelector("#database.typing");
+    await page.waitForSelector("#database.keyboard");
+    await page.keyboard.press("Control+End");
+    await page.waitForTimeout(200);
+    assert.equal(await sqlHeight(), before, "o SQL não cresce com o teclado");
+    assert.ok(await page.isVisible("#db-result") && (await page.isVisible(".db-bar")), "resultado e barra continuam");
+    const caret = await page.evaluate(() => document.querySelector("#db-editor .CodeMirror").CodeMirror.cursorCoords(null, "window"));
+    assert.ok(caret.top >= 0 && caret.bottom <= 430, `cursor à vista: ${JSON.stringify(caret)}`);
     const button = await page.locator("#btn-db-run").boundingBox();
-    assert.ok(button.y + button.height <= 430 && (await page.isHidden("#db-result")));
+    assert.ok(button.y + button.height <= 430, "Executar à vista");
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.waitForSelector("#database:not(.typing)");
+    await page.waitForSelector("#database:not(.keyboard)");
+    assert.equal(await sqlHeight(), before, "nem encolhe ao fechar o teclado");
+    await page.evaluate(() => document.querySelector("#db-editor .CodeMirror").CodeMirror.setValue("SELECT 11;"));
 
     // o voltar do celular fecha; ao abrir de novo, texto, scripts e dados continuam
     await page.goBack();

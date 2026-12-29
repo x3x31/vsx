@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="./icons/escola/apple-touch-icon.png" />
     <meta name="theme-color" content="#11142e" />
     <!-- a mesma do js/version.js: ver js/guard.js -->
-    <meta name="vsx-version" content="2.40.0" />
+    <meta name="vsx-version" content="2.40.1" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="vsx" />
@@ -1004,6 +1004,18 @@
           </section>
         </div>
       </div>
+      <!-- sanfona de baixo: os painéis com o título ainda abaixo da tela -->
+      <nav class="db-dock-bottom" id="db-dock-bottom" aria-label="Painéis do banco mais abaixo" hidden>
+        <button class="dock-btn" data-db-goto="tables" title="Ir para as tabelas" hidden>
+          <span class="codicon codicon-database" aria-hidden="true"></span><span>Tabelas</span>
+        </button>
+        <button class="dock-btn" data-db-goto="sql" title="Ir para o editor de SQL" hidden>
+          <svg class="i" aria-hidden="true"><use href="#i-code" /></svg><span>SQL</span>
+        </button>
+        <button class="dock-btn" data-db-goto="result" title="Ir para o resultado" hidden>
+          <span class="codicon codicon-table" aria-hidden="true"></span><span>Resultado</span>
+        </button>
+      </nav>
       <button class="runner-close" id="btn-db-close" title="Voltar ao vsx" aria-label="Fechar o banco de dados e voltar ao vsx">
         <svg viewBox="0 0 280 240" aria-hidden="true"><use href="#logo-escola" /></svg>
       </button>

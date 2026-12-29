@@ -110,32 +110,46 @@ function setupPanels({ root, onResize }) {
     heights: { ...saved.heights },
     collapsed: { ...saved.collapsed },
   };
-  /** O painel ampliado pelo toque no nome e, com o teclado aberto, o do editor. */
+  /** O painel ampliado pelo toque no nome. */
   let full = null;
-  let typing = false;
+  /**
+   * Com o teclado aberto, nada muda de tamanho (como o editor da tela principal):
+   * as alturas partem da tela sem o teclado, e a coluna rola até o cursor.
+   */
+  let keyboard = false;
+  let tall = 0;
   const names = Object.keys(PANELS);
   const node = (name) => $(PANELS[name].node);
   const page = root.querySelector(".db-layout");
   const bar = root.querySelector(".db-bar");
   const dock = $("db-dock");
   const chips = Object.fromEntries(names.map((name) => [name, dock.querySelector(`[data-db-open="${name}"]`)]));
+  /** A faixa de baixo: os painéis com o título ainda abaixo da tela (some com o teclado). */
+  const bottomDock = $("db-dock-bottom");
+  /** A altura da faixa de baixo (a última medida). */
+  let lowHeight = 53;
+  const lows = Object.fromEntries(names.map((name) => [name, bottomDock.querySelector(`[data-db-goto="${name}"]`)]));
   /** Celular: a árvore dobrada ao rolar e os painéis com o título atrás da barra. */
   let docked = false;
   let peek = new Set();
   let quiet = false;
   let lastY = 0;
-  const folded = (name) => (typing ? name !== "sql" : Boolean(state.collapsed[name]));
-  const gone = (name) => name === "tables" && docked && stacked() && !typing;
+  const folded = (name) => Boolean(state.collapsed[name]);
+  const gone = (name) => name === "tables" && docked && stacked();
+  /** A área abaixo da barra, sem contar o teclado. */
+  const area = () => Math.max(page.clientHeight, tall - bar.offsetHeight);
 
-  /** A altura de um painel aberto no celular. */
-  function heightOf(name, area) {
-    if (typing || full === name || name === "result") return area;
-    const part = name === "tables" ? 0.42 : 0.55;
-    return Math.round(Math.min(Math.max(state.heights[name] || area * part, MIN_HEIGHT), area));
+  /** A altura de um painel aberto no celular. O SQL é como o editor da tela principal: 62% e pelo menos 260 px. */
+  function heightOf(name, space) {
+    // ampliado: entre a barra de cima e a faixa de baixo, onde fica o título do painel seguinte
+    if (full === name) return Math.max(space - (names.slice(names.indexOf(name) + 1).some((next) => !folded(next)) ? lowHeight : 0), MIN_HEIGHT);
+    if (name === "result") return space;
+    const base = state.heights[name] || (name === "tables" ? space * 0.42 : Math.max(space * 0.62, 260));
+    return Math.round(Math.min(Math.max(base, MIN_HEIGHT), space));
   }
 
   function renderDock() {
-    const phone = stacked() && !typing;
+    const phone = stacked();
     let any = false;
     for (const name of names) {
       const show = phone && (peek.has(name) || gone(name));
@@ -145,8 +159,28 @@ function setupPanels({ root, onResize }) {
     dock.hidden = !any;
   }
 
+  /** O painel fica na faixa de baixo enquanto o título não aparece inteiro acima dela. */
+  function renderBottom() {
+    const off = !stacked() || keyboard || root.hidden;
+    let any = false;
+    if (!off) {
+      // a medida é sempre a da faixa, à vista ou não: assim ela não aparece e some sem parar
+      const limit = page.getBoundingClientRect().bottom - lowHeight;
+      for (const name of names) {
+        const panel = node(name);
+        const show = !gone(name) && panel.offsetParent !== null && panel.querySelector(".panel-head").getBoundingClientRect().bottom > limit + 1;
+        lows[name].hidden = !show;
+        any ||= show;
+      }
+    }
+    bottomDock.hidden = off || !any;
+    if (!bottomDock.hidden) lowHeight = bottomDock.offsetHeight;
+    root.style.setProperty("--db-dock-bottom-h", bottomDock.hidden ? "0px" : `${bottomDock.offsetHeight}px`);
+  }
+
   /** A logo flutua sobre o painel do fundo da tela, sem tapar os títulos recolhidos. */
   function renderFloor() {
+    renderBottom();
     const phone = stacked();
     const open = (phone ? names : ["sql", "result"]).filter((name) => !folded(name) && !gone(name));
     const last = open.at(-1);
@@ -156,19 +190,28 @@ function setupPanels({ root, onResize }) {
     // no celular, vale o painel que está no fundo da tela agora
     let bottom = last;
     if (phone && last) {
-      const y = Math.min(box.bottom, floor) - 40;
+      const y = Math.min(box.bottom - (bottomDock.hidden ? 0 : bottomDock.offsetHeight), floor) - 40; // acima da faixa de baixo
       bottom = open.find((name) => {
         const rect = node(name).getBoundingClientRect();
         return rect.top <= y && y < rect.bottom;
       });
     }
     root.classList.toggle("sql-last", bottom === "sql");
+    // o Executar acompanha o fundo da parte do SQL que está na tela (sem descer atrás do teclado)
+    let lift = 0;
+    if (phone && !folded("sql")) {
+      const sql = node("sql").getBoundingClientRect();
+      const room = sql.height - node("sql").querySelector(".panel-head").offsetHeight - 76;
+      const visible = page.getBoundingClientRect().bottom - (bottomDock.hidden ? 0 : bottomDock.offsetHeight);
+      lift = Math.min(Math.max(0, sql.bottom - visible), Math.max(0, room));
+    }
+    root.style.setProperty("--db-run-lift", `${Math.round(lift)}px`);
   }
 
   function render() {
     const phone = stacked();
     renderDock(); // a faixa muda a altura da barra: vem antes de medir
-    const area = page.clientHeight;
+    const space = area();
     for (const name of names) {
       const panel = node(name);
       const off = folded(name);
@@ -176,7 +219,7 @@ function setupPanels({ root, onResize }) {
       panel.classList.toggle("docked", gone(name));
       panel.classList.toggle("full", phone && full === name && !off);
       panel.style.setProperty("--weight", state.weights[name]);
-      if (phone && !off) panel.style.setProperty("--db-h", `${heightOf(name, area)}px`);
+      if (phone && !off) panel.style.setProperty("--db-h", `${heightOf(name, space)}px`);
       else panel.style.removeProperty("--db-h");
       const button = panel.querySelector(".panel-toggle");
       button.textContent = off ? "▴" : "▾";
@@ -189,7 +232,7 @@ function setupPanels({ root, onResize }) {
     $("db-splitter-tables").hidden = phone ? folded("tables") || gone("tables") : false;
     $("db-splitter-result").hidden = phone ? folded("sql") : folded("sql") || folded("result");
     root.classList.toggle("tables-collapsed", !phone && folded("tables"));
-    root.classList.toggle("typing", typing);
+    root.classList.toggle("keyboard", keyboard);
     renderFloor();
     onResize();
   }
@@ -221,7 +264,7 @@ function setupPanels({ root, onResize }) {
   /** Os painéis com o título atrás da barra (só no celular). */
   function underBar() {
     const next = new Set();
-    if (!stacked() || typing) return next;
+    if (!stacked()) return next;
     const limit = page.getBoundingClientRect().top - 4; // o respiro de 3 px do topo não conta
     for (const name of names) {
       if (gone(name)) continue;
@@ -249,9 +292,11 @@ function setupPanels({ root, onResize }) {
     peek = new Set([...peek].filter((other) => names.indexOf(other) < index));
     render();
     scrollBy(fromTop(node(name)));
+    breathe();
     requestAnimationFrame(() => {
       updatePeek();
       scrollBy(fromTop(node(name))); // a faixa pode ter crescido por cima do título
+      breathe();
       requestAnimationFrame(updatePeek);
     });
   }
@@ -262,7 +307,12 @@ function setupPanels({ root, onResize }) {
    */
   function dockTables() {
     keepPlace(() => (docked = true), node("sql"));
-    if (page.scrollTop < 3) scrollBy(3 - page.scrollTop);
+    breathe();
+  }
+
+  /** Com a árvore dobrada, a coluna nunca fica no 0: sem o respiro, não haveria como subir para desdobrá-la. */
+  function breathe() {
+    if (docked && page.scrollTop < 3) scrollBy(3 - page.scrollTop);
   }
 
   page.addEventListener(
@@ -271,7 +321,7 @@ function setupPanels({ root, onResize }) {
       const y = page.scrollTop;
       const down = y > lastY;
       lastY = y;
-      if (quiet || !stacked() || typing) return renderFloor();
+      if (quiet || !stacked()) return renderFloor();
       updatePeek();
       if (down && !docked && !folded("tables")) {
         // a árvore passou inteira por baixo da barra: se dobra
@@ -329,11 +379,9 @@ function setupPanels({ root, onResize }) {
     else render();
   }
 
-  /** No celular, rola até o resultado se o título dele estiver fora da tela (ou quase). */
+  /** No celular, rola até o painel: o título logo abaixo da barra (o Executar sempre mostra o Resultado). */
   function reveal(name) {
-    if (!stacked() || typing) return;
-    const top = fromTop(node(name));
-    if (top < 0 || top > page.clientHeight - 120) scrollTo(name);
+    if (stacked()) scrollTo(name);
   }
 
   /** Ao abrir um banco, tudo volta ao começo da coluna. */
@@ -399,6 +447,7 @@ function setupPanels({ root, onResize }) {
     node(item).querySelector(".panel-toggle").addEventListener("click", () => toggle(item));
     node(item).querySelector(".panel-name").addEventListener("click", () => tapName(item));
     chips[item].addEventListener("click", () => fill(item));
+    lows[item].addEventListener("click", () => fill(item));
   }
 
   return {
@@ -411,13 +460,19 @@ function setupPanels({ root, onResize }) {
     reset,
     /** O nome da aba de SQL à vista, no botão da faixa. */
     setSqlName(text) {
-      chips.sql.querySelector("span:last-child").textContent = text;
+      for (const chip of [chips.sql, lows.sql]) chip.querySelector("span:last-child").textContent = text;
     },
-    setTyping(on) {
-      if (typing === on) return;
-      typing = on;
-      if (on) page.scrollTop = 0; // só o editor fica na coluna
-      render();
+    /** O teclado abriu ou fechou; `height` é a altura da tela sem ele. */
+    setKeyboard(on, height) {
+      keyboard = on;
+      tall = height;
+    },
+    /** Rola a coluna até o retângulo (o cursor) ficar entre a barra e o teclado. */
+    keepVisible(rect) {
+      if (!stacked()) return;
+      const box = page.getBoundingClientRect();
+      if (rect.bottom > box.bottom - 12) page.scrollTop += rect.bottom - box.bottom + 48;
+      else if (rect.top < box.top + 8) page.scrollTop += rect.top - box.top - 48;
     },
   };
 }
@@ -1086,7 +1141,7 @@ export function setupDatabase({ read, save, idOf }) {
     shut();
   }
 
-  /** Acompanha a área visível: com o teclado do celular aberto, fica só o editor. */
+  /** Acompanha a área visível: com o teclado do celular aberto, a coluna rola até o cursor. */
   let tallest = { width: 0, height: 0 };
   function fit() {
     if (root.hidden) return;
@@ -1096,9 +1151,18 @@ export function setupDatabase({ read, save, idOf }) {
     tallest.height = Math.max(tallest.height, height);
     root.style.height = `${Math.round(height)}px`;
     root.style.top = `${Math.round(view?.offsetTop || 0)}px`;
-    panels.setTyping(stacked() && tallest.height - height > 150 && $("db-editor").contains(document.activeElement));
+    panels.setKeyboard(stacked() && tallest.height - height > 150, Math.round(tallest.height));
     panels.render();
+    clearTimeout(caretTimer);
+    caretTimer = setTimeout(keepCaret, 60);
   }
+  let caretTimer = 0;
+  /** O cursor do SQL fica à vista acima do teclado, como no editor da tela principal. */
+  function keepCaret() {
+    if (root.hidden || !cm.hasFocus()) return;
+    panels.keepVisible(cm.cursorCoords(null, "window"));
+  }
+  cm.on("cursorActivity", () => requestAnimationFrame(keepCaret));
   window.visualViewport?.addEventListener("resize", fit);
   window.visualViewport?.addEventListener("scroll", fit);
   window.addEventListener("resize", fit);

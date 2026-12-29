@@ -4714,7 +4714,7 @@ html.running body {
 }
 
 .db-sql-body .float-button {
-  bottom: 16px;
+  bottom: calc(16px + var(--db-run-lift, 0px)); /* acompanha o fundo da tela ao rolar (js/database-screen.js) */
 }
 
 /* o editor é o último painel aberto: Executar fica ao lado da logo */
@@ -4725,14 +4725,15 @@ html.running body {
 #btn-db-close {
   border: 1px solid var(--border-strong);
   z-index: 12; /* flutua sobre a lista de scripts, que pode chegar ao fundo da tela ao rolar */
-  bottom: calc(16px + var(--db-floor, 0px) + env(safe-area-inset-bottom));
+  bottom: calc(16px + var(--db-floor, 0px) + var(--db-dock-bottom-h, 0px) + env(safe-area-inset-bottom));
 }
 
-.typing #btn-db-close {
+/* com o teclado aberto, a logo sai da frente do que se digita */
+.keyboard #btn-db-close {
   display: none;
 }
 
-.typing .db-sql-body .editor-float {
+.keyboard .db-sql-body .editor-float {
   padding-right: 16px;
 }
 
@@ -5037,7 +5038,7 @@ html.running body {
   position: absolute;
   left: calc(12px + env(safe-area-inset-left));
   right: calc(84px + env(safe-area-inset-right));
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: calc(16px + var(--db-dock-bottom-h, 0px) + env(safe-area-inset-bottom));
   z-index: 5;
   display: flex;
   align-items: flex-start;
@@ -5230,7 +5231,35 @@ html.running body {
     scrollbar-width: none;
   }
 
-  .db-dock .dock-btn .codicon {
+  /* sanfona de baixo: os painéis que ainda estão mais abaixo, como na tela principal */
+  .db-dock-bottom:not([hidden]) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 11;
+    display: flex;
+    gap: 6px;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.25);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .db-dock-bottom .dock-btn {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
+
+  /* o fim da coluna não fica escondido atrás da faixa */
+  .db-layout {
+    padding-bottom: var(--db-dock-bottom-h, 0px);
+  }
+
+  .db-dock .dock-btn .codicon,
+  .db-dock-bottom .dock-btn .codicon {
     font-size: 15px;
     color: inherit;
   }
@@ -5243,13 +5272,6 @@ html.running body {
   .db-leaf,
   #db-tree .tree-row {
     min-height: 34px;
-  }
-
-  /* o teclado aberto deixa pouco espaço: só o editor */
-  .typing .db-bar,
-  .typing #db-tables,
-  .typing #db-result {
-    display: none;
   }
 }
 
