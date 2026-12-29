@@ -216,6 +216,10 @@ SELECT nome, nota FROM alunos;`);
     await page.click('#db-dock [data-db-open="sql"], #db-sql .panel-name >> visible=true');
     if (await page.locator("#db-sql.full").count()) await page.click("#db-sql .panel-name");
     const sqlHeight = () => page.locator("#db-sql").evaluate((node) => Math.round(node.getBoundingClientRect().height));
+    // recolher o Resultado: ele sai da página e fica preso na faixa de baixo
+    await page.click("#btn-toggle-db-result");
+    assert.ok(await page.isHidden("#db-result"), "Resultado fora da página");
+    assert.ok(await page.isVisible('#db-dock-bottom [data-db-goto="result"]'), "Resultado na faixa de baixo");
     const before = await sqlHeight();
     await page.evaluate(() => document.querySelector("#db-editor .CodeMirror").CodeMirror.setValue(Array.from({ length: 30 }, (_, i) => `SELECT ${i};`).join("\n")));
     await page.click("#db-editor .CodeMirror");
@@ -224,7 +228,8 @@ SELECT nome, nota FROM alunos;`);
     await page.keyboard.press("Control+End");
     await page.waitForTimeout(200);
     assert.equal(await sqlHeight(), before, "o SQL não cresce com o teclado");
-    assert.ok(await page.isVisible("#db-result") && (await page.isVisible(".db-bar")), "resultado e barra continuam");
+    assert.ok(await page.isVisible(".db-bar"), "a barra continua");
+    assert.ok((await page.isHidden("#db-result")) && (await page.isHidden("#db-dock-bottom")), "o Resultado recolhido não sobe com o teclado");
     const caret = await page.evaluate(() => document.querySelector("#db-editor .CodeMirror").CodeMirror.cursorCoords(null, "window"));
     assert.ok(caret.top >= 0 && caret.bottom <= 430, `cursor à vista: ${JSON.stringify(caret)}`);
     const button = await page.locator("#btn-db-run").boundingBox();
@@ -232,6 +237,9 @@ SELECT nome, nota FROM alunos;`);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForSelector("#database:not(.keyboard)");
     assert.equal(await sqlHeight(), before, "nem encolhe ao fechar o teclado");
+    // o botão da faixa de baixo traz o Resultado de volta
+    await page.click('#db-dock-bottom [data-db-goto="result"]');
+    await page.waitForSelector("#db-result:not(.collapsed):not(.docked)");
     await page.evaluate(() => document.querySelector("#db-editor .CodeMirror").CodeMirror.setValue("SELECT 11;"));
 
     // o voltar do celular fecha; ao abrir de novo, texto, scripts e dados continuam

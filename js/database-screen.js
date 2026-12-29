@@ -135,7 +135,12 @@ function setupPanels({ root, onResize }) {
   let quiet = false;
   let lastY = 0;
   const folded = (name) => Boolean(state.collapsed[name]);
-  const gone = (name) => name === "tables" && docked && stacked();
+  /**
+   * Fora da página, no celular: a árvore dobrada ao rolar (fica na faixa de cima) e o
+   * Resultado recolhido, que fica preso na faixa de baixo, como o terminal com o Codespace
+   * desligado. Assim ele não sobe para a tela quando o teclado abre no SQL.
+   */
+  const gone = (name) => stacked() && ((name === "tables" && docked) || (name === "result" && folded("result")));
   /** A área abaixo da barra, sem contar o teclado. */
   const area = () => Math.max(page.clientHeight, tall - bar.offsetHeight);
 
@@ -152,7 +157,7 @@ function setupPanels({ root, onResize }) {
     const phone = stacked();
     let any = false;
     for (const name of names) {
-      const show = phone && (peek.has(name) || gone(name));
+      const show = phone && (peek.has(name) || (name === "tables" && gone(name)));
       chips[name].hidden = !show;
       any ||= show;
     }
@@ -168,7 +173,9 @@ function setupPanels({ root, onResize }) {
       const limit = page.getBoundingClientRect().bottom - lowHeight;
       for (const name of names) {
         const panel = node(name);
-        const show = !gone(name) && panel.offsetParent !== null && panel.querySelector(".panel-head").getBoundingClientRect().bottom > limit + 1;
+        const show =
+          (name === "result" && gone(name)) ||
+          (!gone(name) && panel.offsetParent !== null && panel.querySelector(".panel-head").getBoundingClientRect().bottom > limit + 1);
         lows[name].hidden = !show;
         any ||= show;
       }
@@ -186,7 +193,9 @@ function setupPanels({ root, onResize }) {
     const last = open.at(-1);
     const box = root.getBoundingClientRect();
     const floor = last ? node(last).getBoundingClientRect().bottom : box.bottom;
-    root.style.setProperty("--db-floor", `${Math.max(0, Math.round(box.bottom - floor))}px`);
+    // acima da faixa de baixo, que já sobe a logo sozinha (css: --db-dock-bottom-h)
+    const strip = stacked() && !bottomDock.hidden ? bottomDock.offsetHeight : 0;
+    root.style.setProperty("--db-floor", `${Math.max(0, Math.round(box.bottom - strip - floor))}px`);
     // no celular, vale o painel que está no fundo da tela agora
     let bottom = last;
     if (phone && last) {
@@ -232,7 +241,7 @@ function setupPanels({ root, onResize }) {
     root.style.setProperty("--db-width", `${state.width}px`);
     // no celular, a divisória abaixo de um painel muda a altura dele
     $("db-splitter-tables").hidden = phone ? folded("tables") || gone("tables") : false;
-    $("db-splitter-result").hidden = phone ? folded("sql") : folded("sql") || folded("result");
+    $("db-splitter-result").hidden = folded("sql") || folded("result");
     root.classList.toggle("tables-collapsed", !phone && folded("tables"));
     root.classList.toggle("keyboard", keyboard);
     renderFloor();
