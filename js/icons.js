@@ -48,6 +48,8 @@ const EXTENSIONS = {
   "sqlite3": ["\uE023", "transparent", "icon-sqlite"],
   // Portugol: a lâmpada amarela (css: .icon-portugol), também um desenho próprio
   "por": ["\uE023", "transparent", "icon-portugol"],
+  // VisuAlg: o computador antigo com as janelas (css: .icon-visualg)
+  "alg": ["\uE023", "transparent", "icon-visualg"],
   "js": ["\uE051", "#cbcb41"],
   "mjs": ["\uE051", "#cbcb41"],
   "cjs": ["\uE051", "#cbcb41"],

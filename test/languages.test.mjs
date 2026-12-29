@@ -46,7 +46,7 @@ test("a linguagem sai da extensão; o que não vem no vsx precisa instalar", () 
   assert.equal(new Set(all).size, all.length, "cada extensão é de uma linguagem só");
 });
 
-test("Portugol (.por) com a lâmpada amarela", () => {
+test("Portugol (.por) com a lâmpada amarela e VisuAlg (.alg) com o computador", () => {
   assert.equal(fileIcon("programa.por")[2], "icon-portugol");
-  assert.equal(fileIcon("programa.alg")[2], undefined);
+  assert.equal(fileIcon("programa.alg")[2], "icon-visualg");
 });
