@@ -273,6 +273,13 @@ const languages = setupLanguages({
       toast(`Não foi possível remover ${lang.name}`, "error");
     }
   },
+  // as que já vêm no vsx: o toque leva aos Exemplos dela
+  onExamples: (lang) => {
+    if (stopOffline()) return;
+    $("modal-languages").hidden = true;
+    examples.open(lang.id);
+  },
+  exampleIds: () => examples.ids(),
 });
 
 /* Exemplos: os projetos do menu da conta, baixados para Local */

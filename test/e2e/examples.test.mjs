@@ -51,7 +51,7 @@ test("exemplos: escolhe a linguagem e o tipo, baixa, executa e guarda o banco", 
     await page.click('#examples-list [data-lang="python"]');
     assert.equal(await page.textContent("#examples-title"), "Exemplos de Python");
     await page.click("#btn-examples-back");
-    assert.ok((await page.locator("#examples-list .lang-choice").count()) >= 11);
+    assert.ok((await page.locator("#examples-list button.card[data-lang]").count()) >= 11);
     // as linguagens com aulas vêm num grupo, as só com exemplos noutro
     assert.deepEqual(await page.locator("#examples-list .examples-group").allTextContents(), ["Com aulas", "Só exemplos"]);
     const [withLessons, onlyExamples] = await page.locator("#examples-list > ul").evaluateAll((lists) => lists.map((ul) => ul.innerText));
@@ -63,6 +63,13 @@ test("exemplos: escolhe a linguagem e o tipo, baixa, executa e guarda o banco", 
 
     // aulas: a pesquisa acha a aula; Baixar pergunta se é para ver a aula ou baixar o código
     await menu("#btn-examples");
+    // número acha só o número inteiro: "01" é a Aula 01, e não a 10, 11 ou 19
+    await page.click('button[data-lang="html"]');
+    await page.fill("#examples-search", "01");
+    await page.waitForFunction(() => document.querySelectorAll("#examples-list [data-example]").length === 1);
+    assert.match(await page.textContent("#examples-list"), /Estrutura básica de uma página/);
+    await page.fill("#examples-search", "");
+    await page.click("#btn-examples-back");
     await page.fill("#examples-search", "aula 1 variaveis");
     await page.waitForSelector('#examples-list [data-example="EstruturadaAula01"]');
     assert.match(await page.textContent("#examples-list"), /Portugol · Programação Estruturada/);

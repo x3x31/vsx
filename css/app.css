@@ -2956,11 +2956,11 @@ button.lang-choice:hover {
   background: linear-gradient(to right, var(--accent) var(--done), var(--bg-active) var(--done));
 }
 
-/* Linguagens e Exemplos em cards: uma grade que ocupa a largura da tela
-   (duas colunas no celular), com o botão no pé de cada card */
+/* Linguagens e Exemplos: o mesmo card em todas as listas (js/card.js). Uma
+   grade no computador e um card por linha no celular */
 .languages-list ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 10px;
   margin: 8px 0 4px;
 }
@@ -2970,124 +2970,80 @@ button.lang-choice:hover {
   min-width: 0;
 }
 
-.languages-list .lang-row {
-  flex: 1 1 auto;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--bg-panel);
-}
-
-.languages-list button.lang-choice {
-  min-height: 0;
-  border: 1px solid var(--border);
-}
-
-.languages-list button.lang-choice:hover,
-.languages-list button.lang-choice:focus-visible {
-  border-color: var(--accent);
-  background: var(--bg-hover);
-}
-
-.languages-list .lang-icon {
-  flex: none;
-  width: auto;
-  font-size: 32px;
-  text-align: left;
-}
-
-.languages-list .lang-text {
-  flex: 1 1 auto;
-}
-
-.languages-list .lang-name {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-}
-
-.languages-list .lang-row .btn {
-  width: 100%;
-  margin-top: auto;
-  justify-content: center;
-}
-
 #examples-text:empty {
   display: none;
 }
 
-/* Exemplos: o card todo é o botão. A aula mostra o número em destaque; o
-   exemplo avulso, o ícone da linguagem. À direita, o que o toque faz: o livro
-   (ver a aula ou baixar o código) ou a seta de baixar */
-.languages-list ul:has(.example-card) {
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-}
-
-.example-card {
+/* card discreto: o fundo do painel, borda fina, e a cor da linguagem só no ícone */
+.card {
+  position: relative;
   flex: 1 1 auto;
   display: flex;
   align-items: center;
   gap: 14px;
   min-width: 0;
-  padding: 14px;
+  padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--bg-panel);
   color: inherit;
   font: inherit;
   text-align: left;
+}
+
+button.card {
   cursor: pointer;
   transition: border-color 0.15s, background-color 0.15s;
 }
 
-.example-card:hover,
-.example-card:focus-visible {
-  border-color: var(--accent);
-  background: var(--bg-hover);
+button.card:hover,
+button.card:focus-visible {
+  border-color: var(--tint, var(--accent));
   outline: none;
 }
 
-.example-card:active {
+button.card:active {
   background: var(--bg-active);
 }
 
-.example-num {
-  flex: 0 0 52px;
-  height: 52px;
+/* só para ler (as linguagens só de editar): mais apagado */
+.card.is-static {
+  opacity: 0.72;
+}
+
+.card-left {
+  flex: 0 0 46px;
+  height: 46px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tint, var(--accent)) 10%, var(--bg));
+  color: var(--tint, var(--accent));
   line-height: 1;
 }
 
-.example-num small {
+.card-left .lang-icon {
+  flex: none;
+  width: auto;
+  font-size: 26px;
+}
+
+.card-left small {
   color: var(--text-dim);
   font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.example-num b {
+.card-left b {
   margin-top: 3px;
   font-family: var(--font-mono);
   font-size: 20px;
 }
 
-.example-num .lang-icon {
-  flex: none;
-  width: auto;
-  font-size: 30px;
-}
-
-.example-text {
+.card-text {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
@@ -3095,14 +3051,21 @@ button.lang-choice:hover {
   gap: 3px;
 }
 
-.example-title {
+.card-title {
   color: var(--text);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.3;
 }
 
-.example-about {
+.card-meta {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.card-about {
   display: -webkit-box;
   overflow: hidden;
   color: var(--text-dim);
@@ -3112,46 +3075,64 @@ button.lang-choice:hover {
   -webkit-line-clamp: 3;
 }
 
-.example-of {
-  color: var(--accent);
-  font-size: 11.5px;
-  font-weight: 600;
-}
-
-.example-state {
-  font-size: 12px;
+.card-state {
   color: var(--text-faint);
+  font-size: 12px;
 }
 
-.example-state.warn {
+.card-state.warn {
   color: var(--yellow, #ffe600);
 }
 
-.example-state.on {
+.card-state.on {
   color: var(--green);
 }
 
-.example-go {
-  flex: 0 0 34px;
-  height: 34px;
+/* o círculo da direita: o que o toque faz */
+.card-go {
+  flex: 0 0 30px;
+  height: 30px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--accent);
-  color: #21222c;
+  color: var(--text-faint);
 }
 
-/* baixando: o card espera, e a seta vira o círculo que gira */
-.example-card.loading {
+.card-go .i {
+  width: 16px;
+  height: 16px;
+}
+
+.card-go.is-check {
+  color: var(--green);
+}
+
+.card-go.is-progress {
+  background: conic-gradient(var(--accent) var(--done), var(--bg-active) 0);
+  color: var(--text);
+}
+
+.card-go.is-progress b {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg-panel);
+  font-size: 9px;
+}
+
+/* baixando um exemplo: o card espera, e o círculo gira */
+.card.loading {
   pointer-events: none;
   opacity: 0.75;
 }
 
-.example-card.loading .example-go svg {
+.card.loading .card-go svg {
   display: none;
 }
 
-.example-card.loading .example-go::before {
+.card.loading .card-go::before {
   content: "";
   width: 14px;
   height: 14px;
@@ -3159,6 +3140,12 @@ button.lang-choice:hover {
   border-right-color: transparent;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
+}
+
+@media (max-width: 860px) {
+  .languages-list ul {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* no celular, um card por linha: o ícone à esquerda e o botão à direita */

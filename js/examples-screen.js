@@ -10,7 +10,7 @@
  */
 import { choose } from "./dialog.js";
 import { el, toast } from "./dom.js";
-import { fileIcon } from "./icons.js";
+import { card } from "./card.js";
 import { isOffline, netFetch, NO_INTERNET } from "./net.js";
 
 const $ = (id) => document.getElementById(id);
@@ -29,6 +29,12 @@ export async function downloadExample(item) {
   return Object.fromEntries(await Promise.all(item.files.map(read)));
 }
 
+/**
+ * Uma palavra da pesquisa no texto. Número só acha o número inteiro: "01" e "1"
+ * acham a Aula 01, e não a 11, a 19 nem o h1 do resumo.
+ */
+export const matches = (text, word) => (/^\d+$/.test(word) ? new RegExp(`(^|[^a-z0-9])${word}([^a-z0-9]|$)`).test(text) : text.includes(word));
+
 /** Sem acento e em minúsculas; "aula 1" também acha "Aula 01". */
 const plain = (text) =>
   text
@@ -36,13 +42,6 @@ const plain = (text) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/\b0+(\d)/g, "$1");
-
-function icon(ext) {
-  const [char, color, extra] = fileIcon(`x.${ext}`);
-  const node = el("span", { class: `lang-icon seti-icon${extra ? ` ${extra}` : ""}`, "aria-hidden": "true", text: char });
-  node.style.color = color;
-  return node;
-}
 
 const RODA = { parcial: "⚠ Parte desta aula é feita fora do vsx", nao: "⚠ Esta aula é feita fora do vsx" };
 
@@ -101,14 +100,15 @@ export function setupExamples({ onDownload, inLocal }) {
 
   const language = (lang) =>
     el("li", {}, [
-      el("button", { class: "lang-row lang-choice", type: "button", dataset: { lang: lang.id }, onclick: () => show(lang) }, [
-        icon(lang.ext),
-        el("span", { class: "lang-text" }, [
-          el("span", { class: "lang-name" }, [el("b", { text: lang.name }), el("span", { class: "lang-ext", text: `.${lang.ext}` })]),
-          el("small", { text: lang.discipline ? `${lang.discipline} · ${lang.items.length} aulas` : lang.items.map((item) => item.name).join(", ") }),
-        ]),
-        el("span", { class: "lang-next", "aria-hidden": "true", text: "›" }),
-      ]),
+      card({
+        ext: lang.ext,
+        title: lang.name,
+        meta: lang.discipline ? `${lang.discipline} · ${lang.items.length} aulas` : lang.items.map((item) => item.name).join(", "),
+        go: "next",
+        label: lang.discipline ? `${lang.name}: ${lang.items.length} aulas` : `Exemplos de ${lang.name}`,
+        data: { lang: lang.id },
+        onClick: () => show(lang),
+      }),
     ]);
 
   /** Baixa o código; se deu certo, a tela fecha. */
@@ -149,30 +149,23 @@ export function setupExamples({ onDownload, inLocal }) {
    */
   const example = (item, lang, withLang = false) => {
     const lesson = /^Aula\s+(\d+)\s*·\s*(.+)$/.exec(item.name);
-    const card = el(
-      "button",
-      {
-        class: `example-card${item.page ? " is-lesson" : ""}`,
-        type: "button",
-        dataset: { example: item.folder },
-        "aria-label": item.page ? `${item.name}: ver a aula ou baixar o código` : `Baixar ${item.name}`,
-        onclick: () => (item.page ? offer(item, lang, card) : download(item, card)),
-      },
-      [
-        lesson
-          ? el("span", { class: "example-num", "aria-hidden": "true" }, [el("small", { text: "Aula" }), el("b", { text: lesson[1] })])
-          : el("span", { class: "example-num is-icon", "aria-hidden": "true" }, [icon(lang.ext)]),
-        el("span", { class: "example-text" }, [
-          withLang && el("small", { class: "example-of", text: lang.discipline ? `${lang.name} · ${lang.discipline}` : lang.name }),
-          el("b", { class: "example-title", text: lesson ? lesson[2] : item.name }),
-          item.about && el("small", { class: "example-about", text: item.about }),
-          RODA[item.roda] && el("small", { class: "example-state warn", text: RODA[item.roda] }),
-          inLocal(item.folder) && el("small", { class: "example-state on", text: `Já está em Local, na pasta ${item.folder}` }),
-        ]),
-        el("span", { class: "example-go", "aria-hidden": "true", html: `<svg class="i"><use href="#${item.page ? "i-book" : "i-download"}" /></svg>` }),
-      ],
-    );
-    return el("li", {}, [card]);
+    return el("li", {}, [
+      card({
+        ext: lang.ext,
+        number: lesson?.[1],
+        title: lesson ? lesson[2] : item.name,
+        meta: withLang ? (lang.discipline ? `${lang.name} · ${lang.discipline}` : lang.name) : lesson ? "" : "Exemplo",
+        about: item.about,
+        states: [
+          RODA[item.roda] && ["warn", RODA[item.roda]],
+          inLocal(item.folder) && ["on", `Já está em Local, na pasta ${item.folder}`],
+        ],
+        go: item.page ? "book" : "download",
+        label: item.page ? `${item.name}: ver a aula ou baixar o código` : `Baixar ${item.name}`,
+        data: { example: item.folder },
+        onClick: (event, node) => (item.page ? offer(item, lang, node) : download(item, node)),
+      }),
+    ]);
   };
 
   const titleOf = (lang) => (lang ? (lang.discipline ? `Aulas de ${lang.name}` : `Exemplos de ${lang.name}`) : "Exemplos");
@@ -184,7 +177,7 @@ export function setupExamples({ onDownload, inLocal }) {
     for (const lang of current ? [current] : languages) {
       for (const item of lang.items) {
         const text = plain([item.name, item.about, lang.name, lang.discipline || ""].join(" "));
-        if (words.every((word) => text.includes(word))) found.push(example(item, lang, !current));
+        if (words.every((word) => matches(text, word))) found.push(example(item, lang, !current));
       }
     }
     $("examples-title").textContent = titleOf(current);
@@ -226,12 +219,12 @@ export function setupExamples({ onDownload, inLocal }) {
     else if (from) list.querySelector(`[data-lang="${from.id}"]`)?.focus();
   }
 
-  async function load() {
-    if (languages) return show(current);
+  async function load(id = null) {
+    if (languages) return show(id ? languages.find((lang) => lang.id === id) || current : current);
     list.replaceChildren(el("p", { class: "examples-loading", role: "status" }, [el("span", { class: "spinner", "aria-hidden": "true" }), "Buscando os exemplos…"]));
     try {
       languages = (await (await get("index.json")).json()).languages;
-      show();
+      show(languages.find((lang) => lang.id === id) || null);
     } catch (err) {
       message(err.message, true);
     }
@@ -255,13 +248,19 @@ export function setupExamples({ onDownload, inLocal }) {
     else close();
   });
   return {
-    open() {
+    /** Abre a tela; com `id`, já na linguagem (o toque numa linguagem pronta em Linguagens). */
+    open(id = null) {
       current = null;
       search.value = "";
       back.hidden = true;
       modal.hidden = false;
       $("btn-examples-close").focus();
-      load();
+      load(id);
+    },
+    /** As linguagens que têm exemplos (baixa a lista, se ainda não veio). */
+    async ids() {
+      if (!languages) languages = (await (await get("index.json")).json()).languages;
+      return new Set(languages.map((lang) => lang.id));
     },
   };
 }

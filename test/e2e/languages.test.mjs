@@ -130,7 +130,7 @@ test("linguagens: lista, instala, executa sem internet e remove", async () => {
         Object.fromEntries(
           [...document.querySelectorAll("#languages-list h3")].map((title) => [
             title.textContent,
-            [...title.nextElementSibling.children].map((row) => row.dataset.lang),
+            [...title.nextElementSibling.children].map((item) => item.firstElementChild.dataset.lang),
           ]),
         ),
       );
@@ -139,8 +139,8 @@ test("linguagens: lista, instala, executa sem internet e remove", async () => {
     assert.deepEqual(lists["Para instalar"], ["python", "sql", "typescript", "php", "ruby"]);
     assert.ok(lists["Só para editar"].includes("css"));
     for (const id of ["sql", "typescript"]) {
-      await page.click(`[data-lang="${id}"] .btn`);
-      await page.waitForSelector(`[data-lang="${id}"] .lang-state.on`);
+      await page.click(`button[data-lang="${id}"]`); // o card todo instala
+      await page.waitForSelector(`[data-lang="${id}"] .card-state.on`);
     }
     await page.click("#btn-languages-close");
 
@@ -169,8 +169,10 @@ test("linguagens: lista, instala, executa sem internet e remove", async () => {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.click("#btn-user");
     await page.click("#btn-languages");
-    await page.click('[data-lang="sql"] .btn');
-    await page.waitForFunction(() => document.querySelector('[data-lang="sql"] .btn')?.textContent === "Instalar");
+    // tocar na instalada pergunta antes de remover; depois ela volta a ter a seta de baixar
+    await page.click('button[data-lang="sql"]');
+    await page.click("#btn-dialog-ok");
+    await page.waitForSelector('button[data-lang="sql"] .card-go.is-download');
     lists = await groups();
     assert.ok(lists["Para instalar"].includes("sql"));
     await page.keyboard.press("Escape");

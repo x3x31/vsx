@@ -39,7 +39,7 @@ test("voltar: janela, menu, banco, execução, sair e página anterior", async (
     await page.click("#btn-examples");
     await page.click('#examples-list [data-lang="python"]');
     await back();
-    assert.ok((await page.locator("#examples-list .lang-choice").count()) >= 11);
+    assert.ok((await page.locator("#examples-list button.card[data-lang]").count()) >= 11);
     await back();
     await gone("#modal-examples");
 
@@ -47,7 +47,7 @@ test("voltar: janela, menu, banco, execução, sair e página anterior", async (
     await page.click("#btn-user");
     await page.click("#btn-examples");
     await page.click('#examples-list [data-lang="javascript"]');
-    await page.locator("#examples-list .example-card").first().click();
+    await page.locator("#examples-list button.card").first().click();
     await page.click('#menu-options [data-id="aula"]');
     await page.waitForSelector("#modal-aula:not([hidden])");
     await back();
@@ -56,9 +56,9 @@ test("voltar: janela, menu, banco, execução, sair e página anterior", async (
     await back();
     await gone("#modal-menu");
     assert.ok(await page.isVisible("#modal-examples"));
-    assert.equal(await page.locator("#examples-list .lang-choice").count(), 0);
+    assert.equal(await page.locator("#examples-list button.card[data-lang]").count(), 0);
     await back();
-    assert.ok((await page.locator("#examples-list .lang-choice").count()) >= 11);
+    assert.ok((await page.locator("#examples-list button.card[data-lang]").count()) >= 11);
     await back();
     await gone("#modal-examples");
 
